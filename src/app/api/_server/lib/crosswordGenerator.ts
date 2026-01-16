@@ -293,52 +293,101 @@ const puzzleToRows = (puzzle: PuzzleState) => {
     return rows;
 };
 
-const config: PuzzleConfig = {
-    width: 20,
-    height: 20,
+// const config: PuzzleConfig = {
+//     width: 15,
+//     height: 15,
+// };
+
+type GetCrosswordOptions = {
+    maxIterations?: number;
+    densityThreshold?: number;
+    batchSize?: number;
 };
 
 export const getCrossword = async (
-    clues: ClueEntriesType,
+    params: {
+        clues: ClueEntriesType,
+        maxWordLength: number,
+    },
+    options: GetCrosswordOptions = {},
 ) => {
-    const words = clues.entries.map((clue: { word: string }) => clue.word.toUpperCase());
-    
+    const words = params.clues.entries.map((clue: { word: string }) => clue.word.toUpperCase());
+
     if (words.length === 0) return [];
 
-   
+    // Create a map of word -> clue for quick lookup (moved before iteration loop)
+    const clueMap = new Map<string, string>();
+    params.clues.entries.forEach((entry: { word: string; clue: string }) => {
+        clueMap.set(entry.word.toUpperCase(), entry.clue);
+    });
+
+    // Configuration with defaults
+    const maxIterations = options.maxIterations ?? 300;
+    const densityThreshold = options.densityThreshold ?? 0.95;
+    const batchSize = options.batchSize ?? 20;
+
     let bestPuzzle: PuzzleState | null = null;
-    
-    const iterations = 200;
-    
-    for (let i = 0; i < iterations; i += 1) {
-        const generated = generateFromInitialWord(words[0], words.slice(1), config);
-        generated.forEach((p) => {
-            if (!bestPuzzle || puzzleDensity(p) > puzzleDensity(bestPuzzle)) {
-                bestPuzzle = p;
+    let bestDensity = 0;
+
+    const config: PuzzleConfig = {
+        width: params.maxWordLength,
+        height: params.maxWordLength,
+    };
+
+    // Helper function to process a single iteration
+    const processIteration = (): PuzzleState[] => {
+        return generateFromInitialWord(words[0], words.slice(1), config);
+    };
+
+    // Process iterations in parallel batches
+    const processBatch = async (batchStart: number, batchEnd: number): Promise<void> => {
+        const batchPromises = Array.from({ length: batchEnd - batchStart }, () =>
+            Promise.resolve(processIteration())
+        );
+        const batchResults = await Promise.all(batchPromises);
+
+        for (const generated of batchResults) {
+            for (const p of generated) {
+                // Cache density calculation
+                const density = puzzleDensity(p);
+                if (!bestPuzzle || density > bestDensity) {
+                    bestPuzzle = p;
+                    bestDensity = density;
+
+                    // Early termination if threshold is met
+                    if (bestDensity >= densityThreshold) {
+                        return;
+                    }
+                }
             }
-        });
+        }
+    };
+
+    // Process all iterations in batches
+    for (let i = 0; i < maxIterations; i += batchSize) {
+        const batchEnd = Math.min(i + batchSize, maxIterations);
+        await processBatch(i, batchEnd);
+
+        // Check for early termination after each batch
+        if (bestDensity >= densityThreshold) {
+            break;
+        }
     }
 
     if (!bestPuzzle) return { grid: [], annotations: [] };
 
     const puzzle: PuzzleState = bestPuzzle;
 
-    // Create a map of word -> clue for quick lookup
-    const clueMap = new Map<string, string>();
-    clues.entries.forEach((entry: { word: string; clue: string }) => {
-        clueMap.set(entry.word.toUpperCase(), entry.clue);
-    });
-
     const annotations = annotatePuzzle(puzzle, clueMap);
     const rows = puzzleToRows(puzzle);
 
-    // console.log(`Best puzzle density: ${(puzzleDensity(puzzle) * 100).toFixed(2)}%`);
+    // console.log(`Best puzzle density: ${(bestDensity * 100).toFixed(2)}%`);
 
     // Return raw data so you can inspect via API without adapting the frontend
-    return { 
-        grid: rows, 
+    return {
+        grid: rows,
         annotations,
-        puzzleDensity: puzzleDensity(puzzle)
-     };
+        puzzleDensity: bestDensity
+    };
 };
 

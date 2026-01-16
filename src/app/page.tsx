@@ -1,7 +1,7 @@
 'use client';
 
-import Crosswords from '@/components/Crosswords/Crosswords';
+import Home from '../pages/home/Home';
 
 export default function HomePage() {
-  return <Crosswords />;
+  return <Home />;
 }

@@ -14,12 +14,12 @@ const EntrySchema = z.object({
 
 export const ClueEntriesSchema = z
     .object({
-        entries: z.array(EntrySchema).length(120),
+        entries: z.array(EntrySchema).length(150),
     })
 
 export const FillEntriesSchema = z
     .object({
-        entries: z.array(EntrySchema).length(60),
+        entries: z.array(EntrySchema).length(40),
     })
 
 export type ClueEntriesType = z.infer<typeof ClueEntriesSchema>;
