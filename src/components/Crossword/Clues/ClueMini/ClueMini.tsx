@@ -1,0 +1,67 @@
+import ChevronRightIcon from "@/assets/icons/large_chevron_right.svg";
+import ChevronLeftIcon from "@/assets/icons/large_chevron_left.svg";
+import Button from "@/components/base/Button/Button";
+import Modal from "@/components/base/Modal/Modal";
+import styles from "./ClueMini.module.scss";
+import { crosswordAtom } from "@/store/atoms/crosswordAtom";
+import { useAtomValue } from "jotai";
+import { useState } from "react";
+import { Annotation } from "@/store/types";
+import { MEDIA_QUERY_CLUES_BREAKPOINT } from "../../constants";
+import { useTranslations } from "next-intl";
+
+type Props = {
+    isFinishedGame: boolean;
+    acrossClues: React.ReactNode;
+    downClues: React.ReactNode;
+    onClickClue: (annotation: Annotation) => void;
+    onMoveToAdjacentAvailableWord: (direction: "prev" | "next") => void;
+}
+
+const ClueMini = (props: Props) => {
+    const [openViewCluesModal, setOpenViewCluesModal] = useState(false);
+    const t = useTranslations('Games.Crossword.Clues');
+    const crosswordData = useAtomValue(crosswordAtom);
+    const activeWord = crosswordData.activeWord || null
+
+    const handleViewClues = () => {
+        setOpenViewCluesModal(true);
+    }
+
+    return (
+        <>
+            {!props.isFinishedGame
+                && <div className={styles.clues_small_container_list}
+                    style={{
+                        '--media-query-clues-breakpoint': `${MEDIA_QUERY_CLUES_BREAKPOINT}px`
+                    } as React.CSSProperties}>
+                    <div className={styles.clues_small_container}>
+                        <h3 className={styles.clues_small_container_index}>{activeWord?.index} {activeWord?.vertical ? t('down_heading') : t('across_heading')}</h3>
+                        <p className={styles.clues_small_container_clue}>{activeWord?.clue}</p>
+                    </div>
+                    <div className={styles.clues_small_container_actions}>
+                        <button onClick={() => props.onMoveToAdjacentAvailableWord("prev")}>
+                            <ChevronLeftIcon width={16} height={16} />
+                        </button>
+                        <button onClick={() => props.onMoveToAdjacentAvailableWord("next")}>
+                            <ChevronRightIcon width={16} height={16} />
+                        </button>
+                    </div>
+                </div>}
+
+            {props.isFinishedGame
+                && <>
+                    <Button type="button" variant="secondary" label={t('view_clues_label')} onClick={() => handleViewClues()} />
+                    <Modal open={openViewCluesModal} onOpenChange={setOpenViewCluesModal} scrollable>
+                        <h3 className={styles.heading}>{t('across_heading')}</h3>
+                        {props.acrossClues}
+
+                        <h3 className={styles.heading}>{t('down_heading')}</h3>
+                        {props.downClues}
+                    </Modal>
+                </>}
+        </>
+    )
+}
+
+export default ClueMini;

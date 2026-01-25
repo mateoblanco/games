@@ -1,0 +1,56 @@
+@use 'sass:color';
+
+.answer {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 24px;
+    margin: 0;
+    outline: 0;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 16px;
+    user-select: none;
+    transition:  transform 0.1s ease-in-out, background-color 0.1s ease-in-out, color 0.1s ease-in-out, border 0.1s ease-in-out;
+    min-width: 450px;
+
+    color: var(--color-trivia-answer-text);
+    border: 2px solid var(--color-trivia-answer-border);
+    background-color: var(--color-trivia-answer-background);
+
+    @media (hover: hover) {
+        &:hover:not([data-disabled]):not(.correct):not(.incorrect) {
+            background-color: var(--color-trivia-answer-background-hover);
+            color: var(--color-trivia-answer-text-hover);
+            border: 2px solid var(--color-trivia-answer-border-hover);
+        }
+    }
+
+    &:active:not([data-disabled]) {
+        transform: scale(0.99) translateY(1px);
+    }
+
+    &.correct {
+        color: var(--color-trivia-answer-correct-text);
+        border: 2px dashed var(--color-trivia-answer-correct-border);
+        background-color: var(--color-trivia-answer-correct-background);
+    }
+
+    &.incorrect {
+        color: var(--color-trivia-answer-incorrect-text);
+        border: 2px dashed var(--color-trivia-answer-incorrect-border);
+        background-color: var(--color-trivia-answer-incorrect-background);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--color-focus-outline);
+        outline-offset: -1px;
+    }
+
+    &[data-disabled] {
+        cursor: default;
+    }
+}

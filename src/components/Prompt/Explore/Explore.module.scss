@@ -1,0 +1,30 @@
+@use '../../../styles/utils.scss' as *;
+
+.container {
+    display: none;
+
+    @include desktop {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+    }
+}
+
+.title{
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--color-text);
+    text-align: center;
+}
+
+.topics{
+    flex-wrap: wrap;
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+}

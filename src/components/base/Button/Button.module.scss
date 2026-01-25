@@ -1,0 +1,152 @@
+@use 'sass:color';
+
+.button {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  // padding: 12px 24px;
+  padding: 8px 16px;
+  margin: 0;
+  outline: 0;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 16px;
+  user-select: none;
+  transition: box-shadow 0.1s ease-in-out, transform 0.1s ease-in-out, background-color 0.1s ease-in-out;
+
+  &.only_icon {
+    padding: 0;
+    width: 40px;
+    height: 40px;
+  }
+
+  svg {
+    color: currentColor;
+    width: 16px;
+    height: 16px;
+
+    path {
+      fill: currentColor;
+    }
+  }
+
+
+  &.primary {
+    color: var(--color-primary-button-text);
+    border: 1px solid var(--color-primary-button-border);
+    background-color: var(--color-primary-button-background);
+    box-shadow:
+      inset 0 2px 4px rgba(255, 255, 255, 0.40),
+      inset 0 -2px 4px color-mix(in srgb, var(--color-primary-button-background) 80%, black 20%),
+      0 2px 2px rgba(0, 0, 0, 0.2);
+
+    @media (hover: hover) {
+      &:hover:not([data-disabled]) {
+        background-color: var(--color-primary-button-background-hover);
+      }
+    }
+
+    &:active:not([data-disabled]) {
+      box-shadow:
+        inset 0 2px 4px rgba(255, 255, 255, 0.40),
+        inset 0 -2px 4px color-mix(in srgb, var(--color-primary-button-background) 80%, black 20%),
+        0 0px 0px rgba(0, 0, 0, 0.2);
+      transform: scale(0.99) translateY(1px);
+    }
+  }
+
+  &.secondary {
+    color: var(--color-secondary-button-text);
+    border: 1px solid var(--color-secondary-button-border);
+    background-color: var(--color-secondary-button-background);
+    box-shadow:
+      inset 0 2px 4px rgba(255, 255, 255, 0.40),
+      inset 0 -2px 4px color-mix(in srgb, var(--color-secondary-button-background) 80%, black 20%),
+      0 2px 2px rgba(0, 0, 0, 0.2);
+
+    @media (hover: hover) {
+      &:hover:not([data-disabled]) {
+        background-color: var(--color-secondary-button-background-hover);
+      }
+    }
+
+    &:active:not([data-disabled]) {
+      box-shadow:
+        inset 0 2px 4px rgba(255, 255, 255, 0.40),
+        inset 0 -2px 4px color-mix(in srgb, var(--color-secondary-button-background) 80%, black 20%),
+        0 0px 0px rgba(0, 0, 0, 0.2);
+      transform: scale(0.99) translateY(1px);
+    }
+
+  }
+
+  &.crossword {
+    color: var(--color-crossword-button-text);
+    border: 1px solid var(--color-crossword-button-border);
+    background-color: var(--color-crossword-button-background);
+    box-shadow:
+      inset 0 2px 4px rgba(255, 255, 255, 0.40),
+      inset 0 -2px 4px color-mix(in srgb, var(--color-crossword-button-background) 80%, black 20%),
+      0 2px 2px rgba(0, 0, 0, 0.2);
+
+    @media (hover: hover) {
+      &:hover:not([data-disabled]) {
+        background-color: var(--color-crossword-button-background-hover);
+      }
+    }
+
+    &:active:not([data-disabled]) {
+      box-shadow:
+        inset 0 2px 4px rgba(255, 255, 255, 0.40),
+        inset 0 -2px 4px color-mix(in srgb, var(--color-crossword-button-background) 80%, black 20%),
+        0 0px 0px rgba(0, 0, 0, 0.2);
+      transform: scale(0.99) translateY(1px);
+    }
+
+  }
+
+
+  &.trivia {
+    color: var(--color-trivia-button-text);
+    border: 1px solid var(--color-trivia-button-border);
+    background-color: var(--color-trivia-button-background);
+    box-shadow:
+      inset 0 2px 4px rgba(255, 255, 255, 0.40),
+      inset 0 -2px 4px color-mix(in srgb, var(--color-trivia-button-background) 80%, black 20%),
+      0 2px 2px rgba(0, 0, 0, 0.2);
+
+    @media (hover: hover) {
+      &:hover:not([data-disabled]) {
+        background-color: var(--color-trivia-button-background-hover);
+      }
+    }
+
+    &:active:not([data-disabled]) {
+      box-shadow:
+        inset 0 2px 4px rgba(255, 255, 255, 0.40),
+        inset 0 -2px 4px color-mix(in srgb, var(--color-trivia-button-background) 80%, black 20%),
+        0 0px 0px rgba(0, 0, 0, 0.2);
+      transform: scale(0.99) translateY(1px);
+    }
+
+  }
+
+
+
+
+  &:focus-visible {
+    outline: 2px solid var(--color-focus-outline);
+    outline-offset: -1px;
+  }
+
+  &[data-disabled] {
+    color: var(--color-button-disabled-text);
+    background-color: var(--color-button-disabled-background);
+    border: 1px solid var(--color-button-disabled-border);
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+}

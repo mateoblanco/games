@@ -6,6 +6,17 @@ export enum Direction {
     DOWN = 'down',
 }
 
+export enum FinishedGame {
+    REVEALED = "Revealed",
+    WON = "Won",
+    LOST = "Lost",
+}
+
+export enum CluesViewMode {
+    LIST = "list",
+    MINI = "mini",
+}
+
 export type CrosswordData = {
     grid:string[] | null,
     annotations:Annotation[],
@@ -14,11 +25,14 @@ export type CrosswordData = {
     currentDirection?: Direction,
     activeCell?: { row: number, col: number } | null,
     activeWord?: Annotation | null,
-    revealed?: boolean,
+    finishedGame?: FinishedGame | null,
+    finishedGameTime?: string | null,
     clickFromClues?: boolean,
+    cluesViewMode: CluesViewMode,
 }
 
 const mockData: CrosswordData = {
+    cluesViewMode: CluesViewMode.LIST,
     grid: [
         "#########DUSTIN",
         "###UPSIDE##T###",
@@ -261,7 +275,8 @@ const mockData: CrosswordData = {
     puzzleDensity: 0.57,
 }
 
-const emptyData: CrosswordData = {
+export const emptyCrosswordData: CrosswordData = {
+    cluesViewMode: CluesViewMode.LIST,
     grid: null,
     annotations: [],
     puzzleDensity: 0,
@@ -269,9 +284,10 @@ const emptyData: CrosswordData = {
     currentDirection: undefined,
     activeCell: undefined,
     activeWord: undefined,
-    revealed: false,
+    finishedGame: null,
+    finishedGameTime: null,
 }
 
-export const crosswordAtom = atom<CrosswordData>(mockData);
-// export const crosswordAtom = atom<CrosswordData>(emptyData);
+// export const crosswordAtom = atom<CrosswordData>(mockData);
+export const crosswordAtom = atom<CrosswordData>(emptyCrosswordData);
         

@@ -1,0 +1,30 @@
+import Modal from "../../base/Modal/Modal";
+import Button from "../../base/Button/Button";
+import styles from "./GoBackModal.module.scss";
+import { useTranslations } from "next-intl";
+
+type Props = {
+    openModal: boolean;
+    onOpenChange: (open: boolean) => void;
+    onQuit: () => void;
+    onContinue: () => void;
+}
+
+const GoBackModal = (props: Props) => {
+    const t = useTranslations('Games.Common.GoBackModal');
+
+    return (
+        <Modal open={props.openModal} onOpenChange={props.onOpenChange} disableCloseOutsideClicks={true}>
+            <div className={styles.modal_container}>
+                <h3 className={styles.heading}>{t('title')}</h3>
+                <p className={styles.message}>{t('message')}</p>
+                <div className={styles.actions}>
+                    <Button label={t('continue_label')} type="button" variant="primary" onClick={props.onContinue} />
+                    <Button label={t('quit_label')} type="button" variant="secondary" onClick={props.onQuit} />
+                </div>
+            </div>
+        </Modal>
+    )
+}
+
+export default GoBackModal;

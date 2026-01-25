@@ -1,6 +1,33 @@
-.container{
+@use "../../styles/utils.scss" as *;
+
+.container {
     display:grid;
-    grid-template-columns: auto 1fr;
+    grid-template-columns: auto;
     gap:24px;
     align-items: flex-start;
+    padding:16px;
+
+    .gridItem {
+        order: 2;
+    }
+
+    .cluesItem {
+        order: 1;
+    }
+    
+    @include clues_switch_breakpoint {
+        grid-template-columns: auto 1fr;
+
+       
+    }
+
+    @include tablet {
+        .gridItem {
+            order: 1;
+        }
+
+        .cluesItem {
+            order: 2;
+        }
+    }
 }

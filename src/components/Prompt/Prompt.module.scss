@@ -1,16 +1,44 @@
+@use 'sass:color';
+@use '../../styles/utils.scss' as *;
+
 .container{
     display:flex;
     flex-direction: column;
     justify-content: center;
-    gap: 40;
+    gap: 32px;
     width: 100%;
-    max-width: 750px;
     margin: 0 auto;
+    
+    @include desktop {
+        max-width: 750px;
+        gap: 48px;
+
+    }
+}
+
+.prompt_container{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 24px;
+    width: 100%;
 }
 
 .heading{
-    font-size: 32px;
+    font-size: 24px;
     font-weight: 600;
     color: var(--color-text);
     text-align: center;
+
+    @include desktop {
+        font-size: 32px;
+    }
+}
+
+.daily_games{
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
 }

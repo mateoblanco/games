@@ -1,0 +1,183 @@
+ .Backdrop {
+   position: fixed;
+   min-height: 100dvh;
+   inset: 0;
+   background-color: black;
+   opacity: 0.2;
+   transition: opacity 150ms cubic-bezier(0.45, 1.005, 0, 1.005);
+   z-index: 1;
+
+   /* iOS 26+: Ensure the backdrop covers the entire visible viewport. */
+   @supports (-webkit-touch-callout: none) {
+     position: absolute;
+   }
+
+   @media (prefers-color-scheme: dark) {
+     opacity: 0.7;
+   }
+
+   &[data-starting-style],
+   &[data-ending-style] {
+     opacity: 0;
+   }
+ }
+
+ .Popup {
+   box-sizing: border-box;
+   position: fixed;
+   top: 50%;
+   left: 50%;
+   transform: translate(-50%, -50%);
+   width: 24rem;
+   max-width: calc(100vw - 3rem);
+   margin-top: -2rem;
+   padding: 24px;
+   border-radius: 0.5rem;
+   outline: 1px solid var(--color-modal-border);
+   background-color: var(--color-modal-background);
+   color: var(--color-modal-text);
+   transition: all 150ms;
+
+   &[data-starting-style],
+   &[data-ending-style] {
+     opacity: 0;
+     transform: translate(-50%, -50%) scale(0.9);
+   }
+ }
+
+ .PopupScrollable {
+   box-sizing: border-box;
+   position: relative;
+   display: flex;
+   flex-direction: column;
+   width: min(40rem, calc(100vw - 2rem));
+   max-height: 100%;
+   max-width: 100%;
+   padding: 2rem;
+   border-radius: 0.5rem;
+   outline: 1px solid var(--color-modal-border);
+   background-color: var(--color-modal-background);
+   color: var(--color-modal-text);
+   box-shadow: 0 24px 45px rgb(15 23 42 / 0.18);
+   transition:
+     opacity 300ms cubic-bezier(0.45, 1.005, 0, 1.005),
+     transform 300ms cubic-bezier(0.45, 1.005, 0, 1.005);
+   overflow: hidden;
+   min-height: 0;
+
+   @media (prefers-color-scheme: dark) {
+     outline: 1px solid var(--color-gray-300);
+   }
+
+   &[data-starting-style],
+   &[data-ending-style] {
+     opacity: 0;
+     transform: scale(0.98);
+   }
+ }
+
+ .Viewport {
+   position: fixed;
+   inset: 0;
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   padding: 1.5rem 0;
+   overflow: hidden;
+   z-index: 3;
+
+   @media (min-height: 600px) {
+     padding: 2rem 0 3rem;
+   }
+ }
+
+ .ScrollViewport {
+   box-sizing: border-box;
+   height: 100%;
+   overscroll-behavior: contain;
+ }
+
+ .ScrollContent {
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   min-height: 100%;
+ }
+
+ .Scrollbar {
+   position: absolute;
+   display: flex;
+   width: 0.25rem;
+   margin: 0.25rem;
+   justify-content: center;
+   border-radius: 1rem;
+   opacity: 0;
+   transition: opacity 250ms;
+   pointer-events: none;
+   background-color: var(--color-scrollbar-background);
+
+   &[data-hovering],
+   &[data-scrolling] {
+     opacity: 1;
+     transition-duration: 75ms;
+     transition-delay: 0ms;
+     pointer-events: auto;
+   }
+
+   @media (min-width: 768px) {
+     width: 0.325rem;
+   }
+ }
+
+ .ScrollbarThumb {
+   width: 100%;
+   border-radius: inherit;
+   background-color: var(--color-scrollbar-thumb);
+
+   &::before {
+     content: '';
+     position: absolute;
+     top: 50%;
+     left: 50%;
+     transform: translate(-50%, -50%);
+     width: calc(100% + 1rem);
+     height: calc(100% + 1rem);
+   }
+ }
+
+
+
+ .Body {
+   position: relative;
+   flex: 1 1 auto;
+   display: flex;
+   min-height: 0;
+   overflow: hidden;
+
+   &::before {
+     top: 0;
+   }
+
+   &::after {
+     bottom: 0;
+   }
+ }
+
+ .BodyViewport {
+   box-sizing: border-box;
+   flex: 1 1 auto;
+   min-height: 0;
+   overscroll-behavior: contain;
+   padding: 1.5rem 1.5rem 1.5rem 0.25rem;
+
+   &:focus-visible {
+     outline: 1px solid var(--color-focus-outline);
+     outline-offset: -1px;
+   }
+ }
+
+ .BodyContent {
+   display: flex;
+   flex-direction: column;
+   gap: 1.5rem;
+ }

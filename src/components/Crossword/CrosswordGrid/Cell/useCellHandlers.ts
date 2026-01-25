@@ -1,4 +1,4 @@
-import { crosswordAtom } from "@/store/atoms/crosswordAtom";
+import { crosswordAtom, FinishedGame } from "@/store/atoms/crosswordAtom";
 import { Annotation } from "@/store/types";
 import { useAtomValue } from "jotai";
 import { useCallback, useMemo } from "react";
@@ -10,7 +10,7 @@ const useCellHandlers = () => {
     const userInput = useMemo(() => crosswordData.userInput || [], [crosswordData.userInput]);
     const activeCell = crosswordData.activeCell || null;
     const activeWord = crosswordData.activeWord || null;
-    const revealed = crosswordData.revealed || false;
+    const revealed = crosswordData.finishedGame===FinishedGame.REVEALED || false;
 
     // Helper: Get all words that pass through a cell
     const getWordsAtCell = useCallback((row: number, col: number): Annotation[] => {
@@ -37,10 +37,12 @@ const useCellHandlers = () => {
     }, [getWordsAtCell]);
 
 
-    // Helper: Check if cell is word start
-    const isWordStart = useCallback((row: number, col: number): number | null => {
-        const annotation = annotations.find(ann => ann.start.y === row && ann.start.x === col);
-        return annotation ? annotation.index : null;
+    // Helper: Get all word start indexes at a cell (across first, then down)
+    const getWordStartIndexes = useCallback((row: number, col: number): number[] => {
+        const starts = annotations.filter(ann => ann.start.y === row && ann.start.x === col);
+        if (!starts.length) return [];
+        const ordered = starts.sort((a, b) => Number(a.vertical) - Number(b.vertical));
+        return ordered.map(ann => ann.index);
     }, [annotations]);
 
     // Helper: Get next cell in direction
@@ -170,7 +172,7 @@ const useCellHandlers = () => {
     return {
         getWordsAtCell,
         getWordAtCell,
-        isWordStart,
+        getWordStartIndexes,
         getNextCell,
         getPrevCell,
         getCellValue,

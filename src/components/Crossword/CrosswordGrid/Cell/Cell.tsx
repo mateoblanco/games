@@ -1,4 +1,4 @@
-import { crosswordAtom, Direction } from "@/store/atoms/crosswordAtom";
+import { crosswordAtom, Direction, FinishedGame } from "@/store/atoms/crosswordAtom";
 import { Annotation } from "@/store/types";
 import { useAtom } from "jotai";
 import { useCallback, useEffect, useMemo, } from "react";
@@ -20,6 +20,7 @@ const Cell = (props: Props) => {
     const currentDirection = crosswordData.currentDirection!;
     const userInput = useMemo(() => crosswordData.userInput || [], [crosswordData.userInput]);
     const activeWord = crosswordData.activeWord || null;
+    const isFinishedGame = crosswordData.finishedGame === FinishedGame.REVEALED || crosswordData.finishedGame === FinishedGame.WON || crosswordData.finishedGame === FinishedGame.LOST;
 
     const {
         getWordsAtCell,
@@ -27,14 +28,15 @@ const Cell = (props: Props) => {
         getNextCell,
         getPrevCell,
         isBlocked,
-        isWordStart,
+        getWordStartIndexes,
         getCellValue,
         isActiveCell,
         isInActiveWord,
         isInCompleteCorrectWord,
     } = useCellHandlers()
     
-    const wordStartIndex =  isWordStart(props.row, props.col)
+    const wordStartIndexes = getWordStartIndexes(props.row, props.col);
+    const wordStartLabel = wordStartIndexes.length ? wordStartIndexes.join("/") : null;
     const cellValue = getCellValue(props.row, props.col)
     const isActive = isActiveCell(props.row, props.col)
     const inActiveWord = isInActiveWord(props.row, props.col)
@@ -251,6 +253,7 @@ const Cell = (props: Props) => {
         [styles.active_word]: inActiveWord && !inCompleteCorrectWord,
         [styles.active_cell]: isActive && !inCompleteCorrectWord,
         [styles.correct_word]: inCompleteCorrectWord,
+        [styles.disabled]: isFinishedGame,
     });
 
     return (
@@ -258,9 +261,9 @@ const Cell = (props: Props) => {
             key={`${props.row}-${props.col}`}
             className={cellClasses}
         >
-            {wordStartIndex !== null && (
+            {wordStartLabel !== null && (
                 <div className={styles.index}>
-                    {wordStartIndex}
+                    {wordStartLabel}
                 </div>
             )}
             {props.isBlockedCell ? (
@@ -271,6 +274,7 @@ const Cell = (props: Props) => {
                         // eslint-disable-next-line react-hooks/immutability
                         inputRefs.current[`${props.row}-${props.col}`] = el;
                     }}
+                    disabled={isFinishedGame}
                     spellCheck={false}
                     autoComplete="off"
                     autoCapitalize="off"

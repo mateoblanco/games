@@ -2,29 +2,29 @@ import { atom } from "jotai"
 
 export enum GameType {
     CROSSWORD = 'CROSSWORD',
+    TRIVIA = 'TRIVIA',
 }
 
 export type GameData = {
     topic: string,
-    isLoading: boolean,
-    error: string,
     activeGame: GameType | null
 }
 
-const emptyGameData: GameData = {
+export const emptyGameData: GameData = {
     topic: '',
-    isLoading: false,
-    error: '',
     activeGame: null,
 }
 
-const mockGameData: GameData = {
+const mockCrosswordGameData: GameData = {
     topic: 'Stranger Things',
-    isLoading: false,
-    error: '',
     activeGame: GameType.CROSSWORD,
 }
 
+const mockTriviaGameData: GameData = {
+    topic: 'Stranger Things',
+    activeGame: GameType.TRIVIA,
+}
 
-// export const gameAtom = atom<GameData>(emptyGameData)
-export const gameAtom = atom<GameData>(mockGameData)
+
+export const gameAtom = atom<GameData>(emptyGameData)
+// export const gameAtom = atom<GameData>(mockTriviaGameData)

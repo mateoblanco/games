@@ -1,0 +1,39 @@
+
+
+@mixin mobile{
+    @media screen and (min-width: 375px) {
+        @content;
+    }
+}
+  
+@mixin tablet {
+    @media screen and (min-width: 600px) {
+        @content;
+    }
+}
+  
+@mixin desktop {
+    @media screen and (min-width: 1024px) {
+        @content;
+    }
+}
+
+@mixin desktop_md {
+    @media screen and (min-width: 1200px) {
+        @content;
+    }
+}
+
+@mixin desktop_lg {
+    @media screen and (min-width: 1440px) {
+        @content;
+    }
+}
+
+
+@mixin clues_switch_breakpoint {
+    @media screen and (min-width: 1100px) {
+        @content;
+    }
+}
+  

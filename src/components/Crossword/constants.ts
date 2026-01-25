@@ -1,0 +1,1 @@
+export const MEDIA_QUERY_CLUES_BREAKPOINT = 1100;

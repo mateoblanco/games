@@ -1,14 +1,39 @@
-import { crosswordAtom } from "@/store/atoms/crosswordAtom";
-import { useAtom, useAtomValue } from "jotai";
+import { CluesViewMode, crosswordAtom } from "@/store/atoms/crosswordAtom";
+import { useAtom } from "jotai";
 import { CSSProperties, useEffect, useRef } from "react";
 import Cell from "./Cell/Cell";
 import styles from "./CrosswordGrid.module.scss";
 
 
-const CrosswordGrid = () => {
+type Props ={
+    setCrosswordHeight: (height: number) => void;
+}
+
+const CrosswordGrid = (props:Props) => {
+    const { setCrosswordHeight } = props;
     const [crosswordData, setCrosswordData] = useAtom(crosswordAtom);
     const grid = crosswordData.grid!;
     const inputRefs = useRef<{ [key: string]: HTMLInputElement | null }>({});
+    const gridRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        const gridElement = gridRef.current;
+        if (!gridElement) {
+            return;
+        }
+
+        const updateHeight = () => {
+            setCrosswordHeight(gridElement.clientHeight);
+        };
+
+        updateHeight();
+        const resizeObserver = new ResizeObserver(updateHeight);
+        resizeObserver.observe(gridElement);
+
+        return () => {
+            resizeObserver.disconnect();
+        };
+    }, [setCrosswordHeight]);
 
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
@@ -17,7 +42,7 @@ const CrosswordGrid = () => {
                 (inputRef) => inputRef && inputRef.contains(target)
             );
             
-            if (!isClickInsideInput) {
+            if (!isClickInsideInput && crosswordData.cluesViewMode === CluesViewMode.LIST) {
                 setCrosswordData(prev => ({
                     ...prev,
                     activeCell: null,
@@ -30,14 +55,18 @@ const CrosswordGrid = () => {
         return () => {
             document.removeEventListener("mousedown", handleClickOutside);
         };
-    }, []);
+    }, [crosswordData.cluesViewMode, setCrosswordData]);
 
     
 
     return (
         <div
             className={styles.grid}
-            style={{ '--grid-columns': grid[0].length } as CSSProperties}
+            style={{
+                 '--grid-columns': grid[0].length,
+                
+                } as CSSProperties}
+            ref={gridRef}
         >
             {grid.map((row, r) =>
                 row.split('').map((cell, c) => {

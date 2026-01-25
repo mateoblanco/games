@@ -1,0 +1,139 @@
+@use "../../../../styles/utils.scss" as *;
+
+.clues_large_container_list {
+
+    display: none;
+
+    @include clues_switch_breakpoint {
+        display: grid;
+        grid-template-columns: repeat(1, 1fr);
+        grid-template-rows: repeat(2, auto);
+        background-color: var(--color-crossword-clues-background);
+        border: 1px solid var(--color-crossword-clues-border);
+        border-radius: 4px;
+    }
+
+    @include desktop_lg {
+        grid-template-columns: repeat(2, 1fr);
+        grid-template-rows: repeat(1, auto);
+    }
+}
+
+.clues_container {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow-y: auto;
+    width: 100%;
+    /* 1px is the border between the two containers */
+    height: calc(var(--crossword-height) / 2 - 1px);
+
+    &:last-child {
+        border-top: 1px dashed var(--color-crossword-clues-border);
+    }
+
+    @include desktop_lg {
+        height: var(--crossword-height);
+        max-width: 350px;
+
+        &:last-child {
+            border-top: none;
+            border-left: 1px dashed var(--color-crossword-clues-border);
+        }
+    }
+
+}
+
+.heading {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--color-crossword-clues-text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.heading_icon {
+    width: 14px;
+    height: 14px;
+}
+
+.heading_sticky {
+    @extend .heading;
+    position: sticky;
+    top: 0;
+    width: 100%;
+    background: var(--color-crossword-clues-background);
+    padding: 16px 16px 8px 16px;
+    border-radius: 4px 4px 0 0;
+}
+
+
+
+
+
+
+.ScrollArea {
+    /* 1px is the border between the two containers */
+    height: calc(var(--crossword-height) / 2 - 1px);
+
+    &:last-child {
+        border-top: 1px dashed var(--color-crossword-clues-border);
+    }
+
+    @include desktop_lg {
+        height: var(--crossword-height);
+        max-width: 350px;
+
+        &:last-child {
+            border-top: none;
+            border-left: 1px dashed var(--color-crossword-clues-border);
+        }
+    }
+}
+
+.Viewport {
+    height: 100%;
+
+}
+
+.Content {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.Scrollbar {
+    display: flex;
+    justify-content: center;
+    background-color: var(--color-scrollbar-background);
+    width: 0.25rem;
+    border-radius: 0.375rem;
+    margin: 0.5rem;
+    opacity: 0;
+    transition: opacity 150ms;
+    pointer-events: none;
+
+    &[data-scrolling] {
+        transition-duration: 0ms;
+    }
+
+    &[data-hovering],
+    &[data-scrolling] {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    &::before {
+        content: '';
+        position: absolute;
+        width: 1.25rem;
+        height: 100%;
+    }
+}
+
+.Thumb {
+    width: 100%;
+    border-radius: inherit;
+    background-color: var(--color-scrollbar-thumb);
+}

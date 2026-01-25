@@ -1,7 +1,13 @@
+@use '../../../styles/utils.scss' as *;
+
 .grid{
     display:grid;
-    grid-template-columns: repeat(var(--grid-columns), 36px);
-    gap:2px;
+    grid-template-columns: repeat(var(--grid-columns), auto);
+    gap:1px;
     position:relative;
     border-radius: 8px;
+
+    @include tablet {
+        gap:2px;
+    }
 }

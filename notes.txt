@@ -1,0 +1,73 @@
+TODO
+
+VOLVER A VER INSPO
+
+///// General \\\\\
+- input text area que vaya creciendo etc
+- Reportar? Feedback?
+- Configurar cosas antes de mandar el prompt?
+- Traducir al español.
+- nivel KIDS?
+- Dark theme
+- Accesibility test
+- How to play
+- Poder cambiar de juego dentro del mismo topic
+- Poder elegir topic antes de empezar
+- Manejo de errores?
+- Esta seteado por defecto HARD y no parece
+- Iconito crossword y trivia
+
+///// Crossword \\\\\
+- Desde el menu poder cambiar la view de las clues?
+- Crossword a partir de un pdf
+- Loading
+- Animaciones: correcto, tachado, tiempo, modales, gsap expand cuando clickeas.
+- Setear timer?
+- Chequeo malas palabras
+- Print
+- Crossword con gemini?
+- Lentitud de armado de crossword, es posible hacer algo?
+- Performance
+- Ej poder Revelear 3 palabras o letras por juego? o descartar respuestas en la Trivia-> gamification -> POWER UPS
+
+
+///// Trivia \\\\\ o QUiz????
+- Diseño
+- Animaciones
+- Mobile
+- preguntas con tiempo?
+- En español las preguntas son muy faciles
+- Doble chequeo? -> volver a mandar al chat la primera llamada para que no haya errores
+- Poder reportar una respuesta que estaba mal
+- Al final poder revisar todas las preguntas y respuestas
+
+
+
+
+
+
+VERSION 2
+
+
+- Auth
+- Setear DB
+- Perfil con todo lo que jugo, badges, etc
+- Share crossword (la pueden jugar solo logueados o cualquiera ingresando un nombre?)
+- Tabla de tiempo de la gente que jugo, ranking pais -> vinos.
+- Perfiles publicos?
+- Badges
+- customizar juego antes de compartir
+- trpc? alternativas?
+- Ir sumando pts?
+
+
+
+JUEGOS
+Crossword
+Trivia
+WordSearch?
+ALgo tipo pasapalabra?
+Contexto (adivina la palabra)
+Little wordy
+Dale play-> letra de cancion y preguntas? o frases de peliculas tipo quien dijo.?
+

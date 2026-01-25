@@ -1,0 +1,68 @@
+{
+    "Prompt": {
+        "heading": "What’s the topic of your game?",
+        "placeholder": "Choose any topics",
+        "trigger_label": "Create",
+        "explore_heading": "Explore topics",
+        "daily_crossword": "Daily Crossword",
+        "daily_trivia": "Daily Trivia"
+    },
+    "Error":{
+        "title": "Oops!",
+        "message": "Something went wrong. Please try again."
+    },
+    "Games":{
+        "Common":{
+            "GoBackModal":{
+                "title": "Are you sure?",
+                "message": "If you quit, you will lose your progress.",
+                "quit_label": "Quit",
+                "continue_label": "Keep playing"
+            },
+            "StartGame":{
+                "game_name_crossword": "Crossword",
+                "game_name_trivia": "Trivia",
+                "cancel_label": "Cancel",
+                "play_label": "Play",
+                "disclaimer": "This game is generated with AI and may contain occasional errors"
+            }
+        },
+        "Trivia":{
+            "FinishedGameModal":{
+                "well_done_title": "Well Done!",
+                "well_done_message": "Trivia complete. Want to try a new topic?",
+                "almost_there_title": "Almost There",
+                "almost_there_message": "That one was tricky. Want to try again or switch topics?",
+                "puzzle_revealed_title": "Puzzle Revealed",
+                "puzzle_revealed_message": "Sometimes seeing the answers helps. Ready for a new one?",
+                "try_another_topic_label": "Try Another Topic"
+            }
+        },
+        "Crossword":{
+            "Header":{
+                "Menu":{
+                    "clear_label": "Clear",
+                    "reveal_label": "Reveal"
+                }
+            },
+           
+
+            "Clues":{
+                "across_heading": "Across",
+                "down_heading": "Down",
+                "view_clues_label": "View clues"
+            },
+
+            "FinishedGameModal":{
+                "well_done_title": "Well Done!",
+                "well_done_message": "Puzzle complete. Want to try a new topic?",
+                "almost_there_title": "Almost There",
+                "almost_there_message": "That one was tricky. Want to try again or switch topics?",
+                "puzzle_revealed_title": "Puzzle Revealed",
+                "puzzle_revealed_message": "Sometimes seeing the answers helps. Ready for a new one?",
+                "review_clues_label": "Review Clues",
+                "try_another_topic_label": "Try Another Topic"
+            }
+        }
+    }
+}

@@ -1,20 +1,36 @@
-import { gameAtom } from "@/store/atoms/gameAtom";
-import { useAtom, useAtomValue } from "jotai";
 import styles from "./Prompt.module.scss";
 import TextArea from "./TextArea/TextArea";
+import { useTranslations } from "next-intl";
+import Pill from "../base/Pill/Pill";
+import Explore from "./Explore/Explore";
 
 type Props = {
-    onGenerate: () => Promise<void>;
+    onGeneratThemedCrossword: () => Promise<void>;
+    onGenerateDailyCrossword: () => Promise<void>;
+    onGenerateThemedTrivia: () => Promise<void>;
+    onGenerateDailyTrivia: () => Promise<void>;
 }
 
 const Prompt = (props: Props) => {
-    const gameData = useAtomValue(gameAtom);
+    const t = useTranslations('Prompt');
+
 
     return (
         <div className={styles.container}>
-            <h1 className={styles.heading}>What’s the topic of your crossword?</h1>
-            <TextArea onGenerate={props.onGenerate} placeholder="Choose any topic" />
-            {gameData.error && <span style={{ color: 'red' }}>{gameData.error}</span>}
+            <h1 className={styles.heading}>{t('heading')}</h1>
+            <div className={styles.prompt_container}>
+                <TextArea
+                    onGenerateThemedCrossword={props.onGeneratThemedCrossword}
+                    onGenerateThemedTrivia={props.onGenerateThemedTrivia}
+                />
+                <div className={styles.daily_games}>
+                    <Pill label={t('daily_crossword')} onClick={props.onGenerateDailyCrossword} variant='crossword' />
+                    <Pill label={t('daily_trivia')} onClick={props.onGenerateDailyTrivia} variant='trivia' />
+                </div>
+            </div>
+
+            <Explore />
+
         </div>
     )
 };
