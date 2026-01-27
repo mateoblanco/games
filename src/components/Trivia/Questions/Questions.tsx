@@ -8,7 +8,11 @@ import Answer from "./Answer/Answer";
 const Questions = () => {
 
     const triviaData = useAtomValue(triviaAtom);
-    const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+    const [currentQuestionIndex, setCurrentQuestionIndex] = useState(triviaData.questions.findIndex(question=>{
+        console.log("question",question)
+        return question.userAnswerIndex===null;
+    }));
+    console.log("currentQuestionIndex",currentQuestionIndex)
     const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const currentQuestion = triviaData.questions[currentQuestionIndex];
 

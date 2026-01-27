@@ -13,10 +13,16 @@
     },
     "Games":{
         "Common":{
-            "GoBackModal":{
+            "QuitModal":{
                 "title": "Are you sure?",
                 "message": "If you quit, you will lose your progress.",
                 "quit_label": "Quit",
+                "continue_label": "Keep playing"
+            },
+            "SwitchGameModal":{
+                "title": "Are you sure?",
+                "message": "You are about to switch games. Your current game will remain paused.",
+                "switch_game_label": "Change game",
                 "continue_label": "Keep playing"
             },
             "StartGame":{

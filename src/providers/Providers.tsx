@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { Provider as JotaiProvider } from 'jotai'
 import { NextIntlClientProvider } from 'next-intl'
 import { useState } from 'react'
+import { GameQueriesProvider } from './GameQueriesProvider'
 
 type ProvidersProps = {
   children: React.ReactNode
@@ -23,8 +24,9 @@ export const Providers = ({ children, locale, messages }: ProvidersProps) => {
       <QueryClientProvider client={queryClient}>
         <JotaiProvider>
           <Toast.Provider toastManager={toastManager}>
-
-            {children}
+            <GameQueriesProvider>
+              {children}
+            </GameQueriesProvider>
           </Toast.Provider>
         </JotaiProvider>
       </QueryClientProvider>

@@ -26,12 +26,15 @@ export type CrosswordData = {
     activeCell?: { row: number, col: number } | null,
     activeWord?: Annotation | null,
     finishedGame?: FinishedGame | null,
-    finishedGameTime?: string | null,
+    gameTime: { minutes: number, seconds: number },
     clickFromClues?: boolean,
     cluesViewMode: CluesViewMode,
+    itDailyCrossword: boolean,
 }
 
 const mockData: CrosswordData = {
+    itDailyCrossword: false,
+    gameTime: { minutes: 0, seconds: 0 },
     cluesViewMode: CluesViewMode.LIST,
     grid: [
         "#########DUSTIN",
@@ -285,9 +288,10 @@ export const emptyCrosswordData: CrosswordData = {
     activeCell: undefined,
     activeWord: undefined,
     finishedGame: null,
-    finishedGameTime: null,
+    gameTime: { minutes: 0, seconds: 0 },
+    itDailyCrossword: false,
 }
 
-// export const crosswordAtom = atom<CrosswordData>(mockData);
-export const crosswordAtom = atom<CrosswordData>(emptyCrosswordData);
+export const crosswordAtom = atom<CrosswordData>(mockData);
+// export const crosswordAtom = atom<CrosswordData>(emptyCrosswordData);
         

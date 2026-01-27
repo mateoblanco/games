@@ -12,7 +12,7 @@ const getRandomTopics = (count: number) => {
 }
 
 const Explore = () => {
-    const randomTopics = useMemo(() => getRandomTopics(20), []);
+    const randomTopics = useMemo(() => getRandomTopics(15), []);
     const [gameData, setGameData] = useAtom(gameAtom);
     const t = useTranslations('Prompt');
 

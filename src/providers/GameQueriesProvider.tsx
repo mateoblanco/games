@@ -1,13 +1,18 @@
+import { createContext, useContext } from 'react';
 import type { TriviaQuestionsType } from "@/types/trivia";
+import { Annotation } from "@/store/types";
 import { ToastType } from "@/components/base/Toast/Toast";
 import { crosswordAtom } from "@/store/atoms/crosswordAtom";
 import { gameAtom, GameType } from "@/store/atoms/gameAtom";
 import { triviaAtom } from "@/store/atoms/triviaAtom";
-import { Annotation } from "@/store/types";
+
 import { Toast as BaseToast } from "@base-ui/react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAtom } from "jotai";
 import { useLocale, useTranslations } from "next-intl";
+import { useDeviceType } from '@/hooks/useDeviceType';
+
+
 
 type CrosswordResponse = {
     grid: string[];
@@ -16,18 +21,26 @@ type CrosswordResponse = {
 
 type TriviaResponse = TriviaQuestionsType
 
+
 type ThemedCrosswordVariables = {
     topic: string;
-    isMobile: boolean;
-};
-
-type DailyCrosswordVariables = {
-    isMobile: boolean;
 };
 
 type ThemedTriviaVariables = {
     topic: string;
 };
+
+type GameQueriesContextType = {
+    onGenerateThemedCrossword: () => Promise<void>;
+    onGenerateDailyCrossword: () => Promise<void>;
+    onGenerateThemedTrivia: () => Promise<void>;
+    onGenerateDailyTrivia: () => Promise<void>;
+    isLoading: boolean;
+};
+
+const GameQueriesContext = createContext<GameQueriesContextType>({} as GameQueriesContextType);
+
+
 
 const fetchThemedCrossword = async (topic: string, locale: string, isMobile: boolean) => {
     const response = await fetch('/api/themed_crossword', {
@@ -69,7 +82,8 @@ const fetchDailyTrivia = async (locale: string) => {
     return data;
 }
 
-export const useGamesMutations = () => {
+export const GameQueriesProvider = ({ children }: { children: React.ReactNode }) => {
+
     const [gameData, setGameData] = useAtom(gameAtom);
     const [crosswordData, setCrosswordData] = useAtom(crosswordAtom);
     const [triviaData, setTriviaData] = useAtom(triviaAtom);
@@ -77,6 +91,7 @@ export const useGamesMutations = () => {
     const locale = useLocale();
     const t = useTranslations('Error');
     const toastManager = BaseToast.useToastManager();
+    const { isMobile } = useDeviceType();
 
     const addErrorToast = () => {
         toastManager.add({
@@ -88,12 +103,17 @@ export const useGamesMutations = () => {
 
     const crosswordThemedMutation = useMutation({
         mutationKey: ['fetchThemedCrossword'],
-        mutationFn: ({ topic, isMobile }: ThemedCrosswordVariables) => fetchThemedCrossword(topic, locale, isMobile),
+        mutationFn: ({ topic }: ThemedCrosswordVariables) => fetchThemedCrossword(topic, locale, isMobile),
         onMutate: (variables) => {
             setGameData({ ...gameData, topic: variables.topic, activeGame: GameType.CROSSWORD });
         },
         onSuccess: (data) => {
-            setCrosswordData({ ...crosswordData, grid: data.grid, annotations: data.annotations });
+            setCrosswordData({
+                ...crosswordData,
+                grid: data.grid,
+                annotations: data.annotations,
+                itDailyCrossword: false
+            });
             setGameData({ ...gameData, activeGame: GameType.CROSSWORD });
             // Invalidate and refetch
             queryClient.invalidateQueries({ queryKey: ['fetchThemedCrossword'] })
@@ -106,12 +126,17 @@ export const useGamesMutations = () => {
 
     const crosswordDailyMutation = useMutation({
         mutationKey: ['fetchDailyCrossword'],
-        mutationFn: ({ isMobile }: DailyCrosswordVariables) => fetchDailyCrossword(locale, isMobile),
+        mutationFn: () => fetchDailyCrossword(locale, isMobile),
         onMutate: () => {
             setGameData({ ...gameData, topic: "Daily Crossword", activeGame: GameType.CROSSWORD });
         },
         onSuccess: (data) => {
-            setCrosswordData({ ...crosswordData, grid: data.grid, annotations: data.annotations });
+            setCrosswordData({
+                ...crosswordData,
+                grid: data.grid,
+                annotations: data.annotations,
+                itDailyCrossword: true
+            });
             setGameData({ ...gameData, activeGame: GameType.CROSSWORD });
             // Invalidate and refetch
             queryClient.invalidateQueries({ queryKey: ['fetchDailyCrossword'] })
@@ -129,18 +154,22 @@ export const useGamesMutations = () => {
             setGameData({ ...gameData, topic: variables.topic, activeGame: GameType.TRIVIA });
         },
         onSuccess: (data) => {
-            setTriviaData({ ...triviaData, questions: data.questions.map((q)=>{
-                return {
-                    question: q.question,
-                    answers: q.answers.map(a=>{
-                        return {
-                            answer: a.answer,
-                            isCorrect: a.isCorrect,
-                        }
-                    }),
-                    userAnswerIndex: null,
-                }
-            }) });
+            setTriviaData({
+                ...triviaData,
+                itDailyTrivia: false,
+                questions: data.questions.map((q) => {
+                    return {
+                        question: q.question,
+                        answers: q.answers.map(a => {
+                            return {
+                                answer: a.answer,
+                                isCorrect: a.isCorrect,
+                            }
+                        }),
+                        userAnswerIndex: null,
+                    }
+                })
+            });
             setGameData({ ...gameData, activeGame: GameType.TRIVIA });
             // Invalidate and refetch
             queryClient.invalidateQueries({ queryKey: ['fetchThemedTrivia'] })
@@ -157,18 +186,22 @@ export const useGamesMutations = () => {
             setGameData({ ...gameData, topic: "Daily Trivia", activeGame: GameType.TRIVIA });
         },
         onSuccess: (data) => {
-            setTriviaData({ ...triviaData, questions: data.questions.map((q)=>{
-                return {
-                    question: q.question,
-                    answers: q.answers.map(a=>{
-                        return {
-                            answer: a.answer,
-                            isCorrect: a.isCorrect,
-                        }
-                    }),
-                    userAnswerIndex: null,
-                }
-            }) });
+            setTriviaData({
+                ...triviaData,
+                itDailyTrivia: true,
+                questions: data.questions.map((q) => {
+                    return {
+                        question: q.question,
+                        answers: q.answers.map(a => {
+                            return {
+                                answer: a.answer,
+                                isCorrect: a.isCorrect,
+                            }
+                        }),
+                        userAnswerIndex: null,
+                    }
+                })
+            });
             setGameData({ ...gameData, activeGame: GameType.TRIVIA });
             // Invalidate and refetch
             queryClient.invalidateQueries({ queryKey: ['fetchDailyTrivia'] })
@@ -179,18 +212,42 @@ export const useGamesMutations = () => {
         }
     })
 
-    const isLoading = 
-    crosswordThemedMutation.isPending 
-    || crosswordDailyMutation.isPending 
-    || triviaThemedMutation.isPending 
-    || triviaDailyMutation.isPending;
 
-
-    return {
-        crossword_themed_mutation: crosswordThemedMutation,
-        crossword_daily_mutation: crosswordDailyMutation,
-        trivia_themed_mutation: triviaThemedMutation,
-        trivia_daily_mutation: triviaDailyMutation,
-        isLoading
+    const handleGenerateThemedCrossword = async () => {
+        await crosswordThemedMutation.mutateAsync({ topic: gameData.topic, });
     }
-}
+
+    const handleGenerateDailyCrossword = async () => {
+        await crosswordDailyMutation.mutateAsync();
+    }
+
+    const handleGenerateThemedTrivia = async () => {
+        await triviaThemedMutation.mutateAsync({ topic: gameData.topic });
+    }
+
+    const handleGenerateDailyTrivia = async () => {
+        await triviaDailyMutation.mutateAsync();
+    }
+
+    const isLoading =
+        crosswordThemedMutation.isPending
+        || crosswordDailyMutation.isPending
+        || triviaThemedMutation.isPending
+        || triviaDailyMutation.isPending;
+
+    return (
+        <GameQueriesContext.Provider
+            value={{
+                onGenerateThemedCrossword: handleGenerateThemedCrossword,
+                onGenerateDailyCrossword: handleGenerateDailyCrossword,
+                onGenerateThemedTrivia: handleGenerateThemedTrivia,
+                onGenerateDailyTrivia: handleGenerateDailyTrivia,
+                isLoading: isLoading,
+            }}
+        >
+            {children}
+        </GameQueriesContext.Provider>
+    );
+};
+
+export const useGameQueries = () => useContext(GameQueriesContext); 

@@ -22,7 +22,7 @@ const EndGameModal = (props: Props) => {
 
     let title = ""
     let message = ""
-    const timeMessage = `${crosswordData.finishedGameTime}`
+    const timeMessage = `${String(crosswordData.gameTime?.minutes).padStart(2, "0")}:${String(crosswordData.gameTime?.seconds).padStart(2, "0")}`
 
     if (crosswordData.finishedGame === FinishedGame.WON) {
         title = t('well_done_title');

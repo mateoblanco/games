@@ -1,24 +1,24 @@
 TODO
 
-VOLVER A VER INSPO
 
 ///// General \\\\\
-- input text area que vaya creciendo etc
+- Ver tema de juego en pausa, pausar tiempo, que pasa si volves a las preguntas? tendrias que avanzar a la que estabas?
+- Traducir al español.
+- Cambiar idioma desde la home
+- Manejo de errores?
+- El timer hace que todo se renderee mucho, usar immer?
+
 - Reportar? Feedback?
 - Configurar cosas antes de mandar el prompt?
-- Traducir al español.
 - nivel KIDS?
 - Dark theme
 - Accesibility test
 - How to play
-- Poder cambiar de juego dentro del mismo topic
-- Poder elegir topic antes de empezar
-- Manejo de errores?
 - Esta seteado por defecto HARD y no parece
-- Iconito crossword y trivia
 
 ///// Crossword \\\\\
 - Desde el menu poder cambiar la view de las clues?
+
 - Crossword a partir de un pdf
 - Loading
 - Animaciones: correcto, tachado, tiempo, modales, gsap expand cuando clickeas.
@@ -32,14 +32,16 @@ VOLVER A VER INSPO
 
 
 ///// Trivia \\\\\ o QUiz????
-- Diseño
-- Animaciones
+- Indicador 1/10 pregunta
+- Al final poder revisar todas las preguntas y respuestas
+- Mensajes distintos dependiendo como le fue
 - Mobile
+
+- Animaciones
 - preguntas con tiempo?
 - En español las preguntas son muy faciles
 - Doble chequeo? -> volver a mandar al chat la primera llamada para que no haya errores
 - Poder reportar una respuesta que estaba mal
-- Al final poder revisar todas las preguntas y respuestas
 
 
 

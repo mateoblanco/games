@@ -5,43 +5,37 @@ import { crosswordAtom } from "@/store/atoms/crosswordAtom";
 import { useAtomValue } from "jotai";
 import styles from "./Home.module.scss";
 import classNames from "classnames";
-import { useGamesMutations } from "@/hooks/useGamesMutations";
 import Toast from "../base/Toast/Toast";
-import { useDeviceType } from "@/hooks/useDeviceType";
 import Trivia from "../Trivia/Trivia";
 import { triviaAtom } from "@/store/atoms/triviaAtom";
+import { useGameQueries } from "@/providers/GameQueriesProvider";
+import { useEffect } from "react";
 
 
 const Home = () => {
   const gameData = useAtomValue(gameAtom);
   const crosswordData = useAtomValue(crosswordAtom);
   const triviaData = useAtomValue(triviaAtom);
-  const { 
-    crossword_themed_mutation, 
-    crossword_daily_mutation, 
-    trivia_themed_mutation, 
-    trivia_daily_mutation,
-    isLoading 
-  } = useGamesMutations();
-  const { isMobile } = useDeviceType();
+  const {
+    isLoading,
+    onGenerateDailyCrossword,
+    onGenerateThemedCrossword,
+    onGenerateThemedTrivia,
+    onGenerateDailyTrivia,
+  } = useGameQueries();
 
-  const handleGenerateThemedCrossword = async () => {
-    if (gameData.topic) {
-      await crossword_themed_mutation.mutateAsync({ topic: gameData.topic, isMobile: isMobile });
+useEffect(() => {
+    if (gameData.activeGame === GameType.CROSSWORD && !crosswordData.grid && !crosswordData.itDailyCrossword) {
+        onGenerateThemedCrossword();
+    } else if (gameData.activeGame === GameType.CROSSWORD && !crosswordData.grid && crosswordData.itDailyCrossword) {
+        onGenerateDailyCrossword();
+    } else if (gameData.activeGame === GameType.TRIVIA && triviaData.questions.length === 0 && !triviaData.itDailyTrivia) {
+        onGenerateThemedTrivia();
+    } else if (gameData.activeGame === GameType.TRIVIA && triviaData.questions.length === 0 && triviaData.itDailyTrivia) {
+        onGenerateDailyTrivia();
     }
-  }
+}, [ gameData.activeGame,]);
 
-  const handleGenerateDailyCrossword = async () => {
-    await crossword_daily_mutation.mutateAsync({ isMobile: isMobile });
-  }
-
-  const handleGenerateThemedTrivia = async () => {
-    await trivia_themed_mutation.mutateAsync({ topic: gameData.topic });
-  }
-
-  const handleGenerateDailyTrivia = async () => {
-    await trivia_daily_mutation.mutateAsync();
-  }
 
   const wrapperClasses = classNames(styles.wrapper, {
     [styles.crossword_active]: gameData.activeGame === GameType.CROSSWORD,
@@ -81,12 +75,7 @@ const Home = () => {
     <section className={wrapperClasses} >
       <div className={containerClasses}>
 
-        {promptShouldBeShown && <Prompt
-          onGeneratThemedCrossword={handleGenerateThemedCrossword}
-          onGenerateDailyCrossword={handleGenerateDailyCrossword}
-          onGenerateThemedTrivia={handleGenerateThemedTrivia}
-          onGenerateDailyTrivia={handleGenerateDailyTrivia}
-        />}
+        {promptShouldBeShown && <Prompt />}
 
         {renderActiveGame()}
       </div>

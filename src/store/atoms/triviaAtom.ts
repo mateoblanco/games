@@ -13,17 +13,24 @@ export type TriviaQuestion = {
 
 export type TriviaData = {
     questions: TriviaQuestion[],
-    finishedGameTime?: string | null,
+    gameTime: {
+        minutes: number,
+        seconds: number,
+    },
     finishedGame?: boolean,
+    itDailyTrivia: boolean,
 }
 
 export const emptyTriviaData: TriviaData = {
     questions: [],
-    finishedGameTime: null,
+    gameTime: { minutes: 0, seconds: 0 },
     finishedGame: false,
+    itDailyTrivia: false,
 }
 
 export const mockTriviaData: TriviaData = {
+    itDailyTrivia: false,
+    gameTime: { minutes: 0, seconds: 0 },
     questions: [
         {
             question: "What is the capital of France?",

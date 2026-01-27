@@ -2,16 +2,18 @@ import { useEffect, useState } from "react";
 import CrosswordGrid from "./CrosswordGrid/CrosswordGrid";
 import Clues from "./Clues/Clues";
 import styles from "./Crossword.module.scss";
-import Header from "./Header/Header";
+import Header from "../common/Header/Header";
 import StartGame from "../common/StartGame/StartGame";
-import { emptyGameData, GameType } from "@/store/atoms/gameAtom";
-import { emptyCrosswordData, FinishedGame } from "@/store/atoms/crosswordAtom";
+import { GameType } from "@/store/atoms/gameAtom";
+import {  FinishedGame } from "@/store/atoms/crosswordAtom";
 import { useAtom, useSetAtom } from "jotai";
 import { gameAtom } from "@/store/atoms/gameAtom";
 import { crosswordAtom } from "@/store/atoms/crosswordAtom";
 import useCellHandlers from "./CrosswordGrid/Cell/useCellHandlers";
 import { MEDIA_QUERY_CLUES_BREAKPOINT } from "./constants";
 import EndGameModal from "./EndGameModal/EndGameModal";
+import { useTranslations } from "next-intl";
+import { useSetEmptyData } from "@/store/atoms/setters";
 
 
 const Crossword = () => {
@@ -21,7 +23,9 @@ const Crossword = () => {
   const [crosswordData, setCrosswordData] = useAtom(crosswordAtom);
   const [openFinishedGameModal, setOpenFinishedGameModal] = useState(false);
   const { isWordCompleteAndCorrect } = useCellHandlers();
-
+  const t = useTranslations('Games.Crossword.Header.Menu');
+  const setEmptyData = useSetEmptyData();
+  
   // Check if the game is won
   useEffect(() => {
     if (crosswordData.finishedGame) return;
@@ -59,23 +63,66 @@ const Crossword = () => {
   }
 
   const handleCancel = () => {
-    setGameData(emptyGameData);
-    setCrosswordData(emptyCrosswordData);
+    setEmptyData();
   }
 
 
   const handleTryAnotherTopic = () => {
-    setGameData(emptyGameData);
-    setCrosswordData(emptyCrosswordData);
+    setEmptyData();
     setStartGame(false);
     setOpenFinishedGameModal(false);
   }
 
+  const handleClear = () => {
+    setCrosswordData(prev => ({
+      ...prev,
+      userInput: [],
+    }));
+  }
+
+  const handleReveal = () => {
+    setCrosswordData(prev => ({
+      ...prev,
+      finishedGame: FinishedGame.REVEALED,
+    }));
+  }
+
+  const headerMenuOptions = [
+    {
+      label: t('clear_label'),
+      onClick: handleClear,
+      disabled: Boolean(crosswordData.finishedGame),
+    },
+    {
+      label: t('reveal_label'),
+      onClick: handleReveal,
+      disabled: Boolean(crosswordData.finishedGame),
+    }
+  ]
+
+
+  const setTime = (time: { minutes: number, seconds: number }) => {
+    setCrosswordData(prev => ({
+      ...prev,
+      gameTime: time,
+    }));
+  }
+
+
 
   const renderGame = () => {
-    if (startGame) {
+    const gameAlreadyStarted = crosswordData.gameTime.minutes > 0 || crosswordData.gameTime.seconds > 0;
+
+    if (startGame || gameAlreadyStarted) {
       return <>
-        <Header />
+        <Header
+          isGameFinished={Boolean(crosswordData.finishedGame)}
+          setTime={setTime}
+          time={crosswordData.gameTime!}
+          menu={{
+            options: headerMenuOptions,
+          }}
+        />
         <div className={styles.container}
           style={{
             '--media-query-clues-breakpoint': `${MEDIA_QUERY_CLUES_BREAKPOINT}px`
@@ -92,6 +139,7 @@ const Crossword = () => {
             openModal={openFinishedGameModal}
             onOpenChange={setOpenFinishedGameModal}
             onTryAnotherTopic={handleTryAnotherTopic}
+
           />
 
         </div>

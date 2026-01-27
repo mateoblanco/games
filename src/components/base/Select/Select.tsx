@@ -1,0 +1,69 @@
+import { Select as BaseSelect } from '@base-ui/react/select';
+import ChevronDownIcon from '@/assets/icons/chevron_down.svg';
+import styles from './Select.module.scss';
+import { Field } from '@base-ui/react/field';
+
+type Option<T> = {
+    label: string;
+    value: T;
+    icon?: React.ElementType;
+}
+
+type Props<T> = {
+    options: Option<T>[];
+    value: T;
+    onValueChange: (value: T) => void;
+}
+
+const Select = <T,>(props: Props<T>) => {
+    const { options, value, onValueChange } = props;
+
+    const handleSelectChange = (value: T) => {
+        onValueChange(value);
+    }
+
+    const renderIcon = (icon: React.ElementType) => {
+        const Icon = icon as React.ElementType;
+        return <Icon width={14} height={14} />;
+    }
+    const selectedOption = options.find((option) => option.value === value);
+
+    return (
+        <Field.Root className={styles.field_select} >
+            <BaseSelect.Root items={options} value={props.value} onValueChange={(value) => handleSelectChange(value!)}>
+                <BaseSelect.Trigger className={styles.Select}>
+                    <BaseSelect.Icon className={styles.SelectIcon}>
+                        {selectedOption && selectedOption.icon ? renderIcon(selectedOption.icon) : null}
+                    </BaseSelect.Icon>
+                    <BaseSelect.Value className={styles.Value} />
+                    <BaseSelect.Icon className={styles.SelectIcon}>
+                        <ChevronDownIcon width={12} height={12} />
+                    </BaseSelect.Icon>
+                </BaseSelect.Trigger>
+                <BaseSelect.Portal>
+                    <BaseSelect.Positioner
+                        className={styles.Positioner}
+                        align='start'
+                        sideOffset={4}
+                        alignItemWithTrigger={false}
+                    >
+                        <BaseSelect.Popup className={styles.Popup}>
+                            <BaseSelect.List className={styles.List}>
+                                {options.map(({ label, value, icon }) => (
+                                    <BaseSelect.Item key={label} value={value} className={styles.Item}>
+                                        {icon && <BaseSelect.Icon className={styles.SelectIcon}>
+                                            {renderIcon(icon)}
+                                        </BaseSelect.Icon>}
+                                        <BaseSelect.ItemText className={styles.ItemText}>{label}</BaseSelect.ItemText>
+                                    </BaseSelect.Item>
+                                ))}
+                            </BaseSelect.List>
+                        </BaseSelect.Popup>
+                    </BaseSelect.Positioner>
+                </BaseSelect.Portal>
+            </BaseSelect.Root>
+        </Field.Root>
+    )
+}
+
+export default Select;

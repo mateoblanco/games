@@ -1,17 +1,17 @@
-import Modal from "../../base/Modal/Modal";
-import Button from "../../base/Button/Button";
-import styles from "./GoBackModal.module.scss";
+import Modal from "../../../base/Modal/Modal";
+import Button from "../../../base/Button/Button";
+import styles from "./QuitModal.module.scss";
 import { useTranslations } from "next-intl";
 
 type Props = {
     openModal: boolean;
     onOpenChange: (open: boolean) => void;
     onQuit: () => void;
-    onContinue: () => void;
+    onKeepPlaying: () => void;
 }
 
-const GoBackModal = (props: Props) => {
-    const t = useTranslations('Games.Common.GoBackModal');
+const QuitModal = (props: Props) => {
+    const t = useTranslations('Games.Common.QuitModal');
 
     return (
         <Modal open={props.openModal} onOpenChange={props.onOpenChange} disableCloseOutsideClicks={true}>
@@ -19,7 +19,7 @@ const GoBackModal = (props: Props) => {
                 <h3 className={styles.heading}>{t('title')}</h3>
                 <p className={styles.message}>{t('message')}</p>
                 <div className={styles.actions}>
-                    <Button label={t('continue_label')} type="button" variant="primary" onClick={props.onContinue} />
+                    <Button label={t('continue_label')} type="button" variant="primary" onClick={props.onKeepPlaying} />
                     <Button label={t('quit_label')} type="button" variant="secondary" onClick={props.onQuit} />
                 </div>
             </div>
@@ -27,4 +27,4 @@ const GoBackModal = (props: Props) => {
     )
 }
 
-export default GoBackModal;
+export default QuitModal;

@@ -7,18 +7,18 @@ import { Form } from '@base-ui/react/form';
 import { useTranslations } from 'next-intl';
 import ArrowRightIcon from '@/assets/icons/arrow_right.svg';
 import { FormEvent, useEffect, useRef, useState, } from 'react';
-import { Select } from '@base-ui/react/select';
+import Select from '@/components/base/Select/Select';
+import { gameOptions } from '@/components/gameOptions';
+
 
 type Props = {
     onGenerateThemedCrossword: () => void,
     onGenerateThemedTrivia: () => void,
 }
 
+const MIN_HEIGHT_TEXTAREA = 37;
 
-const gameOptions = [
-    { label: 'Crossword', value: GameType.CROSSWORD },
-    { label: 'Trivia', value: GameType.TRIVIA },
-];
+
 
 const TextArea = (props: Props) => {
     const [gameData, setGameData] = useAtom(gameAtom);
@@ -31,16 +31,14 @@ const TextArea = (props: Props) => {
     const resizeTextarea = (element: HTMLTextAreaElement | null) => {
         if (!element) return;
         element.style.height = '0px';
-        element.style.height = `${Math.max(element.scrollHeight, 37)}px`;
+        element.style.height = `${Math.max(element.scrollHeight, MIN_HEIGHT_TEXTAREA)}px`;
     }
 
     useEffect(() => {
         resizeTextarea(textareaRef.current);
     }, [gameData.topic]);
 
-    const handleSelectChange = (value: GameType) => {
-        setSelectedGameType(value);
-    }
+
 
     const handleGenerate = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -67,8 +65,6 @@ const TextArea = (props: Props) => {
         event.currentTarget.form?.requestSubmit();
     }
 
-
-
     return (
         <Form
             className={styles.container}
@@ -94,42 +90,26 @@ const TextArea = (props: Props) => {
             </Field.Root>
 
             <div className={styles.actions}>
-                <Field.Root className={styles.field_select} >
-                    <Select.Root items={gameOptions} value={selectedGameType} onValueChange={(value) => handleSelectChange(value!)}>
-                        <Select.Trigger className={styles.Select}>
-                            <Select.Value className={styles.Value} />
-                            <Select.Icon className={styles.SelectIcon}>
-                                <ChevronUpDownIcon />
-                            </Select.Icon>
-                        </Select.Trigger>
-                        <Select.Portal>
-                            <Select.Positioner
-                                className={styles.Positioner}
-                                align='start'
-                                sideOffset={4}
-                                alignItemWithTrigger={false}
-                            >
-                                <Select.Popup className={styles.Popup}>
-                                    <Select.List className={styles.List}>
-                                        {gameOptions.map(({ label, value }) => (
-                                            <Select.Item key={label} value={value} className={styles.Item}>
 
-                                                <Select.ItemText className={styles.ItemText}>{label}</Select.ItemText>
-                                            </Select.Item>
-                                        ))}
-                                    </Select.List>
-                                </Select.Popup>
-                            </Select.Positioner>
-                        </Select.Portal>
-                    </Select.Root>
-                </Field.Root>
-
+                <Select
+                    options={gameOptions}
+                    value={selectedGameType}
+                    onValueChange={setSelectedGameType}
+                />
                 <div>
                     <div className={styles.mobile_button}>
-                        <Button type='submit' disabled={!gameData.topic && isFocused} icon={<ArrowRightIcon />} variant="primary" />
+                        <Button
+                            type='submit'
+                            disabled={!gameData.topic && isFocused}
+                            icon={<ArrowRightIcon />}
+                            variant="primary" />
                     </div>
                     <div className={styles.desktop_button}>
-                        <Button type='submit' disabled={!gameData.topic && isFocused} label={t('trigger_label')} variant="primary" />
+                        <Button
+                            type='submit'
+                            disabled={!gameData.topic && isFocused}
+                            label={t('trigger_label')}
+                            variant="primary" />
                     </div>
                 </div>
             </div>
@@ -141,20 +121,3 @@ const TextArea = (props: Props) => {
 export default TextArea;
 
 
-
-function ChevronUpDownIcon(props: React.ComponentProps<'svg'>) {
-    return (
-        <svg
-            width="8"
-            height="12"
-            viewBox="0 0 8 12"
-            fill="none"
-            stroke="currentcolor"
-            strokeWidth="1.5"
-            {...props}
-        >
-            <path d="M0.5 4.5L4 1.5L7.5 4.5" />
-            <path d="M0.5 7.5L4 10.5L7.5 7.5" />
-        </svg>
-    );
-}

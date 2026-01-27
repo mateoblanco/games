@@ -17,7 +17,7 @@ const EndGameModal = (props: Props) => {
 
     let title = ""
     let message = ""
-    const timeMessage = `${triviaData.finishedGameTime}`
+    const timeMessage = `${String(triviaData.gameTime?.minutes).padStart(2, "0")}:${String(triviaData.gameTime?.seconds).padStart(2, "0")}`
 
     if (triviaData.finishedGame) {
         title = t('well_done_title');
