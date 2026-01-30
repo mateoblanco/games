@@ -7,25 +7,25 @@
         "daily_crossword": "Daily Crossword",
         "daily_trivia": "Daily Trivia"
     },
-    "Error":{
+    "Error": {
         "title": "Oops!",
         "message": "Something went wrong. Please try again."
     },
-    "Games":{
-        "Common":{
-            "QuitModal":{
+    "Games": {
+        "Common": {
+            "QuitModal": {
                 "title": "Are you sure?",
                 "message": "If you quit, you will lose your progress.",
                 "quit_label": "Quit",
                 "continue_label": "Keep playing"
             },
-            "SwitchGameModal":{
+            "SwitchGameModal": {
                 "title": "Are you sure?",
                 "message": "You are about to switch games. Your current game will remain paused.",
                 "switch_game_label": "Change game",
                 "continue_label": "Keep playing"
             },
-            "StartGame":{
+            "StartGame": {
                 "game_name_crossword": "Crossword",
                 "game_name_trivia": "Trivia",
                 "cancel_label": "Cancel",
@@ -33,33 +33,37 @@
                 "disclaimer": "This game is generated with AI and may contain occasional errors"
             }
         },
-        "Trivia":{
-            "FinishedGameModal":{
-                "well_done_title": "Well Done!",
-                "well_done_message": "Trivia complete. Want to try a new topic?",
-                "almost_there_title": "Almost There",
-                "almost_there_message": "That one was tricky. Want to try again or switch topics?",
-                "puzzle_revealed_title": "Puzzle Revealed",
-                "puzzle_revealed_message": "Sometimes seeing the answers helps. Ready for a new one?",
-                "try_another_topic_label": "Try Another Topic"
+        "Trivia": {
+            "FinishedGameModal": {
+                "score_0_title": "Ouch!",
+                "score_0_message": "That one was tough. Want to give it another shot or try a different topic?",
+                "score_3_title": "Nice Try",
+                "score_3_message": "You got a few right! Ready for another round?",
+                "score_5_title": "Halfway There",
+                "score_5_message": "Solid score. Want to improve it or try a new topic?",
+                "score_7_title": "Well Done!",
+                "score_7_message": "Great score! Want to see if you can beat it?",
+                "score_9_title": "So Close!",
+                "score_9_message": "Just one away from perfection. Want to try again?",
+                "score_10_title": "Unstoppable!",
+                "score_10_message": "You nailed every question. Ready to prove it again?",
+                "try_another_topic_label": "Try Another Topic",
+                "review_answers_label": "Review Answers"
             }
         },
-        "Crossword":{
-            "Header":{
-                "Menu":{
+        "Crossword": {
+            "Header": {
+                "Menu": {
                     "clear_label": "Clear",
-                    "reveal_label": "Reveal"
+                    "give_up_label": "Give Up"
                 }
             },
-           
-
-            "Clues":{
+            "Clues": {
                 "across_heading": "Across",
                 "down_heading": "Down",
                 "view_clues_label": "View clues"
             },
-
-            "FinishedGameModal":{
+            "FinishedGameModal": {
                 "well_done_title": "Well Done!",
                 "well_done_message": "Puzzle complete. Want to try a new topic?",
                 "almost_there_title": "Almost There",

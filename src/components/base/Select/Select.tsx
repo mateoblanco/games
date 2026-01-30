@@ -12,6 +12,11 @@ type Option<T> = {
 type Props<T> = {
     options: Option<T>[];
     value: T;
+    config?: {
+        icon?: React.ElementType;
+        hideArrow?: boolean;
+
+    }
     onValueChange: (value: T) => void;
 }
 
@@ -34,11 +39,12 @@ const Select = <T,>(props: Props<T>) => {
                 <BaseSelect.Trigger className={styles.Select}>
                     <BaseSelect.Icon className={styles.SelectIcon}>
                         {selectedOption && selectedOption.icon ? renderIcon(selectedOption.icon) : null}
+                        {props.config?.icon && renderIcon(props.config.icon)}
                     </BaseSelect.Icon>
                     <BaseSelect.Value className={styles.Value} />
-                    <BaseSelect.Icon className={styles.SelectIcon}>
+                    {!props.config?.hideArrow && <BaseSelect.Icon className={styles.SelectIcon}>
                         <ChevronDownIcon width={12} height={12} />
-                    </BaseSelect.Icon>
+                    </BaseSelect.Icon>}
                 </BaseSelect.Trigger>
                 <BaseSelect.Portal>
                     <BaseSelect.Positioner

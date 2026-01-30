@@ -2,14 +2,19 @@ TODO
 
 
 ///// General \\\\\
-- Ver tema de juego en pausa, pausar tiempo, que pasa si volves a las preguntas? tendrias que avanzar a la que estabas?
-- Traducir al español.
-- Cambiar idioma desde la home
+- Logo -> notas
+- Tw duolingo -> mejorar endgamemodal
+- Ver si se puede no hacer el cambio de ruta (igual es la home) -> SACAR RUTEO
+- los juegos no se pueden traducir asi nomas. mostrar mensj si el locale es distinto al del juego?
 - Manejo de errores?
-- El timer hace que todo se renderee mucho, usar immer?
+- A los prompts hay que darle mas ejemplos de dificultad.
+- Prompts distintos para español e ingles? sirve?
+- Mientras carga contar como se juega, tiempo, power ups
+- ICE breaks?
+- Aparecer en spotedinprod o 60fps
 
 - Reportar? Feedback?
-- Configurar cosas antes de mandar el prompt?
+- Configurar cosas antes de mandar el prompt? -> cantidad de preguntas, dificultad, idioma de respuesta
 - nivel KIDS?
 - Dark theme
 - Accesibility test
@@ -17,8 +22,6 @@ TODO
 - Esta seteado por defecto HARD y no parece
 
 ///// Crossword \\\\\
-- Desde el menu poder cambiar la view de las clues?
-
 - Crossword a partir de un pdf
 - Loading
 - Animaciones: correcto, tachado, tiempo, modales, gsap expand cuando clickeas.
@@ -28,21 +31,19 @@ TODO
 - Crossword con gemini?
 - Lentitud de armado de crossword, es posible hacer algo?
 - Performance
-- Ej poder Revelear 3 palabras o letras por juego? o descartar respuestas en la Trivia-> gamification -> POWER UPS
+- POWER UPS -> revelar letra, revelar palabra
 
 
 ///// Trivia \\\\\ o QUiz????
-- Indicador 1/10 pregunta
-- Al final poder revisar todas las preguntas y respuestas
-- Mensajes distintos dependiendo como le fue
-- Mobile
+-- Al final poder revisar todas las preguntas y respuestas -> mostarlos atras tipo grilla y chau
+-- Mobile
 
-- Animaciones
-- preguntas con tiempo?
+- Animaciones -> correcta/incorrecta ver bookmarks tw check
+- preguntas con tiempo? 
 - En español las preguntas son muy faciles
 - Doble chequeo? -> volver a mandar al chat la primera llamada para que no haya errores
 - Poder reportar una respuesta que estaba mal
-
+- POWER UPS -> Eliminar una respuesta, eliminar la mitad de las respuestas
 
 
 

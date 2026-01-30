@@ -14,25 +14,39 @@ type Props = {
 const EndGameModal = (props: Props) => {
     const triviaData = useAtomValue(triviaAtom);
     const t = useTranslations('Games.Trivia.FinishedGameModal');
-
     let title = ""
     let message = ""
     const timeMessage = `${String(triviaData.gameTime?.minutes).padStart(2, "0")}:${String(triviaData.gameTime?.seconds).padStart(2, "0")}`
 
-    if (triviaData.finishedGame) {
-        title = t('well_done_title');
-        message = t('well_done_message');
-    } else {
-        title = t('almost_there_title');
-        message = t('almost_there_message');
-    }
-
     const correctAnswersAmount = triviaData.finishedGame && triviaData.questions.filter(question => {
         const isAnswerCorrect = question.answers[question.userAnswerIndex!].isCorrect;
         return isAnswerCorrect;
-    }).length;
+    }).length!
+
+    if (correctAnswersAmount !== undefined && correctAnswersAmount !== null && typeof correctAnswersAmount === 'number') {
+        if (correctAnswersAmount === 0) {
+            title = t('score_0_title');
+            message = t('score_0_message');
+        } else if (correctAnswersAmount <= 3) {
+            title = t('score_3_title');
+            message = t('score_3_message');
+        } else if (correctAnswersAmount <= 5) {
+            title = t('score_5_title');
+            message = t('score_5_message');
+        } else if (correctAnswersAmount <= 7) {
+            title = t('score_7_title');
+            message = t('score_7_message');
+        } else if (correctAnswersAmount <= 9) {
+            title = t('score_9_title');
+            message = t('score_9_message');
+        } else if (correctAnswersAmount === 10) {
+            title = t('score_10_title');
+            message = t('score_10_message');
+        }
+    }
 
     return (
+
         <Modal open={props.openModal} onOpenChange={props.onOpenChange}>
             <div className={styles.modal_container}>
                 <p className={styles.time}>{timeMessage}</p>
@@ -41,6 +55,7 @@ const EndGameModal = (props: Props) => {
                 <p className={styles.message}>{message}</p>
                 <div className={styles.actions}>
                     <Button label={t('try_another_topic_label')} type="button" variant="trivia" onClick={props.onTryAnotherTopic} />
+                    <Button label={t('review_answers_label')} type="button" variant="trivia" onClick={()=>props.onOpenChange(false)} />
                 </div>
             </div>
         </Modal>

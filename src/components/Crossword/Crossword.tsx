@@ -5,9 +5,8 @@ import styles from "./Crossword.module.scss";
 import Header from "../common/Header/Header";
 import StartGame from "../common/StartGame/StartGame";
 import { GameType } from "@/store/atoms/gameAtom";
-import {  FinishedGame } from "@/store/atoms/crosswordAtom";
-import { useAtom, useSetAtom } from "jotai";
-import { gameAtom } from "@/store/atoms/gameAtom";
+import { FinishedGame } from "@/store/atoms/crosswordAtom";
+import { useAtom } from "jotai";
 import { crosswordAtom } from "@/store/atoms/crosswordAtom";
 import useCellHandlers from "./CrosswordGrid/Cell/useCellHandlers";
 import { MEDIA_QUERY_CLUES_BREAKPOINT } from "./constants";
@@ -19,13 +18,12 @@ import { useSetEmptyData } from "@/store/atoms/setters";
 const Crossword = () => {
   const [crosswordHeight, setCrosswordHeight] = useState(0);
   const [startGame, setStartGame] = useState(false);
-  const setGameData = useSetAtom(gameAtom);
   const [crosswordData, setCrosswordData] = useAtom(crosswordAtom);
   const [openFinishedGameModal, setOpenFinishedGameModal] = useState(false);
   const { isWordCompleteAndCorrect } = useCellHandlers();
   const t = useTranslations('Games.Crossword.Header.Menu');
   const setEmptyData = useSetEmptyData();
-  
+
   // Check if the game is won
   useEffect(() => {
     if (crosswordData.finishedGame) return;
@@ -80,7 +78,7 @@ const Crossword = () => {
     }));
   }
 
-  const handleReveal = () => {
+  const handleGiveUp = () => {
     setCrosswordData(prev => ({
       ...prev,
       finishedGame: FinishedGame.REVEALED,
@@ -94,8 +92,8 @@ const Crossword = () => {
       disabled: Boolean(crosswordData.finishedGame),
     },
     {
-      label: t('reveal_label'),
-      onClick: handleReveal,
+      label: t('give_up_label'),
+      onClick: handleGiveUp,
       disabled: Boolean(crosswordData.finishedGame),
     }
   ]

@@ -30,7 +30,7 @@
     }
 
     &:active:not([data-disabled]) {
-        transform: scale(0.99) translateY(1px);
+        transform: scale(0.98) translateY(2px);
     }
 
     &.correct {

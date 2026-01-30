@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import styles from "./Time.module.scss";
 
 type Props = {
@@ -9,10 +9,10 @@ type Props = {
 
 const Timer = (props: Props) => {
     const { isGameFinished, setTime, time } = props;
-    const lastEmittedRef = useRef<{ minutes: number; seconds: number } | null>(null);
     const elapsedRef = useRef<number>(time ? time.minutes * 60 + time.seconds : 0);
-    const timeMinutes = time?.minutes;
-    const timeSeconds = time?.seconds;
+    const [displayTime, setDisplayTime] = useState<{ minutes: number; seconds: number }>(
+        time ? { minutes: time.minutes, seconds: time.seconds } : { minutes: 0, seconds: 0 },
+    );
 
     useEffect(() => {
         if (isGameFinished) {
@@ -22,27 +22,32 @@ const Timer = (props: Props) => {
             elapsedRef.current += 1;
             const minutes = Math.floor(elapsedRef.current / 60);
             const seconds = elapsedRef.current % 60;
-            lastEmittedRef.current = { minutes, seconds };
-            setTime({ minutes, seconds });
+            setDisplayTime({ minutes, seconds });
         }, 1000);
 
         return () => window.clearInterval(intervalId);
+    }, [isGameFinished]);
+
+    useEffect(() => {
+        if (!isGameFinished) {
+            return;
+        }
+        const minutes = Math.floor(elapsedRef.current / 60);
+        const seconds = elapsedRef.current % 60;
+        setTime({ minutes, seconds });
     }, [isGameFinished, setTime]);
 
     useEffect(() => {
-        if (timeMinutes === undefined || timeSeconds === undefined) {
-            return;
-        }
-        const lastEmitted = lastEmittedRef.current;
-        if (lastEmitted && lastEmitted.minutes === timeMinutes && lastEmitted.seconds === timeSeconds) {
-            return;
-        }
-        elapsedRef.current = timeMinutes * 60 + timeSeconds;
-    }, [timeMinutes, timeSeconds]);
+        return () => {
+            const minutes = Math.floor(elapsedRef.current / 60);
+            const seconds = elapsedRef.current % 60;
+            setTime({ minutes, seconds });
+        };
+    }, [setTime]);
 
     return (
         <div className={styles.timer}>
-            {String(time?.minutes ?? 0).padStart(2, "0")}:{String(time?.seconds ?? 0).padStart(2, "0")}
+            {String(displayTime.minutes).padStart(2, "0")}:{String(displayTime.seconds).padStart(2, "0")}
         </div>
     )
 }

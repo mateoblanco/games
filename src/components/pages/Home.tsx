@@ -74,7 +74,6 @@ useEffect(() => {
   return (
     <section className={wrapperClasses} >
       <div className={containerClasses}>
-
         {promptShouldBeShown && <Prompt />}
 
         {renderActiveGame()}

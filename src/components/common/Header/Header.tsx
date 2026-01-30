@@ -90,7 +90,8 @@ const Header = (props: Props) => {
         setGameData(prev => ({
             ...prev,
             activeGame: openSwitchGameModal.gameType,
-        }));    }
+        }));
+    }
 
     return (
         <>
@@ -115,11 +116,13 @@ const Header = (props: Props) => {
                         <ArrowLeftIcon width={16} height={16} />
                     </button>
                     <p className={styles.topic}>{gameData.topic}</p>
-                    <Select
-                        options={gameOptions}
-                        value={gameData.activeGame!}
-                        onValueChange={handleSetSelectedGameType}
-                    />
+                    <div className={styles.game_type_select}>
+                        <Select
+                            options={gameOptions}
+                            value={gameData.activeGame!}
+                            onValueChange={handleSetSelectedGameType}
+                        />
+                    </div>
                 </div>
 
                 <div className={styles.actions}>

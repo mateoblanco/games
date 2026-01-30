@@ -75,5 +75,5 @@ export const mockTriviaData: TriviaData = {
     ],
 }
 
-// export const triviaAtom = atom<TriviaData>(mockTriviaData);
-export const triviaAtom = atom<TriviaData>(emptyTriviaData);
+export const triviaAtom = atom<TriviaData>(mockTriviaData);
+// export const triviaAtom = atom<TriviaData>(emptyTriviaData);

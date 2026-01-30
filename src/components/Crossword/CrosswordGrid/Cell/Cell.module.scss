@@ -55,8 +55,8 @@
     }
 
     @include tablet {
-        max-width: 36px;
-        max-height: 36px;
+        max-width: 33px;
+        max-height: 33px;
         border: 2px solid var(--color-crossword-grid-cell-border);
 
         &.blocked {
@@ -65,6 +65,12 @@
             border-style: dashed;
             opacity: 1;
         }
+    }
+
+    @include clues_switch_breakpoint {
+        max-width: 36px;
+        max-height: 36px;
+        border: 2px solid var(--color-crossword-grid-cell-border);
     }
 }
 

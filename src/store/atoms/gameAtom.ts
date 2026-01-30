@@ -27,5 +27,5 @@ const mockTriviaGameData: GameData = {
 
 
 // export const gameAtom = atom<GameData>(emptyGameData)
-export const gameAtom = atom<GameData>(mockCrosswordGameData)
-// export const gameAtom = atom<GameData>(mockTriviaGameData)
+// export const gameAtom = atom<GameData>(mockCrosswordGameData)
+export const gameAtom = atom<GameData>(mockTriviaGameData)

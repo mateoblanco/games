@@ -1,6 +1,78 @@
 {
-    "Home": {
-        "heading": "¿De qué tema es tu crucigrama?",
-        "placeholder": "Elige cualquier tema"
+    "Prompt": {
+        "heading": "¿Cuál es el tema de tu juego?",
+        "placeholder": "Elegí uno o varios temas",
+        "trigger_label": "Crear",
+        "explore_heading": "Explorar temas",
+        "daily_crossword": "Crucigrama diario",
+        "daily_trivia": "Trivia diaria"
+    },
+    "Error": {
+        "title": "¡Ups!",
+        "message": "Algo salió mal. Por favor, intentá de nuevo."
+    },
+    "Games": {
+        "Common": {
+            "QuitModal": {
+                "title": "¿Estás seguro?",
+                "message": "Si salís, vas a perder tu progreso.",
+                "quit_label": "Salir",
+                "continue_label": "Seguir jugando"
+            },
+            "SwitchGameModal": {
+                "title": "¿Estás seguro?",
+                "message": "Estás a punto de cambiar de juego. Tu partida actual quedará en pausa.",
+                "switch_game_label": "Cambiar juego",
+                "continue_label": "Seguir jugando"
+            },
+            "StartGame": {
+                "game_name_crossword": "Crucigrama",
+                "game_name_trivia": "Trivia",
+                "cancel_label": "Cancelar",
+                "play_label": "Jugar",
+                "disclaimer": "Este juego está generado con IA y puede contener errores ocasionales"
+            }
+        },
+        "Trivia": {
+            "FinishedGameModal": {
+                "score_0_title": "¡Auch!",
+                "score_0_message": "Estuvo difícil. ¿Querés intentarlo de nuevo o probar otro tema?",
+                "score_3_title": "Buen intento",
+                "score_3_message": "¡Acertaste algunas! ¿Listo para otra ronda?",
+                "score_5_title": "A mitad de camino",
+                "score_5_message": "Buen puntaje. ¿Querés mejorarlo o probar otro tema?",
+                "score_7_title": "¡Muy bien!",
+                "score_7_message": "¡Gran puntaje! ¿Querés ver si podés superarlo?",
+                "score_9_title": "¡Casi perfecto!",
+                "score_9_message": "Te faltó solo una. ¿Querés intentarlo de nuevo?",
+                "score_10_title": "¡Imparable!",
+                "score_10_message": "¡Respondiste todo bien! ¿Te animás a repetirlo?",
+                "try_another_topic_label": "Probar otro tema",
+                "review_answers_label": "Revisar respuestas"
+            }
+        },
+        "Crossword": {
+            "Header": {
+                "Menu": {
+                    "clear_label": "Borrar",
+                    "give_up_label": "Rendirse"
+                }
+            },
+            "Clues": {
+                "across_heading": "Horizontal",
+                "down_heading": "Vertical",
+                "view_clues_label": "Ver pistas"
+            },
+            "FinishedGameModal": {
+                "well_done_title": "¡Muy bien!",
+                "well_done_message": "Crucigrama completado. ¿Querés probar un nuevo tema?",
+                "almost_there_title": "Casi listo",
+                "almost_there_message": "Estuvo complicado. ¿Querés intentarlo de nuevo o cambiar de tema?",
+                "puzzle_revealed_title": "Crucigrama revelado",
+                "puzzle_revealed_message": "A veces ver las respuestas ayuda. ¿Listo para uno nuevo?",
+                "review_clues_label": "Revisar pistas",
+                "try_another_topic_label": "Probar otro tema"
+            }
+        }
     }
 }

@@ -69,9 +69,9 @@ const Trivia = () => {
                     setTime={setTime}
                     time={triviaData.gameTime!}
                 />
-                <div className={styles.container}>
-                    <Questions />
-                </div>
+
+                <Questions />
+                
                 <EndGameModal
                     openModal={openFinishedGameModal}
                     onOpenChange={setOpenFinishedGameModal}
