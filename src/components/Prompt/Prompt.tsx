@@ -6,6 +6,9 @@ import Explore from "./Explore/Explore";
 import { useGameQueries } from "@/providers/GameQueriesProvider";
 import LanguageSwitcher from "../pages/LanguageSwitcher/LanguageSwitcher";
 
+
+
+
 const Prompt = () => {
 
     const t = useTranslations('Prompt');

@@ -25,16 +25,16 @@ const Home = () => {
   } = useGameQueries();
 
 useEffect(() => {
-    if (gameData.activeGame === GameType.CROSSWORD && !crosswordData.grid && !crosswordData.itDailyCrossword) {
+    if (!isLoading && gameData.activeGame === GameType.CROSSWORD && !crosswordData.grid && !crosswordData.itDailyCrossword) {
         onGenerateThemedCrossword();
-    } else if (gameData.activeGame === GameType.CROSSWORD && !crosswordData.grid && crosswordData.itDailyCrossword) {
+    } else if (!isLoading && gameData.activeGame === GameType.CROSSWORD && !crosswordData.grid && crosswordData.itDailyCrossword) {
         onGenerateDailyCrossword();
-    } else if (gameData.activeGame === GameType.TRIVIA && triviaData.questions.length === 0 && !triviaData.itDailyTrivia) {
+    } else if (!isLoading && gameData.activeGame === GameType.TRIVIA && triviaData.questions.length === 0 && !triviaData.itDailyTrivia) {
         onGenerateThemedTrivia();
-    } else if (gameData.activeGame === GameType.TRIVIA && triviaData.questions.length === 0 && triviaData.itDailyTrivia) {
+    } else if (!isLoading && gameData.activeGame === GameType.TRIVIA && triviaData.questions.length === 0 && triviaData.itDailyTrivia) {
         onGenerateDailyTrivia();
     }
-}, [ gameData.activeGame,]);
+}, [ gameData.activeGame,isLoading]);
 
 
   const wrapperClasses = classNames(styles.wrapper, {
@@ -51,17 +51,11 @@ useEffect(() => {
     switch (gameData.activeGame) {
       case GameType.CROSSWORD:
         return (
-          <>
-            {isLoading && <div>Loading crossword...</div>}
-            {crosswordData.grid && <Crossword />}
-          </>
+          <Crossword />
         )
       case GameType.TRIVIA:
         return (
-          <>
-            {isLoading && <div>Loading trivia...</div>}
-            {triviaData.questions.length > 0 && <Trivia />}
-          </>
+          <Trivia />
         )
       default:
         return null;
@@ -69,11 +63,12 @@ useEffect(() => {
   }
 
 
-  const promptShouldBeShown = !isLoading && !crosswordData.grid && triviaData.questions.length === 0;
+  const promptShouldBeShown = !gameData.activeGame;
 
   return (
     <section className={wrapperClasses} >
       <div className={containerClasses}>
+
         {promptShouldBeShown && <Prompt />}
 
         {renderActiveGame()}

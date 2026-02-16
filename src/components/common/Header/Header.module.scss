@@ -1,31 +1,38 @@
 @use '../../../styles/utils.scss' as *;
 
-.header{
-    display:flex;
-    justify-content: space-between;
-    align-items: center;
+.header {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
     position: absolute;
-    top:24px;
-    padding:0 16px;
+    top: 24px;
+    padding: 0 16px;
     width: 100%;
 
     @include tablet {
-        padding:0 24px;
+        padding: 0 24px;
     }
 }
 
-.topic_container{
-    display:flex;
-    align-items: center;
-    gap: 16px;
-    padding:8px 16px;
+.base_column {
     border-radius: 12px;
     background-color: var(--color-header-background);
-    box-shadow:0 1px 3px 0 #E3E3E3;
-    height:50px;
+    box-shadow: 0 1px 3px 0 #E3E3E3;
+    height: 50px;
+    min-width: 50px
 }
 
-.go_back_button{
+.topic_column {
+    @extend .base_column;
+    justify-self: flex-start;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 16px;
+
+}
+
+.go_back_button {
     background: none;
     border: none;
     cursor: pointer;
@@ -35,41 +42,60 @@
     align-items: center;
 }
 
-.actions{
-    display:flex;
+.actions_column {
+    @extend .base_column;
+    justify-self: center;
+    display: flex;
     align-items: center;
     font-size: 14px;
     font-weight: 700;
     color: var(--color-text);
-    border-radius: 12px;
-    background-color: var(--color-header-background);
-    box-shadow:0 1px 3px 0 #E3E3E3;
-    height:50px;
 }
 
-
-.game_type_select{
-    border-left: 1px solid var(--color-header-border);
-    padding-left: 8px;
-}
-
-
-.menu{
-    padding:0px 16px;
-    height: 100%;
+.power_ups_container {
     display: flex;
     align-items: center;
-    border-left: 1px solid var(--color-header-border);
+    gap: 16px;
+    padding: 8px 16px;
 
 }
 
-.topic{
+.divider {
+    background-color: var(--color-header-border);
+    width: 1px;
+    height: 100%;
+}
+
+
+.menu_column {
+    @extend .base_column;
+    justify-self: flex-end;
+    width: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.topic {
     display: none;
 
-    @include tablet {
+    @include desktop {
         display: block;
+        white-space: nowrap;
         font-size: 14px;
-        font-weight: 700;
+        font-weight: 600;
+        padding-right: 8px;
         color: var(--color-text);
+    }
+}
+
+.select_game {
+    display: none;
+
+    @include desktop {
+        height: 100%;
+        display: flex;
+        align-items: center;
+        gap: 8px;
     }
 }

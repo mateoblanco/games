@@ -1,260 +1,252 @@
+// topics.ts
 
-
-enum TopicCategory {
-    ENTERTAINMENT_MEDIA = "Entertainment & Media",
-    POP_CULTURE_FRANCHISES = "Pop Culture & Franchises",
+export enum TopicCategory {
+    MOVIES_TV = "Movies & TV",
+    POP_CULTURE = "Pop Culture",
     MUSIC = "Music",
-    SOCIAL_SCIENCES_HUMANITIES = "Social Sciences & Humanities",
-    HEALTH_LIFE_SCIENCES = "Health & Life Sciences",
-    NATURAL_SCIENCES = "Natural Sciences",
-    SPACE_AND_ASTRONOMY = "Space & Astronomy",
-    TECHNOLOGY_AND_COMPUTING = "Technology & Computing",
-    HISTORY = "History",
-    GEOGRAPHY_AND_EARTH = "Geography & Earth",
+
     ARTS_AND_DESIGN = "Arts & Design",
-    LANGUAGES_AND_LITERATURE = "Languages & Literature",
+
+    HISTORY = "History",
+    PHILOSOPHY = "Philosophy",
+    PSYCHOLOGY_AND_SOCIETY = "Psychology & Society",
+
+    SCIENCE = "Science",
+    SPACE = "Space",
+    TECHNOLOGY_AND_ENGINEERING = "Technology & Engineering",
+
+    NATURE_AND_ANIMALS = "Nature & Animals",
+    GEOGRAPHY = "Geography",
+
     SPORTS = "Sports",
-    GAMES_AND_PUZZLES = "Games & Puzzles",
     FOOD_AND_DRINK = "Food & Drink"
 }
 
+export type Topic = {
+    name: string
+    category: TopicCategory
+}
 
-export const ENTERTAINMENT_MEDIA_TOPICS = [
-    { "name": "Stranger Things", "category": TopicCategory.ENTERTAINMENT_MEDIA },
-    { "name": "Breaking Bad", "category": TopicCategory.ENTERTAINMENT_MEDIA },
-    { "name": "Better Call Saul", "category": TopicCategory.ENTERTAINMENT_MEDIA },
-    { "name": "How I Met Your Mother", "category": TopicCategory.ENTERTAINMENT_MEDIA },
-    { "name": "Friends", "category": TopicCategory.ENTERTAINMENT_MEDIA },
-    { "name": "The Office", "category": TopicCategory.ENTERTAINMENT_MEDIA },
-    { "name": "90s TV Shows", "category": TopicCategory.ENTERTAINMENT_MEDIA },
-    { "name": "2000s TV Shows", "category": TopicCategory.ENTERTAINMENT_MEDIA },
-    { "name": "Netflix Shows", "category": TopicCategory.ENTERTAINMENT_MEDIA },
-    { "name": "Disney Movies", "category": TopicCategory.ENTERTAINMENT_MEDIA },
-    { "name": "Pixar Movies", "category": TopicCategory.ENTERTAINMENT_MEDIA },
-    { "name": "Animated Movies", "category": TopicCategory.ENTERTAINMENT_MEDIA },
-    { "name": "Classic Movies", "category": TopicCategory.ENTERTAINMENT_MEDIA },
-    { "name": "Oscar-Winning Movies", "category": TopicCategory.ENTERTAINMENT_MEDIA },
-    { "name": "Science Fiction Movies", "category": TopicCategory.ENTERTAINMENT_MEDIA },
-    { "name": "Fantasy Movies", "category": TopicCategory.ENTERTAINMENT_MEDIA },
-    { "name": "Horror Movies", "category": TopicCategory.ENTERTAINMENT_MEDIA },
-    { "name": "Romantic Comedies", "category": TopicCategory.ENTERTAINMENT_MEDIA },
-    { "name": "Film Theory", "category": TopicCategory.ENTERTAINMENT_MEDIA }
+export const MOVIES_TV_TOPICS: Topic[] = [
+    { name: "Stranger Things", category: TopicCategory.MOVIES_TV },
+    { name: "Breaking Bad", category: TopicCategory.MOVIES_TV },
+    { name: "Better Call Saul", category: TopicCategory.MOVIES_TV },
+    { name: "How I Met Your Mother", category: TopicCategory.MOVIES_TV },
+    { name: "Friends", category: TopicCategory.MOVIES_TV },
+    { name: "The Office", category: TopicCategory.MOVIES_TV },
+    { name: "90s TV Shows", category: TopicCategory.MOVIES_TV },
+    { name: "2000s TV Shows", category: TopicCategory.MOVIES_TV },
+    { name: "Netflix Shows", category: TopicCategory.MOVIES_TV },
+    { name: "Disney Movies", category: TopicCategory.MOVIES_TV },
+    { name: "Pixar Movies", category: TopicCategory.MOVIES_TV },
+    { name: "Animated Movies", category: TopicCategory.MOVIES_TV },
+    { name: "Classic Movies", category: TopicCategory.MOVIES_TV },
+    { name: "Oscar-Winning Movies", category: TopicCategory.MOVIES_TV },
+    { name: "Science Fiction Movies", category: TopicCategory.MOVIES_TV },
+    { name: "Fantasy Movies", category: TopicCategory.MOVIES_TV },
+    { name: "Horror Movies", category: TopicCategory.MOVIES_TV },
+    { name: "Romantic Comedies", category: TopicCategory.MOVIES_TV },
+    { name: "Film Theory", category: TopicCategory.MOVIES_TV }
 ]
 
-export const POP_CULTURE_FRANCHISES_TOPICS = [
-    { "name": "Star Wars", "category": TopicCategory.POP_CULTURE_FRANCHISES },
-    { "name": "Marvel Cinematic Universe", "category": TopicCategory.POP_CULTURE_FRANCHISES },
-    { "name": "DC Comics", "category": TopicCategory.POP_CULTURE_FRANCHISES },
-    { "name": "Harry Potter", "category": TopicCategory.POP_CULTURE_FRANCHISES },
-    { "name": "Harry Potter and the Order of the Phoenix", "category": TopicCategory.POP_CULTURE_FRANCHISES },
-    { "name": "Lord of the Rings", "category": TopicCategory.POP_CULTURE_FRANCHISES },
-    { "name": "The Hobbit", "category": TopicCategory.POP_CULTURE_FRANCHISES },
-    { "name": "Game of Thrones", "category": TopicCategory.POP_CULTURE_FRANCHISES }
+export const POP_CULTURE_TOPICS: Topic[] = [
+    { name: "Star Wars", category: TopicCategory.POP_CULTURE },
+    { name: "Marvel Cinematic Universe", category: TopicCategory.POP_CULTURE },
+    { name: "DC Comics", category: TopicCategory.POP_CULTURE },
+    { name: "Harry Potter", category: TopicCategory.POP_CULTURE },
+    { name: "Harry Potter and the Order of the Phoenix", category: TopicCategory.POP_CULTURE },
+    { name: "Lord of the Rings", category: TopicCategory.POP_CULTURE },
+    { name: "Game of Thrones", category: TopicCategory.POP_CULTURE }
 ]
 
-export const MUSIC_TOPICS = [
-    { "name": "Taylor Swift", "category": TopicCategory.MUSIC },
-    { "name": "BTS", "category": TopicCategory.MUSIC },
-    { "name": "Pink Floyd", "category": TopicCategory.MUSIC },
-    { "name": "The Beatles", "category": TopicCategory.MUSIC },
-    { "name": "Queen", "category": TopicCategory.MUSIC },
-    { "name": "Michael Jackson", "category": TopicCategory.MUSIC },
-    { "name": "Hip Hop History", "category": TopicCategory.MUSIC },
-    { "name": "Rock Music", "category": TopicCategory.MUSIC },
-    { "name": "Pop Music", "category": TopicCategory.MUSIC },
-    { "name": "Jazz Music", "category": TopicCategory.MUSIC },
-    { "name": "Classical Music", "category": TopicCategory.MUSIC },
-    { "name": "90s Music", "category": TopicCategory.MUSIC },
-    { "name": "2000s Pop Music", "category": TopicCategory.MUSIC },
-    { "name": "Music Theory", "category": TopicCategory.MUSIC },
-    { "name": "Musical Instruments", "category": TopicCategory.MUSIC },
-    { "name": "Songwriting", "category": TopicCategory.MUSIC },
-    { "name": "Sound and Acoustics", "category": TopicCategory.MUSIC },
-    { "name": "Music Genres", "category": TopicCategory.MUSIC }
+export const MUSIC_TOPICS: Topic[] = [
+    { name: "Taylor Swift", category: TopicCategory.MUSIC },
+    { name: "BTS", category: TopicCategory.MUSIC },
+    { name: "Pink Floyd", category: TopicCategory.MUSIC },
+    { name: "The Beatles", category: TopicCategory.MUSIC },
+    { name: "Queen", category: TopicCategory.MUSIC },
+    { name: "Michael Jackson", category: TopicCategory.MUSIC },
+    { name: "Hip Hop History", category: TopicCategory.MUSIC },
+    { name: "Rock Music", category: TopicCategory.MUSIC },
+    { name: "Pop Music", category: TopicCategory.MUSIC },
+    { name: "Jazz Music", category: TopicCategory.MUSIC },
+    { name: "Classical Music", category: TopicCategory.MUSIC },
+    { name: "90s Music", category: TopicCategory.MUSIC },
+    { name: "2000s Pop Music", category: TopicCategory.MUSIC },
+    { name: "Music Theory", category: TopicCategory.MUSIC },
+    { name: "Musical Instruments", category: TopicCategory.MUSIC },
+    { name: "Songwriting", category: TopicCategory.MUSIC },
+    { name: "Sound and Acoustics", category: TopicCategory.MUSIC },
+    { name: "Music Genres", category: TopicCategory.MUSIC }
 ]
 
-export const SOCIAL_SCIENCES_HUMANITIES_TOPICS = [
-    { "name": "Sociology", "category": TopicCategory.SOCIAL_SCIENCES_HUMANITIES },
-    { "name": "Psychology", "category": TopicCategory.SOCIAL_SCIENCES_HUMANITIES },
-    { "name": "Philosophy", "category": TopicCategory.SOCIAL_SCIENCES_HUMANITIES },
-    { "name": "Ethics", "category": TopicCategory.SOCIAL_SCIENCES_HUMANITIES },
-    { "name": "Human Behavior", "category": TopicCategory.SOCIAL_SCIENCES_HUMANITIES },
-    { "name": "Cultural Studies", "category": TopicCategory.SOCIAL_SCIENCES_HUMANITIES }
+export const ARTS_AND_DESIGN_TOPICS: Topic[] = [
+    { name: "Arts", category: TopicCategory.ARTS_AND_DESIGN },
+    { name: "Fine Arts", category: TopicCategory.ARTS_AND_DESIGN },
+    { name: "Visual Arts", category: TopicCategory.ARTS_AND_DESIGN },
+    { name: "Modern Art", category: TopicCategory.ARTS_AND_DESIGN },
+    { name: "Renaissance Art", category: TopicCategory.ARTS_AND_DESIGN },
+    { name: "Famous Painters", category: TopicCategory.ARTS_AND_DESIGN },
+    { name: "Vincent van Gogh", category: TopicCategory.ARTS_AND_DESIGN },
+    { name: "Leonardo da Vinci", category: TopicCategory.ARTS_AND_DESIGN },
+    { name: "Pablo Picasso", category: TopicCategory.ARTS_AND_DESIGN },
+    { name: "Salvador Dali", category: TopicCategory.ARTS_AND_DESIGN },
+    { name: "Claude Monet", category: TopicCategory.ARTS_AND_DESIGN },
+    { name: "Rembrandt", category: TopicCategory.ARTS_AND_DESIGN },
+    { name: "Famous Sculptures", category: TopicCategory.ARTS_AND_DESIGN },
+    { name: "Graphic Design", category: TopicCategory.ARTS_AND_DESIGN },
+    { name: "Typography", category: TopicCategory.ARTS_AND_DESIGN },
+    { name: "Color Theory", category: TopicCategory.ARTS_AND_DESIGN },
+    { name: "Photography", category: TopicCategory.ARTS_AND_DESIGN },
+    { name: "Architecture", category: TopicCategory.ARTS_AND_DESIGN },
+    { name: "Fashion History", category: TopicCategory.ARTS_AND_DESIGN }
 ]
 
-export const HEALTH_LIFE_SCIENCES_TOPICS = [
-    { "name": "Anatomy and Physiology", "category": TopicCategory.HEALTH_LIFE_SCIENCES },
-    { "name": "Human Body", "category": TopicCategory.HEALTH_LIFE_SCIENCES },
-    { "name": "Neuroscience", "category": TopicCategory.HEALTH_LIFE_SCIENCES },
-    { "name": "Genetics", "category": TopicCategory.HEALTH_LIFE_SCIENCES },
-    { "name": "Medicine", "category": TopicCategory.HEALTH_LIFE_SCIENCES },
-    { "name": "Public Health", "category": TopicCategory.HEALTH_LIFE_SCIENCES },
-    { "name": "Mental Health", "category": TopicCategory.HEALTH_LIFE_SCIENCES },
-    { "name": "Nutrition and Diet", "category": TopicCategory.HEALTH_LIFE_SCIENCES },
-    { "name": "Fitness and Exercise", "category": TopicCategory.HEALTH_LIFE_SCIENCES },
-    { "name": "Sports Science", "category": TopicCategory.HEALTH_LIFE_SCIENCES }
+export const HISTORY_TOPICS: Topic[] = [
+    { name: "World History", category: TopicCategory.HISTORY },
+    { name: "Ancient Civilizations", category: TopicCategory.HISTORY },
+    { name: "The Roman Empire", category: TopicCategory.HISTORY },
+    { name: "Ancient Greece", category: TopicCategory.HISTORY },
+    { name: "Middle Ages", category: TopicCategory.HISTORY },
+    { name: "Medieval History", category: TopicCategory.HISTORY },
+    { name: "Modern History", category: TopicCategory.HISTORY },
+    { name: "World Wars", category: TopicCategory.HISTORY },
+    { name: "Second World War", category: TopicCategory.HISTORY },
+    { name: "Cold War", category: TopicCategory.HISTORY },
+    { name: "French Revolution", category: TopicCategory.HISTORY },
+    { name: "American Revolution", category: TopicCategory.HISTORY },
+    { name: "Latin American History", category: TopicCategory.HISTORY }
 ]
 
-export const NATURAL_SCIENCES_TOPICS = [
-    { "name": "Physics", "category": TopicCategory.NATURAL_SCIENCES },
-    { "name": "Chemistry", "category": TopicCategory.NATURAL_SCIENCES },
-    { "name": "Biology", "category": TopicCategory.NATURAL_SCIENCES },
-    { "name": "Science", "category": TopicCategory.NATURAL_SCIENCES },
-    { "name": "Scientific Discoveries", "category": TopicCategory.NATURAL_SCIENCES },
-    { "name": "Famous Experiments", "category": TopicCategory.NATURAL_SCIENCES },
-    { "name": "Scientific Laws", "category": TopicCategory.NATURAL_SCIENCES },
-    { "name": "Energy and Matter", "category": TopicCategory.NATURAL_SCIENCES }
+export const PHILOSOPHY_TOPICS: Topic[] = [
+    { name: "Philosophy", category: TopicCategory.PHILOSOPHY },
+    { name: "Ethics", category: TopicCategory.PHILOSOPHY }
 ]
 
-export const SPACE_AND_ASTRONOMY_TOPICS = [
-    { "name": "Earth and Sun", "category": TopicCategory.SPACE_AND_ASTRONOMY },
-    { "name": "Space", "category": TopicCategory.SPACE_AND_ASTRONOMY },
-    { "name": "Astronomy", "category": TopicCategory.SPACE_AND_ASTRONOMY },
-    { "name": "Astrophysics", "category": TopicCategory.SPACE_AND_ASTRONOMY },
-    { "name": "Planets", "category": TopicCategory.SPACE_AND_ASTRONOMY },
-    { "name": "Black Holes", "category": TopicCategory.SPACE_AND_ASTRONOMY },
-    { "name": "The Solar System", "category": TopicCategory.SPACE_AND_ASTRONOMY },
-    { "name": "Space Exploration", "category": TopicCategory.SPACE_AND_ASTRONOMY },
-    { "name": "Space Missions", "category": TopicCategory.SPACE_AND_ASTRONOMY },
-    { "name": "Rockets and Satellites", "category": TopicCategory.SPACE_AND_ASTRONOMY },
-    { "name": "Life in Space", "category": TopicCategory.SPACE_AND_ASTRONOMY },
-    { "name": "The Universe", "category": TopicCategory.SPACE_AND_ASTRONOMY }
+export const PSYCHOLOGY_AND_SOCIETY_TOPICS: Topic[] = [
+    { name: "Sociology", category: TopicCategory.PSYCHOLOGY_AND_SOCIETY },
+    { name: "Psychology", category: TopicCategory.PSYCHOLOGY_AND_SOCIETY },
+    { name: "Human Behavior", category: TopicCategory.PSYCHOLOGY_AND_SOCIETY },
+    { name: "Cultural Studies", category: TopicCategory.PSYCHOLOGY_AND_SOCIETY },
+    { name: "Mental Health", category: TopicCategory.PSYCHOLOGY_AND_SOCIETY }
 ]
 
-export const TECHNOLOGY_AND_COMPUTING_TOPICS = [
-    { "name": "Technology", "category": TopicCategory.TECHNOLOGY_AND_COMPUTING },
-    { "name": "Artificial Intelligence", "category": TopicCategory.TECHNOLOGY_AND_COMPUTING },
-    { "name": "Artificial Intelligence Basics", "category": TopicCategory.TECHNOLOGY_AND_COMPUTING },
-    { "name": "Machine Learning Concepts", "category": TopicCategory.TECHNOLOGY_AND_COMPUTING },
-    { "name": "Robotics", "category": TopicCategory.TECHNOLOGY_AND_COMPUTING },
-    { "name": "Computer Science", "category": TopicCategory.TECHNOLOGY_AND_COMPUTING },
-    { "name": "Programming Basics", "category": TopicCategory.TECHNOLOGY_AND_COMPUTING },
-    { "name": "Web Development", "category": TopicCategory.TECHNOLOGY_AND_COMPUTING },
-    { "name": "Internet History", "category": TopicCategory.TECHNOLOGY_AND_COMPUTING },
-    { "name": "Future Technology", "category": TopicCategory.TECHNOLOGY_AND_COMPUTING },
-    { "name": "Ethics in Technology", "category": TopicCategory.TECHNOLOGY_AND_COMPUTING }
+export const SCIENCE_TOPICS: Topic[] = [
+    { name: "Science", category: TopicCategory.SCIENCE },
+    { name: "Physics", category: TopicCategory.SCIENCE },
+    { name: "Chemistry", category: TopicCategory.SCIENCE },
+    { name: "Biology", category: TopicCategory.SCIENCE },
+    { name: "Scientific Discoveries", category: TopicCategory.SCIENCE },
+    { name: "Famous Experiments", category: TopicCategory.SCIENCE },
+    { name: "Scientific Laws", category: TopicCategory.SCIENCE },
+    { name: "Energy and Matter", category: TopicCategory.SCIENCE },
+
+    // moved from "Health"
+    { name: "Anatomy and Physiology", category: TopicCategory.SCIENCE },
+    { name: "Human Body", category: TopicCategory.SCIENCE },
+    { name: "Genetics", category: TopicCategory.SCIENCE },
+    { name: "Neuroscience", category: TopicCategory.SCIENCE },
+    { name: "Medicine", category: TopicCategory.SCIENCE },
+    { name: "Public Health", category: TopicCategory.SCIENCE },
+    { name: "Sports Science", category: TopicCategory.SCIENCE }
 ]
 
-export const HISTORY_TOPICS = [
-    { "name": "World History", "category": TopicCategory.HISTORY },
-    { "name": "The Roman Empire", "category": TopicCategory.HISTORY },
-    { "name": "Ancient Greece", "category": TopicCategory.HISTORY },
-    { "name": "Middle Ages", "category": TopicCategory.HISTORY },
-    { "name": "Second World War", "category": TopicCategory.HISTORY },
-    { "name": "Cold War", "category": TopicCategory.HISTORY },
-    { "name": "French Revolution", "category": TopicCategory.HISTORY },
-    { "name": "American Revolution", "category": TopicCategory.HISTORY },
-    { "name": "Latin American History", "category": TopicCategory.HISTORY },
-    { "name": "Ancient Civilizations", "category": TopicCategory.HISTORY },
-    { "name": "Modern History", "category": TopicCategory.HISTORY },
-    { "name": "Medieval History", "category": TopicCategory.HISTORY },
-    { "name": "World Wars", "category": TopicCategory.HISTORY }
+export const SPACE_TOPICS: Topic[] = [
+    { name: "Earth and Sun", category: TopicCategory.SPACE },
+    { name: "Space", category: TopicCategory.SPACE },
+    { name: "Astronomy", category: TopicCategory.SPACE },
+    { name: "Astrophysics", category: TopicCategory.SPACE },
+    { name: "Planets", category: TopicCategory.SPACE },
+    { name: "Black Holes", category: TopicCategory.SPACE },
+    { name: "The Solar System", category: TopicCategory.SPACE },
+    { name: "Space Exploration", category: TopicCategory.SPACE },
+    { name: "Space Missions", category: TopicCategory.SPACE },
+    { name: "Rockets and Satellites", category: TopicCategory.SPACE },
+    { name: "Life in Space", category: TopicCategory.SPACE },
+    { name: "The Universe", category: TopicCategory.SPACE }
 ]
 
-export const GEOGRAPHY_AND_EARTH_TOPICS = [
-    { "name": "Geography", "category": TopicCategory.GEOGRAPHY_AND_EARTH },
-    { "name": "World Geography", "category": TopicCategory.GEOGRAPHY_AND_EARTH },
-    { "name": "World Capitals", "category": TopicCategory.GEOGRAPHY_AND_EARTH },
-    { "name": "Countries of the World", "category": TopicCategory.GEOGRAPHY_AND_EARTH },
-    { "name": "Flags of the World", "category": TopicCategory.GEOGRAPHY_AND_EARTH },
-    { "name": "Mountains and Rivers", "category": TopicCategory.GEOGRAPHY_AND_EARTH },
-    { "name": "Oceans and Seas", "category": TopicCategory.GEOGRAPHY_AND_EARTH },
-    { "name": "Natural Wonders", "category": TopicCategory.GEOGRAPHY_AND_EARTH },
-    { "name": "National Parks", "category": TopicCategory.GEOGRAPHY_AND_EARTH }
+export const TECHNOLOGY_AND_ENGINEERING_TOPICS: Topic[] = [
+    { name: "Technology", category: TopicCategory.TECHNOLOGY_AND_ENGINEERING },
+    { name: "Artificial Intelligence", category: TopicCategory.TECHNOLOGY_AND_ENGINEERING },
+    { name: "Artificial Intelligence Basics", category: TopicCategory.TECHNOLOGY_AND_ENGINEERING },
+    { name: "Machine Learning Concepts", category: TopicCategory.TECHNOLOGY_AND_ENGINEERING },
+    { name: "Robotics", category: TopicCategory.TECHNOLOGY_AND_ENGINEERING },
+    { name: "Computer Science", category: TopicCategory.TECHNOLOGY_AND_ENGINEERING },
+    { name: "Programming Basics", category: TopicCategory.TECHNOLOGY_AND_ENGINEERING },
+    { name: "Web Development", category: TopicCategory.TECHNOLOGY_AND_ENGINEERING },
+    { name: "Internet History", category: TopicCategory.TECHNOLOGY_AND_ENGINEERING },
+    { name: "Future Technology", category: TopicCategory.TECHNOLOGY_AND_ENGINEERING },
+    { name: "Ethics in Technology", category: TopicCategory.TECHNOLOGY_AND_ENGINEERING }
 ]
 
-export const ARTS_AND_DESIGN_TOPICS = [
-    { "name": "Arts", "category": TopicCategory.ARTS_AND_DESIGN },
-    { "name": "Fine Arts", "category": TopicCategory.ARTS_AND_DESIGN },
-    { "name": "Visual Arts", "category": TopicCategory.ARTS_AND_DESIGN },
-    { "name": "Modern Art", "category": TopicCategory.ARTS_AND_DESIGN },
-    { "name": "Renaissance Art", "category": TopicCategory.ARTS_AND_DESIGN },
-    { "name": "Famous Painters", "category": TopicCategory.ARTS_AND_DESIGN },
-    { "name": "Famous Sculptures", "category": TopicCategory.ARTS_AND_DESIGN },
-    { "name": "Graphic Design", "category": TopicCategory.ARTS_AND_DESIGN },
-    { "name": "Typography", "category": TopicCategory.ARTS_AND_DESIGN },
-    { "name": "Color Theory", "category": TopicCategory.ARTS_AND_DESIGN },
-    { "name": "Photography", "category": TopicCategory.ARTS_AND_DESIGN },
-    { "name": "Architecture", "category": TopicCategory.ARTS_AND_DESIGN },
-    { "name": "Fashion History", "category": TopicCategory.ARTS_AND_DESIGN }
+export const NATURE_AND_ANIMALS_TOPICS: Topic[] = [
+    { name: "Natural Wonders", category: TopicCategory.NATURE_AND_ANIMALS },
+    { name: "National Parks", category: TopicCategory.NATURE_AND_ANIMALS },
+    { name: "Nature", category: TopicCategory.NATURE_AND_ANIMALS },
+    { name: "Wildlife", category: TopicCategory.NATURE_AND_ANIMALS },
+    { name: "Endangered Species", category: TopicCategory.NATURE_AND_ANIMALS },
+    { name: "Ecosystems", category: TopicCategory.NATURE_AND_ANIMALS }
 ]
 
-export const LANGUAGES_AND_LITERATURE_TOPICS = [
-    { "name": "World Languages", "category": TopicCategory.LANGUAGES_AND_LITERATURE },
-    { "name": "Languages of the World", "category": TopicCategory.LANGUAGES_AND_LITERATURE },
-    { "name": "English Language", "category": TopicCategory.LANGUAGES_AND_LITERATURE },
-    { "name": "Spanish Language", "category": TopicCategory.LANGUAGES_AND_LITERATURE },
-    { "name": "French Language", "category": TopicCategory.LANGUAGES_AND_LITERATURE },
-    { "name": "Italian Language", "category": TopicCategory.LANGUAGES_AND_LITERATURE },
-    { "name": "German Language", "category": TopicCategory.LANGUAGES_AND_LITERATURE },
-    { "name": "Literature", "category": TopicCategory.LANGUAGES_AND_LITERATURE },
-    { "name": "Classic Literature", "category": TopicCategory.LANGUAGES_AND_LITERATURE },
-    { "name": "Poetry", "category": TopicCategory.LANGUAGES_AND_LITERATURE },
-    { "name": "Myths and Legends", "category": TopicCategory.LANGUAGES_AND_LITERATURE },
-    { "name": "Folklore", "category": TopicCategory.LANGUAGES_AND_LITERATURE },
-    { "name": "Fairy Tales", "category": TopicCategory.LANGUAGES_AND_LITERATURE }
+export const GEOGRAPHY_TOPICS: Topic[] = [
+    { name: "Geography", category: TopicCategory.GEOGRAPHY },
+    { name: "World Geography", category: TopicCategory.GEOGRAPHY },
+    { name: "World Capitals", category: TopicCategory.GEOGRAPHY },
+    { name: "Countries of the World", category: TopicCategory.GEOGRAPHY },
+    { name: "Flags of the World", category: TopicCategory.GEOGRAPHY },
+    { name: "Mountains and Rivers", category: TopicCategory.GEOGRAPHY },
+    { name: "Oceans and Seas", category: TopicCategory.GEOGRAPHY }
 ]
 
-export const SPORTS_TOPICS = [
-    { "name": "Sports", "category": TopicCategory.SPORTS },
-    { "name": "Soccer", "category": TopicCategory.SPORTS },
-    { "name": "Basketball", "category": TopicCategory.SPORTS },
-    { "name": "Tennis", "category": TopicCategory.SPORTS },
-    { "name": "Olympic Games", "category": TopicCategory.SPORTS },
-    { "name": "World Cup", "category": TopicCategory.SPORTS },
-    { "name": "Champions League", "category": TopicCategory.SPORTS },
-    { "name": "Lionel Messi", "category": TopicCategory.SPORTS },
-    { "name": "Cristiano Ronaldo", "category": TopicCategory.SPORTS },
-    { "name": "LeBron James", "category": TopicCategory.SPORTS },
-    { "name": "Michael Jordan", "category": TopicCategory.SPORTS },
-    { "name": "Real Madrid", "category": TopicCategory.SPORTS },
-    { "name": "FC Barcelona", "category": TopicCategory.SPORTS },
-    { "name": "NBA History", "category": TopicCategory.SPORTS },
-    { "name": "FIFA World Cup History", "category": TopicCategory.SPORTS }
+export const SPORTS_TOPICS: Topic[] = [
+    { name: "Sports", category: TopicCategory.SPORTS },
+    { name: "Soccer", category: TopicCategory.SPORTS },
+    { name: "Basketball", category: TopicCategory.SPORTS },
+    { name: "Tennis", category: TopicCategory.SPORTS },
+    { name: "Olympic Games", category: TopicCategory.SPORTS },
+    { name: "World Cup", category: TopicCategory.SPORTS },
+    { name: "Champions League", category: TopicCategory.SPORTS },
+    { name: "Lionel Messi", category: TopicCategory.SPORTS },
+    { name: "Cristiano Ronaldo", category: TopicCategory.SPORTS },
+    { name: "LeBron James", category: TopicCategory.SPORTS },
+    { name: "Michael Jordan", category: TopicCategory.SPORTS },
+    { name: "Real Madrid", category: TopicCategory.SPORTS },
+    { name: "FC Barcelona", category: TopicCategory.SPORTS },
+    { name: "NBA History", category: TopicCategory.SPORTS },
+    { name: "FIFA World Cup History", category: TopicCategory.SPORTS }
 ]
 
-export const GAMES_AND_PUZZLES_TOPICS = [
-    { "name": "Video Games", "category": TopicCategory.GAMES_AND_PUZZLES },
-    { "name": "Classic Video Games", "category": TopicCategory.GAMES_AND_PUZZLES },
-    { "name": "Retro Games", "category": TopicCategory.GAMES_AND_PUZZLES },
-    { "name": "Nintendo Games", "category": TopicCategory.GAMES_AND_PUZZLES },
-    { "name": "PlayStation Games", "category": TopicCategory.GAMES_AND_PUZZLES },
-    { "name": "Word Games", "category": TopicCategory.GAMES_AND_PUZZLES },
-    { "name": "Logic Games", "category": TopicCategory.GAMES_AND_PUZZLES },
-    { "name": "Puzzles and Riddles", "category": TopicCategory.GAMES_AND_PUZZLES },
-    { "name": "Brain Teasers", "category": TopicCategory.GAMES_AND_PUZZLES }
+export const FOOD_AND_DRINK_TOPICS: Topic[] = [
+    { name: "Food and Cuisine", category: TopicCategory.FOOD_AND_DRINK },
+    { name: "World Cuisines", category: TopicCategory.FOOD_AND_DRINK },
+    { name: "Italian Food", category: TopicCategory.FOOD_AND_DRINK },
+    { name: "Street Food", category: TopicCategory.FOOD_AND_DRINK },
+    { name: "Desserts", category: TopicCategory.FOOD_AND_DRINK },
+    { name: "Food Science", category: TopicCategory.FOOD_AND_DRINK },
+    { name: "Cooking Techniques", category: TopicCategory.FOOD_AND_DRINK },
+    { name: "Spices and Herbs", category: TopicCategory.FOOD_AND_DRINK },
+    { name: "Beverages", category: TopicCategory.FOOD_AND_DRINK }
 ]
 
-export const FOOD_AND_DRINK_TOPICS = [
-    { "name": "Food and Cuisine", "category": TopicCategory.FOOD_AND_DRINK },
-    { "name": "World Cuisines", "category": TopicCategory.FOOD_AND_DRINK },
-    { "name": "Italian Food", "category": TopicCategory.FOOD_AND_DRINK },
-    { "name": "Street Food", "category": TopicCategory.FOOD_AND_DRINK },
-    { "name": "Desserts", "category": TopicCategory.FOOD_AND_DRINK },
-    { "name": "Food Science", "category": TopicCategory.FOOD_AND_DRINK },
-    { "name": "Cooking Techniques", "category": TopicCategory.FOOD_AND_DRINK },
-    { "name": "Spices and Herbs", "category": TopicCategory.FOOD_AND_DRINK },
-    { "name": "Beverages", "category": TopicCategory.FOOD_AND_DRINK }
-]
-
-
-
-
-
-export const TOPICS = [
-    ...ENTERTAINMENT_MEDIA_TOPICS,
-    ...POP_CULTURE_FRANCHISES_TOPICS,
+export const TOPICS: Topic[] = [
+    ...MOVIES_TV_TOPICS,
+    ...POP_CULTURE_TOPICS,
     ...MUSIC_TOPICS,
-    ...SOCIAL_SCIENCES_HUMANITIES_TOPICS,
-    ...HEALTH_LIFE_SCIENCES_TOPICS,
-    ...NATURAL_SCIENCES_TOPICS,
-    ...SPACE_AND_ASTRONOMY_TOPICS,
-    ...TECHNOLOGY_AND_COMPUTING_TOPICS,
-    ...HISTORY_TOPICS,
-    ...GEOGRAPHY_AND_EARTH_TOPICS,
+
     ...ARTS_AND_DESIGN_TOPICS,
-    ...LANGUAGES_AND_LITERATURE_TOPICS,
+
+    ...HISTORY_TOPICS,
+    ...PHILOSOPHY_TOPICS,
+    ...PSYCHOLOGY_AND_SOCIETY_TOPICS,
+
+    ...SCIENCE_TOPICS,
+    ...SPACE_TOPICS,
+    ...TECHNOLOGY_AND_ENGINEERING_TOPICS,
+
+    ...NATURE_AND_ANIMALS_TOPICS,
+    ...GEOGRAPHY_TOPICS,
+
     ...SPORTS_TOPICS,
-    ...GAMES_AND_PUZZLES_TOPICS,
     ...FOOD_AND_DRINK_TOPICS
 ]

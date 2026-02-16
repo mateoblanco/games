@@ -33,6 +33,8 @@ const Cell = (props: Props) => {
         isActiveCell,
         isInActiveWord,
         isInCompleteCorrectWord,
+        isCellSolvedWithLetterPowerUp,
+        isCellInWordSolvedWithWordPowerUp,
     } = useCellHandlers()
     
     const wordStartIndexes = getWordStartIndexes(props.row, props.col);
@@ -41,6 +43,23 @@ const Cell = (props: Props) => {
     const isActive = isActiveCell(props.row, props.col)
     const inActiveWord = isInActiveWord(props.row, props.col)
     const inCompleteCorrectWord = isInCompleteCorrectWord(props.row, props.col)
+    const solvedWithLetterPowerUp = isCellSolvedWithLetterPowerUp(props.row, props.col)
+    const inWordSolvedWithWordPowerUp = isCellInWordSolvedWithWordPowerUp(props.row, props.col)
+
+    const getCellKey = useCallback((row: number, col: number) => `${row}-${col}`, []);
+    const clearPowerUpMarksAtCell = useCallback((
+        prevData: typeof crosswordData,
+        row: number,
+        col: number
+    ) => {
+        const cellKey = getCellKey(row, col);
+        const wordIndexesAtCell = new Set(getWordsAtCell(row, col).map(word => word.index));
+
+        return {
+            powerUpLetterCells: prevData.powerUpLetterCells.filter((key) => key !== cellKey),
+            powerUpWordIndexes: prevData.powerUpWordIndexes.filter((index) => !wordIndexesAtCell.has(index)),
+        };
+    }, [getCellKey, getWordsAtCell]);
 
 
     const handleFocusInputCell = useCallback((row: number, col: number) => {
@@ -128,6 +147,7 @@ const Cell = (props: Props) => {
             setCrosswordData(prev => ({
                 ...prev,
                 userInput: newUserInput,
+                ...clearPowerUpMarksAtCell(prev, row, col),
             }));
 
             // Auto-advance to next cell
@@ -155,6 +175,7 @@ const Cell = (props: Props) => {
                 setCrosswordData(prev => ({
                     ...prev,
                     userInput: newUserInput,
+                    ...clearPowerUpMarksAtCell(prev, row, col),
                 }));
             } else {
                 // Move to previous cell and delete
@@ -172,6 +193,7 @@ const Cell = (props: Props) => {
                         userInput: newUserInput,
                         activeCell: prevCell,
                         activeWord: prevWord,
+                        ...clearPowerUpMarksAtCell(prev, prevCell.row, prevCell.col),
                     }));
                     setTimeout(() => handleFocusInputCell(prevCell.row, prevCell.col), 0);
                 }
@@ -253,6 +275,8 @@ const Cell = (props: Props) => {
         [styles.active_word]: inActiveWord && !inCompleteCorrectWord,
         [styles.active_cell]: isActive && !inCompleteCorrectWord,
         [styles.correct_word]: inCompleteCorrectWord,
+        [styles.powerup_word]: inWordSolvedWithWordPowerUp,
+        [styles.powerup_letter]: solvedWithLetterPowerUp && !inWordSolvedWithWordPowerUp,
         [styles.disabled]: isFinishedGame,
     });
 

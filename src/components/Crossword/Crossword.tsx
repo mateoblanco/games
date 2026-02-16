@@ -10,9 +10,15 @@ import { useAtom } from "jotai";
 import { crosswordAtom } from "@/store/atoms/crosswordAtom";
 import useCellHandlers from "./CrosswordGrid/Cell/useCellHandlers";
 import { MEDIA_QUERY_CLUES_BREAKPOINT } from "./constants";
-import EndGameModal from "./EndGameModal/EndGameModal";
+
 import { useTranslations } from "next-intl";
 import { useSetEmptyData } from "@/store/atoms/setters";
+import { GameConfig, PowerUp, TimerMode } from "@/store/atoms/common";
+import CrosswordEndGameModal from "./CrosswordEndGameModal";
+import { usePowerUps } from "./usePowerUps";
+import { useGameQueries } from "@/providers/GameQueriesProvider";
+import PowerUpButton from "../common/PowerUpButton/PowerUpButton";
+
 
 
 const Crossword = () => {
@@ -21,8 +27,12 @@ const Crossword = () => {
   const [crosswordData, setCrosswordData] = useAtom(crosswordAtom);
   const [openFinishedGameModal, setOpenFinishedGameModal] = useState(false);
   const { isWordCompleteAndCorrect } = useCellHandlers();
-  const t = useTranslations('Games.Crossword.Header.Menu');
+  const t = useTranslations('Games.Crossword');
   const setEmptyData = useSetEmptyData();
+  const { handleLetterPowerUp, handleWordPowerUp } = usePowerUps();
+  const {
+    isLoading,
+  } = useGameQueries();
 
   // Check if the game is won
   useEffect(() => {
@@ -65,16 +75,12 @@ const Crossword = () => {
   }
 
 
-  const handleTryAnotherTopic = () => {
-    setEmptyData();
-    setStartGame(false);
-    setOpenFinishedGameModal(false);
-  }
-
   const handleClear = () => {
     setCrosswordData(prev => ({
       ...prev,
       userInput: [],
+      powerUpLetterCells: [],
+      powerUpWordIndexes: [],
     }));
   }
 
@@ -87,12 +93,12 @@ const Crossword = () => {
 
   const headerMenuOptions = [
     {
-      label: t('clear_label'),
+      label: t('Header.Menu.clear_label'),
       onClick: handleClear,
       disabled: Boolean(crosswordData.finishedGame),
     },
     {
-      label: t('give_up_label'),
+      label: t('Header.Menu.give_up_label'),
       onClick: handleGiveUp,
       disabled: Boolean(crosswordData.finishedGame),
     }
@@ -106,7 +112,51 @@ const Crossword = () => {
     }));
   }
 
+  const renderPowerUp = (powerUp: PowerUp,) => {
+    switch (powerUp.type) {
+      case "letter": {
+        return (
+          <PowerUpButton
+            key="letter-power-up"
+            type="letter"
+            onClick={handleLetterPowerUp}
+            usesLeft={powerUp.uses}
+            disabled={
+              powerUp.uses <= 0 ||
+              !crosswordData.activeCell ||
+              !crosswordData.grid ||
+              crosswordData.grid[crosswordData.activeCell.row]?.[crosswordData.activeCell.col] === '#'
+            }
+          />
+        )
+      }
+      case "word": {
+        return (
+          <PowerUpButton
+            key="word-power-up"
+            type="word"
+            onClick={handleWordPowerUp}
+            usesLeft={powerUp.uses}
+            disabled={
+              powerUp.uses <= 0 ||
+              !crosswordData.activeWord ||
+              !crosswordData.grid
+            }
+          />
 
+        )
+      }
+      default:
+        return null;
+    }
+  }
+
+  const handleConfigChange = (config: GameConfig) => {
+    setCrosswordData(prev => ({
+      ...prev,
+      gameConfig: config,
+    }));
+  }
 
   const renderGame = () => {
     const gameAlreadyStarted = crosswordData.gameTime.minutes > 0 || crosswordData.gameTime.seconds > 0;
@@ -115,11 +165,21 @@ const Crossword = () => {
       return <>
         <Header
           isGameFinished={Boolean(crosswordData.finishedGame)}
+          mode={TimerMode.STOPWATCH}
           setTime={setTime}
-          time={crosswordData.gameTime!}
+          initialTime={crosswordData.gameTime!}
           menu={{
             options: headerMenuOptions,
           }}
+          timerActive={crosswordData.gameConfig.timer.active}
+
+          powerUps={[
+            ...crosswordData.gameConfig.powerUps
+              .filter(powerUp => powerUp.active)
+              .map(powerUp => ({
+                render: renderPowerUp(powerUp),
+              })),
+          ]}
         />
         <div className={styles.container}
           style={{
@@ -133,20 +193,22 @@ const Crossword = () => {
             <Clues crosswordHeight={crosswordHeight} />
           </div>
 
-          <EndGameModal
-            openModal={openFinishedGameModal}
-            onOpenChange={setOpenFinishedGameModal}
-            onTryAnotherTopic={handleTryAnotherTopic}
-
+          <CrosswordEndGameModal
+            openFinishedGameModal={openFinishedGameModal}
+            setStartGame={setStartGame}
+            setOpenFinishedGameModal={setOpenFinishedGameModal}
           />
 
         </div>
       </>
     } else {
       return <StartGame
+        isLoading={isLoading || !crosswordData.grid}
         onStart={handleStart}
         onCancel={handleCancel}
         gameType={GameType.CROSSWORD}
+        gameConfig={crosswordData.gameConfig}
+        onConfigChange={handleConfigChange}
       />;
     }
   }

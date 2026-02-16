@@ -53,11 +53,14 @@ const ClueMini = (props: Props) => {
                 && <>
                     <Button type="button" variant="secondary" label={t('view_clues_label')} onClick={() => handleViewClues()} />
                     <Modal open={openViewCluesModal} onOpenChange={setOpenViewCluesModal} scrollable>
-                        <h3 className={styles.heading}>{t('across_heading')}</h3>
-                        {props.acrossClues}
+                        <div className={styles.modal_container}>
 
-                        <h3 className={styles.heading}>{t('down_heading')}</h3>
-                        {props.downClues}
+                            <h3 className={styles.heading}>{t('across_heading')}</h3>
+                            {props.acrossClues}
+
+                            <h3 className={styles.heading}>{t('down_heading')}</h3>
+                            {props.downClues}
+                        </div>
                     </Modal>
                 </>}
         </>

@@ -1,5 +1,6 @@
 import { atom } from "jotai"
 import { Annotation } from "../types"
+import { CrosswordPowerUp, CrosswordGameConfig, TimerMode } from "./common"
 
 export enum Direction {
     ACROSS = 'across',
@@ -17,10 +18,11 @@ export enum CluesViewMode {
     MINI = "mini",
 }
 
+
 export type CrosswordData = {
-    grid:string[] | null,
-    annotations:Annotation[],
-    puzzleDensity:number | null,
+    grid: string[] | null,
+    annotations: Annotation[],
+    puzzleDensity: number | null,
     userInput?: string[][],
     currentDirection?: Direction,
     activeCell?: { row: number, col: number } | null,
@@ -30,11 +32,35 @@ export type CrosswordData = {
     clickFromClues?: boolean,
     cluesViewMode: CluesViewMode,
     itDailyCrossword: boolean,
+    gameConfig: CrosswordGameConfig,
+    usedPowerUps?: CrosswordPowerUp[],
+    powerUpLetterCells: string[],
+    powerUpWordIndexes: number[],
 }
 
 const mockData: CrosswordData = {
+    // finishedGame: FinishedGame.WON,
+    gameConfig: {
+        autoCheck: true,
+        timer: {
+            active: true,
+            mode: TimerMode.STOPWATCH,
+        },
+        powerUps: [{
+            type: 'letter',
+            active: true,
+            uses: 3,
+        }, {
+            type: 'word',
+            active: true,
+            uses: 3,
+        }],
+    },
     itDailyCrossword: false,
     gameTime: { minutes: 0, seconds: 0 },
+    powerUpLetterCells: [],
+    powerUpWordIndexes: [],
+    // finishedGame: FinishedGame.WON,
     cluesViewMode: CluesViewMode.LIST,
     grid: [
         "#########DUSTIN",
@@ -53,7 +79,7 @@ const mockData: CrosswordData = {
         "BILLY##W##ENZO#",
         "##########N##R#"
     ],
-    annotations:[
+    annotations: [
         {
             "index": 1,
             "vertical": true,
@@ -280,6 +306,22 @@ const mockData: CrosswordData = {
 
 export const emptyCrosswordData: CrosswordData = {
     cluesViewMode: CluesViewMode.LIST,
+    gameConfig: {
+        autoCheck: true,
+        timer: {
+            active: true,
+            mode: TimerMode.STOPWATCH,
+        },
+        powerUps: [{
+            type: 'letter',
+            active: true,
+            uses: 5,
+        }, {
+            type: 'word',
+            active: true,
+            uses: 3,
+        }],
+    },
     grid: null,
     annotations: [],
     puzzleDensity: 0,
@@ -290,8 +332,10 @@ export const emptyCrosswordData: CrosswordData = {
     finishedGame: null,
     gameTime: { minutes: 0, seconds: 0 },
     itDailyCrossword: false,
+    powerUpLetterCells: [],
+    powerUpWordIndexes: [],
 }
 
-// export const crosswordAtom = atom<CrosswordData>(mockData);
-export const crosswordAtom = atom<CrosswordData>(emptyCrosswordData);
-        
+export const crosswordAtom = atom<CrosswordData>(mockData);
+// export const crosswordAtom = atom<CrosswordData>(emptyCrosswordData);
+

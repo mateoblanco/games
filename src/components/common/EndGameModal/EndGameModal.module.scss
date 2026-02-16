@@ -1,0 +1,219 @@
+@use '../../../styles/utils.scss' as *;
+
+.wrapper {
+    border-radius: 24px;
+    outline: 2px solid var(--color-end-game-modal-background);
+    padding:12px;
+    
+    @include tablet {
+        padding:16px;
+
+        outline: 3px solid var(--color-end-game-modal-background);
+
+        
+    }
+
+
+    &.trivia {
+        background-color: var(--color-end-game-modal-header-trivia);
+    }
+
+    &.crossword {
+        background-color: var(--color-end-game-modal-header-crossword);
+    }
+}
+
+.modal_heading {
+    padding: 8px 0 16px 0;
+    border-radius: 20px 20px 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+
+    @include tablet {
+        padding: 8px 0 24px 0;
+
+    }
+
+    &.trivia {
+        background-color: var(--color-end-game-modal-header-trivia);
+    }
+
+    &.crossword {
+        background-color: var(--color-end-game-modal-header-crossword);
+    }
+}
+
+.topic {
+    font-size: 18px;
+    font-weight: 600;
+
+    &.crossword {
+        color: var(--color-end-game-modal-topic-crossword);
+    }
+
+    &.trivia {
+        color: var(--color-end-game-modal-topic-trivia);
+
+    }
+}
+
+
+
+
+.modal_content {
+    background-color: var(--color-end-game-modal-background);
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    text-align: center;
+    padding: 24px 24px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 16px 16px 0 0;
+
+    @include tablet {
+        padding: 40px 24px;
+
+    }
+}
+
+.medal_container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    svg{
+        width: 32px;
+        height: 40px;
+    }
+
+    @include tablet {
+        gap: 16px;
+
+        svg{
+            width: 62px;
+            height: 80px;
+        }
+    }
+}
+
+.text {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--color-end-game-modal-text);
+    
+    @include tablet {
+        font-size: 28px;
+    
+    }
+}
+
+.insights_container {
+    display: grid;
+    grid-template-rows: repeat(var(--items-amount), 1fr);
+    width: 100%;
+    justify-items: center;
+    gap: 8px;
+
+    @include tablet {
+        grid-template-rows: unset;
+        grid-template-columns: repeat(var(--items-amount), 1fr);
+
+    }
+}
+
+.insight_item {
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    width: 100%;
+    
+    @include tablet {
+        width: fit-content;
+    
+    }
+}
+
+.insight_header {
+    padding: 4px 24px;
+    border-radius: 8px 8px 0 0;
+    color: var(--color-end-game-modal-result-insight-header-text);
+    font-size: 12px;
+    font-weight: 600;
+    width: 100%;
+}
+
+.insight_value {
+    width: 100%;
+    padding: 8px;
+    border-radius: 0 0 8px 8px;
+    background-color: var(--color-end-game-modal-result-insight-value-background);
+    font-size: 16px;
+    font-weight: 600;
+    border: 1px solid var(--color-end-game-modal-result-insight-value-border);
+    border-top: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    line-height: 16px;
+}
+
+.time_insight_header {
+    @extend .insight_header;
+    border: 1px solid var(--color-time-insight);
+    background-color: var(--color-time-insight);
+}
+
+.time_insight_value {
+    @extend .insight_value;
+    color: var(--color-time-insight);
+}
+
+.points_insight_header {
+    @extend .insight_header;
+    border: 1px solid var(--color-points-insight);
+    background-color: var(--color-points-insight);
+}
+
+.points_insight_value {
+    @extend .insight_value;
+    color: var(--color-points-insight);
+}
+
+.result_insight_header {
+    @extend .insight_header;
+    border: 1px solid var(--color-result-insight);
+    background-color: var(--color-result-insight);
+}
+
+.result_insight_value {
+    @extend .insight_value;
+    color: var(--color-result-insight);
+}
+
+
+.time_insight_content {
+    padding: 4px 24px;
+    border-radius: 0 0 8px 8px;
+    background-color: var(--color-end-game-modal-result-insight-header-background);
+}
+
+
+.modal_actions {
+    background-color: var(--color-end-game-modal-background);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    text-align: center;
+    border-radius: 0 0 20px 20px;
+    padding: 24px;
+    border-top: 1px solid var(--color-start-game-config-border);
+}

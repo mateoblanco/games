@@ -2,6 +2,7 @@ import { generateText } from 'ai';
 import { Difficulty, Language } from "../types";
 import { TriviaQuestionsSchema, TriviaQuestionsType } from '@/types/trivia';
 import { createGenerateTextConfig } from '../helpers';
+import { logUsage } from '../costs';
 import { Config } from './config';
 import { DAILY_TRIVIA_SYSTEM_PROMPT, TRIVIA_SYSTEM_PROMPT } from './prompts';
 
@@ -19,6 +20,8 @@ const getDailyTriviaQuestions = async (params: {
             schema: TriviaQuestionsSchema,
             options: Config.aiConfig,
         }))
+
+        logUsage("DailyTrivia", Config.aiConfig.model, triviaResponse.usage);
 
         return triviaResponse.output
 
@@ -44,6 +47,8 @@ const getTriviaQuestions = async (params: {
             options: Config.aiConfig,
         }))
 
+        logUsage("Trivia", Config.aiConfig.model, triviaResponse.usage);
+
         return triviaResponse.output
 
     } catch (error) {
@@ -53,12 +58,12 @@ const getTriviaQuestions = async (params: {
 };
 
 
-const getThemedTrivia = async (topic: string, locale: string) => {
+const getThemedTrivia = async (topic: string, difficulty: Difficulty, locale: string) => {
     const language = locale === 'es' ? Language.Spanish : Language.English;
 
     const trivia = await getTriviaQuestions({
         topic,
-        difficulty: Config.defaultDifficulty,
+        difficulty: difficulty,
         language: language,
     });
     return trivia;

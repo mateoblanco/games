@@ -1,0 +1,92 @@
+.Field {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+}
+
+.Label {
+    font-size: 14px;
+    color: var( --color-label-text);
+}
+
+.ScrubArea {
+    cursor: ew-resize;
+    font-weight: bold;
+    user-select: none;
+}
+
+.ScrubAreaCursor {
+    filter: drop-shadow(0 1px 1px #0008);
+}
+
+.Group {
+    display: flex;
+}
+
+.Input {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border-radius: 0;
+    border-top: 1px solid var(--color-input-number-border);
+    border-bottom: 1px solid var(--color-input-number-border);
+    border-left: none;
+    border-right: none;
+    width: 5ch;
+    height: 32px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: normal;
+    background-color: transparent;
+    color: var(--color-label-text);
+    outline: none;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+
+    &:focus {
+        z-index: 1;
+        // outline: 2px solid var(--color-focus-outline);
+        // outline-offset: -1px;
+    }
+}
+
+.Decrement,
+.Increment {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    margin: 0;
+    outline: 0;
+    padding: 0;
+    border: 1px solid var(--color-input-number-border);
+    border-radius: 0.375rem;
+    background-color: var(--color-input-number-background);
+    background-clip: padding-box;
+    color: var(--color-label-text);
+    user-select: none;
+
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--color-input-number-background-hover);
+        }
+    }
+
+    &:active {
+        background-color: var(--color-input-number-background-hover);
+    }
+}
+
+.Decrement {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.Increment {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+}

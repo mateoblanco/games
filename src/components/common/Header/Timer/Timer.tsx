@@ -1,18 +1,47 @@
 import { useEffect, useRef, useState } from "react";
-import styles from "./Time.module.scss";
+import styles from "./Timer.module.scss";
+import ClockIcon from "@/assets/icons/clock.svg";
+import TimerIcon from "@/assets/icons/timer.svg";
+import classNames from "classnames";
+import { TimerMode } from "@/store/atoms/common";
 
-type Props = {
+
+
+export type TimerProps = {
     isGameFinished: boolean;
-    setTime: (time: { minutes: number, seconds: number }) => void;
-    time: { minutes: number, seconds: number } | null;
-}
+} & (
+        {
+            mode: TimerMode.STOPWATCH;
+            setTime: (time: { minutes: number, seconds: number }) => void;
+            initialTime: { minutes: number, seconds: number };
+        } | {
+            mode: TimerMode.COUNTDOWN;
+            onResetTimer: () => void;
+            timeLimit: { minutes: number, seconds: number };
+            resetKey?: number;
+        }
+    )
 
-const Timer = (props: Props) => {
-    const { isGameFinished, setTime, time } = props;
-    const elapsedRef = useRef<number>(time ? time.minutes * 60 + time.seconds : 0);
-    const [displayTime, setDisplayTime] = useState<{ minutes: number; seconds: number }>(
-        time ? { minutes: time.minutes, seconds: time.seconds } : { minutes: 0, seconds: 0 },
-    );
+type TimeValue = { minutes: number; seconds: number };
+
+const toTimeValue = (totalSeconds: number): TimeValue => ({
+    minutes: Math.floor(totalSeconds / 60),
+    seconds: totalSeconds % 60,
+});
+
+const formatTime = (time: TimeValue) =>
+    `${String(time.minutes).padStart(2, "0")}:${String(time.seconds).padStart(2, "0")}`;
+
+type UseStopwatchProps = {
+    isGameFinished: boolean;
+    initialTime: TimeValue;
+    onPersist: (time: TimeValue) => void;
+};
+
+const useStopwatch = ({ isGameFinished, initialTime, onPersist }: UseStopwatchProps) => {
+    const initialSeconds = initialTime.minutes * 60 + initialTime.seconds;
+    const elapsedRef = useRef<number>(initialSeconds);
+    const [displayTime, setDisplayTime] = useState<TimeValue>(() => toTimeValue(initialSeconds));
 
     useEffect(() => {
         if (isGameFinished) {
@@ -20,9 +49,7 @@ const Timer = (props: Props) => {
         }
         const intervalId = window.setInterval(() => {
             elapsedRef.current += 1;
-            const minutes = Math.floor(elapsedRef.current / 60);
-            const seconds = elapsedRef.current % 60;
-            setDisplayTime({ minutes, seconds });
+            setDisplayTime(toTimeValue(elapsedRef.current));
         }, 1000);
 
         return () => window.clearInterval(intervalId);
@@ -32,23 +59,116 @@ const Timer = (props: Props) => {
         if (!isGameFinished) {
             return;
         }
-        const minutes = Math.floor(elapsedRef.current / 60);
-        const seconds = elapsedRef.current % 60;
-        setTime({ minutes, seconds });
-    }, [isGameFinished, setTime]);
+        onPersist(toTimeValue(elapsedRef.current));
+    }, [isGameFinished, onPersist]);
 
     useEffect(() => {
         return () => {
-            const minutes = Math.floor(elapsedRef.current / 60);
-            const seconds = elapsedRef.current % 60;
-            setTime({ minutes, seconds });
+            onPersist(toTimeValue(elapsedRef.current));
         };
-    }, [setTime]);
+    }, [onPersist]);
+
+    return displayTime;
+};
+
+type UseCountdownProps = {
+    isGameFinished: boolean;
+    timeLimit: TimeValue;
+    onReset: () => void;
+};
+
+const useCountdown = ({ isGameFinished, timeLimit, onReset }: UseCountdownProps) => {
+    const timeLimitSeconds = timeLimit.minutes * 60 + timeLimit.seconds;
+    const elapsedRef = useRef<number>(timeLimitSeconds);
+    const isGameFinishedRef = useRef(isGameFinished);
+    const [displayTime, setDisplayTime] = useState<TimeValue>(() => toTimeValue(timeLimitSeconds));
+
+    useEffect(() => {
+        isGameFinishedRef.current = isGameFinished;
+    }, [isGameFinished]);
+
+    useEffect(() => {
+        if (isGameFinished) {
+            return;
+        }
+        const intervalId = window.setInterval(() => {
+            if (isGameFinishedRef.current) {
+                window.clearInterval(intervalId);
+                return;
+            }
+            const nextSeconds = elapsedRef.current - 1;
+            if (nextSeconds <= 0) {
+                setDisplayTime({ minutes: 0, seconds: 0 });
+                onReset();
+                elapsedRef.current = timeLimitSeconds;
+                return;
+            }
+            elapsedRef.current = nextSeconds;
+            setDisplayTime(toTimeValue(elapsedRef.current));
+        }, 1000);
+
+        return () => window.clearInterval(intervalId);
+    }, [isGameFinished, onReset, timeLimitSeconds]);
+
+    return displayTime;
+};
+
+type StopwatchDisplayProps = {
+    isGameFinished: boolean;
+    initialTime: TimeValue;
+    onPersist: (time: TimeValue) => void;
+};
+
+const StopwatchDisplay = ({ isGameFinished, initialTime, onPersist }: StopwatchDisplayProps) => {
+    const displayTime = useStopwatch({ isGameFinished, initialTime, onPersist });
+    return (
+        <div className={styles.timerDisplay}>
+            <ClockIcon width={16} height={16} />
+            <span>{formatTime(displayTime)}</span>
+        </div>
+    );
+};
+
+type CountdownDisplayProps = {
+    isGameFinished: boolean;
+    timeLimit: TimeValue;
+    onReset: () => void;
+};
+
+const CountdownDisplay = ({ isGameFinished, timeLimit, onReset }: CountdownDisplayProps) => {
+    const displayTime = useCountdown({ isGameFinished, timeLimit, onReset });
+    const classes = classNames(styles.timerDisplay,{
+        [styles.hurryUp]: displayTime.minutes === 0 && displayTime.seconds <= 3,
+    });
+    return (
+        <div className={classes}>
+            <TimerIcon width={16} height={16} />
+            <span>{formatTime(displayTime)}</span>
+        </div>
+    );
+};
+
+const Timer = (props: TimerProps) => {
+    const isCountdown = props.mode === TimerMode.COUNTDOWN;
 
     return (
-        <div className={styles.timer}>
-            {String(displayTime.minutes).padStart(2, "0")}:{String(displayTime.seconds).padStart(2, "0")}
-        </div>
+        <>
+            {isCountdown ? (
+                <CountdownDisplay
+                    key={`${props.timeLimit.minutes}:${props.timeLimit.seconds}:${props.resetKey ?? 0}`}
+                    isGameFinished={props.isGameFinished}
+                    timeLimit={props.timeLimit}
+                    onReset={props.onResetTimer}
+                />
+            ) : (
+                <StopwatchDisplay
+                    key={`${props.initialTime.minutes}:${props.initialTime.seconds}`}
+                    isGameFinished={props.isGameFinished}
+                    initialTime={props.initialTime}
+                    onPersist={props.setTime}
+                />
+            )}
+        </>
     )
 }
 

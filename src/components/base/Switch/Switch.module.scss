@@ -1,0 +1,83 @@
+.Label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 14px;
+    color: var(--color-label-text);
+    width: 100%;
+    text-transform: capitalize;
+  }
+
+  .label_container{
+    display: flex;
+    align-items: center;
+    gap:4px
+  }
+
+  
+  .Switch {
+    position: relative;
+    display: flex;
+    appearance: none;
+    border: 0;
+    margin: 0;
+    padding: 1px;
+    width: 2.5rem;
+    height: 1.5rem;
+    border-radius: 1.5rem;
+    outline: 1px solid;
+    outline-offset: -1px;
+    background-color: transparent;
+    background-size: 6.5rem 100%;
+    background-position-x: 100%;
+    background-repeat: no-repeat;
+    transition-property: background-position, box-shadow;
+    background-image: linear-gradient(to right, var(--color-switch-background-checked) 35%, var( --color-switch-background) 65%);
+
+    transition-timing-function: cubic-bezier(0.26, 0.75, 0.38, 0.45);
+    transition-duration: 125ms;
+    box-shadow: var(--color-switch-border) 0 1.5px 2px inset;
+    outline-color: var(--color-switch-border);
+
+    &:active {
+      background-color: var(--color-switch-background-active);
+    }
+  
+    &[data-checked] {
+      background-position-x: 0%;
+      outline-color: var(--color-switch-border-active);
+    }
+  
+    &[data-checked]:active {
+      background-color: var(--color-switch-background-checked);
+    }
+  
+    &:focus-visible {
+      &::before {
+        content: '';
+        inset: 0;
+        position: absolute;
+        border-radius: inherit;
+        outline: 2px solid var(--color-focus-outline);
+        outline-offset: 2px;
+      }
+    }
+  }
+  
+  .Thumb {
+    aspect-ratio: 1 / 1;
+    height: 100%;
+    border-radius: 100%;
+    background-color: var(--color-switch-thumb);
+    transition: translate 150ms ease;
+  
+    &[data-checked] {
+      translate: 1rem 0;
+    }
+
+    box-shadow:
+        0 0 1px 1px var(--color-switch-thumb-border ),
+        0 1px 1px var(--color-switch-thumb-border),
+        1px 2px 4px -1px var(--color-switch-thumb-border);
+  
+  }

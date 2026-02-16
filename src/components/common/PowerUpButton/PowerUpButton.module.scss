@@ -1,0 +1,175 @@
+@use 'sass:color';
+
+.button {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    outline: 0;
+    border-radius: 6px;
+    font-family: inherit;
+    user-select: none;
+    transition: box-shadow 0.1s ease-in-out, transform 0.1s ease-in-out, background-color 0.1s ease-in-out;
+    padding: 0;
+    width: 34px;
+    height: 34px;
+    position: relative;
+
+    &.view_mode {
+        width: 24px;
+        height: 24px;
+        cursor: default;
+    }
+
+    &.letter {
+        color: var(--color-power-up-letter-text);
+        border: 1px solid var(--color-power-up-letter-border);
+        background-color: var(--color-power-up-letter-background);
+        box-shadow:
+            inset 0 2px 4px rgba(255, 255, 255, 0.40),
+            inset 0 -2px 4px color-mix(in srgb, var(--color-power-up-letter-background) 80%, black 20%),
+            0 1px 0px 0px var(--color-power-up-letter-border);
+
+        @media (hover: hover) {
+            &:hover:not([data-disabled]) {
+                background-color: var(--color-power-up-letter-background-hover);
+            }
+        }
+
+        &:active:not([data-disabled]) {
+            box-shadow:
+                inset 0 2px 4px rgba(255, 255, 255, 0.40),
+                inset 0 -2px 4px color-mix(in srgb, var(--color-power-up-letter-background) 80%, black 20%),
+                0 0px 0px 0px var(--color-power-up-letter-border);
+
+            transform: scale(0.99) translateY(1px);
+        }
+    }
+
+    &.word {
+        color: var(--color-power-up-word-text);
+        border: 1px solid var(--color-power-up-word-border);
+        background-color: var(--color-power-up-word-background);
+        box-shadow:
+            inset 0 2px 4px rgba(255, 255, 255, 0.40),
+            inset 0 -2px 4px color-mix(in srgb, var(--color-power-up-word-background) 80%, black 20%),
+            0 1px 0px 0px var(--color-power-up-word-border);
+
+        @media (hover: hover) {
+            &:hover:not([data-disabled]) {
+                background-color: var(--color-power-up-word-background-hover);
+            }
+        }
+
+        &:active:not([data-disabled]) {
+            box-shadow:
+                inset 0 2px 4px rgba(255, 255, 255, 0.40),
+                inset 0 -2px 4px color-mix(in srgb, var(--color-power-up-word-background) 80%, black 20%),
+                0 0px 0px 0px var(--color-power-up-word-border);
+            transform: scale(0.99) translateY(1px);
+        }
+    }
+
+    &.bomb {
+        color: var(--color-power-up-bomb-text);
+        border: 1px solid var(--color-power-up-bomb-border);
+        background-color: var(--color-power-up-bomb-background);
+        box-shadow:
+            inset 0 2px 4px rgba(255, 255, 255, 0.40),
+            inset 0 -2px 4px color-mix(in srgb, var(--color-power-up-bomb-background) 80%, black 20%),
+            0 1px 0px 0px var(--color-power-up-bomb-border);
+
+        @media (hover: hover) {
+            &:hover:not([data-disabled]) {
+                background-color: var(--color-power-up-bomb-background-hover);
+            }
+        }
+
+        &:active:not([data-disabled]) {
+            box-shadow:
+                inset 0 2px 4px rgba(255, 255, 255, 0.40),
+                inset 0 -2px 4px color-mix(in srgb, var(--color-power-up-bomb-background) 80%, black 20%),
+                0 0px 0px 0px var(--color-power-up-bomb-border);
+            transform: scale(0.99) translateY(1px);
+        }
+    }
+
+    &.repeat {
+        color: var(--color-power-up-repeat-text);
+        border: 1px solid var(--color-power-up-repeat-border);
+        background-color: var(--color-power-up-repeat-background);
+        box-shadow:
+            inset 0 2px 4px rgba(255, 255, 255, 0.40),
+            inset 0 -2px 4px color-mix(in srgb, var(--color-power-up-repeat-background) 80%, black 20%),
+            0 1px 0px 0px var(--color-power-up-repeat-border);
+
+        @media (hover: hover) {
+            &:hover:not([data-disabled]) {
+                background-color: var(--color-power-up-repeat-background-hover);
+            }
+        }
+
+        &:active:not([data-disabled]) {
+            box-shadow:
+                inset 0 2px 4px rgba(255, 255, 255, 0.40),
+                inset 0 -2px 4px color-mix(in srgb, var(--color-power-up-repeat-background) 80%, black 20%),
+                0 0px 0px 0px var(--color-power-up-repeat-border);
+            transform: scale(0.99) translateY(1px);
+        }
+    }
+
+    &.skip {
+        color: var(--color-power-up-skip-text);
+        border: 1px solid var(--color-power-up-skip-border);
+        background-color: var(--color-power-up-skip-background);
+        box-shadow:
+            inset 0 2px 4px rgba(255, 255, 255, 0.40),
+            inset 0 -2px 4px color-mix(in srgb, var(--color-power-up-skip-background) 80%, black 20%),
+            0 1px 0px 0px var(--color-power-up-skip-border);
+
+        @media (hover: hover) {
+            &:hover:not([data-disabled]) {
+                background-color: var(--color-power-up-skip-background-hover);
+            }
+        }
+
+        &:active:not([data-disabled]) {
+            box-shadow:
+                inset 0 2px 4px rgba(255, 255, 255, 0.40),
+                inset 0 -2px 4px color-mix(in srgb, var(--color-power-up-skip-background) 80%, black 20%),
+                0 0px 0px 0px var(--color-power-up-skip-border);
+            transform: scale(0.99) translateY(1px);
+        }
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--color-focus-outline);
+        outline-offset: -1px;
+    }
+
+    &:not(.view_mode)[data-disabled] {
+        opacity: 0.5;
+        cursor: not-allowed;
+        box-shadow: none;
+    }
+}
+
+.uses_left {
+    position: absolute;
+    bottom: -6px;
+    right: -6px;
+    background-color: var(--color-power-up-uses-left-background);
+    border: 2px solid var(--color-power-up-uses-left-border);
+    color: var(--color-power-up-uses-left-text);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 10px;
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}

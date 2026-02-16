@@ -34,6 +34,11 @@
             }
         },
         "Trivia": {
+            "Header": {
+                "Menu": {
+                    "give_up_label": "Give Up"
+                }
+            },
             "FinishedGameModal": {
                 "score_0_title": "Ouch!",
                 "score_0_message": "That one was tough. Want to give it another shot or try a different topic?",
@@ -47,8 +52,10 @@
                 "score_9_message": "Just one away from perfection. Want to try again?",
                 "score_10_title": "Unstoppable!",
                 "score_10_message": "You nailed every question. Ready to prove it again?",
-                "try_another_topic_label": "Try Another Topic",
-                "review_answers_label": "Review Answers"
+                "try_another_topic_label": "Try another topic",
+                "review_answers_label": "Review answers",
+                "play_another_game_label": "Play Crossword"
+
             }
         },
         "Crossword": {
@@ -70,8 +77,9 @@
                 "almost_there_message": "That one was tricky. Want to try again or switch topics?",
                 "puzzle_revealed_title": "Puzzle Revealed",
                 "puzzle_revealed_message": "Sometimes seeing the answers helps. Ready for a new one?",
-                "review_clues_label": "Review Clues",
-                "try_another_topic_label": "Try Another Topic"
+                "review_clues_label": "Review clues",
+                "try_another_topic_label": "Try another topic",
+                "play_another_game_label": "Play Trivia"
             }
         }
     }

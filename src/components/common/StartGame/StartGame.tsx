@@ -3,35 +3,186 @@ import { gameAtom, GameType } from "@/store/atoms/gameAtom";
 import { useAtomValue } from "jotai";
 import styles from "./StartGame.module.scss";
 import { useTranslations } from "next-intl";
+import Switch from "@/components/base/Switch/Switch";
+import InputNumber from "@/components/base/InputNumber/InputNumber";
+import { GameConfig, PowerUpType, TimerMode } from "@/store/atoms/common";
+import { useState } from "react";
+import classNames from "classnames";
+import Loading from "./Loading/Loading";
+import GameTypeBadge from "../GameType/GameTypeBadge";
+import PowerUpButton from "../PowerUpButton/PowerUpButton";
 
 type Props = {
     onStart: () => void;
     onCancel: () => void;
     gameType: GameType;
+    isLoading: boolean;
+    gameConfig: GameConfig;
+    onConfigChange: (config: GameConfig) => void;
 };
 
 const StartGame = (props: Props) => {
     const gameData = useAtomValue(gameAtom);
     const t = useTranslations('Games.Common.StartGame');
 
-    const gameName = props.gameType === GameType.CROSSWORD ? t('game_name_crossword') : t('game_name_trivia');
-    const buttonVariant = props.gameType === GameType.CROSSWORD ? 'crossword' : 'trivia';
+    const buttonVariant = props.gameType === GameType.CROSSWORD ? GameType.CROSSWORD : GameType.TRIVIA;
+    const [powerUpsActive, setPowerUpsActive] = useState(true);
+
+    const handlePowerUpsActiveChange = (powerUpsActive: boolean) => {
+        if (powerUpsActive) {
+            setPowerUpsActive(true)
+            props.onConfigChange({
+                ...props.gameConfig,
+                powerUps: props.gameConfig.powerUps.map((powerUp) => ({ ...powerUp, active: true })),
+            });
+        } else {
+            setPowerUpsActive(false)
+            props.onConfigChange({
+                ...props.gameConfig,
+                powerUps: props.gameConfig.powerUps.map((powerUp) => ({ ...powerUp, active: false })),
+            });
+        }
+    }
+
+
+    const handleTimerConfigChange = (timerActive: boolean) => {
+        props.onConfigChange({
+            ...props.gameConfig,
+            timer: {
+                ...props.gameConfig.timer,
+                active: timerActive,
+            },
+        });
+    }
+
+    const handleCountdownConfigChange = (seconds: number) => {
+        props.onConfigChange({
+            ...props.gameConfig,
+            timer: {
+                ...props.gameConfig.timer,
+                mode: TimerMode.COUNTDOWN,
+                seconds: seconds,
+            },
+        });
+    }
+
+
+    const handlePowerUpsConfigChange = (powerUpType: PowerUpType, powerUpActive: boolean) => {
+        const powerUps = props.gameConfig.powerUps.map((powerUp) =>
+            powerUp.type === powerUpType ? { ...powerUp, active: powerUpActive } : powerUp
+        );
+        props.onConfigChange({
+            ...props.gameConfig,
+            powerUps: powerUps,
+        });
+    }
+
+    const handleAutoCheckConfigChange = (autoCheck: boolean) => {
+        if (!('autoCheck' in props.gameConfig)) return;
+        props.onConfigChange({
+            ...props.gameConfig,
+            autoCheck,
+        });
+    }
+
+    const renderAutoCheckConfig = () => {
+        if (!('autoCheck' in props.gameConfig)) return null;
+        return (
+            <div className={styles.config_item_parent}>
+                <Switch label="Auto-check" checked={props.gameConfig.autoCheck} labelPosition="left" onChange={handleAutoCheckConfigChange} />
+            </div>
+        )
+    }
+
+    const renderTimerConfig = () => {
+        switch (props.gameConfig.timer.mode) {
+            case TimerMode.COUNTDOWN:
+                return (
+                    <>
+                        <div className={styles.config_item_parent}>
+                            <Switch label="Countdown" checked={props.gameConfig.timer.active} labelPosition="left" onChange={handleTimerConfigChange} />
+                        </div>
+                        {props.gameConfig.timer.active && <div className={styles.config_item_child}>
+                            <InputNumber label="Seconds" maxValue={60} minValue={5} value={props.gameConfig.timer.seconds} onChange={handleCountdownConfigChange} />
+                        </div>}
+                    </>
+                )
+            case TimerMode.STOPWATCH:
+                return (
+                    <div className={styles.config_item_parent}>
+                        <Switch label="Timer" checked={props.gameConfig.timer.active} labelPosition="left" onChange={handleTimerConfigChange} />
+                    </div>
+                )
+            default:
+                return null;
+        }
+    }
+
+    const renderPowerUpsConfig = () => {
+        return (
+            <>
+                <div className={styles.config_item_parent}>
+                    <Switch label="Power ups" checked={powerUpsActive} labelPosition="left" onChange={handlePowerUpsActiveChange} />
+                </div>
+
+                {powerUpsActive && <div className={styles.config_item_child}>
+                    {props.gameConfig.powerUps.map((powerUp) => (
+                        <Switch
+                            key={powerUp.type}
+                            label={powerUp.type}
+                            checked={powerUp.active}
+                            labelPosition="left"
+                            onChange={(active) => handlePowerUpsConfigChange(powerUp.type, active)}
+                            icon={<PowerUpButton type={powerUp.type} viewMode={true} />}
+                        />
+                    ))}
+                </div>}
+            </>
+        )
+    }
+
+    const containerClassName = classNames(styles.container, {
+        [styles.crossword]: props.gameType === GameType.CROSSWORD,
+        [styles.trivia]: props.gameType === GameType.TRIVIA,
+    });
+    const topicClassName = classNames(styles.topic, {
+        [styles.crossword]: props.gameType === GameType.CROSSWORD,
+        [styles.trivia]: props.gameType === GameType.TRIVIA,
+    });
 
     return (
         <div className={styles.wrapper}>
-            <div className={styles.container}>
-                <p className={styles.game_name}>{gameName}</p>
+            <div className={containerClassName}>
                 <div className={styles.game_container}>
-                    <h2 className={styles.topic}>{gameData.topic}</h2>
-                    <div className={styles.actions}>
-                        <Button type="button" label={t('cancel_label')} onClick={props.onCancel} variant="secondary" />
-                        <Button type="button" label={t('play_label')} onClick={props.onStart} variant={buttonVariant} />
+                    <div className={styles.game_header}>
+                        <GameTypeBadge />
+                        <h2 className={topicClassName}>{gameData.topic}</h2>
                     </div>
+                    <div className={styles.gameConfig_section}>
+                        <div className={styles.config_container}>
+                            {renderTimerConfig()}
+                        </div>
+                        {props.gameType === GameType.CROSSWORD && <div className={styles.config_container}>
+                            {renderAutoCheckConfig()}
+                        </div>}
+                        <div className={styles.config_container}>
+                            {renderPowerUpsConfig()}
+                        </div>
+                    </div>
+                </div>
+
+                <div className={styles.actions_section}>
+                    {props.isLoading && <Loading key={props.gameType} gameType={props.gameType} />}
+                    {!props.isLoading && <>
+                        <Button type="button" label={t('play_label')} onClick={props.onStart} variant={buttonVariant} disabled={props.isLoading} fullWidth={true} />
+                        <Button type="button" label={t('cancel_label')} onClick={props.onCancel} variant="secondary" disabled={props.isLoading} fullWidth={true} />
+                    </>}
                 </div>
             </div>
             <p className={styles.disclaimer}>{t('disclaimer')}</p>
         </div>
     );
-};
 
-export default StartGame;
+}
+
+export default StartGame

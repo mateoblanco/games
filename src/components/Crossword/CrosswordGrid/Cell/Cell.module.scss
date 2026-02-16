@@ -54,6 +54,17 @@
         border-color: var(--color-crossword-grid-correct-word-border);
     }
 
+    &.powerup_word {
+        border-style: dashed;
+    }
+
+    &.powerup_letter {
+        background-color: var(--color-crossword-grid-correct-word-background);
+        border-color: var(--color-crossword-grid-correct-word-border);
+        border-style: dashed;
+
+    }
+
     @include tablet {
         max-width: 33px;
         max-height: 33px;

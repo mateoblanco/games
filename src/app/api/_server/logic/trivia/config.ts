@@ -6,6 +6,6 @@ const AI_CONFIG = {
 } as const;
 
 export const Config = {
-    defaultDifficulty: Difficulty.Hard,
+    defaultDifficulty: Difficulty.MEDIUM,
     aiConfig: AI_CONFIG,
 }

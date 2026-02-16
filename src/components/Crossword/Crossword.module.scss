@@ -5,7 +5,8 @@
     grid-template-columns: auto;
     gap:24px;
     align-items: flex-start;
-    padding:16px;
+    padding: 100px 16px 16px 16px;
+
 
     .gridItem {
         order: 2;
@@ -29,5 +30,9 @@
         .cluesItem {
             order: 2;
         }
+    }
+
+    @include desktop {
+        padding: 124px 16px 16px 16px;
     }
 }

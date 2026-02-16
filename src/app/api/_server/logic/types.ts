@@ -5,8 +5,8 @@ export enum Language {
   }
   
   export enum Difficulty {
-    Easy = "Easy",
-    Medium = "Medium",
-    Hard = "Hard",
+    EASY = "Easy",
+    MEDIUM = "Medium",
+    HARD = "Hard",
   }
   

@@ -11,6 +11,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAtom } from "jotai";
 import { useLocale, useTranslations } from "next-intl";
 import { useDeviceType } from '@/hooks/useDeviceType';
+import { Difficulty } from '@/app/api/_server/logic/types';
 
 
 
@@ -24,10 +25,12 @@ type TriviaResponse = TriviaQuestionsType
 
 type ThemedCrosswordVariables = {
     topic: string;
+    difficulty: Difficulty;
 };
 
 type ThemedTriviaVariables = {
     topic: string;
+    difficulty: Difficulty;
 };
 
 type GameQueriesContextType = {
@@ -42,11 +45,11 @@ const GameQueriesContext = createContext<GameQueriesContextType>({} as GameQueri
 
 
 
-const fetchThemedCrossword = async (topic: string, locale: string, isMobile: boolean) => {
+const fetchThemedCrossword = async (topic: string, difficulty: Difficulty, locale: string, isMobile: boolean) => {
     const response = await fetch('/api/themed_crossword', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ topic, locale, isMobile }),
+        body: JSON.stringify({ topic, difficulty, locale, isMobile }),
     });
     const data: CrosswordResponse = await response.json();
     return data;
@@ -62,11 +65,11 @@ const fetchDailyCrossword = async (locale: string, isMobile: boolean) => {
     return data;
 }
 
-const fetchThemedTrivia = async (topic: string, locale: string) => {
+const fetchThemedTrivia = async (topic: string, difficulty: Difficulty, locale: string) => {
     const response = await fetch('/api/themed_trivia', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ topic, locale }),
+        body: JSON.stringify({ topic, difficulty, locale }),
     });
     const data: TriviaResponse = await response.json();
     return data;
@@ -103,7 +106,7 @@ export const GameQueriesProvider = ({ children }: { children: React.ReactNode })
 
     const crosswordThemedMutation = useMutation({
         mutationKey: ['fetchThemedCrossword'],
-        mutationFn: ({ topic }: ThemedCrosswordVariables) => fetchThemedCrossword(topic, locale, isMobile),
+        mutationFn: ({ topic, difficulty }: ThemedCrosswordVariables) => fetchThemedCrossword(topic, difficulty, locale, isMobile),
         onMutate: (variables) => {
             setGameData({ ...gameData, topic: variables.topic, activeGame: GameType.CROSSWORD });
         },
@@ -149,15 +152,19 @@ export const GameQueriesProvider = ({ children }: { children: React.ReactNode })
 
     const triviaThemedMutation = useMutation({
         mutationKey: ['fetchThemedTrivia'],
-        mutationFn: ({ topic }: ThemedTriviaVariables) => fetchThemedTrivia(topic, locale),
+        mutationFn: ({ topic, difficulty }: ThemedTriviaVariables) => fetchThemedTrivia(topic, difficulty, locale),
         onMutate: (variables) => {
             setGameData({ ...gameData, topic: variables.topic, activeGame: GameType.TRIVIA });
         },
         onSuccess: (data) => {
+
+            const sortedQuestions = [...data.questions].sort((questionA, questionB) =>
+                questionA.question.localeCompare(questionB.question)
+            );
             setTriviaData({
                 ...triviaData,
                 itDailyTrivia: false,
-                questions: data.questions.map((q) => {
+                questions: sortedQuestions.map((q) => {
                     return {
                         question: q.question,
                         answers: q.answers.map(a => {
@@ -186,10 +193,13 @@ export const GameQueriesProvider = ({ children }: { children: React.ReactNode })
             setGameData({ ...gameData, topic: "Daily Trivia", activeGame: GameType.TRIVIA });
         },
         onSuccess: (data) => {
+            const sortedQuestions = [...data.questions].sort((questionA, questionB) =>
+                questionA.question.localeCompare(questionB.question)
+            );
             setTriviaData({
                 ...triviaData,
                 itDailyTrivia: true,
-                questions: data.questions.map((q) => {
+                questions: sortedQuestions.map((q) => {
                     return {
                         question: q.question,
                         answers: q.answers.map(a => {
@@ -214,7 +224,7 @@ export const GameQueriesProvider = ({ children }: { children: React.ReactNode })
 
 
     const handleGenerateThemedCrossword = async () => {
-        await crosswordThemedMutation.mutateAsync({ topic: gameData.topic, });
+        await crosswordThemedMutation.mutateAsync({ topic: gameData.topic, difficulty: gameData.difficulty });
     }
 
     const handleGenerateDailyCrossword = async () => {
@@ -222,7 +232,7 @@ export const GameQueriesProvider = ({ children }: { children: React.ReactNode })
     }
 
     const handleGenerateThemedTrivia = async () => {
-        await triviaThemedMutation.mutateAsync({ topic: gameData.topic });
+        await triviaThemedMutation.mutateAsync({ topic: gameData.topic, difficulty: gameData.difficulty });
     }
 
     const handleGenerateDailyTrivia = async () => {

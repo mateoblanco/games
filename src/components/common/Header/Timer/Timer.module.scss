@@ -1,0 +1,20 @@
+.timerDisplay {
+    font-family: monospace;
+    padding: 0px 16px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+
+    svg {
+        path {
+            fill: currentColor
+        }
+    }
+
+    &.hurryUp {
+        color: var(--color-timer-hurryUp);
+        background-color: var(--color-timer-hurryUp-background);
+    }
+
+}

@@ -1,6 +1,7 @@
 import { Dialog } from '@base-ui/react/dialog';
 import styles from './Modal.module.scss';
 import { ScrollArea } from '@base-ui/react/scroll-area';
+import classNames from 'classnames';
 
 type Props = {
     children: React.ReactNode;
@@ -8,16 +9,24 @@ type Props = {
     onOpenChange: (open: boolean) => void;
     scrollable?: boolean;
     disableCloseOutsideClicks?: boolean;
+    withoutBorder?: boolean,
 }
 
 const Modal = (props: Props) => {
     const { open, onOpenChange } = props;
 
+    const popupClassName = classNames(styles.Popup, {
+        [styles.withoutBorder]: props.withoutBorder,
+    });
+    const popupScrollableClassName = classNames(styles.PopupScrollable, {
+        [styles.withoutBorder]: props.withoutBorder,
+    });
+
 
     const renderContent = () => {
         if (props.scrollable) {
             return (
-                <Dialog.Popup className={styles.PopupScrollable}>
+                <Dialog.Popup className={popupScrollableClassName}>
                     <ScrollArea.Root className={styles.Body}>
                         <ScrollArea.Viewport className={styles.BodyViewport}>
                             <ScrollArea.Content className={styles.BodyContent}>
@@ -32,7 +41,7 @@ const Modal = (props: Props) => {
             )
         }
         return (
-            <Dialog.Popup className={styles.Popup}>
+            <Dialog.Popup className={popupClassName}>
                 {props.children}
             </Dialog.Popup>
         )

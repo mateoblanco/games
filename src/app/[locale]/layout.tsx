@@ -15,8 +15,8 @@ const bricolageGrotesque = Bricolage_Grotesque({
 });
 
 export const metadata: Metadata = {
-  title: "Wozzy",
-  description: "Word puzzles for your friends",
+  title: "Curiows",
+  description: "Puzzles for the curious",
 };
 
 export function generateStaticParams() {

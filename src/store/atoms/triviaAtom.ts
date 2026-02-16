@@ -1,4 +1,6 @@
 import { atom } from "jotai"
+import { TriviaGameConfig, TimerMode, TriviaPowerUp } from "./common"
+
 
 export type TriviaAnswer = {
     answer: string,
@@ -8,29 +10,67 @@ export type TriviaAnswer = {
 export type TriviaQuestion = {
     question: string,
     answers: TriviaAnswer[],
-    userAnswerIndex?: number | null
+    userAnswerIndex?: number | null,
+    powerUp?: TriviaPowerUp,
 }
 
 export type TriviaData = {
     questions: TriviaQuestion[],
-    gameTime: {
-        minutes: number,
-        seconds: number,
-    },
     finishedGame?: boolean,
     itDailyTrivia: boolean,
+    gameConfig: TriviaGameConfig,
 }
 
 export const emptyTriviaData: TriviaData = {
     questions: [],
-    gameTime: { minutes: 0, seconds: 0 },
     finishedGame: false,
     itDailyTrivia: false,
+    gameConfig: {
+        timer: {
+            active: true,
+            mode: TimerMode.COUNTDOWN,
+            seconds: 10,
+        },
+        powerUps: [{
+            type: 'bomb',
+            active: true,
+            uses: 2,
+        }, {
+            type: 'repeat',
+            active: true,
+            uses: 2,
+        }, {
+            type: 'skip',
+            active: true,
+            uses: 1,
+        }],
+    },
+
 }
 
 export const mockTriviaData: TriviaData = {
+    // finishedGame: true,
+    gameConfig: {
+        timer: {
+            active: true,
+            mode: TimerMode.COUNTDOWN,
+            seconds: 10,
+        },
+        powerUps: [{
+            type: 'bomb',
+            active: true,
+            uses: 3,
+        }, {
+            type: 'repeat',
+            active: true,
+            uses: 3,
+        }, {
+            type: 'skip',
+            active: true,
+            uses: 3,
+        }],
+    },
     itDailyTrivia: false,
-    gameTime: { minutes: 0, seconds: 0 },
     questions: [
         {
             question: "What is the capital of France?",
@@ -75,5 +115,5 @@ export const mockTriviaData: TriviaData = {
     ],
 }
 
-export const triviaAtom = atom<TriviaData>(mockTriviaData);
-// export const triviaAtom = atom<TriviaData>(emptyTriviaData);
+// export const triviaAtom = atom<TriviaData>(mockTriviaData);
+export const triviaAtom = atom<TriviaData>(emptyTriviaData);

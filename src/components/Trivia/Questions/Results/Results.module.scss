@@ -1,0 +1,88 @@
+@use "../../../../styles/utils.scss" as *;
+
+.finished_game_container {
+    display: grid;
+    grid-template-columns: repeat(1, 1fr);
+    gap: 16px;
+    overflow-y: auto;
+    width: 100%;
+    max-width: 450px;
+    padding: 100px 16px 16px 16px;
+
+
+    @include tablet {
+        max-width: unset;
+        grid-template-columns: repeat(2, 1fr);
+
+    }
+
+    @include desktop {
+        grid-template-columns: repeat(3, 1fr);
+        padding: 124px 16px 16px 16px;
+
+        width: fit-content;
+    }
+
+    @include desktop_lg {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+
+.finished_game_question {
+    padding: 16px;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+    background-color: var(--color-trivia-answer-background);
+    box-shadow: 0 1px 3px 0 #E3E3E3;
+    border: 2px solid transparent;
+
+    &.correct {
+        border: 2px dashed var(--color-trivia-answer-correct-border);
+    }
+
+    &.incorrect {
+        border: 2px dashed var(--color-trivia-answer-incorrect-border);
+    }
+    &.notAnswered {
+        opacity:0.6
+    }
+}
+
+.finished_game_question_answers {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.finished_game_question_text{
+    margin-bottom: 8px;
+}
+
+.finished_game_question_answer {
+    font-size: 14px;
+    font-weight: 400;
+    text-align: center;
+    border-radius: 12px;
+    padding: 8px 16px;
+    color: var(--color-trivia-answer-text);
+    border: 1px solid var(--color-trivia-answer-border);
+    background-color: var(--color-trivia-answer-background);
+
+    &.correct {
+        color: var(--color-trivia-answer-correct-text);
+        border: 1px dashed var(--color-trivia-answer-correct-border);
+        background-color: var(--color-trivia-answer-correct-background);
+    }
+
+    &.incorrect {
+        color: var(--color-trivia-answer-incorrect-text);
+        border: 1px dashed var(--color-trivia-answer-incorrect-border);
+        background-color: var(--color-trivia-answer-incorrect-background);
+    }
+}

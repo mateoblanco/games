@@ -16,7 +16,7 @@
     padding: 8px 8px;
     margin: 0;
     outline: 0;
-    border: 1px solid transparent;
+    border: 1px solid var(--color-select-trigger-border);
     border-radius: 8px;
     background-color: transparent;
     color: var(--color-select-trigger-text);
@@ -25,6 +25,11 @@
     font-weight: 500;
     -webkit-user-select: none;
     user-select: none;
+    color: var(--color-select-trigger-text-hover);
+
+    &.borderNone {
+      border: none;
+    }
   
     @media (hover: hover) {
       &:hover {
@@ -46,6 +51,7 @@
   
   .SelectIcon {
     display: flex;
+
     svg{
       fill:currentColor;
       path{

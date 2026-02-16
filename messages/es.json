@@ -34,6 +34,11 @@
             }
         },
         "Trivia": {
+            "Header": {
+                "Menu": {
+                    "give_up_label": "Rendirse"
+                }
+            },
             "FinishedGameModal": {
                 "score_0_title": "¡Auch!",
                 "score_0_message": "Estuvo difícil. ¿Querés intentarlo de nuevo o probar otro tema?",

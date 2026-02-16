@@ -4,6 +4,7 @@ import { getCrossword } from '../../lib/crosswordGenerator';
 import { DAILY_CLUE_SYSTEM_PROMPT, FILL_CLUE_SYSTEM_PROMPT, THEMED_CLUE_SYSTEM_PROMPT } from './prompts';
 import { Difficulty, Language } from '../types';
 import { createGenerateTextConfig } from '../helpers';
+import { logUsage } from '../costs';
 import { Config } from './config';
 
 // const improveTopicPrompt = async (topic: string) => {
@@ -58,6 +59,9 @@ const getThemedClues = async (params: {
       })),
     ]);
 
+    logUsage("CrosswordThemeClues", Config.aiConfig.model, outputThemeClues.usage);
+    logUsage("CrosswordFillClues", Config.aiConfig.model, outputFillClues.usage);
+
     return {
       themeClues: outputThemeClues.output,
       fillClues: outputFillClues.output,
@@ -87,6 +91,8 @@ const getDailyClues = async (params: {
       options: Config.aiConfig,
     }))
 
+    logUsage("CrosswordDailyClues", Config.aiConfig.model, outputThemeClues.usage);
+
     return {
       dailyClues: outputThemeClues.output,
     };
@@ -99,7 +105,7 @@ const getDailyClues = async (params: {
 
 
 
-const getThemedCrossword = async (topic: string, locale: string,isMobile:boolean) => {
+const getThemedCrossword = async (topic: string, difficulty: Difficulty, locale: string,isMobile:boolean) => {
 
   const language = locale === 'es' ? Language.Spanish : Language.English;
 
@@ -107,7 +113,7 @@ const getThemedCrossword = async (topic: string, locale: string,isMobile:boolean
 
   const clues = await getThemedClues({
     topic,
-    difficulty: Config.defaultDifficulty,
+    difficulty: difficulty,
     language: language,
     maxWordLength: maxWordLength
   });

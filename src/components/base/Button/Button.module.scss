@@ -5,7 +5,6 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  // padding: 12px 24px;
   padding: 8px 16px;
   margin: 0;
   outline: 0;
@@ -33,6 +32,9 @@
     }
   }
 
+  &.full_width {
+    width: 100%;
+  }
 
   &.primary {
     color: var(--color-primary-button-text);

@@ -1,12 +1,23 @@
 import { TriviaLogic } from '../_server/logic/trivia/triviaLogic';
+import { Difficulty } from '../_server/logic/types';
 
 export async function POST(req: Request) {
   try {
-    const { topic, locale, } = await req.json();
+    const { topic, difficulty, locale } = await req.json();
 
     if (!topic || typeof topic !== 'string') {
       return new Response(
         JSON.stringify({ error: 'Topic is required' }),
+        {
+          status: 400,
+          headers: { 'Content-Type': 'application/json' },
+        },
+      );
+    }
+
+    if (!difficulty || typeof difficulty !== 'string') {
+      return new Response(
+        JSON.stringify({ error: 'Difficulty is required' }),
         {
           status: 400,
           headers: { 'Content-Type': 'application/json' },
@@ -24,7 +35,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const trivia = await TriviaLogic.getThemedTrivia(topic, locale, );
+    const trivia = await TriviaLogic.getThemedTrivia(topic, difficulty as Difficulty, locale);
 
     return new Response(JSON.stringify(trivia), {
       status: 200,

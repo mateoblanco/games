@@ -12,7 +12,7 @@ type Props ={
 const CrosswordGrid = (props:Props) => {
     const { setCrosswordHeight } = props;
     const [crosswordData, setCrosswordData] = useAtom(crosswordAtom);
-    const grid = crosswordData.grid!;
+    const grid = crosswordData.grid;
     const inputRefs = useRef<{ [key: string]: HTMLInputElement | null }>({});
     const gridRef = useRef<HTMLDivElement>(null);
 
@@ -41,8 +41,12 @@ const CrosswordGrid = (props:Props) => {
             const isClickInsideInput = Object.values(inputRefs.current).some(
                 (inputRef) => inputRef && inputRef.contains(target)
             );
+
+            const clickedPowerUp = target instanceof Element
+                ? Boolean(target.closest('[data-power-up]'))
+                : false;
             
-            if (!isClickInsideInput && crosswordData.cluesViewMode === CluesViewMode.LIST) {
+            if (!isClickInsideInput && !clickedPowerUp && crosswordData.cluesViewMode === CluesViewMode.LIST) {
                 setCrosswordData(prev => ({
                     ...prev,
                     activeCell: null,
@@ -57,7 +61,9 @@ const CrosswordGrid = (props:Props) => {
         };
     }, [crosswordData.cluesViewMode, setCrosswordData]);
 
-    
+    if (!grid) {
+        return null;
+    }
 
     return (
         <div

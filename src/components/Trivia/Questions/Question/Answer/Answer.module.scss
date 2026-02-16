@@ -1,11 +1,12 @@
 @use 'sass:color';
+@use "../../../../../styles/utils.scss" as *;
 
 .answer {
     box-sizing: border-box;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 16px 24px;
+    padding: 12px 24px;
     margin: 0;
     outline: 0;
     border-radius: 12px;
@@ -15,7 +16,8 @@
     line-height: 16px;
     user-select: none;
     transition:  transform 0.1s ease-in-out, background-color 0.1s ease-in-out, color 0.1s ease-in-out, border 0.1s ease-in-out;
-    min-width: 450px;
+    width: 100%;
+    max-width: 450px;
 
     color: var(--color-trivia-answer-text);
     border: 2px solid var(--color-trivia-answer-border);
@@ -52,5 +54,9 @@
 
     &[data-disabled] {
         cursor: default;
+    }
+
+    @include desktop {
+        padding: 16px 24px;
     }
 }

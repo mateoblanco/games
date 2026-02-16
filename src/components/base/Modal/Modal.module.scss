@@ -2,10 +2,10 @@
    position: fixed;
    min-height: 100dvh;
    inset: 0;
-   background-color: black;
-   opacity: 0.2;
+   background-color: rgba(0, 0, 0, 0.2);
    transition: opacity 150ms cubic-bezier(0.45, 1.005, 0, 1.005);
    z-index: 1;
+   backdrop-filter: blur(2px);
 
    /* iOS 26+: Ensure the backdrop covers the entire visible viewport. */
    @supports (-webkit-touch-callout: none) {
@@ -31,12 +31,15 @@
    width: 24rem;
    max-width: calc(100vw - 3rem);
    margin-top: -2rem;
-   padding: 24px;
-   border-radius: 0.5rem;
+   border-radius: 24px;
    outline: 1px solid var(--color-modal-border);
    background-color: var(--color-modal-background);
    color: var(--color-modal-text);
    transition: all 150ms;
+
+   &.withoutBorder {
+     outline: none;
+   }
 
    &[data-starting-style],
    &[data-ending-style] {
@@ -65,8 +68,8 @@
    overflow: hidden;
    min-height: 0;
 
-   @media (prefers-color-scheme: dark) {
-     outline: 1px solid var(--color-gray-300);
+   &.withoutBorder {
+     outline: none;
    }
 
    &[data-starting-style],

@@ -1,13 +1,15 @@
 import { Button as BaseButton } from '@base-ui/react/button';
 import styles from './Button.module.scss';
 import classNames from 'classnames';
+import { GameType } from '@/store/atoms/gameAtom';
 
 type Props = {
     label?: string,
     disabled?: boolean,
     icon?: React.ReactNode,
-    variant: "primary" | "secondary" | "crossword" | "trivia",
+    variant: "primary" | "secondary" | GameType.CROSSWORD | GameType.TRIVIA,
     iconPosition?: "left" | "right",
+    fullWidth?: boolean,
 } & (
         {
             type: 'button'
@@ -23,9 +25,10 @@ const Button = (props: Props) => {
     const buttonClassName = classNames(styles.button, {
         [styles.primary]: props.variant === "primary",
         [styles.secondary]: props.variant === "secondary",
-        [styles.crossword]: props.variant === "crossword",
-        [styles.trivia]: props.variant === "trivia",
+        [styles.crossword]: props.variant === GameType.CROSSWORD,
+        [styles.trivia]: props.variant === GameType.TRIVIA,
         [styles.only_icon]: props.icon && !props.label,
+        [styles.full_width]: props.fullWidth,
     });
 
     const iconPosition = props.iconPosition || "right";

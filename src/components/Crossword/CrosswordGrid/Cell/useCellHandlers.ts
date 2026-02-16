@@ -2,6 +2,21 @@ import { crosswordAtom, FinishedGame } from "@/store/atoms/crosswordAtom";
 import { Annotation } from "@/store/types";
 import { useAtomValue } from "jotai";
 import { useCallback, useMemo } from "react";
+import {
+    isCellInWordSolvedWithWordPowerUp as isCellInWordSolvedWithWordPowerUpHelper,
+    isCellSolvedWithLetterPowerUp as isCellSolvedWithLetterPowerUpHelper,
+    getCellValue as getCellValueHelper,
+    getNextCell as getNextCellHelper,
+    getPrevCell as getPrevCellHelper,
+    getWordAtCell as getWordAtCellHelper,
+    getWordStartIndexes as getWordStartIndexesHelper,
+    getWordsAtCell as getWordsAtCellHelper,
+    isActiveCell as isActiveCellHelper,
+    isBlocked as isBlockedHelper,
+    isInActiveWord as isInActiveWordHelper,
+    isInCompleteCorrectWord as isInCompleteCorrectWordHelper,
+    isWordCompleteAndCorrect as isWordCompleteAndCorrectHelper,
+} from "./helpers";
 
 const useCellHandlers = () => {
     const crosswordData = useAtomValue(crosswordAtom);
@@ -11,163 +26,61 @@ const useCellHandlers = () => {
     const activeCell = crosswordData.activeCell || null;
     const activeWord = crosswordData.activeWord || null;
     const revealed = crosswordData.finishedGame===FinishedGame.REVEALED || false;
+    const powerUpLetterCells = useMemo(() => crosswordData.powerUpLetterCells || [], [crosswordData.powerUpLetterCells]);
+    const powerUpWordIndexes = useMemo(() => crosswordData.powerUpWordIndexes || [], [crosswordData.powerUpWordIndexes]);
 
-    // Helper: Get all words that pass through a cell
+
     const getWordsAtCell = useCallback((row: number, col: number): Annotation[] => {
-        return annotations.filter(annotation => {
-            const { start, word, vertical } = annotation;
-            const startRow = start.y;
-            const startCol = start.x;
-
-            if (vertical) {
-                // Down word
-                return startCol === col && row >= startRow && row < startRow + word.length;
-            } else {
-                // Across word
-                return startRow === row && col >= startCol && col < startCol + word.length;
-            }
-        });
+        return getWordsAtCellHelper(annotations, row, col);
     }, [annotations]);
 
-    // Helper: Get word at cell in specific direction
-    const getWordAtCell = useCallback((row: number, col: number, direction: 'across' | 'down'): Annotation | null => {
-        const words = getWordsAtCell(row, col);
-        const vertical = direction === 'down';
-        return words.find(w => w.vertical === vertical) || null;
-    }, [getWordsAtCell]);
+    const getWordAtCell = useCallback((row: number, col: number, direction: "across" | "down"): Annotation | null => {
+        return getWordAtCellHelper(annotations, row, col, direction);
+    }, [annotations]);
 
-
-    // Helper: Get all word start indexes at a cell (across first, then down)
     const getWordStartIndexes = useCallback((row: number, col: number): number[] => {
-        const starts = annotations.filter(ann => ann.start.y === row && ann.start.x === col);
-        if (!starts.length) return [];
-        const ordered = starts.sort((a, b) => Number(a.vertical) - Number(b.vertical));
-        return ordered.map(ann => ann.index);
+        return getWordStartIndexesHelper(annotations, row, col);
     }, [annotations]);
 
-    // Helper: Get next cell in direction
-    const getNextCell = useCallback((row: number, col: number, direction: 'across' | 'down'): { row: number, col: number } | null => {
-        const word = getWordAtCell(row, col, direction);
-        if (!word) return null;
+    const getNextCell = useCallback((row: number, col: number, direction: "across" | "down"): { row: number, col: number } | null => {
+        return getNextCellHelper(annotations, row, col, direction);
+    }, [annotations]);
 
-        const { start, word: wordText, vertical } = word;
-        const startRow = start.y;
-        const startCol = start.x;
+    const getPrevCell = useCallback((row: number, col: number, direction: "across" | "down"): { row: number, col: number } | null => {
+        return getPrevCellHelper(annotations, row, col, direction);
+    }, [annotations]);
 
-        if (vertical) {
-            // Down word
-            const position = row - startRow;
-            if (position < wordText.length - 1) {
-                return { row: row + 1, col };
-            }
-        } else {
-            // Across word
-            const position = col - startCol;
-            if (position < wordText.length - 1) {
-                return { row, col: col + 1 };
-            }
-        }
-        return null;
-    }, [getWordAtCell]);
-
-    // Helper: Get previous cell in direction
-    const getPrevCell = useCallback((row: number, col: number, direction: 'across' | 'down'): { row: number, col: number } | null => {
-        const word = getWordAtCell(row, col, direction);
-        if (!word) return null;
-
-        const { start, vertical } = word;
-        const startRow = start.y;
-        const startCol = start.x;
-
-        if (vertical) {
-            // Down word
-            const position = row - startRow;
-            if (position > 0) {
-                return { row: row - 1, col };
-            }
-        } else {
-            // Across word
-            const position = col - startCol;
-            if (position > 0) {
-                return { row, col: col - 1 };
-            }
-        }
-        return null;
-    }, [getWordAtCell]);
-
-    // Helper: Get cell value (user input or grid letter if revealed)
     const getCellValue = useCallback((row: number, col: number): string => {
-        if (userInput[row] && userInput[row][col]) {
-            return userInput[row][col];
-        }
-        // Only show grid letter if revealed
-        if (revealed) {
-            const cell = grid[row][col];
-            return cell === '#' ? '' : cell;
-        }
-        return '';
+        return getCellValueHelper(userInput, grid, revealed, row, col);
     }, [userInput, grid, revealed]);
 
-    // Helper: Check if cell is blocked
     const isBlocked = useCallback((row: number, col: number): boolean => {
-        return grid[row][col] === '#';
+        return isBlockedHelper(grid, row, col);
     }, [grid]);
 
-
-
-
-    // Check if cell is in active word
     const isInActiveWord = useCallback((row: number, col: number): boolean => {
-        if (!activeWord) return false;
-        const { start, word: wordText, vertical } = activeWord;
-        const startRow = start.y;
-        const startCol = start.x;
-
-        if (vertical) {
-            return startCol === col && row >= startRow && row < startRow + wordText.length;
-        } else {
-            return startRow === row && col >= startCol && col < startCol + wordText.length;
-        }
+        return isInActiveWordHelper(activeWord, row, col);
     }, [activeWord]);
 
-    // Check if cell is active
     const isActiveCell = useCallback((row: number, col: number): boolean => {
-        return activeCell?.row === row && activeCell?.col === col;
+        return isActiveCellHelper(activeCell, row, col);
     }, [activeCell]);
 
-    // Check if a word is complete and correct
     const isWordCompleteAndCorrect = useCallback((annotation: Annotation): boolean => {
-        const { start, word: wordText, vertical } = annotation;
-        const startRow = start.y;
-        const startCol = start.x;
-
-        // Check if all cells have user input and match the grid
-        for (let i = 0; i < wordText.length; i++) {
-            const row = vertical ? startRow + i : startRow;
-            const col = vertical ? startCol : startCol + i;
-
-            const userInputValue = userInput[row]?.[col] || '';
-            const gridValue = grid[row][col];
-
-            // Word is not complete if any cell is missing input
-            if (!userInputValue) {
-                return false;
-            }
-
-            // Word is incorrect if input doesn't match grid
-            if (userInputValue.toUpperCase() !== gridValue.toUpperCase()) {
-                return false;
-            }
-        }
-
-        return true;
+        return isWordCompleteAndCorrectHelper(userInput, grid, annotation);
     }, [userInput, grid]);
 
-    // Check if cell is part of a complete and correct word
     const isInCompleteCorrectWord = useCallback((row: number, col: number): boolean => {
-        const words = getWordsAtCell(row, col);
-        return words.some(word => isWordCompleteAndCorrect(word));
-    }, [getWordsAtCell, isWordCompleteAndCorrect]);
+        return isInCompleteCorrectWordHelper(annotations, userInput, grid, row, col);
+    }, [annotations, userInput, grid]);
+
+    const isCellSolvedWithLetterPowerUp = useCallback((row: number, col: number): boolean => {
+        return isCellSolvedWithLetterPowerUpHelper(powerUpLetterCells, row, col);
+    }, [powerUpLetterCells]);
+
+    const isCellInWordSolvedWithWordPowerUp = useCallback((row: number, col: number): boolean => {
+        return isCellInWordSolvedWithWordPowerUpHelper(annotations, powerUpWordIndexes, row, col);
+    }, [annotations, powerUpWordIndexes]);
 
     return {
         getWordsAtCell,
@@ -181,6 +94,8 @@ const useCellHandlers = () => {
         isActiveCell,
         isWordCompleteAndCorrect,
         isInCompleteCorrectWord,
+        isCellSolvedWithLetterPowerUp,
+        isCellInWordSolvedWithWordPowerUp,
     }
 }
 

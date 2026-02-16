@@ -9,6 +9,8 @@ import ArrowRightIcon from '@/assets/icons/arrow_right.svg';
 import { FormEvent, useEffect, useRef, useState, } from 'react';
 import Select from '@/components/base/Select/Select';
 import { gameOptions } from '@/components/gameOptions';
+import ToggleGroup from '@/components/base/ToggleGroup/ToggleGroup';
+import { Difficulty } from '@/app/api/_server/logic/types';
 
 
 type Props = {
@@ -16,7 +18,7 @@ type Props = {
     onGenerateThemedTrivia: () => void,
 }
 
-const MIN_HEIGHT_TEXTAREA = 37;
+const MIN_HEIGHT_TEXTAREA = 57;
 
 
 
@@ -65,6 +67,10 @@ const TextArea = (props: Props) => {
         event.currentTarget.form?.requestSubmit();
     }
 
+    const handleDifficultyChange = (value: Difficulty) => {
+        setGameData({ ...gameData, difficulty: value });
+    }
+
     return (
         <Form
             className={styles.container}
@@ -90,12 +96,22 @@ const TextArea = (props: Props) => {
             </Field.Root>
 
             <div className={styles.actions}>
+                <div className={styles.options}>
 
-                <Select
-                    options={gameOptions}
-                    value={selectedGameType}
-                    onValueChange={setSelectedGameType}
-                />
+                    <Select
+                        options={gameOptions}
+                        value={selectedGameType}
+                        onValueChange={setSelectedGameType}
+                    />
+                    <ToggleGroup
+                        value={gameData.difficulty}
+                        onChange={(value) => handleDifficultyChange(value as Difficulty)}
+                        options={[
+                            { label: 'Easy', value: Difficulty.EASY },
+                            { label: 'Medium', value: Difficulty.MEDIUM },
+                            { label: 'Hard', value: Difficulty.HARD },
+                        ]} />
+                </div>
                 <div>
                     <div className={styles.mobile_button}>
                         <Button

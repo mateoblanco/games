@@ -1,23 +1,19 @@
-import { useAtom, useSetAtom, } from "jotai";
+import { useAtom } from "jotai";
 import styles from "./Header.module.scss";
 import { gameAtom, GameType } from "@/store/atoms/gameAtom";
 import { useRef, useState } from "react";
 import ArrowLeftIcon from "@/assets/icons/arrow_left.svg";
-import { crosswordAtom, } from "@/store/atoms/crosswordAtom";
 import Menu, { MenuHandle } from "@/components/base/Menu/Menu";
 import MenuIcon from "@/assets/icons/menu.svg";
 import CloseIcon from "@/assets/icons/close.svg";
 import QuitModal from "@/components/common/Header/QuitModal/QuitModal";
 import Select from "@/components/base/Select/Select";
 import { gameOptions } from "@/components/gameOptions";
-import { triviaAtom } from "@/store/atoms/triviaAtom";
-import Timer from "./Timer/Timer";
+import Timer, { TimerProps } from "./Timer/Timer";
 import SwitchGameModal from "./SwitchGameModal/SwitchGameModal";
 import { useSetEmptyData } from "@/store/atoms/setters";
 
 type Props = {
-    setTime: (time: { minutes: number, seconds: number }) => void;
-    time: { minutes: number, seconds: number } | null;
     menu?: {
         options: {
             label: string;
@@ -25,15 +21,16 @@ type Props = {
             disabled?: boolean;
         }[];
     };
-    isGameFinished: boolean;
-}
+    powerUps?: {
+        render: React.ReactNode;
+    }[];
+    timerActive: boolean;
+} & TimerProps
 
 const Header = (props: Props) => {
     const [gameData, setGameData] = useAtom(gameAtom);
     const menuRef = useRef<MenuHandle | null>(null);
     const [isMenuOpen, setIsMenuOpen] = useState(false);
-    const setCrosswordData = useSetAtom(crosswordAtom);
-    const setTriviaData = useSetAtom(triviaAtom);
     const [openQuitModal, setOpenQuitModal] = useState(false);
     const setEmptyData = useSetEmptyData();
     const [openSwitchGameModal, setOpenSwitchGameModal] = useState<
@@ -111,12 +108,14 @@ const Header = (props: Props) => {
                 onKeepPlaying={handleKeepPlaying}
             />
             <header className={styles.header}>
-                <div className={styles.topic_container}>
+
+                <div className={styles.topic_column}>
                     <button onClick={handleGoBack} className={styles.go_back_button}>
-                        <ArrowLeftIcon width={16} height={16} />
+                        <ArrowLeftIcon width={14} height={14} />
                     </button>
                     <p className={styles.topic}>{gameData.topic}</p>
-                    <div className={styles.game_type_select}>
+                    <div className={styles.select_game}>
+                        <div className={styles.divider} />
                         <Select
                             options={gameOptions}
                             value={gameData.activeGame!}
@@ -125,23 +124,34 @@ const Header = (props: Props) => {
                     </div>
                 </div>
 
-                <div className={styles.actions}>
-                    <Timer
-                        isGameFinished={props.isGameFinished}
-                        setTime={props.setTime}
-                        time={props.time}
+
+
+                {((props.timerActive || props.powerUps && props.powerUps.length > 0) && !props.isGameFinished) ?
+                    <div className={styles.actions_column}>
+                        {props.timerActive && <Timer
+                            {...props}
+                        />}
+                        {props.timerActive && props.powerUps && props.powerUps.length > 0 && <div className={styles.divider} />}
+                        {props.powerUps && props.powerUps.length > 0 && <div className={styles.power_ups_container}>
+                            {props.powerUps?.map((powerUp) => (
+                                powerUp.render
+                            ))}
+                        </div>}
+
+                    </div>
+                    : <div></div>}
+
+                {props.menu && <div className={styles.menu_column}>
+                    <Menu
+                        ref={menuRef}
+                        onOpenChange={setIsMenuOpen}
+                        trigger={isMenuOpen
+                            ? <CloseIcon width={15} height={12} />
+                            : <MenuIcon width={15} height={12} />}
+                        items={props.menu.options}
                     />
-                    {props.menu && <div className={styles.menu}>
-                        <Menu
-                            ref={menuRef}
-                            onOpenChange={setIsMenuOpen}
-                            trigger={isMenuOpen
-                                ? <CloseIcon width={15} height={12} />
-                                : <MenuIcon width={15} height={12} />}
-                            items={props.menu.options}
-                        />
-                    </div>}
-                </div>
+                </div>}
+
             </header>
         </>
     )

@@ -1,4 +1,4 @@
-import { ClueEntriesType } from "../logic/types";
+import { ClueEntriesType } from "../logic/crossword/types";
 
 type PuzzleConfig = {
     width: number;

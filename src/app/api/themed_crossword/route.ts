@@ -1,12 +1,23 @@
 import { CrosswordLogic } from '../_server/logic/crossword/crosswordLogic';
+import { Difficulty } from '../_server/logic/types';
 
 export async function POST(req: Request) {
   try {
-    const { topic, locale, isMobile } = await req.json();
+    const { topic, difficulty, locale, isMobile } = await req.json();
 
     if (!topic || typeof topic !== 'string') {
       return new Response(
         JSON.stringify({ error: 'Topic is required' }),
+        {
+          status: 400,
+          headers: { 'Content-Type': 'application/json' },
+        },
+      );
+    }
+
+    if (!difficulty || typeof difficulty !== 'string') {
+      return new Response(
+        JSON.stringify({ error: 'Difficulty is required' }),
         {
           status: 400,
           headers: { 'Content-Type': 'application/json' },
@@ -24,7 +35,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const crossword = await CrosswordLogic.getThemedCrossword(topic, locale, isMobile as boolean);
+    const crossword = await CrosswordLogic.getThemedCrossword(topic, difficulty as Difficulty, locale, isMobile as boolean);
 
     return new Response(JSON.stringify(crossword), {
       status: 200,

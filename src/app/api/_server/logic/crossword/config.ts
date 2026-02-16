@@ -13,5 +13,5 @@ export const Config = {
     desktopMaxWordLength: DESKTOP_MAX_WORD_LENGTH,
     mobileMaxWordLength: MOBILE_MAX_WORD_LENGTH,
     aiConfig: AI_CONFIG,
-    defaultDifficulty: Difficulty.Hard,
+    defaultDifficulty: Difficulty.MEDIUM,
 }

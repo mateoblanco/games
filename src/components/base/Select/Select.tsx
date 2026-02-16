@@ -2,6 +2,7 @@ import { Select as BaseSelect } from '@base-ui/react/select';
 import ChevronDownIcon from '@/assets/icons/chevron_down.svg';
 import styles from './Select.module.scss';
 import { Field } from '@base-ui/react/field';
+import classNames from 'classnames';
 
 type Option<T> = {
     label: string;
@@ -15,9 +16,11 @@ type Props<T> = {
     config?: {
         icon?: React.ElementType;
         hideArrow?: boolean;
+        borderNone?:boolean,
 
     }
     onValueChange: (value: T) => void;
+
 }
 
 const Select = <T,>(props: Props<T>) => {
@@ -33,17 +36,21 @@ const Select = <T,>(props: Props<T>) => {
     }
     const selectedOption = options.find((option) => option.value === value);
 
+    const selectClassName = classNames(styles.Select, {
+        [styles.borderNone]: props.config?.borderNone,
+    });
+
     return (
         <Field.Root className={styles.field_select} >
             <BaseSelect.Root items={options} value={props.value} onValueChange={(value) => handleSelectChange(value!)}>
-                <BaseSelect.Trigger className={styles.Select}>
+                <BaseSelect.Trigger className={selectClassName}>
                     <BaseSelect.Icon className={styles.SelectIcon}>
                         {selectedOption && selectedOption.icon ? renderIcon(selectedOption.icon) : null}
                         {props.config?.icon && renderIcon(props.config.icon)}
                     </BaseSelect.Icon>
                     <BaseSelect.Value className={styles.Value} />
                     {!props.config?.hideArrow && <BaseSelect.Icon className={styles.SelectIcon}>
-                        <ChevronDownIcon width={12} height={12} />
+                        <ChevronDownIcon width={10} height={10} />
                     </BaseSelect.Icon>}
                 </BaseSelect.Trigger>
                 <BaseSelect.Portal>
