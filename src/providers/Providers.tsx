@@ -6,6 +6,7 @@ import { Provider as JotaiProvider } from 'jotai'
 import { NextIntlClientProvider } from 'next-intl'
 import { useState } from 'react'
 import { GameQueriesProvider } from './GameQueriesProvider'
+import { UserProvider } from './UserProvider'
 
 type ProvidersProps = {
   children: React.ReactNode
@@ -20,16 +21,18 @@ export const Providers = ({ children, locale, messages }: ProvidersProps) => {
 
 
   return (
-    <NextIntlClientProvider locale={locale} messages={messages}>
-      <QueryClientProvider client={queryClient}>
-        <JotaiProvider>
-          <Toast.Provider toastManager={toastManager}>
-            <GameQueriesProvider>
-              {children}
-            </GameQueriesProvider>
-          </Toast.Provider>
-        </JotaiProvider>
-      </QueryClientProvider>
-    </NextIntlClientProvider>
+    <UserProvider>
+      <NextIntlClientProvider locale={locale} messages={messages}>
+        <QueryClientProvider client={queryClient}>
+          <JotaiProvider>
+            <Toast.Provider toastManager={toastManager}>
+              <GameQueriesProvider>
+                {children}
+              </GameQueriesProvider>
+            </Toast.Provider>
+          </JotaiProvider>
+        </QueryClientProvider>
+      </NextIntlClientProvider>
+    </UserProvider>
   )
 }

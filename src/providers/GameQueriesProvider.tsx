@@ -93,6 +93,7 @@ export const GameQueriesProvider = ({ children }: { children: React.ReactNode })
     const queryClient = useQueryClient()
     const locale = useLocale();
     const t = useTranslations('Error');
+    const tPrompt = useTranslations('Prompt');
     const toastManager = BaseToast.useToastManager();
     const { isMobile } = useDeviceType();
 
@@ -131,7 +132,7 @@ export const GameQueriesProvider = ({ children }: { children: React.ReactNode })
         mutationKey: ['fetchDailyCrossword'],
         mutationFn: () => fetchDailyCrossword(locale, isMobile),
         onMutate: () => {
-            setGameData({ ...gameData, topic: "Daily Crossword", activeGame: GameType.CROSSWORD });
+            setGameData({ ...gameData, topic: tPrompt('daily_crossword'), activeGame: GameType.CROSSWORD });
         },
         onSuccess: (data) => {
             setCrosswordData({
@@ -158,16 +159,18 @@ export const GameQueriesProvider = ({ children }: { children: React.ReactNode })
         },
         onSuccess: (data) => {
 
-            const sortedQuestions = [...data.questions].sort((questionA, questionB) =>
-                questionA.question.localeCompare(questionB.question)
-            );
+            
             setTriviaData({
                 ...triviaData,
                 itDailyTrivia: false,
-                questions: sortedQuestions.map((q) => {
+                questions: data.questions.map((q) => {
+                    const sortedAnswers = q.answers.sort((answerA, answerB) =>
+                        answerA.answer.localeCompare(answerB.answer)
+                    );
                     return {
                         question: q.question,
-                        answers: q.answers.map(a => {
+                        answers: sortedAnswers.map(a => {
+                            
                             return {
                                 answer: a.answer,
                                 isCorrect: a.isCorrect,
@@ -190,19 +193,20 @@ export const GameQueriesProvider = ({ children }: { children: React.ReactNode })
         mutationKey: ['fetchDailyTrivia'],
         mutationFn: () => fetchDailyTrivia(locale),
         onMutate: () => {
-            setGameData({ ...gameData, topic: "Daily Trivia", activeGame: GameType.TRIVIA });
+            setGameData({ ...gameData, topic: tPrompt('daily_trivia'), activeGame: GameType.TRIVIA });
         },
         onSuccess: (data) => {
-            const sortedQuestions = [...data.questions].sort((questionA, questionB) =>
-                questionA.question.localeCompare(questionB.question)
-            );
+            
             setTriviaData({
                 ...triviaData,
                 itDailyTrivia: true,
-                questions: sortedQuestions.map((q) => {
+                questions: data.questions.map((q) => {
+                    const sortedAnswers = q.answers.sort((answerA, answerB) =>
+                        answerA.answer.localeCompare(answerB.answer)
+                    );
                     return {
                         question: q.question,
-                        answers: q.answers.map(a => {
+                        answers: sortedAnswers.map(a => {
                             return {
                                 answer: a.answer,
                                 isCorrect: a.isCorrect,

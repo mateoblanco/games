@@ -89,7 +89,7 @@ const StartGame = (props: Props) => {
         if (!('autoCheck' in props.gameConfig)) return null;
         return (
             <div className={styles.config_item_parent}>
-                <Switch label="Auto-check" checked={props.gameConfig.autoCheck} labelPosition="left" onChange={handleAutoCheckConfigChange} />
+                <Switch label={t('auto_check')} checked={props.gameConfig.autoCheck} labelPosition="left" onChange={handleAutoCheckConfigChange} />
             </div>
         )
     }
@@ -100,17 +100,17 @@ const StartGame = (props: Props) => {
                 return (
                     <>
                         <div className={styles.config_item_parent}>
-                            <Switch label="Countdown" checked={props.gameConfig.timer.active} labelPosition="left" onChange={handleTimerConfigChange} />
+                            <Switch label={t('countdown')} checked={props.gameConfig.timer.active} labelPosition="left" onChange={handleTimerConfigChange} />
                         </div>
                         {props.gameConfig.timer.active && <div className={styles.config_item_child}>
-                            <InputNumber label="Seconds" maxValue={60} minValue={5} value={props.gameConfig.timer.seconds} onChange={handleCountdownConfigChange} />
+                            <InputNumber label={t('seconds')} maxValue={60} minValue={5} value={props.gameConfig.timer.seconds} onChange={handleCountdownConfigChange} />
                         </div>}
                     </>
                 )
             case TimerMode.STOPWATCH:
                 return (
                     <div className={styles.config_item_parent}>
-                        <Switch label="Timer" checked={props.gameConfig.timer.active} labelPosition="left" onChange={handleTimerConfigChange} />
+                        <Switch label={t('timer')} checked={props.gameConfig.timer.active} labelPosition="left" onChange={handleTimerConfigChange} />
                     </div>
                 )
             default:
@@ -122,7 +122,7 @@ const StartGame = (props: Props) => {
         return (
             <>
                 <div className={styles.config_item_parent}>
-                    <Switch label="Power ups" checked={powerUpsActive} labelPosition="left" onChange={handlePowerUpsActiveChange} />
+                    <Switch label={t('power_ups')} checked={powerUpsActive} labelPosition="left" onChange={handlePowerUpsActiveChange} />
                 </div>
 
                 {powerUpsActive && <div className={styles.config_item_child}>

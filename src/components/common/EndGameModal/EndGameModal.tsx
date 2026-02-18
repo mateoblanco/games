@@ -7,11 +7,13 @@ import ResultIcon from "@/assets/icons/result_insight.svg";
 import classNames from "classnames";
 import { gameAtom, GameType } from "@/store/atoms/gameAtom";
 import { useAtomValue } from "jotai";
-import GoldMedalIcon from "@/assets/icons/gold_medal.svg";
-import SilverMedalIcon from "@/assets/icons/silver_medal.svg";
-import BronzeMedalIcon from "@/assets/icons/bronze_medal.svg";
+import GoldMedalIcon from "@/assets/icons/gold_medal_large.svg";
+import StarMedalIcon from "@/assets/icons/star_medal_large.svg";
+import SilverMedalIcon from "@/assets/icons/silver_medal_large.svg";
+import BronzeMedalIcon from "@/assets/icons/bronze_medal_large.svg";
 import GameTypeBadge from "../GameType/GameTypeBadge";
 import { useMemo } from "react";
+import { useTranslations } from "next-intl";
 
 
 type Props = {
@@ -34,11 +36,12 @@ type Props = {
     time?: string,
     xpAmount: number,
     result: string,
-    medal: 'gold' | 'silver' | 'bronze' | null,
+    medal: 'gold' | 'silver' | 'bronze' | 'star' | null,
 }
 
 const EndGameModal = (props: Props) => {
     const gameData = useAtomValue(gameAtom);
+    const t = useTranslations('Games.Common.EndGameModal');
     const wrapperClasses = classNames(styles.wrapper, {
         [styles.crossword]: props.gameType === GameType.CROSSWORD,
         [styles.trivia]: props.gameType === GameType.TRIVIA,
@@ -55,6 +58,8 @@ const EndGameModal = (props: Props) => {
 
     const MedalIcon = useMemo(() => {
         switch (props.medal) {
+            case 'star':
+                return <StarMedalIcon width={62} height={80} />;
             case 'gold':
                 return <GoldMedalIcon width={62} height={80} />;
             case 'silver':
@@ -85,14 +90,14 @@ const EndGameModal = (props: Props) => {
                         } as React.CSSProperties}
                     >
                         <div className={styles.insight_item}>
-                            <p className={styles.result_insight_header}>Result</p>
+                            <p className={styles.result_insight_header}>{t('result')}</p>
                             <p className={styles.result_insight_value}>
                                 <ResultIcon width={16} height={16} />
                                 {props.result}
                             </p>
                         </div>
                         {props.time && <div className={styles.insight_item}>
-                            <p className={styles.time_insight_header}>Time</p>
+                            <p className={styles.time_insight_header}>{t('time')}</p>
                             <p className={styles.time_insight_value}>
                                 <TimeIcon width={16} height={16} />
                                 {props.time}
@@ -100,7 +105,7 @@ const EndGameModal = (props: Props) => {
                         </div>}
 
                         <div className={styles.insight_item}>
-                            <p className={styles.points_insight_header}>Points</p>
+                            <p className={styles.points_insight_header}>{t('points')}</p>
                             <p className={styles.points_insight_value}>
                                 <PointsIcon width={16} height={16} />
                                 {props.xpAmount}

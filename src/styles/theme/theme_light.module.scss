@@ -98,14 +98,14 @@
     --color-pill-crossword-background: var(--color-token-yellow-20);
     --color-pill-crossword-text-hover: var(--color-token-yellow-90);
     --color-pill-crossword-border-hover: var(--color-token-yellow-60);
-    --color-pill-crossword-background-hover: var(--color-token-yellow-50);
+    --color-pill-crossword-background-hover: var(--color-token-yellow-40);
 
-    --color-pill-trivia-text: var(--color-token-purple-80);
+    --color-pill-trivia-text: var(--color-token-purple-60);
     --color-pill-trivia-border: var(--color-token-purple-50);
     --color-pill-trivia-background: var(--color-token-purple-10);
-    --color-pill-trivia-text-hover: var(--color-token-purple-0);
+    --color-pill-trivia-text-hover: var(--color-token-purple-90);
     --color-pill-trivia-border-hover: var(--color-token-purple-60);
-    --color-pill-trivia-background-hover: var(--color-token-purple-50);
+    --color-pill-trivia-background-hover: var(--color-token-purple-20);
 
     //Menu
     --color-menu-trigger-hover-background: var(--color-token-neutral-10);
@@ -144,6 +144,22 @@
     // Game Name
     --color-game-name-background-crossword: var(--color-token-yellow-40);
     --color-game-name-background-trivia: var(--color-token-purple-40);
+
+    // User Avatar
+    --color-user-avatar-background: var(--color-token-neutral-0);
+    --color-user-avatar-border: var(--color-token-neutral-40);
+    --color-user-avatar-text: var(--color-token-neutral-90);
+    --color-user-avatar-email: var(--color-token-neutral-50);
+
+
+    //User Modal
+    --color-user-modal-menu-background: var(--color-token-neutral-5);
+    --color-user-modal-border: var(--color-token-neutral-20);
+    --color-user-modal-background: var(--color-token-neutral-0);
+    --color-user-modal-text: var(--color-token-neutral-90);
+    --color-user-modal-text-secondary: var(--color-token-neutral-50);
+    
+
 
 
     // End Game Modal
@@ -254,7 +270,8 @@
     --color-trivia-answer-incorrect-text: var(--color-token-red-90);
 
     // Timer
-    --color-timer-hurryUp: var(--color-token-red-60);
+    --color-timer-hurryUp: var(--color-token-red-70);
+    --color-timer-hurryUp-background: var(--color-token-red-10);
 }
 
 .theme_light {

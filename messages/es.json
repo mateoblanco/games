@@ -11,8 +11,37 @@
         "title": "¡Ups!",
         "message": "Algo salió mal. Por favor, intentá de nuevo."
     },
+    "UserMenu": {
+        "profile": "Perfil",
+        "settings": "Configuración",
+        "logout": "Cerrar sesión"
+    },
+    "UserModal": {
+        "profile_tab": "Perfil",
+        "settings_tab": "Configuración",
+        "joined": "Se unió el {date}",
+        "stats_title": "Estadísticas",
+        "total_xp": "XP Total",
+        "worldwide": "Global",
+        "medal_star": "Estrella",
+        "medal_gold": "Oro",
+        "medal_silver": "Plata",
+        "medal_bronze": "Bronce",
+        "crossword_title": "Crucigrama",
+        "daily_crosswords": "Crucigramas diarios",
+        "themed_crosswords": "Crucigramas temáticos",
+        "trivia_title": "Trivia",
+        "daily_trivias": "Trivias diarias",
+        "themed_trivias": "Trivias temáticas",
+        "language": "Idioma"
+    },
     "Games": {
         "Common": {
+            "game_name_crossword": "Crucigrama",
+            "game_name_trivia": "Trivia",
+            "difficulty_easy": "Fácil",
+            "difficulty_medium": "Medio",
+            "difficulty_hard": "Difícil",
             "QuitModal": {
                 "title": "¿Estás seguro?",
                 "message": "Si salís, vas a perder tu progreso.",
@@ -30,7 +59,25 @@
                 "game_name_trivia": "Trivia",
                 "cancel_label": "Cancelar",
                 "play_label": "Jugar",
-                "disclaimer": "Este juego está generado con IA y puede contener errores ocasionales"
+                "disclaimer": "Este juego está generado con IA y puede contener errores ocasionales",
+                "auto_check": "Auto-verificar",
+                "countdown": "Cuenta regresiva",
+                "seconds": "Segundos",
+                "timer": "Cronómetro",
+                "power_ups": "Poderes"
+            },
+            "Loading": {
+                "thinking": "Pensando",
+                "picking_clues": "Eligiendo pistas",
+                "building_grid": "Armando la grilla",
+                "almost_ready": "Casi listo",
+                "writing_questions": "Escribiendo preguntas",
+                "checking_answers": "Verificando respuestas"
+            },
+            "EndGameModal": {
+                "result": "Resultado",
+                "time": "Tiempo",
+                "points": "Puntos"
             }
         },
         "Trivia": {
@@ -53,12 +100,14 @@
                 "score_10_title": "¡Imparable!",
                 "score_10_message": "¡Respondiste todo bien! ¿Te animás a repetirlo?",
                 "try_another_topic_label": "Probar otro tema",
-                "review_answers_label": "Revisar respuestas"
+                "review_answers_label": "Revisar respuestas",
+                "play_another_game_label": "Jugar Crucigrama"
             }
         },
         "Crossword": {
             "Header": {
                 "Menu": {
+                    "check_results_label": "Verificar resultados",
                     "clear_label": "Borrar",
                     "give_up_label": "Rendirse"
                 }
@@ -76,7 +125,8 @@
                 "puzzle_revealed_title": "Crucigrama revelado",
                 "puzzle_revealed_message": "A veces ver las respuestas ayuda. ¿Listo para uno nuevo?",
                 "review_clues_label": "Revisar pistas",
-                "try_another_topic_label": "Probar otro tema"
+                "try_another_topic_label": "Probar otro tema",
+                "play_another_game_label": "Jugar Trivia"
             }
         }
     }

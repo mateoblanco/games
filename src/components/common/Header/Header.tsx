@@ -1,14 +1,15 @@
 import { useAtom } from "jotai";
 import styles from "./Header.module.scss";
 import { gameAtom, GameType } from "@/store/atoms/gameAtom";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import ArrowLeftIcon from "@/assets/icons/arrow_left.svg";
-import Menu, { MenuHandle } from "@/components/base/Menu/Menu";
+import Menu from "@/components/base/Menu/Menu";
 import MenuIcon from "@/assets/icons/menu.svg";
 import CloseIcon from "@/assets/icons/close.svg";
 import QuitModal from "@/components/common/Header/QuitModal/QuitModal";
 import Select from "@/components/base/Select/Select";
-import { gameOptions } from "@/components/gameOptions";
+import { gameOptionsMeta } from "@/components/gameOptions";
+import { useTranslations } from "next-intl";
 import Timer, { TimerProps } from "./Timer/Timer";
 import SwitchGameModal from "./SwitchGameModal/SwitchGameModal";
 import { useSetEmptyData } from "@/store/atoms/setters";
@@ -29,7 +30,7 @@ type Props = {
 
 const Header = (props: Props) => {
     const [gameData, setGameData] = useAtom(gameAtom);
-    const menuRef = useRef<MenuHandle | null>(null);
+    const t = useTranslations('Games.Common');
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [openQuitModal, setOpenQuitModal] = useState(false);
     const setEmptyData = useSetEmptyData();
@@ -117,7 +118,12 @@ const Header = (props: Props) => {
                     <div className={styles.select_game}>
                         <div className={styles.divider} />
                         <Select
-                            options={gameOptions}
+                            options={gameOptionsMeta.map(opt => ({
+                                ...opt,
+                                label: opt.value === GameType.CROSSWORD
+                                    ? t('game_name_crossword')
+                                    : t('game_name_trivia'),
+                            }))}
                             value={gameData.activeGame!}
                             onValueChange={handleSetSelectedGameType}
                         />
@@ -143,7 +149,6 @@ const Header = (props: Props) => {
 
                 {props.menu && <div className={styles.menu_column}>
                     <Menu
-                        ref={menuRef}
                         onOpenChange={setIsMenuOpen}
                         trigger={isMenuOpen
                             ? <CloseIcon width={15} height={12} />

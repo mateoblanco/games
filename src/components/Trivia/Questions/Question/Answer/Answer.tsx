@@ -9,22 +9,28 @@ type Props = {
     answerIndex: number;
     questionIndex: number;
     userAnswerIndex?: number | null;
+    userRepeatAnswerIndex?: number | null;
     showResult:boolean
 }
 
 const Answer = (props: Props) => {
+    const isFirstAttempt = props.answerIndex === props.userAnswerIndex && !props.answer.isCorrect;
+    const isRepeatAttempt = props.answerIndex === props.userRepeatAnswerIndex && !props.answer.isCorrect;
+    const hasAnswered = props.userAnswerIndex !== null && props.userAnswerIndex !== undefined;
+
     const answerClassnames = classNames(styles.answer, {
-        [styles.correct]: props.showResult &&props.userAnswerIndex !== null && props.userAnswerIndex !== undefined && props.answer.isCorrect,
-        [styles.incorrect]: props.answerIndex === props.userAnswerIndex && !props.answer.isCorrect,
+        [styles.correct]: props.showResult && hasAnswered && props.answer.isCorrect,
+        [styles.incorrect]: isFirstAttempt || (props.showResult && isRepeatAttempt),
     });
 
+    const isDisabledByFirstAttempt = isFirstAttempt && props.userRepeatAnswerIndex === undefined;
 
     return (
         <BaseButton
             type="button"
             className={answerClassnames}
             onClick={props.onClick}
-            disabled={ props.showResult && props.userAnswerIndex !== null && props.userAnswerIndex !== undefined}
+            disabled={(props.showResult && hasAnswered) || isDisabledByFirstAttempt}
         >
             {props.answer.answer}
         </BaseButton>

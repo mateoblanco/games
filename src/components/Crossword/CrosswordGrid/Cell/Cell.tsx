@@ -42,7 +42,8 @@ const Cell = (props: Props) => {
     const cellValue = getCellValue(props.row, props.col)
     const isActive = isActiveCell(props.row, props.col)
     const inActiveWord = isInActiveWord(props.row, props.col)
-    const inCompleteCorrectWord = isInCompleteCorrectWord(props.row, props.col)
+    const shouldCheck = crosswordData.gameConfig.autoCheck || crosswordData.manualCheckActive;
+    const inCompleteCorrectWord = shouldCheck ? isInCompleteCorrectWord(props.row, props.col) : false;
     const solvedWithLetterPowerUp = isCellSolvedWithLetterPowerUp(props.row, props.col)
     const inWordSolvedWithWordPowerUp = isCellInWordSolvedWithWordPowerUp(props.row, props.col)
 
@@ -148,6 +149,7 @@ const Cell = (props: Props) => {
                 ...prev,
                 userInput: newUserInput,
                 ...clearPowerUpMarksAtCell(prev, row, col),
+                ...(prev.manualCheckActive ? { manualCheckActive: false } : {}),
             }));
 
             // Auto-advance to next cell
@@ -176,6 +178,7 @@ const Cell = (props: Props) => {
                     ...prev,
                     userInput: newUserInput,
                     ...clearPowerUpMarksAtCell(prev, row, col),
+                    ...(prev.manualCheckActive ? { manualCheckActive: false } : {}),
                 }));
             } else {
                 // Move to previous cell and delete
@@ -194,6 +197,7 @@ const Cell = (props: Props) => {
                         activeCell: prevCell,
                         activeWord: prevWord,
                         ...clearPowerUpMarksAtCell(prev, prevCell.row, prevCell.col),
+                        ...(prev.manualCheckActive ? { manualCheckActive: false } : {}),
                     }));
                     setTimeout(() => handleFocusInputCell(prevCell.row, prevCell.col), 0);
                 }

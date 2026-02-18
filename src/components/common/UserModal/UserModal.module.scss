@@ -1,0 +1,80 @@
+@use '../../../styles/utils.scss' as *;
+
+.wrapper {
+    display: flex;
+    flex-direction: row;
+    position: relative;
+    height: 80vh;
+    overflow: auto;
+}
+
+.aside {
+    padding: 0 16px 16px 16px;
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    background-color: var(--color-user-modal-menu-background);
+    border-radius: 24px 0 0 24px;
+    border-right: 1px solid var(--color-user-modal-border);
+    height: 100%;
+}
+
+.aside_menu {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 56px;
+}
+
+.menu_item {
+    cursor: pointer;
+    user-select: none;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    line-height: 20px;
+    min-width: 120px;
+    border-radius: 8px;
+    transition: background-color 0.1s ease;
+
+    &:hover {
+        background-color: var(--color-menu-item-hover);
+    }
+
+    &.selected {
+        background-color: var(--color-menu-item-hover);
+    }
+}
+
+.content {
+    padding: 0 16px 16px 16px;
+    height: 100%;
+    width: 100%;
+    background-color: var(--color-user-modal-background);
+    border-radius: 0 24px 24px 0;
+}
+
+.content_header {
+    height: 56px;
+    border-bottom: 1px solid var(--color-user-modal-border);
+    display: flex;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    background-color: var(--color-user-modal-background);
+
+}
+
+.tab_title {
+    font-size: 18px;
+    font-weight: 500;
+}
+
+.tab_content{
+    padding: 16px 0 40px 0;
+}

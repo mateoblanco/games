@@ -5,10 +5,11 @@ const CORRECT_ANSWER_XP = 5;
 const POWER_UP_XP_REDUCTION = 2;
 
 
-const getMedal = (correctWordsAmount: number, maxXpPoints: number) => {
-    if (correctWordsAmount === 0) return null;
-    if (correctWordsAmount === maxXpPoints) return 'gold';
-    if (correctWordsAmount >= maxXpPoints * 0.75) return 'silver';
+const getMedal = (points: number, maxXpPoints: number, powerUpsUsed: number) => {
+    if (points === 0) return null;
+    if (points === maxXpPoints && powerUpsUsed === 0) return 'star';
+    if (points === maxXpPoints) return 'gold';
+    if (points >= maxXpPoints * 0.75) return 'silver';
     return 'bronze';
 }
 
@@ -24,14 +25,14 @@ export const getCrosswordResults = (
 
 
     const maxXpPoints = annotations.length * CORRECT_ANSWER_XP;
+    
+    const points = correctWordsAmount * CORRECT_ANSWER_XP - (usedPowerUps?.length || 0) * POWER_UP_XP_REDUCTION;
+    const medal = getMedal(points, maxXpPoints, usedPowerUps?.length || 0);
 
-    const medal = getMedal(correctWordsAmount, maxXpPoints);
-
-    const xpAmount = correctWordsAmount * CORRECT_ANSWER_XP - (usedPowerUps?.length || 0) * POWER_UP_XP_REDUCTION;
     const result = `${correctWordsAmount}/${annotations.length}`;
 
     return {
-        xpAmount,
+        xpPoints: points,
         result,
         medal,
     };

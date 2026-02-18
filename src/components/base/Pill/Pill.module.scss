@@ -3,7 +3,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 6px 12px;
+  gap: 6px;
+  padding: 6px 8px;
   margin: 0;
   outline: 0;
   border-radius: 8px;
@@ -18,6 +19,8 @@
   border: 1px solid var(--color-pill-border);
   background-color: var(--color-pill-background);
 
+ 
+
   @media (hover: hover) {
     &:hover:not([data-disabled]) {
       background-color: var(--color-pill-background-hover);
@@ -30,6 +33,8 @@
 
   &.crossword {
     font-weight: 500;
+    padding: 8px 12px;
+
     @media (hover: hover) {
       border-color: var(--color-pill-crossword-border);
       color: var(--color-pill-crossword-text);
@@ -45,6 +50,8 @@
 
   &.trivia {
     font-weight: 500;
+    padding: 8px 12px;
+
     @media (hover: hover) {
       border-color: var(--color-pill-trivia-border);
       color: var(--color-pill-trivia-text);

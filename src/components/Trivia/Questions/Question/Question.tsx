@@ -16,6 +16,7 @@ const Question = (props: Props) => {
     const [showResult, setShowResult] = useState<boolean>(true);
     const [repeatAttempts, setRepeatAttempts] = useState(0);
     const userAnswerIndex = props.question.userAnswerIndex;
+    const userRepeatAnswerIndex = props.question.userRepeatAnswerIndex;
     const powerUp = props.question.powerUp;
 
 
@@ -28,14 +29,25 @@ const Question = (props: Props) => {
 
             const userAnswer = props.question.answers[answerIndex];
 
-            setTriviaData(prev => {
-                const questions = [...prev.questions];
-                questions[props.currentQuestionIndex] = {
-                    ...questions[props.currentQuestionIndex],
-                    userAnswerIndex: answerIndex,
-                };
-                return { ...prev, questions };
-            });
+            if (canAnswerAgain) {
+                setTriviaData(prev => {
+                    const questions = [...prev.questions];
+                    questions[props.currentQuestionIndex] = {
+                        ...questions[props.currentQuestionIndex],
+                        userRepeatAnswerIndex: answerIndex,
+                    };
+                    return { ...prev, questions };
+                });
+            } else {
+                setTriviaData(prev => {
+                    const questions = [...prev.questions];
+                    questions[props.currentQuestionIndex] = {
+                        ...questions[props.currentQuestionIndex],
+                        userAnswerIndex: answerIndex,
+                    };
+                    return { ...prev, questions };
+                });
+            }
 
             const isUserAnswerCorrect = userAnswer.isCorrect;
 
@@ -66,7 +78,11 @@ const Question = (props: Props) => {
         if (props.question.powerUp === "bomb") {
             const correctAnswer = props.question.answers.find(answer => answer.isCorrect)!
             const incorrectAnswers = props.question.answers.filter(answer => !answer.isCorrect).splice(0, 2)!
-            return [correctAnswer, ...incorrectAnswers];
+
+            const sortedQuestions = [correctAnswer, ...incorrectAnswers].sort((questionA, questionB) =>
+                questionA.answer.localeCompare(questionB.answer)
+            );
+            return sortedQuestions
         }
         return props.question.answers;
     }
@@ -86,6 +102,7 @@ const Question = (props: Props) => {
                             answer={answer}
                             onClick={() => handleClick(index)}
                             userAnswerIndex={userAnswerIndex}
+                            userRepeatAnswerIndex={userRepeatAnswerIndex}
                             answerIndex={index}
                             questionIndex={props.currentQuestionIndex}
                             showResult={showResult}

@@ -13,7 +13,7 @@ import { MEDIA_QUERY_CLUES_BREAKPOINT } from "./constants";
 
 import { useTranslations } from "next-intl";
 import { useSetEmptyData } from "@/store/atoms/setters";
-import { GameConfig, PowerUp, TimerMode } from "@/store/atoms/common";
+import { CrosswordGameConfig, GameConfig, PowerUp, TimerMode } from "@/store/atoms/common";
 import CrosswordEndGameModal from "./CrosswordEndGameModal";
 import { usePowerUps } from "./usePowerUps";
 import { useGameQueries } from "@/providers/GameQueriesProvider";
@@ -38,6 +38,7 @@ const Crossword = () => {
   useEffect(() => {
     if (crosswordData.finishedGame) return;
     if (!crosswordData.annotations.length) return;
+    if (!crosswordData.gameConfig.autoCheck && !crosswordData.manualCheckActive) return;
 
     const allComplete = crosswordData.annotations.every((annotation) =>
       isWordCompleteAndCorrect(annotation)
@@ -55,6 +56,8 @@ const Crossword = () => {
     crosswordData.annotations,
     crosswordData.finishedGame,
     crosswordData.userInput,
+    crosswordData.gameConfig.autoCheck,
+    crosswordData.manualCheckActive,
     isWordCompleteAndCorrect,
     setCrosswordData,
   ]);
@@ -91,7 +94,16 @@ const Crossword = () => {
     }));
   }
 
+  const handleCheckResults = () => {
+    setCrosswordData(prev => ({ ...prev, manualCheckActive: true }));
+  }
+
   const headerMenuOptions = [
+    ...(!crosswordData.gameConfig.autoCheck ? [{
+      label: t('Header.Menu.check_results_label'),
+      onClick: handleCheckResults,
+      disabled: Boolean(crosswordData.finishedGame),
+    }] : []),
     {
       label: t('Header.Menu.clear_label'),
       onClick: handleClear,
@@ -154,7 +166,7 @@ const Crossword = () => {
   const handleConfigChange = (config: GameConfig) => {
     setCrosswordData(prev => ({
       ...prev,
-      gameConfig: config,
+      gameConfig: config as CrosswordGameConfig,
     }));
   }
 

@@ -11,6 +11,8 @@ export type TriviaQuestion = {
     question: string,
     answers: TriviaAnswer[],
     userAnswerIndex?: number | null,
+    userRepeatAnswerIndex?: number | null,
+    timeUp?: boolean,
     powerUp?: TriviaPowerUp,
 }
 
@@ -81,6 +83,7 @@ export const mockTriviaData: TriviaData = {
                 { answer: "Madrid", isCorrect: false },
             ],
             userAnswerIndex: null,
+            // powerUp:"bomb",
         },
         {
             question: "What is the capital of Germany?",
@@ -91,6 +94,7 @@ export const mockTriviaData: TriviaData = {
                 { answer: "Madrid", isCorrect: false },
             ],
             userAnswerIndex: null,
+
         },
         {
             question: "What is the capital of Italy?",
@@ -101,6 +105,7 @@ export const mockTriviaData: TriviaData = {
                 { answer: "Madrid", isCorrect: false },
             ],
             userAnswerIndex: null,
+            // powerUp:"repeat",
         },
         {
             question: "What is the capital of Spain?",
@@ -111,6 +116,7 @@ export const mockTriviaData: TriviaData = {
                 { answer: "Rome", isCorrect: false },
             ],
             userAnswerIndex: null,
+            // powerUp:"skip",
         },
     ],
 }

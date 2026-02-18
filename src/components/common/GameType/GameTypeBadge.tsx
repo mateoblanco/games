@@ -3,10 +3,17 @@ import { useAtomValue } from 'jotai';
 import { gameAtom, GameType } from "@/store/atoms/gameAtom";
 import classNames from 'classnames';
 import { Difficulty } from '@/app/api/_server/logic/types';
+import { useTranslations } from 'next-intl';
+
+const difficultyKeyMap: Record<Difficulty, string> = {
+    [Difficulty.EASY]: 'difficulty_easy',
+    [Difficulty.MEDIUM]: 'difficulty_medium',
+    [Difficulty.HARD]: 'difficulty_hard',
+};
 
 const GameTypeBadge = () => {
     const gameData = useAtomValue(gameAtom);
-
+    const t = useTranslations('Games.Common');
 
     const gameNameClasses = classNames(styles.game_name, {
         [styles.crossword]: gameData.activeGame === GameType.CROSSWORD,
@@ -19,10 +26,14 @@ const GameTypeBadge = () => {
         [styles.hard]: gameData.difficulty === Difficulty.HARD,
     });
 
+    const gameName = gameData.activeGame === GameType.CROSSWORD
+        ? t('game_name_crossword')
+        : t('game_name_trivia');
+
     return (
         <div className={styles.game_type_container}>
-            <p className={gameNameClasses}>{gameData.activeGame === GameType.CROSSWORD ? 'Crossword' : 'Trivia'}</p>
-            <p className={difficultyClasses}>{gameData.difficulty}</p>
+            <p className={gameNameClasses}>{gameName}</p>
+            <p className={difficultyClasses}>{t(difficultyKeyMap[gameData.difficulty])}</p>
         </div>
     )
 }

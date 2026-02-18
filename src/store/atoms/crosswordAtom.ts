@@ -36,6 +36,7 @@ export type CrosswordData = {
     usedPowerUps?: CrosswordPowerUp[],
     powerUpLetterCells: string[],
     powerUpWordIndexes: number[],
+    manualCheckActive: boolean,
 }
 
 const mockData: CrosswordData = {
@@ -60,7 +61,7 @@ const mockData: CrosswordData = {
     gameTime: { minutes: 0, seconds: 0 },
     powerUpLetterCells: [],
     powerUpWordIndexes: [],
-    // finishedGame: FinishedGame.WON,
+    manualCheckActive: false,
     cluesViewMode: CluesViewMode.LIST,
     grid: [
         "#########DUSTIN",
@@ -334,8 +335,9 @@ export const emptyCrosswordData: CrosswordData = {
     itDailyCrossword: false,
     powerUpLetterCells: [],
     powerUpWordIndexes: [],
+    manualCheckActive: false,
 }
 
-export const crosswordAtom = atom<CrosswordData>(mockData);
-// export const crosswordAtom = atom<CrosswordData>(emptyCrosswordData);
+// export const crosswordAtom = atom<CrosswordData>(mockData);
+export const crosswordAtom = atom<CrosswordData>(emptyCrosswordData);
 

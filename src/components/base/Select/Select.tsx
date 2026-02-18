@@ -17,7 +17,7 @@ type Props<T> = {
         icon?: React.ElementType;
         hideArrow?: boolean;
         borderNone?:boolean,
-
+        align?: 'start' | 'end',
     }
     onValueChange: (value: T) => void;
 
@@ -56,7 +56,7 @@ const Select = <T,>(props: Props<T>) => {
                 <BaseSelect.Portal>
                     <BaseSelect.Positioner
                         className={styles.Positioner}
-                        align='start'
+                        align={props.config?.align || 'start'}
                         sideOffset={4}
                         alignItemWithTrigger={false}
                     >

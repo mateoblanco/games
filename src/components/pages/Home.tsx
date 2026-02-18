@@ -2,7 +2,7 @@ import Crossword from "@/components/Crossword/Crossword"
 import Prompt from "@/components/Prompt/Prompt"
 import { gameAtom, GameType } from "@/store/atoms/gameAtom";
 import { crosswordAtom } from "@/store/atoms/crosswordAtom";
-import { useAtomValue } from "jotai";
+import { useAtom, useAtomValue } from "jotai";
 import styles from "./Home.module.scss";
 import classNames from "classnames";
 import Toast from "../base/Toast/Toast";
@@ -10,12 +10,16 @@ import Trivia from "../Trivia/Trivia";
 import { triviaAtom } from "@/store/atoms/triviaAtom";
 import { useGameQueries } from "@/providers/GameQueriesProvider";
 import { useEffect } from "react";
+import UserModal from "../common/UserModal/UserModal";
+import { uiAtom } from "@/store/atoms/uiAtom";
 
 
 const Home = () => {
   const gameData = useAtomValue(gameAtom);
   const crosswordData = useAtomValue(crosswordAtom);
   const triviaData = useAtomValue(triviaAtom);
+  const [uiData, setUiData] = useAtom(uiAtom);
+
   const {
     isLoading,
     onGenerateDailyCrossword,
@@ -24,17 +28,17 @@ const Home = () => {
     onGenerateDailyTrivia,
   } = useGameQueries();
 
-useEffect(() => {
+  useEffect(() => {
     if (!isLoading && gameData.activeGame === GameType.CROSSWORD && !crosswordData.grid && !crosswordData.itDailyCrossword) {
-        onGenerateThemedCrossword();
+      onGenerateThemedCrossword();
     } else if (!isLoading && gameData.activeGame === GameType.CROSSWORD && !crosswordData.grid && crosswordData.itDailyCrossword) {
-        onGenerateDailyCrossword();
+      onGenerateDailyCrossword();
     } else if (!isLoading && gameData.activeGame === GameType.TRIVIA && triviaData.questions.length === 0 && !triviaData.itDailyTrivia) {
-        onGenerateThemedTrivia();
+      onGenerateThemedTrivia();
     } else if (!isLoading && gameData.activeGame === GameType.TRIVIA && triviaData.questions.length === 0 && triviaData.itDailyTrivia) {
-        onGenerateDailyTrivia();
+      onGenerateDailyTrivia();
     }
-}, [ gameData.activeGame,isLoading]);
+  }, [gameData.activeGame, isLoading]);
 
 
   const wrapperClasses = classNames(styles.wrapper, {
@@ -74,6 +78,11 @@ useEffect(() => {
         {renderActiveGame()}
       </div>
       <Toast />
+      <UserModal
+        openModal={uiData.userModalOpen}
+        onOpenChange={(open) => setUiData(prev => ({ ...prev, userModalOpen: open }))}
+        openTab={uiData.userModalTab}
+      />
     </section>
   )
 }

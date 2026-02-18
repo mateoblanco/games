@@ -8,7 +8,7 @@ import { useTranslations } from 'next-intl';
 import ArrowRightIcon from '@/assets/icons/arrow_right.svg';
 import { FormEvent, useEffect, useRef, useState, } from 'react';
 import Select from '@/components/base/Select/Select';
-import { gameOptions } from '@/components/gameOptions';
+import { gameOptionsMeta } from '@/components/gameOptions';
 import ToggleGroup from '@/components/base/ToggleGroup/ToggleGroup';
 import { Difficulty } from '@/app/api/_server/logic/types';
 
@@ -25,6 +25,7 @@ const MIN_HEIGHT_TEXTAREA = 57;
 const TextArea = (props: Props) => {
     const [gameData, setGameData] = useAtom(gameAtom);
     const t = useTranslations('Prompt');
+    const tGames = useTranslations('Games.Common');
     const [isFocused, setIsFocused] = useState(false);
     const [selectedGameType, setSelectedGameType] = useState<GameType>(GameType.CROSSWORD);
     const textareaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -99,7 +100,12 @@ const TextArea = (props: Props) => {
                 <div className={styles.options}>
 
                     <Select
-                        options={gameOptions}
+                        options={gameOptionsMeta.map(opt => ({
+                            ...opt,
+                            label: opt.value === GameType.CROSSWORD
+                                ? tGames('game_name_crossword')
+                                : tGames('game_name_trivia'),
+                        }))}
                         value={selectedGameType}
                         onValueChange={setSelectedGameType}
                     />
@@ -107,9 +113,9 @@ const TextArea = (props: Props) => {
                         value={gameData.difficulty}
                         onChange={(value) => handleDifficultyChange(value as Difficulty)}
                         options={[
-                            { label: 'Easy', value: Difficulty.EASY },
-                            { label: 'Medium', value: Difficulty.MEDIUM },
-                            { label: 'Hard', value: Difficulty.HARD },
+                            { label: tGames('difficulty_easy'), value: Difficulty.EASY },
+                            { label: tGames('difficulty_medium'), value: Difficulty.MEDIUM },
+                            { label: tGames('difficulty_hard'), value: Difficulty.HARD },
                         ]} />
                 </div>
                 <div>

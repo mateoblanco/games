@@ -72,7 +72,15 @@ const Trivia = () => {
     // Check if the game is won
     useEffect(() => {
         if (triviaData.finishedGame) return;
-        const finished = triviaData.questions.length > 0 && triviaData.questions.every(question => question.userAnswerIndex !== null && question.userAnswerIndex !== undefined);
+        const finished = triviaData.questions.length > 0 && triviaData.questions.every(question => {
+            const questionAnswered = question.userAnswerIndex !== null && question.userAnswerIndex !== undefined;
+            
+            if(question.powerUp==="repeat"){
+                const questionRepeated = question.userRepeatAnswerIndex !== null && question.userRepeatAnswerIndex !== undefined;
+                return questionAnswered && questionRepeated;
+            }
+            return questionAnswered
+        });
         if (finished) {
             setTriviaData(prev => ({
                 ...prev,
@@ -141,6 +149,14 @@ const Trivia = () => {
     };
 
     const handleTimerReset = () => {
+        setTriviaData(prev => {
+            const questions = [...prev.questions];
+            questions[currentQuestionIndex] = {
+                ...questions[currentQuestionIndex],
+                timeUp: true,
+            };
+            return { ...prev, questions };
+        });
         advanceQuestion({ resetUserAnswer: true });
     };
 

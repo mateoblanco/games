@@ -1,6 +1,6 @@
 {
     "Prompt": {
-        "heading": "What’s the topic of your game?",
+        "heading": "What's the topic of your game?",
         "placeholder": "Choose any topics",
         "trigger_label": "Create",
         "explore_heading": "Explore topics",
@@ -11,8 +11,37 @@
         "title": "Oops!",
         "message": "Something went wrong. Please try again."
     },
+    "UserMenu": {
+        "profile": "Profile",
+        "settings": "Settings",
+        "logout": "Logout"
+    },
+    "UserModal": {
+        "profile_tab": "Profile",
+        "settings_tab": "Settings",
+        "joined": "Joined {date}",
+        "stats_title": "Stats",
+        "total_xp": "Total XP",
+        "worldwide": "Worldwide",
+        "medal_star": "Star",
+        "medal_gold": "Gold",
+        "medal_silver": "Silver",
+        "medal_bronze": "Bronze",
+        "crossword_title": "Crossword",
+        "daily_crosswords": "Daily crosswords",
+        "themed_crosswords": "Themed crosswords",
+        "trivia_title": "Trivia",
+        "daily_trivias": "Daily trivias",
+        "themed_trivias": "Themed trivias",
+        "language": "Language"
+    },
     "Games": {
         "Common": {
+            "game_name_crossword": "Crossword",
+            "game_name_trivia": "Trivia",
+            "difficulty_easy": "Easy",
+            "difficulty_medium": "Medium",
+            "difficulty_hard": "Hard",
             "QuitModal": {
                 "title": "Are you sure?",
                 "message": "If you quit, you will lose your progress.",
@@ -30,7 +59,25 @@
                 "game_name_trivia": "Trivia",
                 "cancel_label": "Cancel",
                 "play_label": "Play",
-                "disclaimer": "This game is generated with AI and may contain occasional errors"
+                "disclaimer": "This game is generated with AI and may contain occasional errors",
+                "auto_check": "Auto-check",
+                "countdown": "Countdown",
+                "seconds": "Seconds",
+                "timer": "Timer",
+                "power_ups": "Power ups"
+            },
+            "Loading": {
+                "thinking": "Thinking",
+                "picking_clues": "Picking clues",
+                "building_grid": "Building the grid",
+                "almost_ready": "Almost ready",
+                "writing_questions": "Writing questions",
+                "checking_answers": "Checking answers"
+            },
+            "EndGameModal": {
+                "result": "Result",
+                "time": "Time",
+                "points": "Points"
             }
         },
         "Trivia": {
@@ -55,12 +102,12 @@
                 "try_another_topic_label": "Try another topic",
                 "review_answers_label": "Review answers",
                 "play_another_game_label": "Play Crossword"
-
             }
         },
         "Crossword": {
             "Header": {
                 "Menu": {
+                    "check_results_label": "Check results",
                     "clear_label": "Clear",
                     "give_up_label": "Give Up"
                 }

@@ -41,6 +41,7 @@ const LanguageSwitcher = () => {
                 config={{
                     icon: WorldIcon,
                     hideArrow: true,
+                    align: 'end',
                 }}
             />
     );

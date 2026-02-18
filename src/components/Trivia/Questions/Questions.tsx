@@ -24,6 +24,7 @@ const Questions = (props: Props) => {
                     currentQuestionIndex={props.currentQuestionIndex}
                 />
             }
+            
             {triviaData.finishedGame && (
                 <Results />
             )}

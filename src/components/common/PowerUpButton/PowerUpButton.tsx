@@ -35,7 +35,7 @@ const PowerUpButton = (props: Props) => {
             case "word":
                 return <WordIcon width={14} height={14} />;
             case "bomb":
-                return <BombIcon width={16} height={15} />;
+                return <BombIcon width={16} height={15} style={{transform:"translate(10%,10%)"}}/>;
             case "repeat":
                 return <RepeatIcon width={12} height={12} />;
             case "skip":

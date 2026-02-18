@@ -64,13 +64,19 @@
     }
   }
 
+  .MenuHeader{
+    padding: 8px 12px;
+
+  }
   
   .Item {
     outline: 0;
-    cursor: default;
+    cursor: pointer;
     user-select: none;
     padding: 8px 12px;
     display: flex;
+    align-items: center;
+    gap: 4px;
     font-size: 14px;
     line-height: 20px;
     min-width: 120px;

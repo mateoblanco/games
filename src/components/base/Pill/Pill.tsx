@@ -6,6 +6,7 @@ type Props = {
     label: string,
     onClick: () => void,
     variant?: 'crossword' | 'trivia',
+    icon?: React.ReactNode,
 }
 
 const Pill = (props: Props) => {
@@ -21,6 +22,7 @@ const Pill = (props: Props) => {
             className={pillStyles}
             onClick={props.onClick}
         >
+            {props.icon && props.icon}
             {props.label}
         </BaseButton>
     )
