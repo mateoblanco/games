@@ -164,9 +164,16 @@ const Trivia = (props: Props) => {
                 ...questions[currentQuestionIndex],
                 powerUp: powerUp,
             };
+            const powerUps = prev.gameConfig.powerUps.map(p =>
+                p.type === powerUp ? { ...p, uses: p.uses - 1 } : p
+            );
             return {
                 ...prev,
                 questions,
+                gameConfig: {
+                    ...prev.gameConfig,
+                    powerUps,
+                },
             }
         })
     }
