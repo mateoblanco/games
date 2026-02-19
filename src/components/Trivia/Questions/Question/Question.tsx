@@ -15,9 +15,9 @@ const Question = (props: Props) => {
     const [triviaData, setTriviaData] = useAtom(triviaAtom);
     const [showResult, setShowResult] = useState<boolean>(true);
     const [repeatAttempts, setRepeatAttempts] = useState(0);
-    const userAnswerIndex = props.question.userAnswerIndex;
-    const userRepeatAnswerIndex = props.question.userRepeatAnswerIndex;
-    const powerUp = props.question.powerUp;
+    const userAnswerIndex = props.question?.userAnswerIndex;
+    const userRepeatAnswerIndex = props.question?.userRepeatAnswerIndex;
+    const powerUp = props.question?.powerUp;
 
 
 
@@ -98,7 +98,7 @@ const Question = (props: Props) => {
                 {getQuestionAnswers().map((answer, index) => {
                     return (
                         <Answer
-                            key={index}
+                            key={answer.answer}
                             answer={answer}
                             onClick={() => handleClick(index)}
                             userAnswerIndex={userAnswerIndex}

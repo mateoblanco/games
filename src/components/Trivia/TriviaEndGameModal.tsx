@@ -1,11 +1,11 @@
 import { triviaAtom } from "@/store/atoms/triviaAtom";
-import { useAtomValue, useSetAtom } from "jotai";
+import { useAtomValue } from "jotai";
 import { useTranslations } from "next-intl";
 import { getTriviaResults } from "./utils";
 import { useSetEmptyData } from "@/store/atoms/setters";
 import EndGameModal from "../common/EndGameModal/EndGameModal";
-import { gameAtom, GameType } from "@/store/atoms/gameAtom";
-import { crosswordAtom } from "@/store/atoms/crosswordAtom";
+import {  GameType } from "@/store/atoms/gameAtom";
+import { useRouter } from "next/navigation";
 
 type Props = {
     openFinishedGameModal: boolean;
@@ -16,10 +16,8 @@ const TriviaEndGameModal = (props: Props) => {
     const { openFinishedGameModal, setStartGame, setOpenFinishedGameModal } = props;
     const t = useTranslations('Games.Trivia');
     const triviaData = useAtomValue(triviaAtom);
-    const crosswordData = useAtomValue(crosswordAtom);
     const setEmptyData = useSetEmptyData();
-    const setGameData = useSetAtom(gameAtom);
-
+    const router = useRouter();
 
     let title = ""
 
@@ -50,21 +48,10 @@ const TriviaEndGameModal = (props: Props) => {
         setOpenFinishedGameModal(false);
     }
 
-    const handlePlayCrossword = () => {
-        setGameData(prev => ({
-            ...prev,
-            activeGame: GameType.CROSSWORD,
-        }));
-    }
+    const handlePlayAnotherGame = () => {
+        setEmptyData();
 
-    const getPlayAnotherGameButton = () => {
-        if (crosswordData.finishedGame) {
-            return null;
-        }
-        return {
-            label: t('FinishedGameModal.play_another_game_label'),
-            onClick: handlePlayCrossword,
-        }
+        router.push("/");
     }
 
 
@@ -83,7 +70,10 @@ const TriviaEndGameModal = (props: Props) => {
             label: t('FinishedGameModal.try_another_topic_label'),
             onClick: handleTryAnotherTopic,
         }}
-        onPlayAnotherGameButton={getPlayAnotherGameButton()}
+        onPlayAnotherGameButton={{
+            label: t('FinishedGameModal.play_another_game_label'),
+            onClick: handlePlayAnotherGame,
+        }}
         medal={triviaResults.medal as 'gold' | 'silver' | 'bronze' | null}
     />
 }

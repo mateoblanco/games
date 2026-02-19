@@ -1,7 +1,7 @@
 'use client';
 
-import Home from '@/components/pages/Home';
+import Home from '@/components/pages/Home/Home';
 
-export default function HomePage() {
+export default function Page() {
   return <Home />;
 }

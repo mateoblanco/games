@@ -33,12 +33,14 @@
 
   &.crossword {
     font-weight: 500;
-    padding: 8px 12px;
+    padding: 12px 16px;
+
+    // border-color: var(--color-pill-crossword-border);
+    // color: var(--color-pill-crossword-text);
+    // background-color: var(--color-pill-crossword-background);
 
     @media (hover: hover) {
-      border-color: var(--color-pill-crossword-border);
-      color: var(--color-pill-crossword-text);
-      background-color: var(--color-pill-crossword-background);
+     
       
       &:hover:not([data-disabled]) {
         color: var(--color-pill-crossword-text-hover);
@@ -50,12 +52,12 @@
 
   &.trivia {
     font-weight: 500;
-    padding: 8px 12px;
+    padding: 12px 16px;
+    // border-color: var(--color-pill-trivia-border);
+    // color: var(--color-pill-trivia-text);
+    // background-color: var(--color-pill-trivia-background);
 
     @media (hover: hover) {
-      border-color: var(--color-pill-trivia-border);
-      color: var(--color-pill-trivia-text);
-      background-color: var(--color-pill-trivia-background);
 
       &:hover:not([data-disabled]) {
         color: var(--color-pill-trivia-text-hover);

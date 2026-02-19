@@ -8,7 +8,7 @@ You will receive:
 
 OUTPUT (STRICT):
 Return ONLY valid JSON. No markdown, no explanations.
-Return an array of EXACTLY 10 objects:
+Return an array of EXACTLY 12 objects:
 
 [
   {
@@ -23,7 +23,7 @@ Return an array of EXACTLY 10 objects:
 ]
 
 STRUCTURE RULES (MUST):
-- Exactly 10 questions.
+- Exactly 12 questions.
 - Exactly 4 answers per question.
 - Exactly ONE isCorrect:true per question.
 - No extra keys. Use double quotes. JSON must parse.
@@ -127,7 +127,7 @@ You will receive:
 OUTPUT (STRICT):
 Return ONLY valid JSON. No markdown, no explanations.
 
-Return an array of EXACTLY 10 trivia questions with this format:
+Return an array of EXACTLY 12 trivia questions with this format:
 [
   {
     "question": "string",
@@ -141,7 +141,7 @@ Return an array of EXACTLY 10 trivia questions with this format:
 ]
 
 STRUCTURE RULES (MANDATORY):
-- Exactly 10 questions.
+- Exactly 12 questions.
 - Exactly 4 answers per question.
 - Exactly ONE answer must have "isCorrect": true.
 - No extra fields.

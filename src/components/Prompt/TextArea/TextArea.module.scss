@@ -10,11 +10,27 @@
   border-radius: 24px;
   border: 1px solid var(--color-primary-input-border);
   box-shadow: 0 2px 2px 0 rgba(74, 74, 74, 0.1);
+  transition: outline 0.1s ease-in-out, border 0.1s ease-in-out;
+
+  &.crossword {
+    outline: 0px solid var(--color-primary-input-outline-focus-crossword);
+    border: 2px solid var(--color-primary-input-border-crossword);
+  }
+
+  &.trivia {
+    outline: 0px solid var(--color-primary-input-outline-focus-trivia);
+    border: 2px solid var(--color-primary-input-border-trivia);
+  }
 
   &:has(.textarea:focus) {
-    outline: 3px solid var(--color-primary-input-outline-focus);
-    border: 1px solid var(--color-primary-input-border-focus);
-
+    &.crossword {
+      outline: 6px solid var(--color-primary-input-outline-focus-crossword);
+      border: 2px solid var(--color-primary-input-border-focus-crossword);
+    }
+    &.trivia {
+      outline: 6px solid var(--color-primary-input-outline-focus-trivia);
+      border: 2px solid var(--color-primary-input-border-focus-trivia);
+    }
   }
 
   &:focus {

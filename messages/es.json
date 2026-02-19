@@ -1,11 +1,14 @@
 {
     "Prompt": {
-        "heading": "¿Cuál es el tema de tu juego?",
+        "heading_crossword": "¿Cuál es el tema de tu crucigrama?",
+        "heading_trivia": "¿Cuál es el tema de tu trivia?",
         "placeholder": "Elegí uno o varios temas",
         "trigger_label": "Crear",
         "explore_heading": "Explorar temas",
         "daily_crossword": "Crucigrama diario",
-        "daily_trivia": "Trivia diaria"
+        "daily_trivia": "Trivia diaria",
+        "daily_topic": "Tema del día: {topic}"
+
     },
     "Error": {
         "title": "¡Ups!",
@@ -108,7 +111,7 @@
             "Header": {
                 "Menu": {
                     "check_results_label": "Verificar resultados",
-                    "clear_label": "Borrar",
+                    "clear_label": "Limpiar grilla",
                     "give_up_label": "Rendirse"
                 }
             },

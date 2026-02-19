@@ -38,6 +38,8 @@ type GameQueriesContextType = {
     onGenerateDailyCrossword: () => Promise<void>;
     onGenerateThemedTrivia: () => Promise<void>;
     onGenerateDailyTrivia: () => Promise<void>;
+    onGenerateDailyCrosswordTopic: () => Promise<void>;
+    onGenerateDailyTopicTrivia: () => Promise<void>;
     isLoading: boolean;
 };
 
@@ -231,8 +233,16 @@ export const GameQueriesProvider = ({ children }: { children: React.ReactNode })
         await crosswordThemedMutation.mutateAsync({ topic: gameData.topic, difficulty: gameData.difficulty });
     }
 
+    const handleGenerateDailyCrosswordTopic = async () => {
+        await crosswordThemedMutation.mutateAsync({ topic: gameData.dailyTopic, difficulty: gameData.difficulty });
+    }
+
     const handleGenerateDailyCrossword = async () => {
         await crosswordDailyMutation.mutateAsync();
+    }
+
+    const handleGenerateDailyTopicTrivia = async () => {
+        await triviaThemedMutation.mutateAsync({ topic: gameData.dailyTopic, difficulty: gameData.difficulty });
     }
 
     const handleGenerateThemedTrivia = async () => {
@@ -256,6 +266,8 @@ export const GameQueriesProvider = ({ children }: { children: React.ReactNode })
                 onGenerateDailyCrossword: handleGenerateDailyCrossword,
                 onGenerateThemedTrivia: handleGenerateThemedTrivia,
                 onGenerateDailyTrivia: handleGenerateDailyTrivia,
+                onGenerateDailyCrosswordTopic: handleGenerateDailyCrosswordTopic,
+                onGenerateDailyTopicTrivia: handleGenerateDailyTopicTrivia,
                 isLoading: isLoading,
             }}
         >

@@ -1,12 +1,15 @@
 import Modal from "@/components/base/Modal/Modal";
 import styles from "./UserModal.module.scss";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import classNames from "classnames";
 import SettingsTab from "./Tabs/SettingsTab/SettingsTab";
 import ProfileTab from "./Tabs/ProfileTab/ProfileTab";
 import ProfileIcon from "@/assets/icons/profile.svg";
 import SettingsIcon from "@/assets/icons/settings.svg";
 import { useTranslations } from "next-intl";
+import Menu from "@/components/base/Menu/Menu";
+import MenuIcon from "@/assets/icons/menu.svg";
+import CloseIcon from "@/assets/icons/close.svg";
 
 export enum UserModalTab {
     PROFILE = "profile",
@@ -27,6 +30,8 @@ type Props = {
 
 const UserModal = (props: Props) => {
     const t = useTranslations('UserModal');
+    const [isMenuOpen, setIsMenuOpen] = useState(false);
+
     const tabs: TabItem[] = useMemo(() => [
         {
             label: t("profile_tab"),
@@ -40,15 +45,21 @@ const UserModal = (props: Props) => {
         },
     ], [t]);
 
-    const [selectedTab, setSelectedTab] = useState<TabItem>();
+    const [selectedTabValue, setSelectedTabValue] = useState(props.openTab);
+    const [prevOpenTab, setPrevOpenTab] = useState(props.openTab);
 
-    useEffect(() => {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        setSelectedTab(tabs.find(tab => tab.value === props.openTab));
-    }, [props, props.openTab, tabs]);
+    if (props.openTab !== prevOpenTab) {
+        setPrevOpenTab(props.openTab);
+        setSelectedTabValue(props.openTab);
+    }
+
+    const selectedTab = useMemo(
+        () => tabs.find(tab => tab.value === selectedTabValue),
+        [tabs, selectedTabValue],
+    );
 
     const handleSelectTab = (tab: TabItem) => {
-        setSelectedTab(tab);
+        setSelectedTabValue(tab.value);
     }
 
     const renderTabContent = () => {
@@ -83,6 +94,20 @@ const UserModal = (props: Props) => {
                 </aside>
                 <div className={styles.content}>
                     <div className={styles.content_header}>
+                        <div className={styles.menu_mobile}>
+
+                        <Menu
+                            onOpenChange={setIsMenuOpen}
+                            trigger={isMenuOpen
+                                ? <CloseIcon width={15} height={12} />
+                                : <MenuIcon width={15} height={12} />}
+                                items={tabs.map((tab) => ({
+                                    label: tab.label,
+                                    onClick: () => handleSelectTab(tab),
+                                    icon: tab.icon,
+                                }))}
+                                />
+                                </div>
                         <h3 className={styles.tab_title}>{selectedTab?.label}</h3>
                     </div>
                     <div className={styles.tab_content}>

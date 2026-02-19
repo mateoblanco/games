@@ -1,29 +1,28 @@
 import { useEffect, useRef, useState } from "react";
-import { GameType } from "@/store/atoms/gameAtom";
 import { triviaAtom } from "@/store/atoms/triviaAtom";
 import { useAtom } from "jotai";
-import StartGame from "../common/StartGame/StartGame";
 import Questions from "./Questions/Questions";
-import Header from "../common/Header/Header";
-import { useSetEmptyData } from "@/store/atoms/setters";
+import GameHeader from "../common/GameHeader/GameHeader";
 import { useTranslations } from "next-intl";
-import { GameConfig, PowerUp, TimerMode } from "@/store/atoms/common";
+import { PowerUp, TimerMode } from "@/store/atoms/common";
 import TriviaEndGameModal from "./TriviaEndGameModal";
-import { useGameQueries } from "@/providers/GameQueriesProvider";
 import { TriviaPowerUp } from "@/store/atoms/common";
 import PowerUpButton from "../common/PowerUpButton/PowerUpButton";
 
+type Props = {
+    setStartGame: (start: boolean) => void;
+}
 
-const Trivia = () => {
-    const [startGame, setStartGame] = useState(false);
+const Trivia = (props: Props) => {
+    const { setStartGame } = props;
     const [triviaData, setTriviaData] = useAtom(triviaAtom);
     const [openFinishedGameModal, setOpenFinishedGameModal] = useState(false);
+    const [prevFinishedGame, setPrevFinishedGame] = useState(triviaData.finishedGame);
     const [timerResetKey, setTimerResetKey] = useState(0);
     const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
     const currentQuestion = triviaData.questions[currentQuestionIndex];
     const currentQuestionIndexRef = useRef(currentQuestionIndex);
 
-    const setEmptyData = useSetEmptyData();
     const t = useTranslations('Games.Trivia');
 
     const previousQuestionsLengthRef = useRef(triviaData.questions.length);
@@ -50,9 +49,6 @@ const Trivia = () => {
     }, [currentQuestionIndex]);
 
     const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-    const {
-        isLoading,
-    } = useGameQueries();
 
     useEffect(() => {
         return () => {
@@ -62,20 +58,20 @@ const Trivia = () => {
         };
     }, []);
 
-    useEffect(() => {
+    if (triviaData.finishedGame !== prevFinishedGame) {
+        setPrevFinishedGame(triviaData.finishedGame);
         if (triviaData.finishedGame) {
-            // eslint-disable-next-line react-hooks/set-state-in-effect
             setOpenFinishedGameModal(true);
         }
-    }, [triviaData.finishedGame]);
+    }
 
     // Check if the game is won
     useEffect(() => {
         if (triviaData.finishedGame) return;
         const finished = triviaData.questions.length > 0 && triviaData.questions.every(question => {
             const questionAnswered = question.userAnswerIndex !== null && question.userAnswerIndex !== undefined;
-            
-            if(question.powerUp==="repeat"){
+
+            if (question.powerUp === "repeat") {
                 const questionRepeated = question.userRepeatAnswerIndex !== null && question.userRepeatAnswerIndex !== undefined;
                 return questionAnswered && questionRepeated;
             }
@@ -89,14 +85,6 @@ const Trivia = () => {
 
         }
     }, [triviaData.finishedGame, currentQuestionIndex, triviaData.questions, setTriviaData]);
-
-    const handleStart = () => {
-        setStartGame(true);
-    }
-    const handleCancel = () => {
-        setEmptyData();
-    }
-
 
 
     const handleGiveUp = () => {
@@ -226,71 +214,50 @@ const Trivia = () => {
         }
     }
 
-    const handleConfigChange = (config: GameConfig) => {
-        setTriviaData(prev => ({
-            ...prev,
-            gameConfig: config,
-        }));
-    }
+    return (
+        <>
+            <GameHeader
+                isGameFinished={Boolean(triviaData.finishedGame)}
+                mode={TimerMode.COUNTDOWN}
+                setStartGame={setStartGame}
+                // Timer mode always is COUNTDOWN in trivia
+                timeLimit={{ minutes: 0, seconds: triviaData.gameConfig.timer.mode === TimerMode.COUNTDOWN ? triviaData.gameConfig.timer.seconds : 0 }}
+                onResetTimer={handleTimerReset}
+                resetKey={timerResetKey}
+                menu={{
+                    options: [
+                        {
+                            label: t('Header.Menu.give_up_label'),
+                            onClick: handleGiveUp,
+                            disabled: Boolean(triviaData.finishedGame),
+                        }
+                    ],
+                }}
+                timerActive={triviaData.gameConfig.timer.active}
+                powerUps={[
+                    ...triviaData.gameConfig.powerUps
+                        .filter(powerUp => powerUp.active)
+                        .map(powerUp => ({
+                            render: renderPowerUp(powerUp),
+                        })),
+                ]}
 
-    const renderGame = () => {
-        const gameAlreadyStarted = triviaData.questions.some(question => question.userAnswerIndex !== null && question.userAnswerIndex !== undefined) || triviaData.finishedGame;
-
-        if (startGame || gameAlreadyStarted) {
-            return <>
-                <Header
-                    isGameFinished={Boolean(triviaData.finishedGame)}
-                    mode={TimerMode.COUNTDOWN}
-                    // Timer mode always is COUNTDOWN in trivia
-                    timeLimit={{ minutes: 0, seconds: triviaData.gameConfig.timer.mode === TimerMode.COUNTDOWN ? triviaData.gameConfig.timer.seconds : 0 }}
-                    onResetTimer={handleTimerReset}
-                    resetKey={timerResetKey}
-                    menu={{
-                        options: [
-                            {
-                                label: t('Header.Menu.give_up_label'),
-                                onClick: handleGiveUp,
-                                disabled: Boolean(triviaData.finishedGame),
-                            }
-                        ],
-                    }}
-                    timerActive={triviaData.gameConfig.timer.active}
-                    powerUps={[
-                        ...triviaData.gameConfig.powerUps
-                            .filter(powerUp => powerUp.active)
-                            .map(powerUp => ({
-                                render: renderPowerUp(powerUp),
-                            })),
-                    ]}
-
-                />
-
-                <Questions
-                    onNextQuestion={handleNextQuestion}
-                    currentQuestion={currentQuestion}
-                    currentQuestionIndex={currentQuestionIndex}
-                />
-
-                <TriviaEndGameModal
-                    openFinishedGameModal={openFinishedGameModal}
-                    setStartGame={setStartGame}
-                    setOpenFinishedGameModal={setOpenFinishedGameModal}
-                />
-
-            </>
-        } else {
-            return <StartGame
-                isLoading={isLoading || !triviaData.questions.length}
-                onStart={handleStart}
-                onCancel={handleCancel}
-                gameType={GameType.TRIVIA}
-                gameConfig={triviaData.gameConfig}
-                onConfigChange={handleConfigChange}
             />
-        }
-    }
 
-    return renderGame()
+            <Questions
+                onNextQuestion={handleNextQuestion}
+                currentQuestion={currentQuestion}
+                currentQuestionIndex={currentQuestionIndex}
+            />
+
+            <TriviaEndGameModal
+                openFinishedGameModal={openFinishedGameModal}
+                setStartGame={setStartGame}
+                setOpenFinishedGameModal={setOpenFinishedGameModal}
+            />
+
+        </>
+    )
 }
 
 export default Trivia;

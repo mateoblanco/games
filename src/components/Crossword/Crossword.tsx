@@ -2,37 +2,39 @@ import { useEffect, useState } from "react";
 import CrosswordGrid from "./CrosswordGrid/CrosswordGrid";
 import Clues from "./Clues/Clues";
 import styles from "./Crossword.module.scss";
-import Header from "../common/Header/Header";
-import StartGame from "../common/StartGame/StartGame";
-import { GameType } from "@/store/atoms/gameAtom";
+import GameHeader from "../common/GameHeader/GameHeader";
 import { FinishedGame } from "@/store/atoms/crosswordAtom";
 import { useAtom } from "jotai";
 import { crosswordAtom } from "@/store/atoms/crosswordAtom";
 import useCellHandlers from "./CrosswordGrid/Cell/useCellHandlers";
 import { MEDIA_QUERY_CLUES_BREAKPOINT } from "./constants";
-
 import { useTranslations } from "next-intl";
-import { useSetEmptyData } from "@/store/atoms/setters";
-import { CrosswordGameConfig, GameConfig, PowerUp, TimerMode } from "@/store/atoms/common";
+import { PowerUp, TimerMode } from "@/store/atoms/common";
 import CrosswordEndGameModal from "./CrosswordEndGameModal";
 import { usePowerUps } from "./usePowerUps";
-import { useGameQueries } from "@/providers/GameQueriesProvider";
 import PowerUpButton from "../common/PowerUpButton/PowerUpButton";
 
 
+type Props = {
+  setStartGame: (start: boolean) => void;
+}
 
-const Crossword = () => {
+const Crossword = (props: Props) => {
+  const { setStartGame } = props;
   const [crosswordHeight, setCrosswordHeight] = useState(0);
-  const [startGame, setStartGame] = useState(false);
   const [crosswordData, setCrosswordData] = useAtom(crosswordAtom);
   const [openFinishedGameModal, setOpenFinishedGameModal] = useState(false);
+  const [prevFinishedGame, setPrevFinishedGame] = useState(crosswordData.finishedGame);
   const { isWordCompleteAndCorrect } = useCellHandlers();
   const t = useTranslations('Games.Crossword');
-  const setEmptyData = useSetEmptyData();
   const { handleLetterPowerUp, handleWordPowerUp } = usePowerUps();
-  const {
-    isLoading,
-  } = useGameQueries();
+
+  if (crosswordData.finishedGame !== prevFinishedGame) {
+    setPrevFinishedGame(crosswordData.finishedGame);
+    if (crosswordData.finishedGame) {
+      setOpenFinishedGameModal(true);
+    }
+  }
 
   // Check if the game is won
   useEffect(() => {
@@ -61,21 +63,6 @@ const Crossword = () => {
     isWordCompleteAndCorrect,
     setCrosswordData,
   ]);
-
-  useEffect(() => {
-    if (crosswordData.finishedGame) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setOpenFinishedGameModal(true);
-    }
-  }, [crosswordData.finishedGame]);
-
-  const handleStart = () => {
-    setStartGame(true);
-  }
-
-  const handleCancel = () => {
-    setEmptyData();
-  }
 
 
   const handleClear = () => {
@@ -163,70 +150,47 @@ const Crossword = () => {
     }
   }
 
-  const handleConfigChange = (config: GameConfig) => {
-    setCrosswordData(prev => ({
-      ...prev,
-      gameConfig: config as CrosswordGameConfig,
-    }));
-  }
-
-  const renderGame = () => {
-    const gameAlreadyStarted = crosswordData.gameTime.minutes > 0 || crosswordData.gameTime.seconds > 0;
-
-    if (startGame || gameAlreadyStarted) {
-      return <>
-        <Header
-          isGameFinished={Boolean(crosswordData.finishedGame)}
-          mode={TimerMode.STOPWATCH}
-          setTime={setTime}
-          initialTime={crosswordData.gameTime!}
-          menu={{
-            options: headerMenuOptions,
-          }}
-          timerActive={crosswordData.gameConfig.timer.active}
-
-          powerUps={[
-            ...crosswordData.gameConfig.powerUps
-              .filter(powerUp => powerUp.active)
-              .map(powerUp => ({
-                render: renderPowerUp(powerUp),
-              })),
-          ]}
-        />
-        <div className={styles.container}
-          style={{
-            '--media-query-clues-breakpoint': `${MEDIA_QUERY_CLUES_BREAKPOINT}px`
-          } as React.CSSProperties}
-        >
-          <div className={styles.gridItem}>
-            <CrosswordGrid setCrosswordHeight={setCrosswordHeight} />
-          </div>
-          <div className={styles.cluesItem}>
-            <Clues crosswordHeight={crosswordHeight} />
-          </div>
-
-          <CrosswordEndGameModal
-            openFinishedGameModal={openFinishedGameModal}
-            setStartGame={setStartGame}
-            setOpenFinishedGameModal={setOpenFinishedGameModal}
-          />
-
-        </div>
-      </>
-    } else {
-      return <StartGame
-        isLoading={isLoading || !crosswordData.grid}
-        onStart={handleStart}
-        onCancel={handleCancel}
-        gameType={GameType.CROSSWORD}
-        gameConfig={crosswordData.gameConfig}
-        onConfigChange={handleConfigChange}
-      />;
-    }
-  }
-
   return (
-    renderGame()
+    <>
+      <GameHeader
+        isGameFinished={Boolean(crosswordData.finishedGame)}
+        setStartGame={setStartGame}
+        mode={TimerMode.STOPWATCH}
+        setTime={setTime}
+        initialTime={crosswordData.gameTime!}
+        menu={{
+          options: headerMenuOptions,
+        }}
+        timerActive={crosswordData.gameConfig.timer.active}
+
+        powerUps={[
+          ...crosswordData.gameConfig.powerUps
+            .filter(powerUp => powerUp.active)
+            .map(powerUp => ({
+              render: renderPowerUp(powerUp),
+            })),
+        ]}
+      />
+      <div className={styles.container}
+        style={{
+          '--media-query-clues-breakpoint': `${MEDIA_QUERY_CLUES_BREAKPOINT}px`
+        } as React.CSSProperties}
+      >
+        <div className={styles.gridItem}>
+          <CrosswordGrid setCrosswordHeight={setCrosswordHeight} />
+        </div>
+        <div className={styles.cluesItem}>
+          <Clues crosswordHeight={crosswordHeight} />
+        </div>
+
+        <CrosswordEndGameModal
+          openFinishedGameModal={openFinishedGameModal}
+          setStartGame={setStartGame}
+          setOpenFinishedGameModal={setOpenFinishedGameModal}
+        />
+
+      </div>
+    </>
   );
 };
 

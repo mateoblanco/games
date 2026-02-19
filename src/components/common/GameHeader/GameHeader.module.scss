@@ -1,0 +1,94 @@
+@use '../../../styles/utils.scss' as *;
+
+.header {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    position: absolute;
+    top: 24px;
+    padding: 0 16px;
+    width: 100%;
+
+    @include tablet {
+        padding: 0 24px;
+    }
+}
+
+.base_column {
+    border-radius: 12px;
+    background-color: var(--color-header-background);
+    box-shadow: 0 1px 3px 0 #E3E3E3;
+    height: 50px;
+    min-width: 50px
+}
+
+.topic_column {
+    @extend .base_column;
+    justify-self: flex-start;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 0 16px;
+
+}
+
+.go_back_button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    align-items: center;
+}
+
+.actions_column {
+    @extend .base_column;
+    justify-self: center;
+    display: flex;
+    align-items: center;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--color-text);
+}
+
+.power_ups_container {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 8px 16px;
+
+}
+
+.divider {
+    background-color: var(--color-header-border);
+    width: 1px;
+    height: 100%;
+}
+
+
+.menu_column {
+    @extend .base_column;
+    justify-self: flex-end;
+    width: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.topic {
+    display: none;
+
+    @include desktop {
+        display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+        height: 100%;
+        white-space: nowrap;
+        font-size: 14px;
+        font-weight: 600;
+        padding-right: 8px;
+        color: var(--color-text);
+    }
+}

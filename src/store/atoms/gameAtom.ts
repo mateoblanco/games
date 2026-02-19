@@ -10,24 +10,28 @@ export enum GameType {
 
 export type GameData = {
     topic: string,
+    dailyTopic: string,
     activeGame: GameType | null
     difficulty: Difficulty
 }
 
 export const emptyGameData: GameData = {
     topic: '',
+    dailyTopic: 'Rock Music',
     activeGame: null,
     difficulty: Difficulty.MEDIUM,
 }
 
 const mockCrosswordGameData: GameData = {
     topic: 'Stranger Things',
+    dailyTopic: 'Rock Music',
     activeGame: GameType.CROSSWORD,
     difficulty: Difficulty.EASY,
 }
 
 const mockTriviaGameData: GameData = {
     topic: 'Stranger Things',
+    dailyTopic: 'Rock Music',
     activeGame: GameType.TRIVIA,
     difficulty: Difficulty.MEDIUM,
 }

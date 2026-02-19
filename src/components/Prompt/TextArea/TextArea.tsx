@@ -1,21 +1,20 @@
 import styles from './TextArea.module.scss';
 import Button from '@/components/base/Button/Button';
 import { useAtom } from 'jotai';
-import { gameAtom, GameType } from '@/store/atoms/gameAtom';
+import { gameAtom, GameType, } from '@/store/atoms/gameAtom';
 import { Field, } from '@base-ui/react/field';
 import { Form } from '@base-ui/react/form';
 import { useTranslations } from 'next-intl';
 import ArrowRightIcon from '@/assets/icons/arrow_right.svg';
 import { FormEvent, useEffect, useRef, useState, } from 'react';
-import Select from '@/components/base/Select/Select';
-import { gameOptionsMeta } from '@/components/gameOptions';
 import ToggleGroup from '@/components/base/ToggleGroup/ToggleGroup';
 import { Difficulty } from '@/app/api/_server/logic/types';
+import classNames from 'classnames';
 
 
 type Props = {
-    onGenerateThemedCrossword: () => void,
-    onGenerateThemedTrivia: () => void,
+    onGenerate: () => void,
+    gameType: GameType,
 }
 
 const MIN_HEIGHT_TEXTAREA = 57;
@@ -27,7 +26,6 @@ const TextArea = (props: Props) => {
     const t = useTranslations('Prompt');
     const tGames = useTranslations('Games.Common');
     const [isFocused, setIsFocused] = useState(false);
-    const [selectedGameType, setSelectedGameType] = useState<GameType>(GameType.CROSSWORD);
     const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
 
@@ -47,11 +45,7 @@ const TextArea = (props: Props) => {
         event.preventDefault();
         if (!gameData.topic) return;
 
-        if (selectedGameType === GameType.CROSSWORD) {
-            props.onGenerateThemedCrossword();
-        } else if (selectedGameType === GameType.TRIVIA) {
-            props.onGenerateThemedTrivia();
-        }
+        props.onGenerate();
     }
 
     const handleFocus = () => {
@@ -72,14 +66,18 @@ const TextArea = (props: Props) => {
         setGameData({ ...gameData, difficulty: value });
     }
 
+    const containerClassName = classNames(styles.container, {
+        [styles.crossword]: props.gameType === GameType.CROSSWORD,
+        [styles.trivia]: props.gameType === GameType.TRIVIA,
+    });
+
     return (
         <Form
-            className={styles.container}
+            className={containerClassName}
             onSubmit={handleGenerate}
         >
             <Field.Root name="topic" className={styles.field_textarea} onFocus={handleFocus} onBlur={handleBlur}>
                 <textarea
-                    autoFocus={true}
                     ref={textareaRef}
                     name='topic'
                     aria-label='topic'
@@ -98,17 +96,6 @@ const TextArea = (props: Props) => {
 
             <div className={styles.actions}>
                 <div className={styles.options}>
-
-                    <Select
-                        options={gameOptionsMeta.map(opt => ({
-                            ...opt,
-                            label: opt.value === GameType.CROSSWORD
-                                ? tGames('game_name_crossword')
-                                : tGames('game_name_trivia'),
-                        }))}
-                        value={selectedGameType}
-                        onValueChange={setSelectedGameType}
-                    />
                     <ToggleGroup
                         value={gameData.difficulty}
                         onChange={(value) => handleDifficultyChange(value as Difficulty)}
@@ -124,14 +111,14 @@ const TextArea = (props: Props) => {
                             type='submit'
                             disabled={!gameData.topic && isFocused}
                             icon={<ArrowRightIcon />}
-                            variant="primary" />
+                            variant={props.gameType} />
                     </div>
                     <div className={styles.desktop_button}>
                         <Button
                             type='submit'
                             disabled={!gameData.topic && isFocused}
                             label={t('trigger_label')}
-                            variant="primary" />
+                            variant={props.gameType} />
                     </div>
                 </div>
             </div>

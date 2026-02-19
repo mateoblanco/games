@@ -1,12 +1,12 @@
-import { useAtomValue, useSetAtom } from "jotai";
+import { useAtomValue, } from "jotai";
 import EndGameModal from "../common/EndGameModal/EndGameModal";
 import { getCrosswordResults } from "./utils";
 import { crosswordAtom, FinishedGame } from "@/store/atoms/crosswordAtom";
 import { useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
 import useCellHandlers from "./CrosswordGrid/Cell/useCellHandlers";
 import { useSetEmptyData } from "@/store/atoms/setters";
-import { gameAtom, GameType } from "@/store/atoms/gameAtom";
-import { triviaAtom } from "@/store/atoms/triviaAtom";
+import { GameType } from "@/store/atoms/gameAtom";
 
 type Props = {
     openFinishedGameModal: boolean;
@@ -17,10 +17,9 @@ type Props = {
 const CrosswordEndGameModal = (props: Props) => {
     const { openFinishedGameModal, setStartGame, setOpenFinishedGameModal } = props;
     const crosswordData = useAtomValue(crosswordAtom);
-    const triviaData = useAtomValue(triviaAtom);
     const t = useTranslations('Games.Crossword.FinishedGameModal');
     const setEmptyData = useSetEmptyData();
-    const setGameData = useSetAtom(gameAtom);
+    const router = useRouter();
     const { isWordCompleteAndCorrect } = useCellHandlers();
 
     let title = ""
@@ -44,43 +43,36 @@ const CrosswordEndGameModal = (props: Props) => {
         setOpenFinishedGameModal(false);
     }
 
-    const handlePlayTrivia = () => {
-        setGameData(prev => ({
-            ...prev,
-            activeGame: GameType.TRIVIA,
-        }));
+    const handlePlayAnotherGame = () => {
+        setEmptyData();
+        router.push("/");
     }
 
-    const getPlayAnotherGameButton = () => {
-        if (triviaData.finishedGame) {
-            return null;
-        }
-        return {
-            label: t('play_another_game_label'),
-            onClick: handlePlayTrivia,
-        }
-    }
-
-    return <EndGameModal
-        text={title}
-        time={crosswordData
-            .gameConfig.timer.active ? timeMessage : undefined}
-        xpAmount={crosswordResults.xpAmount}
-        result={crosswordResults.result}
-        openModal={openFinishedGameModal}
-        onOpenChange={setOpenFinishedGameModal}
-        gameType={GameType.CROSSWORD}
-        onCloseButton={{
-            label: t('review_clues_label'),
-            onClick: () => setOpenFinishedGameModal(false),
-        }}
-        onTryAnotherTopicButton={{
-            label: t('try_another_topic_label'),
-            onClick: handleTryAnotherTopic,
-        }}
-        onPlayAnotherGameButton={getPlayAnotherGameButton()}
-        medal={crosswordResults.medal as 'gold' | 'silver' | 'bronze' | null}
-    />
+    return (
+        <EndGameModal
+            text={title}
+            time={crosswordData
+                .gameConfig.timer.active ? timeMessage : undefined}
+            xpAmount={crosswordResults.xpPoints}
+            result={crosswordResults.result}
+            openModal={openFinishedGameModal}
+            onOpenChange={setOpenFinishedGameModal}
+            gameType={GameType.CROSSWORD}
+            onCloseButton={{
+                label: t('review_clues_label'),
+                onClick: () => setOpenFinishedGameModal(false),
+            }}
+            onTryAnotherTopicButton={{
+                label: t('try_another_topic_label'),
+                onClick: handleTryAnotherTopic,
+            }}
+            onPlayAnotherGameButton={{
+                label: t('play_another_game_label'),
+                onClick: handlePlayAnotherGame,
+            }}
+            medal={crosswordResults.medal as 'gold' | 'silver' | 'bronze' | null}
+        />
+    )
 
 }
 

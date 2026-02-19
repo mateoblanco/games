@@ -11,7 +11,7 @@ const QuestionSchema = z.object({
 });
 
 export const TriviaQuestionsSchema = z.object({
-    questions: z.array(QuestionSchema).length(10),
+    questions: z.array(QuestionSchema).length(12),
 });
 
 export type TriviaQuestionsType = z.infer<typeof TriviaQuestionsSchema>;

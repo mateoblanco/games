@@ -1,3 +1,5 @@
+@use '../../../../../styles/utils.scss' as *;
+
 .content{
     display:flex;
     flex-direction: column;
@@ -93,20 +95,34 @@
     color: var(--color-user-modal-text-secondary);
 }
 
+
+
 .triple_stats_container{
     display:grid;
-    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-columns: 1fr;
     gap: 16px;
+
+    @include tablet {
+        grid-template-columns: 1fr 1fr 1fr;
+    }
 }
 
 .quadruple_stats_container{
     display:grid;
-    grid-template-columns: 1fr 1fr 1fr 1fr;
+    grid-template-columns: 1fr 1fr;
     gap: 16px;
+
+    @include tablet {
+        grid-template-columns: 1fr 1fr 1fr 1fr;
+    }
 }
 
 .double_stats_container{
     display:grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
     gap: 16px;
+
+    @include tablet {
+        grid-template-columns: 1fr 1fr;
+    }
 }

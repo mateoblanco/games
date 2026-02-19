@@ -1,5 +1,8 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from 'next-intl/plugin';
+import { validateI18nKeys } from './scripts/validateI18nKeys';
+
+validateI18nKeys();
 
 const nextConfig: NextConfig = {
   /* config options here */
@@ -17,11 +20,12 @@ const nextConfig: NextConfig = {
                     name: 'preset-default',
                     params: {
                       overrides: {
-                        // customize default plugin options
                         removeViewBox: false,
+                        cleanupIds: false,
                       },
                     },
                   },
+                  'prefixIds',
                   'removeDimensions',
                 ],
               },

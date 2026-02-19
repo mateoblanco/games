@@ -1,11 +1,13 @@
 {
     "Prompt": {
-        "heading": "What's the topic of your game?",
+        "heading_crossword": "What's the topic of your crossword?",
+        "heading_trivia": "What's the topic of your trivia?",
         "placeholder": "Choose any topics",
         "trigger_label": "Create",
         "explore_heading": "Explore topics",
         "daily_crossword": "Daily Crossword",
-        "daily_trivia": "Daily Trivia"
+        "daily_trivia": "Daily Trivia",
+        "daily_topic": "Today's topic: {topic}"
     },
     "Error": {
         "title": "Oops!",
@@ -101,7 +103,7 @@
                 "score_10_message": "You nailed every question. Ready to prove it again?",
                 "try_another_topic_label": "Try another topic",
                 "review_answers_label": "Review answers",
-                "play_another_game_label": "Play Crossword"
+                "play_another_game_label": "Play other game"
             }
         },
         "Crossword": {
@@ -126,7 +128,7 @@
                 "puzzle_revealed_message": "Sometimes seeing the answers helps. Ready for a new one?",
                 "review_clues_label": "Review clues",
                 "try_another_topic_label": "Try another topic",
-                "play_another_game_label": "Play Trivia"
+                "play_another_game_label": "Play other game"
             }
         }
     }

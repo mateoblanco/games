@@ -133,7 +133,7 @@ const Clues = (props: Props) => {
         return (
             <div className={styles.revealed_letters}>
                 {letters.map((letter, index) => (
-                    <span key={index} className={clueItemClassName}>{letter}</span>
+                    <span key={`${clue.index}-${index}-${letter}`} className={clueItemClassName}>{letter}</span>
                 ))}
             </div>
         )
