@@ -5,11 +5,11 @@ import classNames from 'classnames';
 import { Difficulty } from '@/app/api/_server/logic/types';
 import { useTranslations } from 'next-intl';
 
-const difficultyKeyMap: Record<Difficulty, string> = {
+const difficultyKeyMap = {
     [Difficulty.EASY]: 'difficulty_easy',
     [Difficulty.MEDIUM]: 'difficulty_medium',
     [Difficulty.HARD]: 'difficulty_hard',
-};
+} as const satisfies Record<Difficulty, string>;
 
 const GameTypeBadge = () => {
     const gameData = useAtomValue(gameAtom);

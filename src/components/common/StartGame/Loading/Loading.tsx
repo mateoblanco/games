@@ -12,24 +12,24 @@ type LoadingMessage = {
     durationMs: number;
 };
 
-const crosswordMessageKeys: LoadingMessage[] = [
+const crosswordMessageKeys = [
     { key: "thinking", durationMs: 3000 },
     { key: "picking_clues", durationMs: 10000 },
     { key: "building_grid", durationMs: 60000 },
     { key: "almost_ready", durationMs: 60000 },
-];
+] as const satisfies readonly LoadingMessage[];
 
-const triviaMessageKeys: LoadingMessage[] = [
+const triviaMessageKeys = [
     { key: "thinking", durationMs: 2000 },
     { key: "writing_questions", durationMs: 4000 },
     { key: "checking_answers", durationMs: 60000 },
     { key: "almost_ready", durationMs: 60000 },
-];
+] as const satisfies readonly LoadingMessage[];
 
-const messagesByGameType: Record<GameType, LoadingMessage[]> = {
+const messagesByGameType = {
     [GameType.CROSSWORD]: crosswordMessageKeys,
     [GameType.TRIVIA]: triviaMessageKeys,
-};
+} as const satisfies Record<GameType, readonly LoadingMessage[]>;
 
 const Loading = (props: Props) => {
     const t = useTranslations('Games.Common.Loading');
@@ -37,10 +37,6 @@ const Loading = (props: Props) => {
     const [messageIndex, setMessageIndex] = useState(0);
 
     useEffect(() => {
-        if (messages.length === 0) {
-            return;
-        }
-
         const timeoutId = window.setTimeout(() => {
             setMessageIndex((currentIndex) => (currentIndex + 1) % messages.length);
         }, messages[messageIndex].durationMs);
