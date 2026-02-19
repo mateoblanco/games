@@ -8,7 +8,7 @@ import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { routing } from "@/i18n/routing";
 import { setRequestLocale } from "next-intl/server";
-
+import { Analytics } from "@vercel/analytics/next"
 const bricolageGrotesque = Bricolage_Grotesque({
   variable: "--font-bricolage-grotesque",
   subsets: ["latin"],
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 };
 
 export function generateStaticParams() {
-  return routing.locales.map((locale) => ({locale}));
+  return routing.locales.map((locale) => ({ locale }));
 }
 
 export default async function RootLayout({
@@ -41,12 +41,13 @@ export default async function RootLayout({
   setRequestLocale(locale);
 
   const messages = (await import(`../../../messages/${locale}.json`)).default;
-  
+
   return (
     <html lang={locale}>
       <body className={`${bricolageGrotesque.variable} ${styles.theme_light} root`}>
         <Providers locale={locale} messages={messages}>
           {children}
+          <Analytics />
         </Providers>
       </body>
     </html>

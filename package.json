@@ -12,6 +12,7 @@
     "@ai-sdk/react": "^3.0.6",
     "@base-ui/react": "^1.0.0",
     "@tanstack/react-query": "^5.90.18",
+    "@vercel/analytics": "^1.6.1",
     "ai": "^6.0.6",
     "classnames": "^2.5.1",
     "country-flag-icons": "^1.6.13",
