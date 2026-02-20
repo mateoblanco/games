@@ -119,7 +119,10 @@ const getThemedCrossword = async (topic: string, difficulty: Difficulty, locale:
   });
   const themedCrossword = await getCrossword({
     clues: {
-      entries: [...clues.themeClues.entries, ...clues.fillClues.entries]
+      entries: clues.themeClues.entries
+    },
+    fillClues: {
+      entries: clues.fillClues.entries
     },
     maxWordLength: maxWordLength
   });

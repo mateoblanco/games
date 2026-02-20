@@ -27,13 +27,14 @@ LANGUAGE REQUIREMENT:
 - Keep answers ("word") in ALL CAPS using only letters A–Z.
 
 FILL ENTRY RULES:
-- Use common, everyday English words and phrases.
+- These are SHORT connector words meant to fill small gaps in the crossword grid.
+- Do NOT generate long words; keep all answers at 5 letters or fewer.
+- Length must be between 3 and 5 letters.
+- Use common, everyday words and phrases.
 - Avoid proper nouns unless extremely common.
 - Avoid words that are strongly or exclusively tied to the theme.
 - Prefer crossword-friendly vocabulary (verbs, adjectives, nouns).
-- Avoid words whose meaning is obvious from the word itself.
 - Answers must be real, correctly spelled, and ALL CAPS.
-- Length must be between 3 and ${maxWordLength} letters.
 
 DIFFICULTY RULES (MANDATORY AND ENFORCED):
 
@@ -131,8 +132,10 @@ EASY:
 
 MEDIUM:
 - Avoid direct definitions.
-- Use indirect phrasing or descriptive references.
-- Allow light misdirection.
+- Clues MUST reference specific details, events, or context from the topic.
+- Do NOT write generic clues that could apply to any topic.
+- Use indirect phrasing that rewards deep familiarity with the subject.
+- Allow light misdirection, but the clue should feel unmistakably "on-theme".
 - An intermediate solver should need crossings to confirm.
 
 HARD:

@@ -1,11 +1,18 @@
 import { Difficulty } from "../types";
+import { LanguageModel } from "ai";
 
-const AI_CONFIG = {
-    model: "openai/gpt-4o" as const,
-    temperature: 0.5,
-} as const;
+type ConfigType = {
+    defaultDifficulty: Difficulty;
+    aiConfig: {
+        model: LanguageModel;
+        temperature: number;
+    };
+}
 
-export const Config = {
+export const Config: ConfigType = {
     defaultDifficulty: Difficulty.MEDIUM,
-    aiConfig: AI_CONFIG,
+    aiConfig: {
+        model: "openai/gpt-5.2",
+        temperature: 0.5,
+    },
 }

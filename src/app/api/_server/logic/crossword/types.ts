@@ -19,7 +19,7 @@ export const ClueEntriesSchema = z
 
 export const FillEntriesSchema = z
     .object({
-        entries: z.array(EntrySchema).length(40),
+        entries: z.array(EntrySchema).length(20),
     })
 
 export type ClueEntriesType = z.infer<typeof ClueEntriesSchema>;

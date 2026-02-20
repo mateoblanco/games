@@ -165,6 +165,43 @@ const puzzleDensity = (puzzle: PuzzleState) => {
     return letters / puzzle.chars.length;
 };
 
+const puzzleScore = (puzzle: PuzzleState) => {
+    const density = puzzleDensity(puzzle);
+    const wordCount = puzzle.words.size;
+    return wordCount * 10 + density * 100;
+};
+
+const computeLetterFrequency = (words: string[]): Map<string, number> => {
+    const freq = new Map<string, number>();
+    for (const word of words) {
+        const unique = new Set(word.split(''));
+        for (const letter of unique) {
+            freq.set(letter, (freq.get(letter) ?? 0) + 1);
+        }
+    }
+    return freq;
+};
+
+const sortWordsForPlacement = (words: string[]): string[] => {
+    const freq = computeLetterFrequency(words);
+    const score = (w: string) =>
+        [...new Set(w.split(''))].reduce((s, l) => s + (freq.get(l) ?? 0), 0);
+    return [...words].sort((a, b) => {
+        const scoreDiff = score(b) - score(a);
+        if (scoreDiff !== 0) return scoreDiff;
+        return b.length - a.length;
+    });
+};
+
+const shuffle = <T>(arr: T[]): T[] => {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+};
+
 const generatePuzzle = (
     puzzle: PuzzleState,
     words: string[],
@@ -184,14 +221,21 @@ const generatePuzzle = (
     return generatePuzzle(next, [...tried, ...tail], []);
 };
 
+const MAX_DRY_RUNS = 3;
+
 const generateAndFinalize = (puzzle: PuzzleState, words: string[]) => {
     let base = puzzle;
-    let finalPuzzle = generatePuzzle(base, words, []);
-    while (finalPuzzle.words.size > base.words.size) {
-        base = finalPuzzle;
-        finalPuzzle = generatePuzzle(base, words, []);
+    let dryRuns = 0;
+    while (dryRuns < MAX_DRY_RUNS) {
+        const result = generatePuzzle(base, shuffle(words), []);
+        if (result.words.size > base.words.size) {
+            base = result;
+            dryRuns = 0;
+        } else {
+            dryRuns++;
+        }
     }
-    return finalPuzzle;
+    return base;
 };
 
 const initialPuzzle = (
@@ -293,101 +337,91 @@ const puzzleToRows = (puzzle: PuzzleState) => {
     return rows;
 };
 
-// const config: PuzzleConfig = {
-//     width: 15,
-//     height: 15,
-// };
+const SEED_COUNT = 5;
 
 type GetCrosswordOptions = {
     maxIterations?: number;
-    densityThreshold?: number;
-    batchSize?: number;
 };
 
 export const getCrossword = async (
     params: {
         clues: ClueEntriesType,
+        fillClues?: ClueEntriesType,
         maxWordLength: number,
     },
     options: GetCrosswordOptions = {},
 ) => {
-    const words = params.clues.entries.map((clue: { word: string }) => clue.word.toUpperCase());
+    const rawWords = params.clues.entries.map((clue: { word: string }) => clue.word.toUpperCase());
 
-    if (words.length === 0) return [];
+    if (rawWords.length === 0) return { grid: [], annotations: [] };
 
-    // Create a map of word -> clue for quick lookup (moved before iteration loop)
     const clueMap = new Map<string, string>();
     params.clues.entries.forEach((entry: { word: string; clue: string }) => {
         clueMap.set(entry.word.toUpperCase(), entry.clue);
     });
+    if (params.fillClues) {
+        params.fillClues.entries.forEach((entry: { word: string; clue: string }) => {
+            clueMap.set(entry.word.toUpperCase(), entry.clue);
+        });
+    }
 
-    // Configuration with defaults
-    const maxIterations = options.maxIterations ?? 300;
-    const densityThreshold = options.densityThreshold ?? 0.95;
-    const batchSize = options.batchSize ?? 20;
+    const words = sortWordsForPlacement(rawWords);
+    const seedWords = words.slice(0, Math.min(SEED_COUNT, words.length));
+
+    const maxIterations = options.maxIterations ?? 100;
 
     let bestPuzzle: PuzzleState | null = null;
-    let bestDensity = 0;
+    let bestScore = 0;
 
     const config: PuzzleConfig = {
         width: params.maxWordLength,
         height: params.maxWordLength,
     };
 
-    // Helper function to process a single iteration
-    const processIteration = (): PuzzleState[] => {
-        return generateFromInitialWord(words[0], words.slice(1), config);
-    };
+    for (let i = 0; i < maxIterations; i++) {
+        const seed = seedWords[i % seedWords.length];
+        const rest = words.filter(w => w !== seed);
+        const generated = generateFromInitialWord(seed, rest, config);
 
-    // Process iterations in parallel batches
-    const processBatch = async (batchStart: number, batchEnd: number): Promise<void> => {
-        const batchPromises = Array.from({ length: batchEnd - batchStart }, () =>
-            Promise.resolve(processIteration())
-        );
-        const batchResults = await Promise.all(batchPromises);
-
-        for (const generated of batchResults) {
-            for (const p of generated) {
-                // Cache density calculation
-                const density = puzzleDensity(p);
-                if (!bestPuzzle || density > bestDensity) {
-                    bestPuzzle = p;
-                    bestDensity = density;
-
-                    // Early termination if threshold is met
-                    if (bestDensity >= densityThreshold) {
-                        return;
-                    }
-                }
+        for (const p of generated) {
+            const score = puzzleScore(p);
+            if (!bestPuzzle || score > bestScore) {
+                bestPuzzle = p;
+                bestScore = score;
             }
-        }
-    };
-
-    // Process all iterations in batches
-    for (let i = 0; i < maxIterations; i += batchSize) {
-        const batchEnd = Math.min(i + batchSize, maxIterations);
-        await processBatch(i, batchEnd);
-
-        // Check for early termination after each batch
-        if (bestDensity >= densityThreshold) {
-            break;
         }
     }
 
     if (!bestPuzzle) return { grid: [], annotations: [] };
 
-    const puzzle: PuzzleState = bestPuzzle;
+    const shortUnplaced = words
+        .filter(w => w.length <= 6 && !bestPuzzle!.words.has(w))
+        .sort((a, b) => a.length - b.length);
+    if (shortUnplaced.length > 0) {
+        bestPuzzle = generateAndFinalize(bestPuzzle, shortUnplaced);
+    }
 
+    if (params.fillClues) {
+        const themeWordCount = bestPuzzle.words.size;
+        const maxFillWords = Math.ceil(themeWordCount * 0.3);
+        const fillWords = sortWordsForPlacement(
+            params.fillClues.entries
+                .map((e: { word: string }) => e.word.toUpperCase())
+                .filter((w: string) => !bestPuzzle!.words.has(w))
+        ).slice(0, maxFillWords);
+        if (fillWords.length > 0) {
+            bestPuzzle = generateAndFinalize(bestPuzzle, fillWords);
+        }
+    }
+
+    const puzzle: PuzzleState = bestPuzzle;
     const annotations = annotatePuzzle(puzzle, clueMap);
     const rows = puzzleToRows(puzzle);
 
-    // console.log(`Best puzzle density: ${(bestDensity * 100).toFixed(2)}%`);
-
-    // Return raw data so you can inspect via API without adapting the frontend
     return {
         grid: rows,
         annotations,
-        puzzleDensity: bestDensity
+        puzzleDensity: puzzleDensity(puzzle),
     };
 };
 
