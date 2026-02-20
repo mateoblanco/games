@@ -67,6 +67,7 @@ const getThemedClues = async (params: {
       fillClues: outputFillClues.output,
     };
   } catch (error) {
+    console.error(error)
     const errorMessage = error instanceof Error ? error.message : 'Unknown error';
     throw new Error(`Failed to generate crossword clues: ${errorMessage}`);
   }
@@ -97,6 +98,7 @@ const getDailyClues = async (params: {
       dailyClues: outputThemeClues.output,
     };
   } catch (error) {
+    console.error(error)
     const errorMessage = error instanceof Error ? error.message : 'Unknown error';
     throw new Error(`Failed to generate crossword clues: ${errorMessage}`);
   }
@@ -117,6 +119,7 @@ const getThemedCrossword = async (topic: string, difficulty: Difficulty, locale:
     language: language,
     maxWordLength: maxWordLength
   });
+  
   const themedCrossword = await getCrossword({
     clues: {
       entries: clues.themeClues.entries

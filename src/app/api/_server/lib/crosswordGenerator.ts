@@ -221,7 +221,7 @@ const generatePuzzle = (
     return generatePuzzle(next, [...tried, ...tail], []);
 };
 
-const MAX_DRY_RUNS = 3;
+const MAX_DRY_RUNS = 2;
 
 const generateAndFinalize = (puzzle: PuzzleState, words: string[]) => {
     let base = puzzle;
@@ -359,16 +359,19 @@ export const getCrossword = async (
     params.clues.entries.forEach((entry: { word: string; clue: string }) => {
         clueMap.set(entry.word.toUpperCase(), entry.clue);
     });
+
     if (params.fillClues) {
         params.fillClues.entries.forEach((entry: { word: string; clue: string }) => {
             clueMap.set(entry.word.toUpperCase(), entry.clue);
         });
     }
 
-    const words = sortWordsForPlacement(rawWords);
+    const MAX_WORD_CANDIDATES = 70;
+    const sorted = sortWordsForPlacement(rawWords);
+    const words = sorted.slice(0, Math.min(MAX_WORD_CANDIDATES, sorted.length));
     const seedWords = words.slice(0, Math.min(SEED_COUNT, words.length));
 
-    const maxIterations = options.maxIterations ?? 100;
+    const maxIterations = options.maxIterations ?? 50;
 
     let bestPuzzle: PuzzleState | null = null;
     let bestScore = 0;
@@ -394,9 +397,10 @@ export const getCrossword = async (
 
     if (!bestPuzzle) return { grid: [], annotations: [] };
 
-    const shortUnplaced = words
+    const shortUnplaced = sorted
         .filter(w => w.length <= 6 && !bestPuzzle!.words.has(w))
-        .sort((a, b) => a.length - b.length);
+        .sort((a, b) => a.length - b.length)
+        .slice(0, 20);
     if (shortUnplaced.length > 0) {
         bestPuzzle = generateAndFinalize(bestPuzzle, shortUnplaced);
     }

@@ -28,8 +28,8 @@ LANGUAGE REQUIREMENT:
 
 FILL ENTRY RULES:
 - These are SHORT connector words meant to fill small gaps in the crossword grid.
-- Do NOT generate long words; keep all answers at 5 letters or fewer.
-- Length must be between 3 and 5 letters.
+- Do NOT generate long words; keep all answers at 6 letters or fewer.
+- Length must be between 3 and 6 letters.
 - Use common, everyday words and phrases.
 - Avoid proper nouns unless extremely common.
 - Avoid words that are strongly or exclusively tied to the theme.
@@ -107,7 +107,7 @@ GLOBAL RULES:
 - Do NOT include the answer text in the clue.
 - Do NOT mention letter counts or grid positions.
 - Avoid obscure or speculative trivia.
-- Answers must be ALL CAPS, A–Z only, 3–15 letters.
+- Answers must be ALL CAPS, A–Z only, 4–11 letters.
 - Do NOT invent, truncate, pad, or merge words.
 - Do NOT repeat answers.
 
@@ -168,7 +168,7 @@ THEME ENTRY RULES:
 - Avoid abusing names, brands, or proper nouns.
 - Avoid generic words that could fit many topics.
 - Entries should feel distinctive and memorable.
-- Length must be between 4 and ${maxWordLength} letters.
+- Length must be between 4 and 11 letters.
 
 OUTPUT FORMAT (MANDATORY):
 Return ONLY valid JSON:
@@ -205,7 +205,7 @@ GLOBAL RULES:
 - Answers must be ALL CAPS, A–Z only.
 - Do NOT invent, truncate, pad, or merge words.
 - Do NOT repeat answers.
-- Length must be between 3 and ${maxWordLength} letters.
+- Length must be between 4 and 11 letters.
 
 LANGUAGE REQUIREMENT:
 - Write ALL clues in the target language.

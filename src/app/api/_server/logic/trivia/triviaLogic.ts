@@ -26,6 +26,7 @@ const getDailyTriviaQuestions = async (params: {
         return triviaResponse.output
 
     } catch (error) {
+        console.error(error)
         const errorMessage = error instanceof Error ? error.message : 'Unknown error';
         throw new Error(`Failed to generate daily trivia questions: ${errorMessage}`);
     }
@@ -53,6 +54,7 @@ const getTriviaQuestions = async (params: {
 
     } catch (error) {
         const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+        console.error(error)
         throw new Error(`Failed to generate trivia questions: ${errorMessage}`);
     }
 };

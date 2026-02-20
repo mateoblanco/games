@@ -12,7 +12,7 @@ type ConfigType = {
 export const Config: ConfigType = {
     defaultDifficulty: Difficulty.MEDIUM,
     aiConfig: {
-        model: "openai/gpt-5.2",
+        model: "openai/gpt-4o",
         temperature: 0.5,
     },
 }

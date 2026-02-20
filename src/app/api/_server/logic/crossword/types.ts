@@ -14,7 +14,7 @@ const EntrySchema = z.object({
 
 export const ClueEntriesSchema = z
     .object({
-        entries: z.array(EntrySchema).length(150),
+        entries: z.array(EntrySchema).length(100),
     })
 
 export const FillEntriesSchema = z
