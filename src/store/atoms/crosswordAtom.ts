@@ -338,6 +338,6 @@ export const emptyCrosswordData: CrosswordData = {
     manualCheckActive: false,
 }
 
-// export const crosswordAtom = atom<CrosswordData>(mockData);
-export const crosswordAtom = atom<CrosswordData>(emptyCrosswordData);
+export const crosswordAtom = atom<CrosswordData>(mockData);
+// export const crosswordAtom = atom<CrosswordData>(emptyCrosswordData);
 

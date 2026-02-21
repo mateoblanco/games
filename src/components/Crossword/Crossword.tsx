@@ -85,6 +85,19 @@ const Crossword = (props: Props) => {
     setCrosswordData(prev => ({ ...prev, manualCheckActive: true }));
   }
 
+  const handlePrint = async () => {
+    const [{ pdf }, { default: MiniCrosswordPdfDocument }] = await Promise.all([
+      import("@react-pdf/renderer"),
+      import("./Pdf/MiniCrosswordPdfDocument"),
+    ]);
+
+    const blob = await pdf(<MiniCrosswordPdfDocument />).toBlob();
+    const pdfUrl = URL.createObjectURL(blob);
+
+    window.open(pdfUrl, "_blank", "noopener,noreferrer");
+    setTimeout(() => URL.revokeObjectURL(pdfUrl), 60_000);
+  }
+
   const headerMenuOptions = [
     ...(!crosswordData.gameConfig.autoCheck ? [{
       label: t('Header.Menu.check_results_label'),
@@ -100,6 +113,10 @@ const Crossword = (props: Props) => {
       label: t('Header.Menu.give_up_label'),
       onClick: handleGiveUp,
       disabled: Boolean(crosswordData.finishedGame),
+    },
+    {
+      label: t('Header.Menu.print_label'),
+      onClick: handlePrint,
     }
   ]
 

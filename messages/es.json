@@ -112,7 +112,8 @@
                 "Menu": {
                     "check_results_label": "Verificar resultados",
                     "clear_label": "Limpiar grilla",
-                    "give_up_label": "Rendirse"
+                    "give_up_label": "Rendirse",
+                    "print_label": "Imprimir"
                 }
             },
             "Clues": {
