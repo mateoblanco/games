@@ -1,26 +1,8 @@
 // topics.ts
 
-export enum TopicCategory {
-    MOVIES_TV = "Movies & TV",
-    POP_CULTURE = "Pop Culture",
-    MUSIC = "Music",
+import { TopicCategory } from "@/app/api/_server/logic/crossword/types"
 
-    ARTS_AND_DESIGN = "Arts & Design",
 
-    HISTORY = "History",
-    PHILOSOPHY = "Philosophy",
-    PSYCHOLOGY_AND_SOCIETY = "Psychology & Society",
-
-    SCIENCE = "Science",
-    SPACE = "Space",
-    TECHNOLOGY_AND_ENGINEERING = "Technology & Engineering",
-
-    NATURE_AND_ANIMALS = "Nature & Animals",
-    GEOGRAPHY = "Geography",
-
-    SPORTS = "Sports",
-    FOOD_AND_DRINK = "Food & Drink"
-}
 
 export type Topic = {
     name: string

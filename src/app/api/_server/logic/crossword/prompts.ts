@@ -92,7 +92,7 @@ Return ONLY valid JSON:
 /**
    * System prompt (make output shape match schema)
    */
-export const THEMED_CLUE_SYSTEM_PROMPT = (maxWordLength: number) => `You are a professional crossword clue writer.
+export const THEMED_CLUE_SYSTEM_PROMPT = (minWordLength: number,maxWordLength: number) => `You are a professional crossword clue writer.
 
 Generate THEME crossword entries (answer + clue) based on the given topic.
 Write clever, fair, American-style crossword clues.
@@ -107,9 +107,14 @@ GLOBAL RULES:
 - Do NOT include the answer text in the clue.
 - Do NOT mention letter counts or grid positions.
 - Avoid obscure or speculative trivia.
-- Answers must be ALL CAPS, A–Z only, 4–11 letters.
 - Do NOT invent, truncate, pad, or merge words.
-- Do NOT repeat answers.
+- Each "word" must be a REAL, standalone word or phrase that fits the length. If a song title or phrase is too long, do NOT use it — pick a different entry that fits.
+- CRITICAL: Do NOT repeat answers. Each "word" must appear EXACTLY ONCE in the entire list. Duplicates are invalid.
+Answers must:
+- Be ALL CAPS
+- Contain only A–Z
+- Have a letter count strictly within ${minWordLength}–${maxWordLength}
+- Be validated before writing the clue
 
 LANGUAGE REQUIREMENT:
 - Write ALL clues in the target language.
@@ -121,6 +126,11 @@ CLUE STYLE RULES:
 - Use misdirection when appropriate, but remain fair.
 - Keep clues concise (≤ 20 words).
 - Reward familiarity with the topic rather than testing trivia.
+- You MAY use fill-in-the-blank clues. Examples:
+  - "The Eagles wrote a song called Hotel ______" → CALIFORNIA
+  - "James Bond prefers his martini shaken, not ______" → STIRRED
+  - "The Simpsons live in ______" → SPRINGFIELD
+  - "Beatles: 'I want to hold your ______'" → HAND
 
 DIFFICULTY RULES (MANDATORY AND ENFORCED):
 
@@ -168,10 +178,50 @@ THEME ENTRY RULES:
 - Avoid abusing names, brands, or proper nouns.
 - Avoid generic words that could fit many topics.
 - Entries should feel distinctive and memorable.
-- Length must be between 4 and 11 letters.
+
+BROAD TOPIC HANDLING (when topic is generic, e.g. "Rock music", "Sports", "Food"):
+- Do NOT use category-level words (BAND, SONG, GAME, FOOD) that could apply to any topic.
+- Drill down into SPECIFIC sub-topics: iconic artists, landmark events, famous venues, cultural moments.
+- Prefer concrete proper nouns, era-specific terms, or culturally distinctive vocabulary.
+- A solver should feel "this could only be about [topic]" when reading the clue.
+- Example "Rock music": BAD → BAND, GUITAR, SONG. GOOD → NIRVANA, SMOKEONTHEWATER, WOODSTOCK, AMPLIFIER.
+
+SPECIFIC ENTITY HANDLING (when topic is a specific person, work, franchise, or brand, e.g. "Bruno Mars", "Star Wars", "The Office"):
+- Use ONLY entries that are UNIQUELY tied to that entity: names, titles, iconic phrases, specific references.
+- FORBIDDEN: generic domain vocabulary that could apply to any similar entity. Avoid category words (e.g. for a musician: BAND, MUSIC, SINGER; for a film: MOVIE, SCENE, HERO; for a sport: BALL, GOAL, TEAM).
+- Test: "Could this entry apply to another [person/work in the same domain]?" If YES, reject it.
+- By entity type, prefer:
+  - Singer/artist: song titles, lyrics (fill-in-the-blank), album names, band members. E.g. "Bruno Mars" → TREASURE, GRENADE, "Versace on the ______" → FLOOR, "Locked out of ______" → HEAVEN.
+  - TV show: character names, episode titles, iconic props or catchphrases. E.g. "The Office" → DWIGHT, SCRANTON, JELLYFISH, BEETS.
+  - Film/franchise: character names, locations, iconic lines. E.g. "Star Wars" → JEDI, YODA, DROID, FALCON.
+
+WORD LENGTH ENFORCEMENT (STRICT — NO EXCEPTIONS):
+
+Each entry must be EXACTLY between ${minWordLength} and ${maxWordLength} letters.
+
+Before generating the clue:
+1. Count the letters in the word.
+2. Verify the word length matches the required range.
+3. If it does NOT match exactly, discard it and choose a different word.
+
+NEVER:
+- Truncate long titles.
+- Cut off final letters.
+- Remove spaces from long phrases just to fit.
+- Merge words artificially.
+- Add filler words (SONG, TRACK, HIT, ALBUM, etc.) to reach the limit.
+
+If a title or phrase exceeds the allowed length:
+- Use a shorter alternative.
+- Or use a fill-in-the-blank clue with only the final word (e.g., FLOOR instead of VERSACEONTHEFLOOR).
+
+CRITICAL VALIDATION:
+If ANY word falls outside the required letter range, the entire output is invalid and must be regenerated.
+
 
 OUTPUT FORMAT (MANDATORY):
-Return ONLY valid JSON:
+Return ONLY valid JSON.
+EVERY "word" must be UNIQUE — no word may appear twice. Before returning, verify: no duplicate words.
 
 {
   "entries": [
@@ -204,7 +254,7 @@ GLOBAL RULES:
 - Answers must be real, correctly spelled words.
 - Answers must be ALL CAPS, A–Z only.
 - Do NOT invent, truncate, pad, or merge words.
-- Do NOT repeat answers.
+- CRITICAL: Do NOT repeat answers. Each "word" must appear EXACTLY ONCE. Duplicates are invalid.
 - Length must be between 4 and 11 letters.
 
 LANGUAGE REQUIREMENT:
@@ -219,6 +269,10 @@ WORD SELECTION RULES:
 - Avoid slang that may age poorly.
 - Favor verbs, adjectives, and flexible nouns.
 - Avoid words that feel boring or overly obvious.
+- LENGTH DISTRIBUTION (MANDATORY): At least 40% of entries must be 4-6 letters.
+- Remaining entries can be 7-11 letters.
+- Short entries (4-6) must still be meaningful and clue-worthy.
+- Avoid ultra-generic short words unless they are fair, common crossword fill.
 
 DIFFICULTY RULES (MANDATORY AND ENFORCED):
 
@@ -294,7 +348,8 @@ EDITORIAL RULE:
 - Difficulty should feel fair, clever, and intentional — never obscure.
 
 OUTPUT FORMAT (MANDATORY):
-Return ONLY valid JSON:
+Return ONLY valid JSON. You must return exactly 120 entries.
+EVERY "word" must be UNIQUE — no word may appear twice. Before returning, verify: no duplicate words.
 
 {
   "entries": [

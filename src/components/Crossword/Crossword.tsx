@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import CrosswordGrid from "./CrosswordGrid/CrosswordGrid";
 import Clues from "./Clues/Clues";
 import styles from "./Crossword.module.scss";
@@ -121,12 +121,23 @@ const Crossword = (props: Props) => {
   ]
 
 
-  const setTime = (time: { minutes: number, seconds: number }) => {
-    setCrosswordData(prev => ({
-      ...prev,
-      gameTime: time,
-    }));
-  }
+  const setTime = useCallback((time: { minutes: number, seconds: number }) => {
+    setCrosswordData(prev => {
+      const currentTime = prev.gameTime;
+      if (
+        currentTime &&
+        currentTime.minutes === time.minutes &&
+        currentTime.seconds === time.seconds
+      ) {
+        return prev;
+      }
+
+      return {
+        ...prev,
+        gameTime: time,
+      };
+    });
+  }, [setCrosswordData]);
 
   const renderPowerUp = (powerUp: PowerUp,) => {
     switch (powerUp.type) {

@@ -1,4 +1,4 @@
-import { ClueEntriesType } from "../logic/crossword/types";
+import { ClueEntriesType, WordsType } from "../logic/crossword/types";
 
 type PuzzleConfig = {
     width: number;
@@ -286,7 +286,7 @@ const generateFromInitialWord = (initialWord: string, list: string[], config: Pu
     return startingPuzzles.map((p) => generateAndFinalize(p, list));
 };
 
-const annotatePuzzle = (puzzle: PuzzleState, clueMap?: Map<string, string>): AnnotatedWord[] => {
+export const annotatePuzzle = (puzzle: PuzzleState, clueMap: Map<string, string>): AnnotatedWord[] => {
     const annotations: AnnotatedWord[] = [];
     let index = 0;
     const { width, height } = puzzle.config;
@@ -345,40 +345,30 @@ type GetCrosswordOptions = {
 
 export const getCrossword = async (
     params: {
-        clues: ClueEntriesType,
-        fillClues?: ClueEntriesType,
-        maxWordLength: number,
+        words: WordsType,
+        gridSize: number,
     },
     options: GetCrosswordOptions = {},
 ) => {
-    const rawWords = params.clues.entries.map((clue: { word: string }) => clue.word.toUpperCase());
+    const rawWords = params.words.entries.map((word: string) => word.toUpperCase());
 
     if (rawWords.length === 0) return { grid: [], annotations: [] };
 
-    const clueMap = new Map<string, string>();
-    params.clues.entries.forEach((entry: { word: string; clue: string }) => {
-        clueMap.set(entry.word.toUpperCase(), entry.clue);
-    });
 
-    if (params.fillClues) {
-        params.fillClues.entries.forEach((entry: { word: string; clue: string }) => {
-            clueMap.set(entry.word.toUpperCase(), entry.clue);
-        });
-    }
 
-    const MAX_WORD_CANDIDATES = 70;
+    const MAX_WORD_CANDIDATES = 150;
     const sorted = sortWordsForPlacement(rawWords);
     const words = sorted.slice(0, Math.min(MAX_WORD_CANDIDATES, sorted.length));
     const seedWords = words.slice(0, Math.min(SEED_COUNT, words.length));
 
-    const maxIterations = options.maxIterations ?? 50;
+    const maxIterations = options.maxIterations ?? 100;
 
     let bestPuzzle: PuzzleState | null = null;
     let bestScore = 0;
 
     const config: PuzzleConfig = {
-        width: params.maxWordLength,
-        height: params.maxWordLength,
+        width: params.gridSize,
+        height: params.gridSize,
     };
 
     for (let i = 0; i < maxIterations; i++) {
@@ -405,26 +395,25 @@ export const getCrossword = async (
         bestPuzzle = generateAndFinalize(bestPuzzle, shortUnplaced);
     }
 
-    if (params.fillClues) {
-        const themeWordCount = bestPuzzle.words.size;
-        const maxFillWords = Math.ceil(themeWordCount * 0.3);
-        const fillWords = sortWordsForPlacement(
-            params.fillClues.entries
-                .map((e: { word: string }) => e.word.toUpperCase())
-                .filter((w: string) => !bestPuzzle!.words.has(w))
-        ).slice(0, maxFillWords);
-        if (fillWords.length > 0) {
-            bestPuzzle = generateAndFinalize(bestPuzzle, fillWords);
-        }
-    }
+    // if (params.fillClues) {
+    //     const themeWordCount = bestPuzzle.words.size;
+    //     const maxFillWords = Math.ceil(themeWordCount * 0.3);
+    //     const fillWords = sortWordsForPlacement(
+    //         params.fillClues.entries
+    //             .map((e: { word: string }) => e.word.toUpperCase())
+    //             .filter((w: string) => !bestPuzzle!.words.has(w))
+    //     ).slice(0, maxFillWords);
+    //     if (fillWords.length > 0) {
+    //         bestPuzzle = generateAndFinalize(bestPuzzle, fillWords);
+    //     }
+    // }
 
     const puzzle: PuzzleState = bestPuzzle;
-    const annotations = annotatePuzzle(puzzle, clueMap);
     const rows = puzzleToRows(puzzle);
 
     return {
         grid: rows,
-        annotations,
+        puzzle,
         puzzleDensity: puzzleDensity(puzzle),
     };
 };
