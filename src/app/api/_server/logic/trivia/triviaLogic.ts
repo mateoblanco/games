@@ -1,10 +1,27 @@
-import { generateText } from 'ai';
+import { generateText, Output } from 'ai';
 import { Difficulty, Language } from "../types";
-import { TriviaQuestionsSchema, TriviaQuestionsType } from '@/types/trivia';
 import { createGenerateTextConfig } from '../helpers';
 import { logUsage } from '../costs';
 import { Config } from './config';
-import { DAILY_TRIVIA_SYSTEM_PROMPT, TRIVIA_SYSTEM_PROMPT } from './prompts';
+import { DAILY_TRIVIA_SYSTEM_PROMPT } from './prompts/dailyTriviaPrompt';
+import { TRIVIA_SYSTEM_PROMPT } from './prompts/themedTriviaPrompt';
+import { TRIVIA_BRIEF_PROMPT } from './prompts/briefPrompt';
+import { TriviaBrief, TriviaBriefSchema,TriviaQuestionsSchema, TriviaQuestionsType  } from './types';
+
+
+const getTopicBrief = async (topic: string): Promise<TriviaBrief> => {
+    const { output } = await generateText({
+      model: 'openai/gpt-4o-mini',
+      system: TRIVIA_BRIEF_PROMPT,
+      prompt: `Topic: ${topic}`,
+      temperature: 0,
+      output: Output.object({
+        schema: TriviaBriefSchema,
+      }),
+    });
+    console.log("topic brief: ", output);
+    return output;
+  };
 
 const getDailyTriviaQuestions = async (params: {
     difficulty: Difficulty,
@@ -36,13 +53,14 @@ const getTriviaQuestions = async (params: {
     topic: string,
     difficulty: Difficulty,
     language: Language,
+    brief: TriviaBrief,
 }): Promise<TriviaQuestionsType> => {
 
-    const prompt = `Topic: ${params.topic}\nDifficulty: ${params.difficulty}\nLanguage: ${params.language}`
+    const prompt = `Topic: ${params.topic}\nDifficulty: ${params.difficulty}\nLanguage: ${params.language}\nTopic Brief: ${JSON.stringify(params.brief)}`
 
     try {
         const triviaResponse = await generateText(createGenerateTextConfig({
-            systemPrompt: TRIVIA_SYSTEM_PROMPT,
+            systemPrompt: TRIVIA_SYSTEM_PROMPT({ brief: params.brief }),
             prompt: prompt,
             schema: TriviaQuestionsSchema,
             options: Config.aiConfig,
@@ -62,11 +80,13 @@ const getTriviaQuestions = async (params: {
 
 const getThemedTrivia = async (topic: string, difficulty: Difficulty, locale: string) => {
     const language = locale === 'es' ? Language.Spanish : Language.English;
+    const brief = await getTopicBrief(topic);
 
     const trivia = await getTriviaQuestions({
         topic,
         difficulty: difficulty,
         language: language,
+        brief: brief,
     });
     return trivia;
 }

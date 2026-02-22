@@ -310,7 +310,7 @@ export const emptyCrosswordData: CrosswordData = {
     gameConfig: {
         autoCheck: true,
         timer: {
-            active: true,
+            active: false,
             mode: TimerMode.STOPWATCH,
         },
         powerUps: [{

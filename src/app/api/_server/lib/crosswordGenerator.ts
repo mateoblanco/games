@@ -1,4 +1,4 @@
-import { ClueEntriesType, WordsType } from "../logic/crossword/types";
+import { WordsType } from "../logic/crossword/types";
 
 type PuzzleConfig = {
     width: number;
@@ -78,6 +78,7 @@ const fits = (
         const same = existing === word[i];
         const empty = existing === ' ';
         if (same) connect = true;
+        // Reject side-adjacent collisions for new letters to keep valid crossword structure.
         const adjacencyClear = vertical
             ? !hasChar(puzzle, locX - 1, locY) && !hasChar(puzzle, locX + 1, locY)
             : !hasChar(puzzle, locX, locY - 1) && !hasChar(puzzle, locX, locY + 1);
@@ -104,6 +105,7 @@ const computePositions = (puzzle: PuzzleState): Map<string, CharPoint[]> => {
         if (char === ' ') continue;
         const x = index % width;
         const y = Math.floor(index / width);
+        // Candidate crossing points are cells with room for a perpendicular word.
         const horizontal =
             isEmpty(puzzle, x + 1, y) &&
             isEmpty(puzzle, x - 1, y) &&
@@ -141,6 +143,7 @@ const addWordToPuzzle = (puzzle: PuzzleState, word: string): PuzzleState[] => {
     letters.forEach((char, idx) => {
         const possible = positions.get(char) ?? [];
         possible.forEach((point) => {
+            // Shift start so `word[idx]` lands exactly on the existing matching char.
             const x = point.vertical ? point.x : point.x - idx;
             const y = point.vertical ? point.y - idx : point.y;
             const right = point.vertical ? point.x : point.x - idx + word.length - 1;
@@ -168,7 +171,8 @@ const puzzleDensity = (puzzle: PuzzleState) => {
 const puzzleScore = (puzzle: PuzzleState) => {
     const density = puzzleDensity(puzzle);
     const wordCount = puzzle.words.size;
-    return wordCount * 10 + density * 100;
+    // Prioritize number of placed words first; density is a tiebreaker.
+    return wordCount * 100 + density * 50;
 };
 
 const computeLetterFrequency = (words: string[]): Map<string, number> => {
@@ -186,12 +190,16 @@ const sortWordsForPlacement = (words: string[]): string[] => {
     const freq = computeLetterFrequency(words);
     const score = (w: string) =>
         [...new Set(w.split(''))].reduce((s, l) => s + (freq.get(l) ?? 0), 0);
+    // Words with higher shared-letter frequency tend to create denser layouts.
     return [...words].sort((a, b) => {
         const scoreDiff = score(b) - score(a);
         if (scoreDiff !== 0) return scoreDiff;
         return b.length - a.length;
     });
 };
+
+const scoreWordByCrossPotential = (word: string, freq: Map<string, number>) =>
+    [...new Set(word.split(''))].reduce((s, l) => s + (freq.get(l) ?? 0), 0);
 
 const shuffle = <T>(arr: T[]): T[] => {
     const a = [...arr];
@@ -217,15 +225,17 @@ const generatePuzzle = (
     if (options.length === 0) {
         return generatePuzzle(puzzle, tail, [...tried, head]);
     }
+    // Random option keeps each run diverse and helps avoid repeated local optima.
     const next = options[Math.floor(Math.random() * options.length)];
     return generatePuzzle(next, [...tried, ...tail], []);
 };
 
-const MAX_DRY_RUNS = 2;
+const MAX_DRY_RUNS = 4;
 
 const generateAndFinalize = (puzzle: PuzzleState, words: string[]) => {
     let base = puzzle;
     let dryRuns = 0;
+    // Continue until no improvement across several consecutive dry runs.
     while (dryRuns < MAX_DRY_RUNS) {
         const result = generatePuzzle(base, shuffle(words), []);
         if (result.words.size > base.words.size) {
@@ -337,7 +347,33 @@ const puzzleToRows = (puzzle: PuzzleState) => {
     return rows;
 };
 
-const SEED_COUNT = 5;
+const SEED_COUNT = 18;
+
+const selectSeedWords = (words: string[], seedCount: number): string[] => {
+    if (words.length <= seedCount) return words;
+    const short = words.filter((w) => w.length <= 5);
+    const medium = words.filter((w) => w.length >= 6 && w.length <= 8);
+    const long = words.filter((w) => w.length >= 9);
+
+    // Seed diversity by length band improves exploration breadth.
+    const byGroup = Math.max(1, Math.floor(seedCount / 3));
+    const seeds = [
+        ...short.slice(0, byGroup),
+        ...medium.slice(0, byGroup),
+        ...long.slice(0, byGroup),
+    ];
+
+    const seen = new Set(seeds);
+    if (seeds.length < seedCount) {
+        for (const word of words) {
+            if (seen.has(word)) continue;
+            seeds.push(word);
+            seen.add(word);
+            if (seeds.length >= seedCount) break;
+        }
+    }
+    return seeds.slice(0, seedCount);
+};
 
 type GetCrosswordOptions = {
     maxIterations?: number;
@@ -356,10 +392,11 @@ export const getCrossword = async (
 
 
 
+    // Runtime guard: keep candidate count bounded; upstream logic pre-optimizes this pool.
     const MAX_WORD_CANDIDATES = 150;
     const sorted = sortWordsForPlacement(rawWords);
     const words = sorted.slice(0, Math.min(MAX_WORD_CANDIDATES, sorted.length));
-    const seedWords = words.slice(0, Math.min(SEED_COUNT, words.length));
+    const seedWords = selectSeedWords(words, Math.min(SEED_COUNT, words.length));
 
     const maxIterations = options.maxIterations ?? 100;
 
@@ -372,6 +409,7 @@ export const getCrossword = async (
     };
 
     for (let i = 0; i < maxIterations; i++) {
+        // Rotate through seed words to explore different starting topologies.
         const seed = seedWords[i % seedWords.length];
         const rest = words.filter(w => w !== seed);
         const generated = generateFromInitialWord(seed, rest, config);
@@ -387,12 +425,29 @@ export const getCrossword = async (
 
     if (!bestPuzzle) return { grid: [], annotations: [] };
 
+    const letterFreq = computeLetterFrequency(words);
+    // Final compaction passes: try to place short, high-cross-potential words not yet placed.
     const shortUnplaced = sorted
-        .filter(w => w.length <= 6 && !bestPuzzle!.words.has(w))
-        .sort((a, b) => a.length - b.length)
-        .slice(0, 20);
-    if (shortUnplaced.length > 0) {
-        bestPuzzle = generateAndFinalize(bestPuzzle, shortUnplaced);
+        .filter(w => w.length <= 7 && !bestPuzzle!.words.has(w))
+        .sort((a, b) => {
+            const scoreDiff = scoreWordByCrossPotential(b, letterFreq) - scoreWordByCrossPotential(a, letterFreq);
+            if (scoreDiff !== 0) return scoreDiff;
+            return a.length - b.length;
+        });
+
+    const shortRoundOne = shortUnplaced.slice(0, 70);
+    if (shortRoundOne.length > 0) {
+        bestPuzzle = generateAndFinalize(bestPuzzle, shortRoundOne);
+    }
+
+    const shortRoundTwo = shortUnplaced.slice(70, 140).filter(w => !bestPuzzle!.words.has(w));
+    if (shortRoundTwo.length > 0) {
+        bestPuzzle = generateAndFinalize(bestPuzzle, shortRoundTwo);
+    }
+
+    const shortRoundThree = shortUnplaced.slice(140, 200).filter(w => !bestPuzzle!.words.has(w));
+    if (shortRoundThree.length > 0) {
+        bestPuzzle = generateAndFinalize(bestPuzzle, shortRoundThree);
     }
 
     // if (params.fillClues) {
@@ -417,4 +472,3 @@ export const getCrossword = async (
         puzzleDensity: puzzleDensity(puzzle),
     };
 };
-

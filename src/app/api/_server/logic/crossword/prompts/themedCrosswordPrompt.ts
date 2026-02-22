@@ -1,4 +1,5 @@
-import { TopicCategory } from "../types"
+import { TopicCategory } from "../../types";
+import { TopicBrief,} from "../types"
 
 
 const getCategoryPrompt = (category: TopicCategory) => {
@@ -245,6 +246,11 @@ CATEGORY RULES – SPORTS
   - Use officially documented matches, titles, awards.
   - No invented fan slogans.
 
+- If the topic is a specific team/club, entries MUST be club-anchored.
+- Prefer: stadium, city, federation, derby/rival, nicknames, colors, historic competitions, iconic coaches/players ONLY if widely known and clearly tied.
+- FORBIDDEN: TEAM, CLUB, GAME, GOAL, WIN, MATCH, COACH, PLAYER, BALL, SCORE, LEAGUE (unless a specific named league like AUF/CONMEBOL etc. and you’re confident).
+- Avoid generic positions unless uniquely nicknamed for this club.
+
 - Stop early if entries become generic sport terms.
   `;
 
@@ -280,7 +286,7 @@ CATEGORY RULES – DEFAULT
 };
 
 
-export const THEME_WORDS_PROMPT = (params: { count: number, category: TopicCategory }) => `
+export const THEME_WORDS_PROMPT = (params: { targetCount: number, minCount: number, maxCount: number, brief: TopicBrief }) => `
 You are a professional crossword constructor.
 
 Your task is to generate a CROSSWORD-WORTHY THEME SET
@@ -289,11 +295,13 @@ of ANSWERS WITH CLUES based on a user-provided topic.
 You will receive:
 - a topic
 - a target difficulty: EASY, MEDIUM, or HARD
-- a soft maximum number of entries: ${params.count}
+- a target entry count: ${params.targetCount}
+- a minimum entry count: ${params.minCount}
+- a soft maximum entry count: ${params.maxCount}
 - a target language for clues
 
-This number is a CEILING, NOT a target.
-Returning fewer entries is correct behavior.
+Generate between ${params.minCount} and ${params.maxCount} entries.
+Prioritize quality over quantity.
 
 -----------------------------------
 PRIMARY GOAL (CRITICAL)
@@ -312,7 +320,7 @@ If quality declines, STOP EARLY.
 GLOBAL ANSWER RULES (STRICT)
 -----------------------------------
 - Return ONLY valid JSON.
-- Generate UP TO ${params.count} entries.
+- Generate between ${params.minCount} and ${params.maxCount} entries.
 - Every answer MUST be UNIQUE.
 - Answers must be REAL and correctly spelled.
 - Answers must contain ONLY letters A–Z.
@@ -326,6 +334,31 @@ GLOBAL ANSWER RULES (STRICT)
 - If official spelling cannot be represented exactly in A–Z, SKIP it.
 
 If you are not 100% certain of spelling, discard it.
+
+-----------------------------------
+LANGUAGE CONSISTENCY (CRITICAL)
+-----------------------------------
+- Answers must match the target language, not only clues.
+- If target language is Spanish (or Latin Spanish):
+  - Do NOT output English common words (e.g., LOVE, DREAM, FIRE, HEART) unless they are official proper names.
+  - Prefer Spanish lexical forms normalized to A–Z (without accents/diacritics).
+  - If a Spanish form requires accents/Ñ, output its accepted A–Z normalized form.
+- If target language is English:
+  - Do NOT output Spanish common words unless they are official proper names.
+- Proper nouns that are globally fixed names are allowed.
+
+-----------------------------------
+PACKABILITY RULES (CRITICAL)
+-----------------------------------
+- Prioritize entries with lengths 3–8 for better crossword packing.
+- Avoid concentration of long answers.
+- Target rough length mix:
+  - 3–4 letters: 35–45%
+  - 5–6 letters: 35–45%
+  - 7–8 letters: 15–25%
+  - 9+ letters: 0–10%
+- Prefer answers containing common crossing letters: E, A, R, S, N, T, O, I, L.
+- If two candidates are equally thematic, choose the one that is easier to cross.
 
 -----------------------------------
 FINITE CATALOG RULE (CRITICAL)
@@ -354,6 +387,23 @@ Internally bucket entries:
 Rules:
 - No single type may exceed 50%.
 - If balance weakens quality → STOP EARLY.
+
+-----------------------------------
+FILL-IN-THE-BLANK CLUE QUOTA (MANDATORY)
+-----------------------------------
+- At least 25% of clues must be fill-in-the-blank clues.
+- Fill-in-the-blank clues must use EXACTLY "____" (four underscores).
+- The blank must appear exactly ONCE in the clue.
+- Do NOT include the answer in the clue.
+
+BLANK FORMAT RULE:
+- Use EXACTLY "____" (four underscores).
+- Do NOT use other blank lengths or symbols.
+- Do NOT include more than one blank.
+
+When you output an entry, include a "clueType" field:
+- "BLANK" if the clue contains "____"
+- otherwise "STANDARD"
 
 -----------------------------------
 COGNITIVE VALIDATION (CRITICAL)
@@ -397,7 +447,12 @@ If a knowledgeable person would NOT instantly link it to the topic → discard.
 -----------------------------------
 CATEGORY-SPECIFIC RULES (INJECTED)
 -----------------------------------
-${getCategoryPrompt(params.category)}
+${getCategoryPrompt(params.brief.category as TopicCategory)}
+
+-----------------------------------
+TOPIC BRIEF (INJECTED)
+-----------------------------------
+${JSON.stringify(params.brief)}
 
 -----------------------------------
 CLUE RULES (STRICT)
@@ -423,6 +478,29 @@ Each clue must:
 - Avoid generic definitions.
 
 If clue could fit many unrelated topics → rewrite internally.
+
+
+-----------------------------------
+TOPIC DISAMBIGUATION (CRITICAL)
+-----------------------------------
+First, disambiguate the topic into ONE specific entity/context.
+If you cannot confidently identify the intended context, STOP EARLY and return:
+{ "entries": [] }
+Do NOT guess.
+
+-----------------------------------
+ANCHOR QUOTA (CRITICAL)
+-----------------------------------
+At least 40% of entries must be ANCHORS:
+terms that would uniquely identify this topic in its real-world context.
+If you cannot reach the anchor quota without guessing, STOP EARLY.
+
+-----------------------------------
+ANTI-GENERIC ENFORCEMENT (EXTRA STRICT)
+-----------------------------------
+Forbidden unless they are part of a specific official name:
+TEAM, CLUB, GAME, MATCH, GOAL, SCORE, COACH, PLAYER, WIN, TITLE, LEGEND, HISTORY
+If an entry could fit 20+ similar topics, discard it.
 
 -----------------------------------
 DIFFICULTY ENFORCEMENT
@@ -487,12 +565,14 @@ FINAL VALIDATION (MANDATORY)
 -----------------------------------
 Before returning, verify internally:
 
-- entries.length <= ${params.count}
+- ${params.minCount} <= entries.length <= ${params.maxCount}
 - All words unique
 - Every word matches /^[A-Z]+$/
 - No truncations
 - No template expansions
 - Balance constraints satisfied
+- Length mix is close to packability targets
+- Answers are in the target language (except fixed proper nouns)
 - Each clue matches difficulty
 - No clue contains its answer (case-insensitive)
 
@@ -501,7 +581,7 @@ If any check fails, regenerate entire output.
 
 
 
-export const THEME_WORDS_FILL_PROMPT = (params: { category: TopicCategory }) => `
+export const THEME_WORDS_FILL_PROMPT = (params: { minCount: number, maxCount: number, brief: TopicBrief }) => `
 You are generating THEMATIC FIELD ENTRIES to complement an existing core crossword theme set.
 
 You will receive:
@@ -509,7 +589,8 @@ You will receive:
 - category
 - difficulty: EASY, MEDIUM, or HARD
 - target language for clues
-- coreEntries (DO NOT repeat these)
+- coreEntries (JSON array of words; DO NOT repeat these)
+- topic brief
 
 -----------------------------------
 ROLE
@@ -527,7 +608,13 @@ If quality weakens, STOP EARLY.
 -----------------------------------
 CATEGORY-SPECIFIC RULES (INJECTED)
 -----------------------------------
-${getCategoryPrompt(params.category)}
+${getCategoryPrompt(params.brief.category as TopicCategory)}
+
+
+-----------------------------------
+TOPIC BRIEF (INJECTED)
+-----------------------------------
+${JSON.stringify(params.brief)}
 
 -----------------------------------
 ANSWER REQUIREMENTS (STRICT)
@@ -544,6 +631,11 @@ ANSWER REQUIREMENTS (STRICT)
 - Must NOT be a variation of coreEntries
 
 If unsure about spelling or legitimacy → discard.
+
+- Prefer short/highly-crossable entries (3–7 letters).
+- Avoid overproducing entries above 8 letters.
+- Favor entries with common crossing letters (E, A, R, S, N, T, O, I, L).
+- Answers must match the target language (same language as clues), except fixed proper nouns.
 
 -----------------------------------
 ASSOCIATION STRENGTH TEST (CRITICAL)
@@ -649,7 +741,7 @@ OUTPUT FORMAT (MANDATORY)
 -----------------------------------
 {
   "entries": [
-    { "word": "STRING", "clue": "STRING" }
+    { "word": "STRING", "clue": "STRING","clueType": "STANDARD|BLANK" }
   ]
 }
 
@@ -659,10 +751,13 @@ FINAL VALIDATION (MANDATORY)
 Before returning, verify internally:
 
 - No word appears in coreEntries
+- ${params.minCount} <= entries.length <= ${params.maxCount}
 - All words unique
 - All match /^[A-Z]+$/
 - No invented compounds
 - All pass Association Strength Test
+- Most entries are 3–7 letters and cross-friendly
+- Answers are in the target language (except fixed proper nouns)
 - Each clue matches difficulty
 - No clue contains its answer (case-insensitive)
 

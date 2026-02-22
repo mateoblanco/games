@@ -1,4 +1,3 @@
-import { Difficulty } from "../types";
 import { LanguageModel } from "ai";
 
 const DESKTOP_MAX_WORD_LENGTH = 15;
@@ -12,7 +11,6 @@ type ConfigType = {
         model: LanguageModel;
         temperature: number;
     };
-    defaultDifficulty: Difficulty;
 }
 
 export const Config: ConfigType = {
@@ -22,5 +20,4 @@ export const Config: ConfigType = {
         model:"openai/gpt-4o",
         temperature: 0.5,
     },
-    defaultDifficulty: Difficulty.MEDIUM,
 }

@@ -1,6 +1,7 @@
 // topics.ts
 
-import { TopicCategory } from "@/app/api/_server/logic/crossword/types"
+import { TopicCategory } from "@/app/api/_server/logic/types"
+
 
 
 

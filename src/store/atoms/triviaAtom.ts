@@ -29,7 +29,7 @@ export const emptyTriviaData: TriviaData = {
     itDailyTrivia: false,
     gameConfig: {
         timer: {
-            active: true,
+            active: false,
             mode: TimerMode.COUNTDOWN,
             seconds: 10,
         },

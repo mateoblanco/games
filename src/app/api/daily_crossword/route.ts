@@ -15,8 +15,24 @@ export async function POST(req: Request) {
     }
 
     const crossword = await CrosswordLogic.getDailyCrossword(locale, isMobile as boolean);
+    const safeCrossword = crossword ?? {
+      grid: [],
+      annotations: [],
+      puzzleDensity: 0,
+      placementStats: {
+        placedCount: 0,
+        placedThemeCount: 0,
+        placedFillCount: 0,
+        themeRatio: 1,
+        targetReached: false,
+        phaseReached: 'core',
+        attempts: 0,
+        elapsedMs: 0,
+        deadlineHit: false,
+      },
+    };
 
-    return new Response(JSON.stringify(crossword), {
+    return new Response(JSON.stringify(safeCrossword), {
       status: 200,
       headers: { 'Content-Type': 'application/json' },
     });

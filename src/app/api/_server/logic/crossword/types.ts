@@ -1,13 +1,15 @@
 import z from "zod";
+import { TopicCategorySchema } from "../types";
 
-/**
- * Zod schema: { entries: [{ word, clue }, ...] }
- */
-const EntrySchema =  z.object({
-    word: z
-        .string()
-        .regex(/^[A-Z]+$/, "WORD must be A–Z only"),
+
+const WordSchema = z
+    .string()
+    .regex(/^[A-Z]+$/, "WORD must be A–Z only");
+
+const EntrySchema = z.object({
+    word: WordSchema,
     clue: z.string().min(3).max(80),
+    clueType: z.enum(["STANDARD", "BLANK"]),
 });
 
 export const ClueEntriesSchema = (length: number) => z
@@ -15,11 +17,21 @@ export const ClueEntriesSchema = (length: number) => z
         entries: z.array(EntrySchema).length(length),
     })
 
+export const ClueEntriesRangeSchema = (minCount: number, maxCount: number) => z
+    .object({
+        entries: z.array(EntrySchema).min(minCount).max(maxCount),
+    })
+
 
 
 export const WordsSchema = (length: number,) =>
     z.object({
-        entries: z.array(z.string()).length(length)
+        entries: z.array(WordSchema).length(length)
+    })
+
+export const WordCandidatesSchema = (minCount: number, maxCount: number) =>
+    z.object({
+        entries: z.array(WordSchema).min(minCount).max(maxCount)
     })
 
 export const FillEntriesSchema = (length: number) => z
@@ -28,31 +40,11 @@ export const FillEntriesSchema = (length: number) => z
     })
 
 export type ClueEntriesType = z.infer<ReturnType<typeof ClueEntriesSchema>>;
+export type ClueEntriesRangeType = z.infer<ReturnType<typeof ClueEntriesRangeSchema>>;
 export type WordsType = z.infer<ReturnType<typeof WordsSchema>>;
+export type WordCandidatesType = z.infer<ReturnType<typeof WordCandidatesSchema>>;
 
 
-
-export enum TopicCategory {
-    MOVIES_TV = "Movies & TV",
-    POP_CULTURE = "Pop Culture",
-    MUSIC = "Music",
-
-    ARTS_AND_DESIGN = "Arts & Design",
-
-    HISTORY = "History",
-    PHILOSOPHY = "Philosophy",
-    PSYCHOLOGY_AND_SOCIETY = "Psychology & Society",
-
-    SCIENCE = "Science",
-    SPACE = "Space",
-    TECHNOLOGY_AND_ENGINEERING = "Technology & Engineering",
-
-    NATURE_AND_ANIMALS = "Nature & Animals",
-    GEOGRAPHY = "Geography",
-
-    SPORTS = "Sports",
-    FOOD_AND_DRINK = "Food & Drink"
-}
 
 export enum TopicCapacity {
     LOW = "LOW",
@@ -62,12 +54,31 @@ export enum TopicCapacity {
 
 export const TopicCapacitySchema = z.object({
     capacity: z.enum(Object.values(TopicCapacity) as [string, ...string[]]),
-  });
+});
 
-export const TopicCategorySchema = z.enum(
-    Object.values(TopicCategory) as [string, ...string[]]
-  );
 
-  export const TopicClassifierSchema = z.object({
+export const TopicClassifierSchema = z.object({
     category: TopicCategorySchema,
-  });
+});
+
+
+export const TopicBriefSchema = z.object({
+    category: TopicCategorySchema,
+    entityType: z.string(),
+    locale: z.object({
+        country: z.string().nullable(),
+        city: z.string().nullable(),
+    }),
+    whatItIs: z.string().min(8).max(140),
+    keywords: z
+        .array(z.string().regex(/^[A-Z]{3,30}$/))
+        .min(12)
+        .max(25),
+    doNotUse: z
+        .array(z.string().regex(/^[A-Z]{2,30}$/))
+        .min(8)
+        .max(15),
+    disambiguation: z.string().min(0).max(220),
+});
+
+export type TopicBrief = z.infer<typeof TopicBriefSchema>;

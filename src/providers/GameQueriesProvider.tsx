@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react';
-import type { TriviaQuestionsType } from "@/types/trivia";
+import type { TriviaQuestionsType } from "@/app/api/_server/logic/trivia/types";
 import { Annotation } from "@/store/types";
 import { ToastType } from "@/components/base/Toast/Toast";
 import { crosswordAtom } from "@/store/atoms/crosswordAtom";
