@@ -1,16 +1,18 @@
 import Button from "@/components/base/Button/Button";
-import { gameAtom, GameType } from "@/store/atoms/gameAtom";
+import { GameType } from "@/store/atoms/common";
 import { useAtomValue } from "jotai";
 import styles from "./StartGame.module.scss";
 import { useTranslations } from "next-intl";
 import Switch from "@/components/base/Switch/Switch";
 import InputNumber from "@/components/base/InputNumber/InputNumber";
-import { GameConfig, PowerUpType, TimerMode } from "@/store/atoms/common";
+import { CheckMode, GameConfig, PowerUpType, TimerMode } from "@/store/atoms/common";
 import { useState } from "react";
 import classNames from "classnames";
 import Loading from "./Loading/Loading";
 import GameTypeBadge from "../GameType/GameTypeBadge";
 import PowerUpButton from "../PowerUpButton/PowerUpButton";
+import Select from "@/components/base/Select/Select";
+import { Difficulty } from "@/app/api/_server/logic/types";
 
 type Props = {
     onStart: () => void;
@@ -19,10 +21,11 @@ type Props = {
     isLoading: boolean;
     gameConfig: GameConfig;
     onConfigChange: (config: GameConfig) => void;
+    difficulty: Difficulty;
+    topic: string;
 };
 
 const StartGame = (props: Props) => {
-    const gameData = useAtomValue(gameAtom);
     const t = useTranslations('Games.Common.StartGame');
 
     const buttonVariant = props.gameType === GameType.CROSSWORD ? GameType.CROSSWORD : GameType.TRIVIA;
@@ -77,19 +80,30 @@ const StartGame = (props: Props) => {
         });
     }
 
-    const handleAutoCheckConfigChange = (autoCheck: boolean) => {
-        if (!('autoCheck' in props.gameConfig)) return;
+    const handleCheckModeConfigChange = (checkMode: CheckMode) => {
+        if (!('checkMode' in props.gameConfig)) return null;
+
         props.onConfigChange({
             ...props.gameConfig,
-            autoCheck,
+            checkMode,
         });
     }
 
     const renderAutoCheckConfig = () => {
-        if (!('autoCheck' in props.gameConfig)) return null;
+        if (!('checkMode' in props.gameConfig)) return null;
         return (
             <div className={styles.config_item_parent}>
-                <Switch label={t('auto_check')} checked={props.gameConfig.autoCheck} labelPosition="left" onChange={handleAutoCheckConfigChange} />
+                <div className={styles.config_item_with_label}>
+                    <label className={styles.label}>{t('check_mode_label')}</label>
+                    <Select
+                        options={[{ label: t('auto_check_mode_label'), value: 'auto' }, { label: t('manual_check_mode_label'), value: 'manual' }]}
+                        value={props.gameConfig.checkMode}
+                        onValueChange={handleCheckModeConfigChange}
+                        config={{
+                            align: 'end',
+                        }}
+                    />
+                </div>
             </div>
         )
     }
@@ -155,8 +169,8 @@ const StartGame = (props: Props) => {
             <div className={containerClassName}>
                 <div className={styles.game_container}>
                     <div className={styles.game_header}>
-                        <GameTypeBadge />
-                        <h2 className={topicClassName}>{gameData.topic}</h2>
+                        <GameTypeBadge gameType={props.gameType} difficulty={props.difficulty} />
+                        <h2 className={topicClassName}>{props.topic}</h2>
                     </div>
                     <div className={styles.gameConfig_section}>
                         <div className={styles.config_container}>

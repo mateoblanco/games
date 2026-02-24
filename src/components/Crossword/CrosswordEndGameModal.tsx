@@ -1,12 +1,13 @@
-import { useAtomValue, } from "jotai";
+import { useState } from "react";
+import { useAtomValue } from "jotai";
 import EndGameModal from "../common/EndGameModal/EndGameModal";
 import { getCrosswordResults } from "./utils";
-import { crosswordAtom, FinishedGame } from "@/store/atoms/crosswordAtom";
+import { crosswordAtom, CrosswordFinishedGame } from "@/store/atoms/crosswordAtom";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import useCellHandlers from "./CrosswordGrid/Cell/useCellHandlers";
 import { useSetEmptyData } from "@/store/atoms/setters";
-import { GameType } from "@/store/atoms/gameAtom";
+import { GameType } from "@/store/atoms/common";
 
 type Props = {
     openFinishedGameModal: boolean;
@@ -22,16 +23,25 @@ const CrosswordEndGameModal = (props: Props) => {
     const router = useRouter();
     const { isWordCompleteAndCorrect } = useCellHandlers();
 
-    let title = ""
+    const [randomIndex] = useState(() => Math.floor(Math.random() * 3));
 
-    const crosswordResults = getCrosswordResults(crosswordData.annotations, isWordCompleteAndCorrect, crosswordData.usedPowerUps);
+    const crosswordResults = getCrosswordResults(crosswordData.annotations, isWordCompleteAndCorrect, crosswordData.finishedGame === CrosswordFinishedGame.GIVE_UP, crosswordData.usedPowerUps);
 
-    if (crosswordData.finishedGame === FinishedGame.WON) {
-        title = t('well_done_title');
-    } else if (crosswordData.finishedGame === FinishedGame.LOST) {
-        title = t('almost_there_title');
-    } else if (crosswordData.finishedGame === FinishedGame.REVEALED) {
-        title = t('puzzle_revealed_title');
+    let title = "";
+    if (crosswordData.finishedGame === CrosswordFinishedGame.GIVE_UP) {
+        title = t("give_up_title");
+    } else if (crosswordResults.medal === "gold") {
+        const messages = [t("gold_medal_title_1"), t("gold_medal_title_2"), t("gold_medal_title_3")];
+        title = messages[randomIndex];
+    } else if (crosswordResults.medal === "silver") {
+        const messages = [t("silver_medal_title_1"), t("silver_medal_title_2"), t("silver_medal_title_3")];
+        title = messages[randomIndex];
+    } else if (crosswordResults.medal === "bronze") {
+        const messages = [t("bronze_medal_title_1"), t("bronze_medal_title_2"), t("bronze_medal_title_3")];
+        title = messages[randomIndex];
+    } else if (crosswordResults.medal === "star") {
+        const messages = [t("star_medal_title_1"), t("star_medal_title_2"), t("star_medal_title_3")];
+        title = messages[randomIndex];
     }
 
     const timeMessage = `${String(crosswordData.gameTime?.minutes).padStart(2, "0")}:${String(crosswordData.gameTime?.seconds).padStart(2, "0")}`
@@ -50,10 +60,12 @@ const CrosswordEndGameModal = (props: Props) => {
 
     return (
         <EndGameModal
+            topic={crosswordData.topic}
+            difficulty={crosswordData.difficulty}
             text={title}
             time={crosswordData
                 .gameConfig.timer.active ? timeMessage : undefined}
-            xpAmount={crosswordResults.xpPoints}
+            // xpAmount={crosswordResults.xpPoints}
             result={crosswordResults.result}
             openModal={openFinishedGameModal}
             onOpenChange={setOpenFinishedGameModal}

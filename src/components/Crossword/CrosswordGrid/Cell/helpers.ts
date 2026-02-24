@@ -162,6 +162,34 @@ export const isWordCompleteAndCorrect = (userInput: string[][], grid: string[], 
     return true;
 };
 
+export const getWordCellKeys = (annotation: Annotation): string[] => {
+    const { start, word: wordText, vertical } = annotation;
+    const keys: string[] = [];
+
+    for (let i = 0; i < wordText.length; i++) {
+        const row = vertical ? start.y + i : start.y;
+        const col = vertical ? start.x : start.x + i;
+        keys.push(`${row}-${col}`);
+    }
+
+    return keys;
+};
+
+export const getCorrectWordCellKeys = (
+    annotations: Annotation[],
+    userInput: string[][],
+    grid: string[]
+): string[] => {
+    const lockedCellKeys = new Set<string>();
+
+    annotations.forEach((annotation) => {
+        if (!isWordCompleteAndCorrect(userInput, grid, annotation)) return;
+        getWordCellKeys(annotation).forEach((key) => lockedCellKeys.add(key));
+    });
+
+    return Array.from(lockedCellKeys);
+};
+
 export const isInCompleteCorrectWord = (
     annotations: Annotation[],
     userInput: string[][],
@@ -189,4 +217,8 @@ export const isCellInWordSolvedWithWordPowerUp = (
 ): boolean => {
     const words = getWordsAtCell(annotations, row, col);
     return words.some(word => powerUpWordIndexes.includes(word.index));
+};
+
+export const isCellLocked = (lockedCellKeys: string[], row: number, col: number): boolean => {
+    return lockedCellKeys.includes(`${row}-${col}`);
 };

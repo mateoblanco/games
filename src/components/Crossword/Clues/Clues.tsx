@@ -1,8 +1,8 @@
-import { CluesViewMode, crosswordAtom, Direction, FinishedGame } from "@/store/atoms/crosswordAtom";
+import { CluesViewMode, crosswordAtom, Direction, CrosswordFinishedGame } from "@/store/atoms/crosswordAtom";
 import { Annotation } from "@/store/types";
 import classNames from "classnames";
 import { useAtom } from "jotai";
-import { useCallback,useEffect,useMemo, } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import styles from "./Clues.module.scss";
 import useCellHandlers from "../CrosswordGrid/Cell/useCellHandlers";
 import ClueList from "./ClueList/ClueList";
@@ -18,7 +18,11 @@ const Clues = (props: Props) => {
     const annotations = crosswordData.annotations;
     const activeWord = crosswordData.activeWord || null
     const { isWordCompleteAndCorrect } = useCellHandlers()
-    const isFinishedGame = crosswordData.finishedGame === FinishedGame.REVEALED || crosswordData.finishedGame === FinishedGame.WON || crosswordData.finishedGame === FinishedGame.LOST;
+    const isFinishedGame = crosswordData.finishedGame === CrosswordFinishedGame.GIVE_UP || crosswordData.finishedGame === CrosswordFinishedGame.WON || crosswordData.finishedGame === CrosswordFinishedGame.LOST;
+    const clueItemRefs = useRef<Record<string, HTMLLIElement | null>>({});
+    const getAnnotationKey = useCallback((annotation: Annotation) => {
+        return `${annotation.vertical ? "down" : "across"}-${annotation.index}`;
+    }, []);
 
     // Handle clue click - select the word in the grid
     const handleClueClick = useCallback((annotation: Annotation) => {
@@ -80,6 +84,21 @@ const Clues = (props: Props) => {
         const nextWord = availableAnnotations[nextIndex];
         handleClueClick(nextWord);
     };
+
+    useEffect(() => {
+        if (!activeWord) return;
+        if (crosswordData.cluesViewMode !== CluesViewMode.LIST) return;
+
+        const activeClueKey = getAnnotationKey(activeWord);
+        const activeClueElement = clueItemRefs.current[activeClueKey];
+        if (!activeClueElement) return;
+
+        activeClueElement.scrollIntoView({
+            block: "start",
+            inline: "nearest",
+            behavior: "smooth",
+        });
+    }, [activeWord, crosswordData.cluesViewMode, getAnnotationKey]);
 
     useEffect(() => {
 
@@ -145,13 +164,20 @@ const Clues = (props: Props) => {
             <ul className={styles.clue_list}>
                 {clues.map((entry, index) => {
                     const clueItemClassName = classNames(styles.clue_item, {
-                        [styles.active]: activeWord?.index === entry.index && !isFinishedGame,
+                        [styles.active]: activeWord?.index === entry.index && activeWord?.vertical === entry.vertical && !isFinishedGame,
                         [styles.completed]: isWordCompleteAndCorrect(entry) && !isFinishedGame,
                         [styles.disabled]: isFinishedGame
                     });
 
                     return (
-                        <li key={`${entry.vertical ? 'down' : 'across'}-${index}`} onClick={() => handleClueClick(entry)} className={clueItemClassName}>
+                        <li
+                            key={`${entry.vertical ? 'down' : 'across'}-${index}`}
+                            ref={(element) => {
+                                clueItemRefs.current[getAnnotationKey(entry)] = element;
+                            }}
+                            onClick={() => handleClueClick(entry)}
+                            className={clueItemClassName}
+                        >
                             <span className={styles.clue_index}>{entry.index}</span>
                             <div className={styles.clue_info}>
                                 <p>{entry.clue}</p>

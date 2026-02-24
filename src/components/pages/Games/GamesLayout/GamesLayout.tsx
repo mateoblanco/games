@@ -3,7 +3,7 @@ import styles from "./GamesLayout.module.scss";
 import Toast from "@/components/base/Toast/Toast";
 import UserModal from "@/components/common/UserModal/UserModal";
 import classNames from "classnames";
-import { GameType } from "@/store/atoms/gameAtom";
+import { GameType } from "@/store/atoms/common";
 import { uiAtom } from "@/store/atoms/uiAtom";
 import { useAtom } from "jotai";
 

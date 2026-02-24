@@ -1,15 +1,15 @@
 @use '../../../styles/utils.scss' as *;
 
 .container {
-    display: none;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
 
     @include desktop {
-        display: flex;
-        flex-direction: column;
         gap: 24px;
-        align-items: center;
-        justify-content: center;
-        width: 100%;
     }
 }
 

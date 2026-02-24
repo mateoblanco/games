@@ -1,7 +1,6 @@
 import styles from './TextArea.module.scss';
 import Button from '@/components/base/Button/Button';
-import { useAtom } from 'jotai';
-import { gameAtom, GameType, } from '@/store/atoms/gameAtom';
+import { GameType } from '@/store/atoms/common';
 import { Field, } from '@base-ui/react/field';
 import { Form } from '@base-ui/react/form';
 import { useTranslations } from 'next-intl';
@@ -15,6 +14,10 @@ import classNames from 'classnames';
 type Props = {
     onGenerate: () => void,
     gameType: GameType,
+    topic: string,
+    difficulty: Difficulty,
+    onSetTopic: (topic: string) => void,
+    onSetDifficulty: (difficulty: Difficulty) => void,
 }
 
 const MIN_HEIGHT_TEXTAREA = 57;
@@ -22,7 +25,6 @@ const MIN_HEIGHT_TEXTAREA = 57;
 
 
 const TextArea = (props: Props) => {
-    const [gameData, setGameData] = useAtom(gameAtom);
     const t = useTranslations('Prompt');
     const tGames = useTranslations('Games.Common');
     const [isFocused, setIsFocused] = useState(false);
@@ -37,13 +39,13 @@ const TextArea = (props: Props) => {
 
     useEffect(() => {
         resizeTextarea(textareaRef.current);
-    }, [gameData.topic]);
+    }, [props.topic]);
 
 
 
     const handleGenerate = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-        if (!gameData.topic) return;
+        if (!props.topic) return;
 
         props.onGenerate();
     }
@@ -63,7 +65,7 @@ const TextArea = (props: Props) => {
     }
 
     const handleDifficultyChange = (value: Difficulty) => {
-        setGameData({ ...gameData, difficulty: value });
+        props.onSetDifficulty(value);
     }
 
     const containerClassName = classNames(styles.container, {
@@ -87,17 +89,17 @@ const TextArea = (props: Props) => {
                     autoCapitalize="off"
                     placeholder={t('placeholder')}
                     className={styles.textarea}
-                    value={gameData.topic}
+                    value={props.topic}
                     onInput={(e) => resizeTextarea(e.currentTarget)}
                     onKeyDown={handleTextareaKeyDown}
-                    onChange={(e) => setGameData({ ...gameData, topic: e.target.value })}
+                    onChange={(e) => props.onSetTopic(e.target.value)}
                 />
             </Field.Root>
 
             <div className={styles.actions}>
                 <div className={styles.options}>
                     <ToggleGroup
-                        value={gameData.difficulty}
+                        value={props.difficulty}
                         onChange={(value) => handleDifficultyChange(value as Difficulty)}
                         options={[
                             { label: tGames('difficulty_easy'), value: Difficulty.EASY },
@@ -109,14 +111,14 @@ const TextArea = (props: Props) => {
                     <div className={styles.mobile_button}>
                         <Button
                             type='submit'
-                            disabled={!gameData.topic && isFocused}
+                            disabled={!props.topic && isFocused}
                             icon={<ArrowRightIcon />}
                             variant={props.gameType} />
                     </div>
                     <div className={styles.desktop_button}>
                         <Button
                             type='submit'
-                            disabled={!gameData.topic && isFocused}
+                            disabled={!props.topic && isFocused}
                             label={t('trigger_label')}
                             variant={props.gameType} />
                     </div>

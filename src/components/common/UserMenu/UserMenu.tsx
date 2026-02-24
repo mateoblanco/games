@@ -8,6 +8,7 @@ import LogoutIcon from "@/assets/icons/logout.svg";
 import { uiAtom } from "@/store/atoms/uiAtom";
 import { useSetAtom } from "jotai";
 import { UserModalTab } from "../UserModal/UserModal";
+import LanguageSwitcher from "@/components/Prompt/LanguageSwitcher/LanguageSwitcher";
 
 
 
@@ -23,30 +24,39 @@ const UserMenu = () => {
                 <div className={styles.menu_header_user}>{userData.name}</div>
                 <div className={styles.menu_header_email}>{userData.email}</div>
             </div>}
-            items={[
+            itemsSections={[
                 {
-                    label: tMenu("profile"),
-                    icon: <ProfileIcon width={16} height={16} />,
-                    onClick: () => {
-                        console.log("profile");
-                        setUiData(prev => ({ ...prev, userModalOpen: true, userModalTab: UserModalTab.PROFILE }))
-                    }
-                },
-                {
-                    label: tMenu("settings"),
-                    icon: <SettingsIcon width={16} height={16} />,
-                    onClick: () => {
-                        setUiData(prev => ({ ...prev, userModalOpen: true, userModalTab: UserModalTab.SETTINGS }))
-                    }
-                },
-                {
-                    label: tMenu("logout"),
-                    withSeparator: true,
-                    icon: <LogoutIcon width={16} height={16} />,
-                    onClick: () => {
-                        console.log("logout");
+                    items: [{
+                        type: "menu-item",
+                        label: tMenu("profile"),
+                        icon: <ProfileIcon width={16} height={16} />,
+                        onClick: () => {
+                            console.log("profile");
+                            setUiData(prev => ({ ...prev, userModalOpen: true, userModalTab: UserModalTab.PROFILE }))
+                        }
                     },
-                }]}
+                    ]
+                },
+                {
+                    items: [{
+                        type: "menu-render",
+                        label: tMenu("preferences"),
+                        renderAction: <LanguageSwitcher />
+                    },],
+                    sectionTitle: tMenu("preferences"),
+                },
+                {
+                    items: [{
+                        type: "menu-item",
+                        label: tMenu("logout"),
+                        icon: <LogoutIcon width={16} height={16} />,
+                        onClick: () => {
+                            console.log("logout");
+                        },
+                    }],
+                }
+
+            ]}
         />
     )
 }

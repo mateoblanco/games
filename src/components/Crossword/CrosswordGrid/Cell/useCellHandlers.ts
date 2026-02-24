@@ -1,4 +1,4 @@
-import { crosswordAtom, FinishedGame } from "@/store/atoms/crosswordAtom";
+import { crosswordAtom, CrosswordFinishedGame } from "@/store/atoms/crosswordAtom";
 import { Annotation } from "@/store/types";
 import { useAtomValue } from "jotai";
 import { useCallback, useMemo } from "react";
@@ -13,6 +13,7 @@ import {
     getWordsAtCell as getWordsAtCellHelper,
     isActiveCell as isActiveCellHelper,
     isBlocked as isBlockedHelper,
+    isCellLocked as isCellLockedHelper,
     isInActiveWord as isInActiveWordHelper,
     isInCompleteCorrectWord as isInCompleteCorrectWordHelper,
     isWordCompleteAndCorrect as isWordCompleteAndCorrectHelper,
@@ -25,9 +26,10 @@ const useCellHandlers = () => {
     const userInput = useMemo(() => crosswordData.userInput || [], [crosswordData.userInput]);
     const activeCell = crosswordData.activeCell || null;
     const activeWord = crosswordData.activeWord || null;
-    const revealed = crosswordData.finishedGame===FinishedGame.REVEALED || false;
+    const revealed = crosswordData.finishedGame===CrosswordFinishedGame.GIVE_UP || false;
     const powerUpLetterCells = useMemo(() => crosswordData.powerUpLetterCells || [], [crosswordData.powerUpLetterCells]);
     const powerUpWordIndexes = useMemo(() => crosswordData.powerUpWordIndexes || [], [crosswordData.powerUpWordIndexes]);
+    const lockedCellKeys = useMemo(() => crosswordData.lockedCellKeys || [], [crosswordData.lockedCellKeys]);
 
 
     const getWordsAtCell = useCallback((row: number, col: number): Annotation[] => {
@@ -82,6 +84,10 @@ const useCellHandlers = () => {
         return isCellInWordSolvedWithWordPowerUpHelper(annotations, powerUpWordIndexes, row, col);
     }, [annotations, powerUpWordIndexes]);
 
+    const isCellLocked = useCallback((row: number, col: number): boolean => {
+        return isCellLockedHelper(lockedCellKeys, row, col);
+    }, [lockedCellKeys]);
+
     return {
         getWordsAtCell,
         getWordAtCell,
@@ -94,6 +100,7 @@ const useCellHandlers = () => {
         isActiveCell,
         isWordCompleteAndCorrect,
         isInCompleteCorrectWord,
+        isCellLocked,
         isCellSolvedWithLetterPowerUp,
         isCellInWordSolvedWithWordPowerUp,
     }

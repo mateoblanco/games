@@ -1,3 +1,5 @@
+import { Difficulty } from "@/app/api/_server/logic/types";
+
 export enum TimerMode {
     COUNTDOWN = "countdown",
     STOPWATCH = "stopwatch",
@@ -14,6 +16,7 @@ export type TimeConfig = ({
 
 export type CrosswordPowerUp = 'letter' | 'word';
 export type TriviaPowerUp = 'bomb' | 'repeat' | 'skip';
+export type CheckMode = 'auto' | 'manual';
 
 export type PowerUpType = CrosswordPowerUp | TriviaPowerUp;
 
@@ -33,7 +36,24 @@ export type TriviaGameConfig = {
 export type CrosswordGameConfig = {
     timer: TimeConfig,
     powerUps: PowerUp[],
-    autoCheck: boolean,
+    checkMode: CheckMode,
+}
+
+export enum GameType {
+    CROSSWORD = 'CROSSWORD',
+    TRIVIA = 'TRIVIA',
+}
+
+
+
+export type GameData = {
+    topic: string,
+    homeTopics: {
+        loaded: boolean,
+        dailyTopic: string | null,
+        exploreTopics: string[] | null,
+    }
+    difficulty: Difficulty
 }
 
 

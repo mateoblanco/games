@@ -2,11 +2,9 @@ import Modal from "../../base/Modal/Modal";
 import Button from "../../base/Button/Button";
 import styles from "./EndGameModal.module.scss";
 import TimeIcon from "@/assets/icons/time_insight.svg";
-import PointsIcon from "@/assets/icons/points_insight.svg";
 import ResultIcon from "@/assets/icons/result_insight.svg";
 import classNames from "classnames";
-import { gameAtom, GameType } from "@/store/atoms/gameAtom";
-import { useAtomValue } from "jotai";
+import { GameType } from "@/store/atoms/common";
 import GoldMedalIcon from "@/assets/icons/gold_medal_large.svg";
 import StarMedalIcon from "@/assets/icons/star_medal_large.svg";
 import SilverMedalIcon from "@/assets/icons/silver_medal_large.svg";
@@ -14,6 +12,7 @@ import BronzeMedalIcon from "@/assets/icons/bronze_medal_large.svg";
 import GameTypeBadge from "../GameType/GameTypeBadge";
 import { useMemo } from "react";
 import { useTranslations } from "next-intl";
+import { Difficulty } from "@/app/api/_server/logic/types";
 
 
 type Props = {
@@ -34,13 +33,14 @@ type Props = {
     } | null,
     gameType: GameType,
     time?: string,
-    xpAmount: number,
+    // xpAmount: number,
     result: string,
     medal: 'gold' | 'silver' | 'bronze' | 'star' | null,
+    topic: string,
+    difficulty: Difficulty,
 }
 
 const EndGameModal = (props: Props) => {
-    const gameData = useAtomValue(gameAtom);
     const t = useTranslations('Games.Common.EndGameModal');
     const wrapperClasses = classNames(styles.wrapper, {
         [styles.crossword]: props.gameType === GameType.CROSSWORD,
@@ -76,8 +76,8 @@ const EndGameModal = (props: Props) => {
         <Modal open={props.openModal} onOpenChange={props.onOpenChange} withoutBorder={true}>
             <div className={wrapperClasses}>
                 <div className={headingClasses}>
-                    <GameTypeBadge />
-                    <p className={topicClasses}>{gameData.topic}</p>
+                    <GameTypeBadge gameType={props.gameType} difficulty={props.difficulty} />
+                    <p className={topicClasses}>{props.topic}</p>
                 </div>
                 <div className={styles.modal_content}>
                     <div className={styles.medal_container}>
@@ -86,7 +86,7 @@ const EndGameModal = (props: Props) => {
                     </div>
                     <div className={styles.insights_container}
                         style={{
-                            '--items-amount': props.time ? 3 : 2,
+                            '--items-amount': props.time ? 2 : 1,
                         } as React.CSSProperties}
                     >
                         <div className={styles.insight_item}>
@@ -104,13 +104,13 @@ const EndGameModal = (props: Props) => {
                             </p>
                         </div>}
 
-                        <div className={styles.insight_item}>
+                        {/* <div className={styles.insight_item}>
                             <p className={styles.points_insight_header}>{t('points')}</p>
                             <p className={styles.points_insight_value}>
                                 <PointsIcon width={16} height={16} />
                                 {props.xpAmount}
                             </p>
-                        </div>
+                        </div> */}
                     </div>
                 </div>
                 <div className={styles.modal_actions}>

@@ -1,6 +1,7 @@
 import { crosswordAtom } from "@/store/atoms/crosswordAtom";
 import { CrosswordPowerUp, PowerUp } from "@/store/atoms/common";
 import { useAtom } from "jotai";
+import { getWordCellKeys, isCellLocked } from "./CrosswordGrid/Cell/helpers";
 
 export const usePowerUps = () => {
     const [crosswordData, setCrosswordData] = useAtom(crosswordAtom);
@@ -26,6 +27,7 @@ export const usePowerUps = () => {
         const { row, col } = activeCell;
         const gridRow = grid[row];
         if (!gridRow || gridRow[col] === '#') return;
+        if (isCellLocked(crosswordData.lockedCellKeys, row, col)) return;
 
         const correctLetter = gridRow[col].toUpperCase();
         const existingLetter = crosswordData.userInput?.[row]?.[col]?.toUpperCase() ?? "";
@@ -42,6 +44,9 @@ export const usePowerUps = () => {
         setCrosswordData(prev => ({
             ...prev,
             userInput: newUserInput,
+            lockedCellKeys: prev.lockedCellKeys.includes(getCellKey(row, col))
+                ? prev.lockedCellKeys
+                : [...prev.lockedCellKeys, getCellKey(row, col)],
             powerUpLetterCells: prev.powerUpLetterCells.includes(getCellKey(row, col))
                 ? prev.powerUpLetterCells
                 : [...prev.powerUpLetterCells, getCellKey(row, col)],
@@ -57,6 +62,20 @@ export const usePowerUps = () => {
         const grid = crosswordData.grid;
         const wordPowerUp = getPowerUp("word");
         if (!activeWord || !grid || !wordPowerUp?.active || wordPowerUp.uses <= 0) return;
+
+        const wordCellKeys = getWordCellKeys(activeWord);
+        const isWordAlreadyLockedOrCorrect = wordCellKeys.every((key) => {
+            const [rowString, colString] = key.split("-");
+            const row = Number(rowString);
+            const col = Number(colString);
+            const gridRow = grid[row];
+            if (!gridRow || gridRow[col] === '#') return true;
+
+            const existingLetter = crosswordData.userInput?.[row]?.[col]?.toUpperCase() ?? "";
+            const correctLetter = gridRow[col].toUpperCase();
+            return isCellLocked(crosswordData.lockedCellKeys, row, col) || existingLetter === correctLetter;
+        });
+        if (isWordAlreadyLockedOrCorrect) return;
 
         const { start, word: wordText, vertical } = activeWord;
         const newUserInput = [...(crosswordData.userInput || [])];
@@ -78,6 +97,7 @@ export const usePowerUps = () => {
         setCrosswordData(prev => ({
             ...prev,
             userInput: newUserInput,
+            lockedCellKeys: Array.from(new Set([...prev.lockedCellKeys, ...wordCellKeys])),
             powerUpWordIndexes: prev.powerUpWordIndexes.includes(activeWord.index)
                 ? prev.powerUpWordIndexes
                 : [...prev.powerUpWordIndexes, activeWord.index],

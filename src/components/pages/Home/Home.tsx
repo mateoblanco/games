@@ -1,4 +1,6 @@
 
+'use client';
+
 import { useAtom } from "jotai";
 import styles from "./Home.module.scss";
 import UserModal from "@/components/common/UserModal/UserModal";
@@ -9,7 +11,7 @@ import classNames from "classnames";
 import CrosswordHomeIcon from "@/assets/icons/crossword_home.svg";
 import TriviaHomeIcon from "@/assets/icons/trivia_home.svg";
 import GameIcon from "@/components/common/GameIcon/GameIcon";
-import { GameType } from "@/store/atoms/gameAtom";
+import { GameType } from "@/store/atoms/common";
 import { useTranslations } from "next-intl";
 
 

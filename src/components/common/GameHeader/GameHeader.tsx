@@ -1,44 +1,31 @@
-import { useAtom } from "jotai";
+import { useAtomValue } from "jotai";
 import styles from "./GameHeader.module.scss";
-import { gameAtom, GameType } from "@/store/atoms/gameAtom";
 import { useState } from "react";
 import ArrowLeftIcon from "@/assets/icons/arrow_left.svg";
-import Menu from "@/components/base/Menu/Menu";
+import Menu, { MenuItemSection } from "@/components/base/Menu/Menu";
 import MenuIcon from "@/assets/icons/menu.svg";
 import CloseIcon from "@/assets/icons/close.svg";
 import QuitModal from "@/components/common/GameHeader/QuitModal/QuitModal";
 import Timer, { TimerProps } from "./Timer/Timer";
-import SwitchGameModal from "./SwitchGameModal/SwitchGameModal";
 import { useSetEmptyData } from "@/store/atoms/setters";
 
 type Props = {
     menu?: {
-        options: {
-            label: string;
-            onClick: () => void;
-            disabled?: boolean;
-        }[];
+        itemsSections: MenuItemSection[];
     };
     powerUps?: {
         render: React.ReactNode;
     }[];
     timerActive: boolean;
     setStartGame: (start: boolean) => void;
+    topic: string;
 } & TimerProps
 
 const GameHeader = (props: Props) => {
-    const [gameData, setGameData] = useAtom(gameAtom);
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [openQuitModal, setOpenQuitModal] = useState(false);
     const setEmptyData = useSetEmptyData();
-    const [openSwitchGameModal, setOpenSwitchGameModal] = useState<
-        {
-            open: boolean;
-            gameType: GameType | null;
-        }>({
-            open: false,
-            gameType: null,
-        });
+
 
     const handleGoBack = () => {
         if (props.isGameFinished) {
@@ -50,10 +37,7 @@ const GameHeader = (props: Props) => {
 
     const handleKeepPlaying = () => {
         setOpenQuitModal(false);
-        setOpenSwitchGameModal({
-            open: false,
-            gameType: null,
-        });
+
     }
 
     const handleQuit = () => {
@@ -62,17 +46,7 @@ const GameHeader = (props: Props) => {
     }
 
 
-    const handleSwitchGame = () => {
-        setOpenSwitchGameModal({
-            open: false,
-            gameType: null,
-        });
 
-        setGameData(prev => ({
-            ...prev,
-            activeGame: openSwitchGameModal.gameType,
-        }));
-    }
 
     return (
         <>
@@ -82,15 +56,7 @@ const GameHeader = (props: Props) => {
                 onQuit={handleQuit}
                 onKeepPlaying={handleKeepPlaying}
             />
-            <SwitchGameModal
-                openModal={openSwitchGameModal.open}
-                onOpenChange={() => setOpenSwitchGameModal({
-                    open: false,
-                    gameType: null,
-                })}
-                onSwitchGame={handleSwitchGame}
-                onKeepPlaying={handleKeepPlaying}
-            />
+
             <header className={styles.header}>
 
                 <div className={styles.topic_column}>
@@ -100,7 +66,7 @@ const GameHeader = (props: Props) => {
 
                     <div className={styles.topic}>
                         <div className={styles.divider} />
-                        {gameData.topic}
+                        {props.topic}
                     </div>
                 </div>
 
@@ -128,7 +94,7 @@ const GameHeader = (props: Props) => {
                         trigger={isMenuOpen
                             ? <CloseIcon width={15} height={12} />
                             : <MenuIcon width={15} height={12} />}
-                        items={props.menu!.options}
+                        itemsSections={props.menu!.itemsSections}
                     />
                 </div>}
 

@@ -2,7 +2,7 @@ import Modal from "@/components/base/Modal/Modal";
 import styles from "./UserModal.module.scss";
 import { useMemo, useState } from "react";
 import classNames from "classnames";
-import SettingsTab from "./Tabs/SettingsTab/SettingsTab";
+import PreferencesTab from "./Tabs/PreferencesTab/PreferencesTab";
 import ProfileTab from "./Tabs/ProfileTab/ProfileTab";
 import ProfileIcon from "@/assets/icons/profile.svg";
 import SettingsIcon from "@/assets/icons/settings.svg";
@@ -39,7 +39,7 @@ const UserModal = (props: Props) => {
             icon: <ProfileIcon width={18} height={18} />,
         },
         {
-            label: t("settings_tab"),
+            label: t("preferences_tab"),
             value: UserModalTab.SETTINGS,
             icon: <SettingsIcon width={18} height={18} />,
         },
@@ -67,7 +67,7 @@ const UserModal = (props: Props) => {
             case UserModalTab.PROFILE:
                 return <ProfileTab />;
             case UserModalTab.SETTINGS:
-                return <SettingsTab />;
+                return <PreferencesTab />;
             default:
                 return null;
         }
@@ -96,18 +96,23 @@ const UserModal = (props: Props) => {
                     <div className={styles.content_header}>
                         <div className={styles.menu_mobile}>
 
-                        <Menu
-                            onOpenChange={setIsMenuOpen}
-                            trigger={isMenuOpen
-                                ? <CloseIcon width={15} height={12} />
-                                : <MenuIcon width={15} height={12} />}
-                                items={tabs.map((tab) => ({
-                                    label: tab.label,
-                                    onClick: () => handleSelectTab(tab),
-                                    icon: tab.icon,
-                                }))}
-                                />
-                                </div>
+                            <Menu
+                                onOpenChange={setIsMenuOpen}
+                                trigger={isMenuOpen
+                                    ? <CloseIcon width={15} height={12} />
+                                    : <MenuIcon width={15} height={12} />}
+                                itemsSections={[
+                                    {
+                                        items: tabs.map((tab) => ({
+                                            type: "menu-item",
+                                            label: tab.label,
+                                            onClick: () => handleSelectTab(tab),
+                                            icon: tab.icon,
+                                        })),
+                                    }
+                                ]}
+                            />
+                        </div>
                         <h3 className={styles.tab_title}>{selectedTab?.label}</h3>
                     </div>
                     <div className={styles.tab_content}>

@@ -1,6 +1,6 @@
 import styles from './GameTypeBadge.module.scss';
 import { useAtomValue } from 'jotai';
-import { gameAtom, GameType } from "@/store/atoms/gameAtom";
+import { GameType } from "@/store/atoms/common";
 import classNames from 'classnames';
 import { Difficulty } from '@/app/api/_server/logic/types';
 import { useTranslations } from 'next-intl';
@@ -11,29 +11,33 @@ const difficultyKeyMap = {
     [Difficulty.HARD]: 'difficulty_hard',
 } as const satisfies Record<Difficulty, string>;
 
-const GameTypeBadge = () => {
-    const gameData = useAtomValue(gameAtom);
+type Props= {
+    gameType: GameType;
+    difficulty: Difficulty;
+}
+
+const GameTypeBadge = (props: Props) => {
     const t = useTranslations('Games.Common');
 
     const gameNameClasses = classNames(styles.game_name, {
-        [styles.crossword]: gameData.activeGame === GameType.CROSSWORD,
-        [styles.trivia]: gameData.activeGame === GameType.TRIVIA,
+        [styles.crossword]: props.gameType === GameType.CROSSWORD,
+        [styles.trivia]: props.gameType === GameType.TRIVIA,
     });
 
     const difficultyClasses = classNames(styles.difficulty, {
-        [styles.easy]: gameData.difficulty === Difficulty.EASY,
-        [styles.medium]: gameData.difficulty === Difficulty.MEDIUM,
-        [styles.hard]: gameData.difficulty === Difficulty.HARD,
+        [styles.easy]: props.difficulty === Difficulty.EASY,
+        [styles.medium]: props.difficulty === Difficulty.MEDIUM,
+        [styles.hard]: props.difficulty === Difficulty.HARD,
     });
 
-    const gameName = gameData.activeGame === GameType.CROSSWORD
+    const gameName = props.gameType === GameType.CROSSWORD
         ? t('game_name_crossword')
         : t('game_name_trivia');
 
     return (
         <div className={styles.game_type_container}>
             <p className={gameNameClasses}>{gameName}</p>
-            <p className={difficultyClasses}>{t(difficultyKeyMap[gameData.difficulty])}</p>
+            <p className={difficultyClasses}>{t(difficultyKeyMap[props.difficulty as keyof typeof difficultyKeyMap])}</p>
         </div>
     )
 }

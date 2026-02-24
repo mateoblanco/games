@@ -4,7 +4,7 @@ type UserContextType = {
     name: string;
     email: string;
     joinedDateISOString: string;
-    xpAmount: number;
+    // xpAmount: number;
     country: string;
     countryName: string;
     streak: number;
@@ -39,7 +39,7 @@ export const UserProvider = ({ children }: { children: React.ReactNode }) => {
                 name: "Mateo Blanco",
                 email: "mateoblanco34@gmail.com",
                 joinedDateISOString: new Date("2026-02-17").toISOString(),
-                xpAmount: 0,
+                // xpAmount: 0,
                 country: "UY",
                 countryName: "Uruguay",
                 streak: 0,

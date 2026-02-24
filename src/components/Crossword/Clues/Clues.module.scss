@@ -26,6 +26,7 @@
     padding: 6px 8px;
     border-radius: 8px;
     border: 1px solid transparent;
+    scroll-margin-top: 48px;
 
     &:hover:not(.disabled):not(.active) {
         background-color: var(--color-crossword-clues-background-hover);

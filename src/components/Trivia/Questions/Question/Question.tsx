@@ -2,59 +2,97 @@ import { triviaAtom, TriviaQuestion } from "@/store/atoms/triviaAtom";
 import Answer from "./Answer/Answer";
 import styles from "./Question.module.scss";
 import { useAtom, } from "jotai";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 type Props = {
-    onNextQuestion: () => void;
+    onNextQuestion: (questionId: string) => void;
     question: TriviaQuestion,
     currentQuestionIndex: number,
 }
+
+const getQuestionId = (question: TriviaQuestion, questionIndex: number) =>
+    question.id ?? `legacy-question-${questionIndex}`;
 
 const Question = (props: Props) => {
 
     const [triviaData, setTriviaData] = useAtom(triviaAtom);
     const [showResult, setShowResult] = useState<boolean>(true);
     const [repeatAttempts, setRepeatAttempts] = useState(0);
-    const userAnswerIndex = props.question?.userAnswerIndex;
-    const userRepeatAnswerIndex = props.question?.userRepeatAnswerIndex;
+    const questionId = getQuestionId(props.question, props.currentQuestionIndex);
+    const userAnswerId = props.question?.userAnswerId;
+    const userRepeatAnswerId = props.question?.userRepeatAnswerId;
     const powerUp = props.question?.powerUp;
+    const questionLocked = props.question.status === "timed_out" || props.question.status === "advancing";
 
+    const displayAnswers = useMemo(() => {
+        if (props.question.powerUp !== "bomb") {
+            return props.question.answers;
+        }
+        const correctAnswer = props.question.answers.find(answer => answer.isCorrect);
+        if (!correctAnswer) {
+            return props.question.answers;
+        }
+        const incorrectAnswers = props.question.answers.filter(answer => !answer.isCorrect);
+        const selectedIncorrectAnswers = incorrectAnswers.slice(0, 2);
+        return [correctAnswer, ...selectedIncorrectAnswers];
+    }, [props.question.answers, props.question.powerUp]);
 
-
-    const handleClick = (answerIndex: number) => {
+    const handleClick = (answerId: string) => {
+        if (questionLocked) {
+            return;
+        }
         const isRepeat = powerUp === "repeat";
         const canAnswerAgain = isRepeat && repeatAttempts === 1 && !showResult;
+        const isFirstAnswer = userAnswerId === null || userAnswerId === undefined;
+        const selectedAnswer = props.question.answers.find(answer => answer.id === answerId);
 
-        if (userAnswerIndex === null || userAnswerIndex === undefined || canAnswerAgain) {
+        if (!selectedAnswer) {
+            return;
+        }
 
-            const userAnswer = props.question.answers[answerIndex];
-
+        if (isFirstAnswer || canAnswerAgain) {
             if (canAnswerAgain) {
                 setTriviaData(prev => {
                     const questions = [...prev.questions];
+                    const question = questions[props.currentQuestionIndex];
+                    if (!question || getQuestionId(question, props.currentQuestionIndex) !== questionId) {
+                        return prev;
+                    }
+                    if (question.status === "timed_out" || question.status === "advancing") {
+                        return prev;
+                    }
                     questions[props.currentQuestionIndex] = {
-                        ...questions[props.currentQuestionIndex],
-                        userRepeatAnswerIndex: answerIndex,
+                        ...question,
+                        userRepeatAnswerId: answerId,
+                        status: "answered",
                     };
                     return { ...prev, questions };
                 });
             } else {
                 setTriviaData(prev => {
                     const questions = [...prev.questions];
+                    const question = questions[props.currentQuestionIndex];
+                    if (!question || getQuestionId(question, props.currentQuestionIndex) !== questionId) {
+                        return prev;
+                    }
+                    if (question.status === "timed_out" || question.status === "advancing") {
+                        return prev;
+                    }
                     questions[props.currentQuestionIndex] = {
-                        ...questions[props.currentQuestionIndex],
-                        userAnswerIndex: answerIndex,
+                        ...question,
+                        userAnswerId: answerId,
+                        status: "answered",
                     };
                     return { ...prev, questions };
                 });
             }
 
-            const isUserAnswerCorrect = userAnswer.isCorrect;
+            const isUserAnswerCorrect = selectedAnswer.isCorrect;
 
             if (isRepeat) {
                 if (isUserAnswerCorrect) {
                     setShowResult(true);
-                    props.onNextQuestion();
+                    props.onNextQuestion(questionId);
                     return;
                 }
 
@@ -65,26 +103,13 @@ const Question = (props: Props) => {
                 }
 
                 setShowResult(true);
-                props.onNextQuestion();
+                props.onNextQuestion(questionId);
                 return;
             }
 
             setShowResult(true);
-            props.onNextQuestion();
+            props.onNextQuestion(questionId);
         }
-    }
-
-    const getQuestionAnswers = () => {
-        if (props.question.powerUp === "bomb") {
-            const correctAnswer = props.question.answers.find(answer => answer.isCorrect)!
-            const incorrectAnswers = props.question.answers.filter(answer => !answer.isCorrect).splice(0, 2)!
-
-            const sortedQuestions = [correctAnswer, ...incorrectAnswers].sort((questionA, questionB) =>
-                questionA.answer.localeCompare(questionB.answer)
-            );
-            return sortedQuestions
-        }
-        return props.question.answers;
     }
 
     return (
@@ -95,17 +120,17 @@ const Question = (props: Props) => {
             </div>
 
             <div className={styles.answers_container}>
-                {getQuestionAnswers().map((answer, index) => {
+                {displayAnswers.map((answer) => {
                     return (
                         <Answer
-                            key={answer.answer}
+                            key={answer.id}
+                            answerId={answer.id}
                             answer={answer}
-                            onClick={() => handleClick(index)}
-                            userAnswerIndex={userAnswerIndex}
-                            userRepeatAnswerIndex={userRepeatAnswerIndex}
-                            answerIndex={index}
-                            questionIndex={props.currentQuestionIndex}
+                            onClick={() => handleClick(answer.id)}
+                            userAnswerId={userAnswerId}
+                            userRepeatAnswerId={userRepeatAnswerId}
                             showResult={showResult}
+                            disabled={questionLocked}
                         />
                     )
                 })}

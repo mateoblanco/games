@@ -8,14 +8,17 @@ import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { routing } from "@/i18n/routing";
 import { setRequestLocale } from "next-intl/server";
-import { Analytics } from "@vercel/analytics/next"
+import { Analytics } from "@vercel/analytics/next";
+import GameAtomHydrator from "@/components/pages/GameAtomHydrator";
+import { getInitialTopics } from "./topicsData";
+
 const bricolageGrotesque = Bricolage_Grotesque({
   variable: "--font-bricolage-grotesque",
   subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
-  title: "Games",
+  title: "PausaGames",
   // description: "Take a pause and play some puzzles",
 };
 
@@ -29,7 +32,6 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
   params: Promise<{ locale: string }>;
-
 }>) {
   // Ensure that the incoming `locale` is valid
   const { locale } = await params;
@@ -41,13 +43,20 @@ export default async function RootLayout({
   setRequestLocale(locale);
 
   const messages = (await import(`../../../messages/${locale}.json`)).default;
+  const { loaded, dailyTopic, exploreTopics } = await getInitialTopics(locale);
 
   return (
     <html lang={locale}>
       <body className={`${bricolageGrotesque.variable} ${styles.theme_light} root`}>
         <Providers locale={locale} messages={messages}>
-          {children}
-          <Analytics />
+          <GameAtomHydrator
+            initialLoaded={loaded}
+            initialDailyTopic={dailyTopic}
+            initialExploreTopics={exploreTopics}
+          >
+            {children}
+            <Analytics />
+          </GameAtomHydrator>
         </Providers>
       </body>
     </html>

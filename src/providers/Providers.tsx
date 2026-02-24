@@ -22,7 +22,7 @@ export const Providers = ({ children, locale, messages }: ProvidersProps) => {
 
   return (
     <UserProvider>
-      <NextIntlClientProvider locale={locale} messages={messages}>
+      <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
         <QueryClientProvider client={queryClient}>
           <JotaiProvider>
             <Toast.Provider toastManager={toastManager}>

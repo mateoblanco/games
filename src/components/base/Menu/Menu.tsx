@@ -2,17 +2,30 @@ import { Menu as BaseMenu } from '@base-ui/react/menu';
 import styles from './Menu.module.scss';
 import { useState } from 'react';
 import type { MouseEventHandler, ReactNode } from 'react';
+import React from 'react';
+
+
+export type MenuItem = {
+    type: "menu-item",
+    label: string;
+    onClick: () => void;
+    disabled?: boolean;
+    icon?: React.ReactNode;
+} | ({
+    type: "menu-render",
+    label?: string,
+    renderAction: React.ReactNode;
+})
+
+export type MenuItemSection = {
+    items: MenuItem[];
+    sectionTitle?: string,
+};
 
 type Props = {
     trigger: ReactNode;
     menuHeader?: ReactNode;
-    items: {
-        label: string;
-        onClick: () => void;
-        disabled?: boolean;
-        withSeparator?: boolean;
-        icon?: React.ReactNode;
-    }[];
+    itemsSections: MenuItemSection[];
     onOpenChange?: (open: boolean) => void;
 }
 
@@ -30,6 +43,33 @@ const Menu = (props: Props) => {
         props.onOpenChange?.(open);
     };
 
+
+    const renderItem = (item: MenuItem) => {
+        switch (item.type) {
+            case "menu-item":
+                return (
+                    <div key={item.label}>
+                        <BaseMenu.Item
+                            className={styles.Item}
+                            key={item.label}
+                            onClick={handleClick(item.onClick)}
+                            disabled={item.disabled}
+                        >
+                            {item.icon}
+                            {item.label}
+                        </BaseMenu.Item>
+                    </div>
+                )
+            case "menu-render":
+                return <div className={styles.RenderItem}>
+                    {item.label && <span>{item.label}</span>}
+                    {item.renderAction}
+                </div>;
+            default:
+                return null;
+        }
+    };
+
     return (
         <BaseMenu.Root open={isOpen} onOpenChange={handleOpenChange}>
             <BaseMenu.Trigger className={styles.Button} >
@@ -43,20 +83,26 @@ const Menu = (props: Props) => {
                             <BaseMenu.Separator className={styles.Separator} />
                         </>
                         }
-                        {props.items.map((item) => (
-                            <div key={item.label}>
-                                {item.withSeparator && <BaseMenu.Separator className={styles.Separator} />}
-                                <BaseMenu.Item
-                                    className={styles.Item}
-                                    key={item.label}
-                                    onClick={handleClick(item.onClick)}
-                                    disabled={item.disabled}
-                                >
-                                    {item.icon}
-                                    {item.label}
-                                </BaseMenu.Item>
-                            </div>
-                        ))}
+                        {props.itemsSections.map((itemSection, index) => {
+
+                            const isItemLast = index === props.itemsSections.length - 1;
+
+                            return (
+                                <React.Fragment key={index}>
+                                    {itemSection.sectionTitle && <div className={styles.ItemSectionTitle}>{itemSection.sectionTitle}</div>}
+                                    <div className={styles.ItemSection}>
+                                        {itemSection.items.map((item, itemIndex) => {
+                                            return (
+                                                <React.Fragment key={`${itemSection.sectionTitle}-${itemIndex}`}>
+                                                    {renderItem(item)}
+                                                </React.Fragment>
+                                            )
+                                        })}
+                                    </div>
+                                    {!isItemLast && <BaseMenu.Separator className={styles.Separator} />}
+                                </React.Fragment>
+                            )
+                        })}
 
                     </BaseMenu.Popup>
                 </BaseMenu.Positioner>

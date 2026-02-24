@@ -39,8 +39,8 @@ const LanguageSwitcher = () => {
                 value={locale}
                 onValueChange={handleSetSelectedLanguage}
                 config={{
-                    icon: WorldIcon,
-                    hideArrow: true,
+                    // icon: WorldIcon,
+                    // hideArrow: true,
                     align: 'end',
                 }}
             />

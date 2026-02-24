@@ -1,7 +1,7 @@
 import { Button as BaseButton } from '@base-ui/react/button';
 import styles from './Button.module.scss';
 import classNames from 'classnames';
-import { GameType } from '@/store/atoms/gameAtom';
+import { GameType } from '@/store/atoms/common';
 
 type Props = {
     label?: string,

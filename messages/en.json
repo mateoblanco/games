@@ -16,11 +16,12 @@
     "UserMenu": {
         "profile": "Profile",
         "settings": "Settings",
-        "logout": "Logout"
+        "logout": "Log out",
+        "preferences": "Preferences"
     },
     "UserModal": {
         "profile_tab": "Profile",
-        "settings_tab": "Settings",
+        "preferences_tab": "Preferences",
         "joined": "Joined {date}",
         "stats_title": "Stats",
         "total_xp": "Total XP",
@@ -62,11 +63,13 @@
                 "cancel_label": "Cancel",
                 "play_label": "Play",
                 "disclaimer": "This game is generated with AI and may contain occasional errors",
-                "auto_check": "Auto-check",
                 "countdown": "Countdown",
                 "seconds": "Seconds",
                 "timer": "Show timer",
-                "power_ups": "Power ups"
+                "power_ups": "Power ups",
+                "check_mode_label": "Check Answers",
+                "auto_check_mode_label": "Auto",
+                "manual_check_mode_label": "Manual"
             },
             "Loading": {
                 "thinking": "Thinking",
@@ -89,18 +92,19 @@
                 }
             },
             "FinishedGameModal": {
-                "score_0_title": "Ouch!",
-                "score_0_message": "That one was tough. Want to give it another shot or try a different topic?",
-                "score_3_title": "Nice Try",
-                "score_3_message": "You got a few right! Ready for another round?",
-                "score_5_title": "Halfway There",
-                "score_5_message": "Solid score. Want to improve it or try a new topic?",
-                "score_7_title": "Well Done!",
-                "score_7_message": "Great score! Want to see if you can beat it?",
-                "score_9_title": "So Close!",
-                "score_9_message": "Just one away from perfection. Want to try again?",
-                "score_10_title": "Unstoppable!",
-                "score_10_message": "You nailed every question. Ready to prove it again?",
+                "star_medal_title_1": "Quiz Master",
+                "star_medal_title_2": "All Skill",
+                "star_medal_title_3": "No Hints. Just Knowledge",
+                "gold_medal_title_1": "Perfect Score",
+                "gold_medal_title_2": "Flawless Run",
+                "gold_medal_title_3": "Knowledge Mastered",
+                "silver_medal_title_1": "Great Score",
+                "silver_medal_title_2": "So Close to Perfect",
+                "silver_medal_title_3": "Well Played",
+                "bronze_medal_title_1": "Quiz Completed",
+                "bronze_medal_title_2": "You Made It",
+                "bronze_medal_title_3": "Score Locked In",
+                "give_up_title": " Game Ended",
                 "try_another_topic_label": "Try another topic",
                 "review_answers_label": "Review answers",
                 "play_another_game_label": "Play other game"
@@ -110,7 +114,7 @@
             "Header": {
                 "Menu": {
                     "check_results_label": "Check results",
-                    "clear_label": "Clear",
+                    "clear_label": "Clear grid",
                     "give_up_label": "Give Up",
                     "print_label": "Print"
                 }
@@ -121,12 +125,19 @@
                 "view_clues_label": "View clues"
             },
             "FinishedGameModal": {
-                "well_done_title": "Well Done!",
-                "well_done_message": "Puzzle complete. Want to try a new topic?",
-                "almost_there_title": "Almost There",
-                "almost_there_message": "That one was tricky. Want to try again or switch topics?",
-                "puzzle_revealed_title": "Puzzle Revealed",
-                "puzzle_revealed_message": "Sometimes seeing the answers helps. Ready for a new one?",
+                "star_medal_title_1": " Pure Genius",
+                "star_medal_title_2": " Mastermind Mode",
+                "star_medal_title_3": " Solved the Hard Way",
+                "gold_medal_title_1": " Perfect Solve",
+                "gold_medal_title_2": " Flawless Victory",
+                "gold_medal_title_3": " Puzzle Mastered",
+                "silver_medal_title_1": " Great Work",
+                "silver_medal_title_2": " So Close to Perfect",
+                "silver_medal_title_3": " Nicely Done",
+                "bronze_medal_title_1": " Puzzle Completed",
+                "bronze_medal_title_2": " You Got There",
+                "bronze_medal_title_3": " Completion Unlocked",
+                "give_up_title": " Game Ended",
                 "review_clues_label": "Review clues",
                 "try_another_topic_label": "Try another topic",
                 "play_another_game_label": "Play other game"

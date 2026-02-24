@@ -1,4 +1,4 @@
-import { GameType } from "@/store/atoms/gameAtom";
+import { GameType } from "@/store/atoms/common";
 import { useEffect, useMemo, useState } from "react";
 import styles from "./Loading.module.scss";
 import { useTranslations } from "next-intl";
@@ -9,7 +9,7 @@ type Props = {
 
 type LoadingMessage = {
     key: string;
-    durationMs: number;
+    durationMs: number; 
 };
 
 const crosswordMessageKeys = [

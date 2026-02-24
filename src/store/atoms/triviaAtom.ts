@@ -1,31 +1,49 @@
 import { atom } from "jotai"
-import { TriviaGameConfig, TimerMode, TriviaPowerUp } from "./common"
+import { TriviaGameConfig, TimerMode, TriviaPowerUp, GameData } from "./common"
+import { Difficulty } from "@/app/api/_server/logic/types";
 
+export type TriviaQuestionStatus = "idle" | "answered" | "timed_out" | "advancing";
 
 export type TriviaAnswer = {
+    id: string,
     answer: string,
     isCorrect: boolean,
 }
 
 export type TriviaQuestion = {
+    id: string,
     question: string,
     answers: TriviaAnswer[],
-    userAnswerIndex?: number | null,
-    userRepeatAnswerIndex?: number | null,
+    userAnswerId?: string | null,
+    userRepeatAnswerId?: string | null,
+    status?: TriviaQuestionStatus,
+    lockedAt?: number,
     timeUp?: boolean,
     powerUp?: TriviaPowerUp,
 }
 
-export type TriviaData = {
-    questions: TriviaQuestion[],
-    finishedGame?: boolean,
-    itDailyTrivia: boolean,
-    gameConfig: TriviaGameConfig,
+export enum TriviaFinishedGame {
+    GIVE_UP = "Give Up",
+    FINISHED = "Finished",
 }
 
+
+export type TriviaData = {
+    questions: TriviaQuestion[],
+    finishedGame?: TriviaFinishedGame,
+    itDailyTrivia: boolean,
+    gameConfig: TriviaGameConfig,
+} & GameData
+
 export const emptyTriviaData: TriviaData = {
+    topic: '',
+    homeTopics: {
+        loaded: false,
+        dailyTopic: null,
+        exploreTopics: null,
+    },
+    difficulty: Difficulty.MEDIUM,
     questions: [],
-    finishedGame: false,
     itDailyTrivia: false,
     gameConfig: {
         timer: {
@@ -52,6 +70,13 @@ export const emptyTriviaData: TriviaData = {
 
 export const mockTriviaData: TriviaData = {
     // finishedGame: true,
+    topic: 'Stranger Things',
+    homeTopics: {
+        loaded: false,
+        dailyTopic: null,
+        exploreTopics: null,
+    },
+    difficulty: Difficulty.MEDIUM,
     gameConfig: {
         timer: {
             active: true,
@@ -75,47 +100,51 @@ export const mockTriviaData: TriviaData = {
     itDailyTrivia: false,
     questions: [
         {
+            id: "mock-q-1",
             question: "What is the capital of France?",
             answers: [
-                { answer: "London", isCorrect: false },
-                { answer: "Paris", isCorrect: true },
-                { answer: "Berlin", isCorrect: false },
-                { answer: "Madrid", isCorrect: false },
+                { id: "mock-q-1-a-1", answer: "London", isCorrect: false },
+                { id: "mock-q-1-a-2", answer: "Paris", isCorrect: true },
+                { id: "mock-q-1-a-3", answer: "Berlin", isCorrect: false },
+                { id: "mock-q-1-a-4", answer: "Madrid", isCorrect: false },
             ],
-            userAnswerIndex: null,
+            userAnswerId: null,
             // powerUp:"bomb",
         },
         {
+            id: "mock-q-2",
             question: "What is the capital of Germany?",
             answers: [
-                { answer: "Paris", isCorrect: false },
-                { answer: "London", isCorrect: false },
-                { answer: "Berlin", isCorrect: true },
-                { answer: "Madrid", isCorrect: false },
+                { id: "mock-q-2-a-1", answer: "Paris", isCorrect: false },
+                { id: "mock-q-2-a-2", answer: "London", isCorrect: false },
+                { id: "mock-q-2-a-3", answer: "Berlin", isCorrect: true },
+                { id: "mock-q-2-a-4", answer: "Madrid", isCorrect: false },
             ],
-            userAnswerIndex: null,
+            userAnswerId: null,
 
         },
         {
+            id: "mock-q-3",
             question: "What is the capital of Italy?",
             answers: [
-                { answer: "Rome", isCorrect: true },
-                { answer: "Paris", isCorrect: false },
-                { answer: "London", isCorrect: false },
-                { answer: "Madrid", isCorrect: false },
+                { id: "mock-q-3-a-1", answer: "Rome", isCorrect: true },
+                { id: "mock-q-3-a-2", answer: "Paris", isCorrect: false },
+                { id: "mock-q-3-a-3", answer: "London", isCorrect: false },
+                { id: "mock-q-3-a-4", answer: "Madrid", isCorrect: false },
             ],
-            userAnswerIndex: null,
+            userAnswerId: null,
             // powerUp:"repeat",
         },
         {
+            id: "mock-q-4",
             question: "What is the capital of Spain?",
             answers: [
-                { answer: "Paris", isCorrect: false },
-                { answer: "London", isCorrect: false },
-                { answer: "Madrid", isCorrect: true },
-                { answer: "Rome", isCorrect: false },
+                { id: "mock-q-4-a-1", answer: "Paris", isCorrect: false },
+                { id: "mock-q-4-a-2", answer: "London", isCorrect: false },
+                { id: "mock-q-4-a-3", answer: "Madrid", isCorrect: true },
+                { id: "mock-q-4-a-4", answer: "Rome", isCorrect: false },
             ],
-            userAnswerIndex: null,
+            userAnswerId: null,
             // powerUp:"skip",
         },
     ],

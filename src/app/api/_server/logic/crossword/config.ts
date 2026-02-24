@@ -17,7 +17,8 @@ export const Config: ConfigType = {
     desktopMaxWordLength: DESKTOP_MAX_WORD_LENGTH,
     mobileMaxWordLength: MOBILE_MAX_WORD_LENGTH,
     aiConfig: {
-        model:"openai/gpt-4o",
+        // model:"openai/gpt-4o",
+        model:"openai/gpt-5.2",
         temperature: 0.5,
     },
 }

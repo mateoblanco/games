@@ -6,7 +6,7 @@ import { Config } from './config';
 import { DAILY_TRIVIA_SYSTEM_PROMPT } from './prompts/dailyTriviaPrompt';
 import { TRIVIA_SYSTEM_PROMPT } from './prompts/themedTriviaPrompt';
 import { TRIVIA_BRIEF_PROMPT } from './prompts/briefPrompt';
-import { TriviaBrief, TriviaBriefSchema,TriviaQuestionsSchema, TriviaQuestionsType  } from './types';
+import { GeneratedTriviaQuestionsSchema, GeneratedTriviaQuestionsType, TriviaBrief, TriviaBriefSchema, TriviaQuestionsType } from './types';
 
 
 const getTopicBrief = async (topic: string): Promise<TriviaBrief> => {
@@ -23,6 +23,17 @@ const getTopicBrief = async (topic: string): Promise<TriviaBrief> => {
     return output;
   };
 
+const withTriviaIds = (trivia: GeneratedTriviaQuestionsType): TriviaQuestionsType => ({
+    questions: trivia.questions.map((question) => ({
+        ...question,
+        id: crypto.randomUUID(),
+        answers: question.answers.map((answer) => ({
+            ...answer,
+            id: crypto.randomUUID(),
+        })),
+    })),
+});
+
 const getDailyTriviaQuestions = async (params: {
     difficulty: Difficulty,
     language: Language,
@@ -34,13 +45,13 @@ const getDailyTriviaQuestions = async (params: {
         const triviaResponse = await generateText(createGenerateTextConfig({
             systemPrompt: DAILY_TRIVIA_SYSTEM_PROMPT,
             prompt: prompt,
-            schema: TriviaQuestionsSchema,
+            schema: GeneratedTriviaQuestionsSchema,
             options: Config.aiConfig,
         }))
 
         logUsage("DailyTrivia", Config.aiConfig.model, triviaResponse.usage);
 
-        return triviaResponse.output
+        return withTriviaIds(triviaResponse.output)
 
     } catch (error) {
         console.error(error)
@@ -62,13 +73,13 @@ const getTriviaQuestions = async (params: {
         const triviaResponse = await generateText(createGenerateTextConfig({
             systemPrompt: TRIVIA_SYSTEM_PROMPT({ brief: params.brief }),
             prompt: prompt,
-            schema: TriviaQuestionsSchema,
+            schema: GeneratedTriviaQuestionsSchema,
             options: Config.aiConfig,
         }))
 
         logUsage("Trivia", Config.aiConfig.model, triviaResponse.usage);
 
-        return triviaResponse.output
+        return withTriviaIds(triviaResponse.output)
 
     } catch (error) {
         const errorMessage = error instanceof Error ? error.message : 'Unknown error';

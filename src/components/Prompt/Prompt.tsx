@@ -2,9 +2,10 @@ import styles from "./Prompt.module.scss";
 import TextArea from "./TextArea/TextArea";
 import Pill from "../base/Pill/Pill";
 import Explore from "./Explore/Explore";
-import { gameAtom, GameType } from "@/store/atoms/gameAtom";
+import { GameType } from "@/store/atoms/common";
 import { useAtomValue } from "jotai";
 import { useTranslations } from "next-intl";
+import { Difficulty } from "@/app/api/_server/logic/types";
 
 
 type Props = {
@@ -16,11 +17,23 @@ type Props = {
     dailyGameLabel: string,
     dailyGameIcon: React.ReactNode,
     gameType: GameType,
+    difficulty: Difficulty,
+    topic: string,
+    dailyTopic: string | null,
+    exploreTopics: string[] | null,
+    homeTopicsLoaded: boolean,
+
+    onSetTopic: (topic: string) => void,
+    onSetDifficulty: (difficulty: Difficulty) => void,
 }
 
 const Prompt = (props: Props) => {
     const t = useTranslations('Prompt');
-    const gameData = useAtomValue(gameAtom);
+
+
+    const handleTopicClick = (topic: string) => {
+        props.onSetTopic(topic);
+    }
 
     return (
         <div className={styles.container}>
@@ -29,23 +42,30 @@ const Prompt = (props: Props) => {
                 <TextArea
                     onGenerate={props.onGenerateThemed}
                     gameType={props.gameType}
+                    topic={props.topic}
+                    difficulty={props.difficulty}
+                    onSetTopic={props.onSetTopic}
+                    onSetDifficulty={props.onSetDifficulty}
                 />
                 <div className={styles.daily_games}>
-                    <Pill label={t('daily_topic', { topic: gameData.dailyTopic })}
-                        onClick={props.onGenerateDailyTopic}
-                        variant={props.gameType}
-                        icon={props.dailyGameIcon}
-                    />
                     <Pill label={props.dailyGameLabel}
                         onClick={props.onGenerateDaily}
                         variant={props.gameType}
-                        icon={props.dailyGameIcon}
+                    // icon={props.dailyGameIcon}
                     />
+                    {props.homeTopicsLoaded && props.dailyTopic && (
+                        <Pill label={t('daily_topic', { topic: props.dailyTopic })}
+                            onClick={props.onGenerateDailyTopic}
+                            variant={props.gameType}
+                        // icon={props.dailyGameIcon}
+                        />
+                    )}
+
 
                 </div>
             </div>
 
-            <Explore />
+            <Explore exploreTopics={props.exploreTopics} homeTopicsLoaded={props.homeTopicsLoaded} onTopicClick={handleTopicClick} />
 
         </div>
     )

@@ -1,11 +1,12 @@
-import { triviaAtom } from "@/store/atoms/triviaAtom";
+import { triviaAtom, TriviaFinishedGame } from "@/store/atoms/triviaAtom";
 import { useAtomValue } from "jotai";
 import { useTranslations } from "next-intl";
 import { getTriviaResults } from "./utils";
 import { useSetEmptyData } from "@/store/atoms/setters";
 import EndGameModal from "../common/EndGameModal/EndGameModal";
-import {  GameType } from "@/store/atoms/gameAtom";
+import {  GameType } from "@/store/atoms/common";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 type Props = {
     openFinishedGameModal: boolean;
@@ -14,33 +15,32 @@ type Props = {
 }
 const TriviaEndGameModal = (props: Props) => {
     const { openFinishedGameModal, setStartGame, setOpenFinishedGameModal } = props;
-    const t = useTranslations('Games.Trivia');
+    const t = useTranslations('Games.Trivia.FinishedGameModal');
     const triviaData = useAtomValue(triviaAtom);
     const setEmptyData = useSetEmptyData();
     const router = useRouter();
-
-    let title = ""
-
-    const triviaResults = getTriviaResults(triviaData.questions);
-
-    const stop_one = Math.floor(triviaData.questions.length / 3)
-    const stop_two = Math.floor(triviaData.questions.length / 2)
-    const stop_three = Math.floor(triviaData.questions.length / 3 * 2)
+    const [randomIndex] = useState(() => Math.floor(Math.random() * 3));
 
 
-    if (triviaResults.correctAnswersAmount === 0) {
-        title = t('FinishedGameModal.score_0_title');
-    } else if (triviaResults.correctAnswersAmount <= stop_one) {
-        title = t('FinishedGameModal.score_3_title');
-    } else if (triviaResults.correctAnswersAmount <= stop_two) {
-        title = t('FinishedGameModal.score_5_title');
-    } else if (triviaResults.correctAnswersAmount <= stop_three) {
-        title = t('FinishedGameModal.score_7_title');
-    } else if (triviaResults.correctAnswersAmount <= triviaData.questions.length - 1) {
-        title = t('FinishedGameModal.score_9_title');
-    } else if (triviaResults.correctAnswersAmount === triviaData.questions.length) {
-        title = t('FinishedGameModal.score_10_title');
+    const triviaResults = getTriviaResults(triviaData.questions, triviaData.finishedGame === TriviaFinishedGame.GIVE_UP);
+
+    let title = "";
+    if (triviaData.finishedGame === TriviaFinishedGame.GIVE_UP) {
+        title = t("give_up_title");
+    } else if (triviaResults.medal === "gold") {
+        const messages = [t("gold_medal_title_1"), t("gold_medal_title_2"), t("gold_medal_title_3")];
+        title = messages[randomIndex];
+    } else if (triviaResults.medal === "silver") {
+        const messages = [t("silver_medal_title_1"), t("silver_medal_title_2"), t("silver_medal_title_3")];
+        title = messages[randomIndex];
+    } else if (triviaResults.medal === "bronze") {
+        const messages = [t("bronze_medal_title_1"), t("bronze_medal_title_2"), t("bronze_medal_title_3")];
+        title = messages[randomIndex];
+    } else if (triviaResults.medal === "star") {
+        const messages = [t("star_medal_title_1"), t("star_medal_title_2"), t("star_medal_title_3")];
+        title = messages[randomIndex];
     }
+
 
     const handleTryAnotherTopic = () => {
         setEmptyData();
@@ -56,22 +56,24 @@ const TriviaEndGameModal = (props: Props) => {
 
 
     return <EndGameModal
+        topic={triviaData.topic}
+        difficulty={triviaData.difficulty}
         text={title}
-        xpAmount={triviaResults.xpPoints}
+        // xpAmount={triviaResults.xpPoints}
         result={triviaResults.result}
         openModal={openFinishedGameModal}
         onOpenChange={setOpenFinishedGameModal}
         gameType={GameType.TRIVIA}
         onCloseButton={{
-            label: t('FinishedGameModal.review_answers_label'),
+            label: t('review_answers_label'),
             onClick: () => setOpenFinishedGameModal(false),
         }}
         onTryAnotherTopicButton={{
-            label: t('FinishedGameModal.try_another_topic_label'),
+            label: t('try_another_topic_label'),
             onClick: handleTryAnotherTopic,
         }}
         onPlayAnotherGameButton={{
-            label: t('FinishedGameModal.play_another_game_label'),
+            label: t('play_another_game_label'),
             onClick: handlePlayAnotherGame,
         }}
         medal={triviaResults.medal as 'gold' | 'silver' | 'bronze' | null}

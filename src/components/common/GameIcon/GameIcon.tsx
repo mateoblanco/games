@@ -1,6 +1,6 @@
 import CrosswordIcon from '@/assets/icons/crossword.svg';
 import TriviaIcon from '@/assets/icons/trivia.svg';
-import { GameType } from '@/store/atoms/gameAtom';
+import { GameType } from '@/store/atoms/common';
 import styles from './GameIcon.module.scss';
 import classNames from 'classnames';
 

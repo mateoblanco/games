@@ -1,6 +1,8 @@
+'use client';
+
 import Prompt from "@/components/Prompt/Prompt"
-import { gameAtom, GameType } from "@/store/atoms/gameAtom";
-import { useAtom, useAtomValue } from "jotai";
+import { GameType } from "@/store/atoms/common";
+import { useAtom, } from "jotai";
 import { useGameQueries } from "@/providers/GameQueriesProvider";
 import GameIcon from "@/components/common/GameIcon/GameIcon";
 import { useTranslations } from "next-intl";
@@ -11,10 +13,10 @@ import { useSetEmptyData } from "@/store/atoms/setters";
 import { GameConfig, TriviaGameConfig } from "@/store/atoms/common";
 import Trivia from "@/components/Trivia/Trivia";
 import { triviaAtom } from "@/store/atoms/triviaAtom";
+import { Difficulty } from "@/app/api/_server/logic/types";
 
 
 const TriviaHome = () => {
-  const gameData = useAtomValue(gameAtom);
   const [triviaData, setTriviaData] = useAtom(triviaAtom);
   const [startGame, setStartGame] = useState(false);
   const t = useTranslations('Prompt');
@@ -25,7 +27,7 @@ const TriviaHome = () => {
     onGenerateDailyTrivia,
     onGenerateThemedTrivia,
     onGenerateDailyTopicTrivia,
-  } = useGameQueries();
+  } = useGameQueries().trivia;
 
 
   const handleStart = () => {
@@ -44,29 +46,51 @@ const TriviaHome = () => {
     }));
   }
 
+  const handleTopicChange = (topic: string) => {
+    setTriviaData(prev => ({
+      ...prev,
+      topic,
+    }));
+  }
+
+  const handleDifficultyChange = (difficulty: Difficulty) => {
+    setTriviaData(prev => ({
+      ...prev,
+      difficulty,
+    }));
+  }
+
 
   const renderGame = () => {
-    const gameAlreadyStarted = triviaData.questions.some(question => question.userAnswerIndex !== null && question.userAnswerIndex !== undefined) || triviaData.finishedGame;
+    const gameAlreadyStarted = triviaData.questions.some(question =>
+      (question.userAnswerId !== null && question.userAnswerId !== undefined)
+      || question.status === "timed_out"
+      || question.powerUp === "skip"
+    ) || triviaData.finishedGame;
 
     if (startGame || gameAlreadyStarted) {
       return (
         <Trivia setStartGame={setStartGame} />
       )
-    } else if (gameData.activeGame) {
+    } else {
       return <StartGame
-        isLoading={isLoading || !triviaData.questions.length}
+        isLoading={isLoading}
         onStart={handleStart}
         onCancel={handleCancel}
         gameType={GameType.TRIVIA}
         gameConfig={triviaData.gameConfig}
         onConfigChange={handleConfigChange}
+        difficulty={triviaData.difficulty}
+        topic={triviaData.topic}
       />
     }
 
   }
 
 
-  const promptShouldBeShown = !gameData.activeGame;
+  const hasGeneratedTrivia = triviaData.questions.length > 0;
+  const gameShouldBeShown = isLoading || hasGeneratedTrivia;
+  const promptShouldBeShown = !gameShouldBeShown;
 
   return (
     <GamesLayout gameType={GameType.TRIVIA} isPlaying={startGame}>
@@ -79,9 +103,16 @@ const TriviaHome = () => {
         dailyGameLabel={t('daily_trivia')}
         dailyGameIcon={<GameIcon gameType={GameType.TRIVIA} size={16} withBackground={true} />}
         gameType={GameType.TRIVIA}
+        difficulty={triviaData.difficulty}
+        topic={triviaData.topic}
+        dailyTopic={triviaData.homeTopics.dailyTopic}
+        exploreTopics={triviaData.homeTopics.exploreTopics}
+        homeTopicsLoaded={triviaData.homeTopics.loaded}
+        onSetTopic={handleTopicChange}
+        onSetDifficulty={handleDifficultyChange}
       />}
 
-      {renderGame()}
+      {gameShouldBeShown && renderGame()}
 
     </GamesLayout >
 

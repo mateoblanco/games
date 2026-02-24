@@ -12,15 +12,15 @@ const Results = () => {
         <div className={styles.finished_game_container}>
 
             {triviaData.questions.map((question, questionIndex) => {
-                const userAnswerIndex = question.userAnswerIndex;
-                const userRepeatAnswerIndex = question.userRepeatAnswerIndex;
-                const answerCorrectIndex = question.answers.findIndex((answer) => answer.isCorrect);
-                const userAnswered = userAnswerIndex !== null && userAnswerIndex !== undefined;
-                const hasRepeatAnswer = userRepeatAnswerIndex !== null && userRepeatAnswerIndex !== undefined;
+                const userAnswerId = question.userAnswerId;
+                const userRepeatAnswerId = question.userRepeatAnswerId;
+                const answerCorrectId = question.answers.find((answer) => answer.isCorrect)?.id;
+                const userAnswered = userAnswerId !== null && userAnswerId !== undefined;
+                const hasRepeatAnswer = userRepeatAnswerId !== null && userRepeatAnswerId !== undefined;
                 const powerUp = question.powerUp;
 
-                const effectiveAnswerIndex = hasRepeatAnswer ? userRepeatAnswerIndex : userAnswerIndex;
-                const userGotItRight = userAnswered && answerCorrectIndex === effectiveAnswerIndex;
+                const effectiveAnswerId = hasRepeatAnswer ? userRepeatAnswerId : userAnswerId;
+                const userGotItRight = userAnswered && answerCorrectId === effectiveAnswerId;
                 const userGotItWrong = userAnswered && !userGotItRight && powerUp !== "skip";
 
                 const containerClassnames = classNames(styles.finished_game_question, {
@@ -43,11 +43,11 @@ const Results = () => {
                         </div>}
                         <p className={styles.finished_game_question_text}>{question.question}</p>
                         <div className={styles.finished_game_question_answers}>
-                            {question.answers.map((answer, answerIndex) => {
+                            {question.answers.map((answer) => {
 
                                 const isAnswerCorrect = answer.isCorrect;
-                                const isFirstAttempt = answerIndex === userAnswerIndex && !isAnswerCorrect;
-                                const isRepeatAttempt = hasRepeatAnswer && answerIndex === userRepeatAnswerIndex && !isAnswerCorrect;
+                                const isFirstAttempt = answer.id === userAnswerId && !isAnswerCorrect;
+                                const isRepeatAttempt = hasRepeatAnswer && answer.id === userRepeatAnswerId && !isAnswerCorrect;
 
                                 const answerClassnames = classNames(styles.finished_game_question_answer, {
                                     [styles.correct]: userGotItRight && isAnswerCorrect,
@@ -55,7 +55,7 @@ const Results = () => {
                                 });
 
                                 return (
-                                    <p key={`answer-${answerIndex}`} className={answerClassnames}>
+                                    <p key={answer.id} className={answerClassnames}>
                                         {answer.answer}
                                     </p>
                                 )

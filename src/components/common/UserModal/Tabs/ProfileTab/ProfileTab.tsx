@@ -40,14 +40,14 @@ const ProfileTab = () => {
             <div className={styles.insights_container}>
                 <p className={styles.insights_title}>{t('stats_title')}</p>
 
-                <div className={styles.triple_stats_container}>
-                    <div className={styles.stats_container}>
+                <div className={styles.double_stats_container}>
+                    {/* <div className={styles.stats_container}>
                         <PointsIcon width={18} />
                         <div className={styles.stats_value}>
                             {userData.xpAmount}
                             <p className={styles.stats_subtitle}>{t('total_xp')}</p>
                         </div>
-                    </div>
+                    </div> */}
                     <div className={styles.stats_container}>
                         <UY className={styles.flag} width={24} />
                         <div className={styles.stats_value}>

@@ -1,8 +1,8 @@
 import LanguageSwitcher from '@/components/Prompt/LanguageSwitcher/LanguageSwitcher';
-import styles from './SettingsTab.module.scss';
+import styles from './PreferencesTab.module.scss';
 import { useTranslations } from 'next-intl';
 
-const SettingsTab = () => {
+const PreferencesTab = () => {
     const t = useTranslations('UserModal');
 
     return (
@@ -17,4 +17,4 @@ const SettingsTab = () => {
     )
 }
 
-export default SettingsTab;
+export default PreferencesTab;

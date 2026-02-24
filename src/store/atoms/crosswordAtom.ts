@@ -1,14 +1,15 @@
 import { atom } from "jotai"
 import { Annotation } from "../types"
-import { CrosswordPowerUp, CrosswordGameConfig, TimerMode } from "./common"
+import { CrosswordPowerUp, CrosswordGameConfig, TimerMode, GameData } from "./common"
+import { Difficulty } from "@/app/api/_server/logic/types"
 
 export enum Direction {
     ACROSS = 'across',
     DOWN = 'down',
 }
 
-export enum FinishedGame {
-    REVEALED = "Revealed",
+export enum CrosswordFinishedGame {
+    GIVE_UP = "Give Up",
     WON = "Won",
     LOST = "Lost",
 }
@@ -18,6 +19,7 @@ export enum CluesViewMode {
     MINI = "mini",
 }
 
+//TODO improve atomic structure
 
 export type CrosswordData = {
     grid: string[] | null,
@@ -27,7 +29,7 @@ export type CrosswordData = {
     currentDirection?: Direction,
     activeCell?: { row: number, col: number } | null,
     activeWord?: Annotation | null,
-    finishedGame?: FinishedGame | null,
+    finishedGame?: CrosswordFinishedGame | null,
     gameTime: { minutes: number, seconds: number },
     clickFromClues?: boolean,
     cluesViewMode: CluesViewMode,
@@ -36,13 +38,21 @@ export type CrosswordData = {
     usedPowerUps?: CrosswordPowerUp[],
     powerUpLetterCells: string[],
     powerUpWordIndexes: number[],
+    lockedCellKeys: string[],
     manualCheckActive: boolean,
-}
+} & GameData
 
 const mockData: CrosswordData = {
     // finishedGame: FinishedGame.WON,
+    topic: 'Stranger Things',
+    homeTopics: {
+        loaded: false,
+        dailyTopic: null,
+        exploreTopics: null,
+    },
+    difficulty: Difficulty.EASY,
     gameConfig: {
-        autoCheck: true,
+        checkMode: 'auto',
         timer: {
             active: true,
             mode: TimerMode.STOPWATCH,
@@ -61,6 +71,7 @@ const mockData: CrosswordData = {
     gameTime: { minutes: 0, seconds: 0 },
     powerUpLetterCells: [],
     powerUpWordIndexes: [],
+    lockedCellKeys: [],
     manualCheckActive: false,
     cluesViewMode: CluesViewMode.LIST,
     grid: [
@@ -306,9 +317,16 @@ const mockData: CrosswordData = {
 }
 
 export const emptyCrosswordData: CrosswordData = {
+    topic: '',
+    homeTopics: {
+        loaded: false,
+        dailyTopic: null,
+        exploreTopics: null,
+    },
+    difficulty: Difficulty.MEDIUM,
     cluesViewMode: CluesViewMode.LIST,
     gameConfig: {
-        autoCheck: true,
+        checkMode: 'auto',
         timer: {
             active: false,
             mode: TimerMode.STOPWATCH,
@@ -335,9 +353,9 @@ export const emptyCrosswordData: CrosswordData = {
     itDailyCrossword: false,
     powerUpLetterCells: [],
     powerUpWordIndexes: [],
+    lockedCellKeys: [],
     manualCheckActive: false,
 }
 
 // export const crosswordAtom = atom<CrosswordData>(mockData);
 export const crosswordAtom = atom<CrosswordData>(emptyCrosswordData);
-

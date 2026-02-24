@@ -21,7 +21,7 @@
 
     
 
-    &:hover:not(.blocked):not(.active_word):not(.active_cell):not(.correct_word):not(.disabled) {
+    &:hover:not(.blocked):not(.active_word):not(.active_cell):not(.correct_word):not(.locked):not(.disabled) {
         background-color: var(--color-crossword-grid-cell-background-hover);
     }
 
@@ -50,6 +50,11 @@
     }
 
     &.correct_word {
+        background-color: var(--color-crossword-grid-correct-word-background);
+        border-color: var(--color-crossword-grid-correct-word-border);
+    }
+
+    &.locked {
         background-color: var(--color-crossword-grid-correct-word-background);
         border-color: var(--color-crossword-grid-correct-word-border);
     }

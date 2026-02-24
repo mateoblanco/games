@@ -1,10 +1,11 @@
-import { crosswordAtom, Direction, FinishedGame } from "@/store/atoms/crosswordAtom";
+import { crosswordAtom, Direction, CrosswordFinishedGame } from "@/store/atoms/crosswordAtom";
 import { Annotation } from "@/store/types";
 import { useAtom } from "jotai";
 import { useCallback, useEffect, useMemo, } from "react";
 import useCellHandlers from "./useCellHandlers";
 import styles from "./Cell.module.scss";
 import classNames from "classnames";
+import { getWordCellKeys, isWordCompleteAndCorrect as isWordCompleteAndCorrectHelper } from "./helpers";
 
 type Props = {
     isBlockedCell: boolean;
@@ -20,7 +21,7 @@ const Cell = (props: Props) => {
     const currentDirection = crosswordData.currentDirection!;
     const userInput = useMemo(() => crosswordData.userInput || [], [crosswordData.userInput]);
     const activeWord = crosswordData.activeWord || null;
-    const isFinishedGame = crosswordData.finishedGame === FinishedGame.REVEALED || crosswordData.finishedGame === FinishedGame.WON || crosswordData.finishedGame === FinishedGame.LOST;
+    const isFinishedGame = crosswordData.finishedGame === CrosswordFinishedGame.GIVE_UP || crosswordData.finishedGame === CrosswordFinishedGame.WON || crosswordData.finishedGame === CrosswordFinishedGame.LOST;
 
     const {
         getWordsAtCell,
@@ -33,6 +34,7 @@ const Cell = (props: Props) => {
         isActiveCell,
         isInActiveWord,
         isInCompleteCorrectWord,
+        isCellLocked,
         isCellSolvedWithLetterPowerUp,
         isCellInWordSolvedWithWordPowerUp,
     } = useCellHandlers()
@@ -42,10 +44,24 @@ const Cell = (props: Props) => {
     const cellValue = getCellValue(props.row, props.col)
     const isActive = isActiveCell(props.row, props.col)
     const inActiveWord = isInActiveWord(props.row, props.col)
-    const shouldCheck = crosswordData.gameConfig.autoCheck || crosswordData.manualCheckActive;
+    const shouldCheck = crosswordData.gameConfig.checkMode === 'auto' || crosswordData.manualCheckActive;
     const inCompleteCorrectWord = shouldCheck ? isInCompleteCorrectWord(props.row, props.col) : false;
+    const lockedCell = isCellLocked(props.row, props.col);
     const solvedWithLetterPowerUp = isCellSolvedWithLetterPowerUp(props.row, props.col)
     const inWordSolvedWithWordPowerUp = isCellInWordSolvedWithWordPowerUp(props.row, props.col)
+    const sortedAnnotations = useMemo(() => {
+        return [...crosswordData.annotations].sort((a, b) => {
+            if (a.index !== b.index) {
+                return a.index - b.index;
+            }
+
+            if (a.vertical === b.vertical) {
+                return 0;
+            }
+
+            return a.vertical ? 1 : -1;
+        });
+    }, [crosswordData.annotations]);
 
     const getCellKey = useCallback((row: number, col: number) => `${row}-${col}`, []);
     const clearPowerUpMarksAtCell = useCallback((
@@ -71,6 +87,146 @@ const Cell = (props: Props) => {
             input.select();
         }
     }, [inputRefs]);
+
+    const findNearestEditableCell = useCallback((
+        row: number,
+        col: number,
+        direction: Direction
+    ): { row: number, col: number } | null => {
+        let nextCandidate = getNextCell(row, col, direction);
+        while (nextCandidate) {
+            if (!isBlocked(nextCandidate.row, nextCandidate.col) && !isCellLocked(nextCandidate.row, nextCandidate.col)) {
+                return nextCandidate;
+            }
+            nextCandidate = getNextCell(nextCandidate.row, nextCandidate.col, direction);
+        }
+
+        let prevCandidate = getPrevCell(row, col, direction);
+        while (prevCandidate) {
+            if (!isBlocked(prevCandidate.row, prevCandidate.col) && !isCellLocked(prevCandidate.row, prevCandidate.col)) {
+                return prevCandidate;
+            }
+            prevCandidate = getPrevCell(prevCandidate.row, prevCandidate.col, direction);
+        }
+
+        return null;
+    }, [getNextCell, getPrevCell, isBlocked, isCellLocked]);
+
+    const resolveWordSelection = useCallback((
+        row: number,
+        col: number,
+        preferredDirection: Direction
+    ): { direction: Direction, word: Annotation | null } => {
+        const preferredWord = getWordAtCell(row, col, preferredDirection);
+        if (preferredWord) {
+            return {
+                direction: preferredDirection,
+                word: preferredWord,
+            };
+        }
+
+        const words = getWordsAtCell(row, col);
+        const fallbackWord = words.find((word) => !word.vertical) || words.find((word) => word.vertical) || null;
+        if (!fallbackWord) {
+            return {
+                direction: preferredDirection,
+                word: null,
+            };
+        }
+
+        return {
+            direction: fallbackWord.vertical ? Direction.DOWN : Direction.ACROSS,
+            word: fallbackWord,
+        };
+    }, [getWordAtCell, getWordsAtCell]);
+
+    const getFirstEditableCellInWord = useCallback((annotation: Annotation): { row: number, col: number } | null => {
+        const cellKeys = getWordCellKeys(annotation);
+
+        for (const cellKey of cellKeys) {
+            const [rowString, colString] = cellKey.split("-");
+            const cellRow = Number(rowString);
+            const cellCol = Number(colString);
+            if (!isBlocked(cellRow, cellCol) && !isCellLocked(cellRow, cellCol)) {
+                return { row: cellRow, col: cellCol };
+            }
+        }
+
+        return null;
+    }, [isBlocked, isCellLocked]);
+
+    const moveToNextIncompleteWord = useCallback((
+        currentWord: Annotation | null,
+        latestUserInput: string[][]
+    ): boolean => {
+        if (!sortedAnnotations.length) return false;
+
+        const currentWordSortedIndex = currentWord
+            ? sortedAnnotations.findIndex((annotation) => (
+                annotation.index === currentWord.index && annotation.vertical === currentWord.vertical
+            ))
+            : -1;
+
+        const orderedCandidates = currentWordSortedIndex === -1
+            ? sortedAnnotations
+            : [
+                ...sortedAnnotations.slice(currentWordSortedIndex + 1),
+                ...sortedAnnotations.slice(0, currentWordSortedIndex + 1),
+            ];
+
+        const nextIncompleteWord = orderedCandidates.find((annotation) => (
+            !isWordCompleteAndCorrectHelper(latestUserInput, grid, annotation)
+        ));
+
+        if (!nextIncompleteWord) return false;
+
+        const nextEditableCell = getFirstEditableCellInWord(nextIncompleteWord);
+        if (!nextEditableCell) return false;
+
+        setCrosswordData(prev => ({
+            ...prev,
+            currentDirection: nextIncompleteWord.vertical ? Direction.DOWN : Direction.ACROSS,
+            activeCell: nextEditableCell,
+            activeWord: nextIncompleteWord,
+        }));
+        setTimeout(() => handleFocusInputCell(nextEditableCell.row, nextEditableCell.col), 0);
+
+        return true;
+    }, [sortedAnnotations, grid, getFirstEditableCellInWord, setCrosswordData, handleFocusInputCell]);
+
+    const moveToAdjacentWord = useCallback((direction: "next" | "prev"): boolean => {
+        if (!sortedAnnotations.length) return false;
+
+        const step = direction === "next" ? 1 : -1;
+        const currentWordSortedIndex = activeWord
+            ? sortedAnnotations.findIndex((annotation) => (
+                annotation.index === activeWord.index && annotation.vertical === activeWord.vertical
+            ))
+            : -1;
+
+        let nextIndex = currentWordSortedIndex;
+        if (currentWordSortedIndex === -1) {
+            nextIndex = direction === "next" ? 0 : sortedAnnotations.length - 1;
+        }
+
+        for (let i = 0; i < sortedAnnotations.length; i++) {
+            nextIndex = (nextIndex + step + sortedAnnotations.length) % sortedAnnotations.length;
+            const nextWord = sortedAnnotations[nextIndex];
+            const nextEditableCell = getFirstEditableCellInWord(nextWord);
+            if (!nextEditableCell) continue;
+
+            setCrosswordData(prev => ({
+                ...prev,
+                currentDirection: nextWord.vertical ? Direction.DOWN : Direction.ACROSS,
+                activeCell: nextEditableCell,
+                activeWord: nextWord,
+            }));
+            setTimeout(() => handleFocusInputCell(nextEditableCell.row, nextEditableCell.col), 0);
+            return true;
+        }
+
+        return false;
+    }, [sortedAnnotations, activeWord, getFirstEditableCellInWord, setCrosswordData, handleFocusInputCell]);
 
     useEffect(() => {
         if (activeWord && crosswordData.clickFromClues) {
@@ -117,8 +273,27 @@ const Cell = (props: Props) => {
             activeWord: newActiveWord,
         }));
 
+        if (isCellLocked(row, col)) {
+            const editableCell = findNearestEditableCell(row, col, newDirection);
+            if (editableCell) {
+                const {
+                    direction: resolvedDirection,
+                    word: editableWord,
+                } = resolveWordSelection(editableCell.row, editableCell.col, newDirection);
+
+                setCrosswordData(prev => ({
+                    ...prev,
+                    currentDirection: resolvedDirection,
+                    activeCell: editableCell,
+                    activeWord: editableWord,
+                }));
+                handleFocusInputCell(editableCell.row, editableCell.col);
+                return;
+            }
+        }
+
         handleFocusInputCell(row, col);
-    }, [currentDirection, getWordsAtCell, setCrosswordData, handleFocusInputCell]);
+    }, [currentDirection, getWordsAtCell, setCrosswordData, handleFocusInputCell, isCellLocked, findNearestEditableCell, resolveWordSelection]);
 
     // Handle keyboard input
     const handleKeyDown = useCallback((e: React.KeyboardEvent<HTMLInputElement>, row: number, col: number) => {
@@ -128,13 +303,20 @@ const Cell = (props: Props) => {
         const isLetter = /^[a-zA-Z]$/.test(key);
         const isArrowKey = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(key);
 
-        if (key === 'Tab' || key === 'Enter') {
+        if (key === 'Tab') {
+            e.preventDefault();
+            moveToAdjacentWord(e.shiftKey ? "prev" : "next");
+            return;
+        }
+
+        if (key === 'Enter') {
             e.preventDefault();
             return;
         }
 
         if (isLetter) {
             e.preventDefault();
+            if (lockedCell) return;
             const upperKey = key.toUpperCase();
 
             // Update user input
@@ -152,6 +334,15 @@ const Cell = (props: Props) => {
                 ...(prev.manualCheckActive ? { manualCheckActive: false } : {}),
             }));
 
+            const currentWord = getWordAtCell(row, col, currentDirection) || activeWord;
+            const currentWordCompleteAndCorrect = currentWord
+                ? isWordCompleteAndCorrectHelper(newUserInput, grid, currentWord)
+                : false;
+
+            if (currentWordCompleteAndCorrect && moveToNextIncompleteWord(currentWord, newUserInput)) {
+                return;
+            }
+
             // Auto-advance to next cell
             const nextCell = getNextCell(row, col, currentDirection);
             if (nextCell && !isBlocked(nextCell.row, nextCell.col)) {
@@ -165,6 +356,7 @@ const Cell = (props: Props) => {
             }
         } else if (key === 'Backspace') {
             e.preventDefault();
+            if (lockedCell) return;
             const newUserInput = [...userInput];
             if (!newUserInput[row]) {
                 newUserInput[row] = [];
@@ -182,7 +374,11 @@ const Cell = (props: Props) => {
                 }));
             } else {
                 // Move to previous cell and delete
-                const prevCell = getPrevCell(row, col, currentDirection);
+                let prevCell = getPrevCell(row, col, currentDirection);
+                while (prevCell && (isBlocked(prevCell.row, prevCell.col) || isCellLocked(prevCell.row, prevCell.col))) {
+                    prevCell = getPrevCell(prevCell.row, prevCell.col, currentDirection);
+                }
+
                 if (prevCell && !isBlocked(prevCell.row, prevCell.col)) {
                     if (!newUserInput[prevCell.row]) {
                         newUserInput[prevCell.row] = [];
@@ -261,24 +457,48 @@ const Cell = (props: Props) => {
                 setTimeout(() => handleFocusInputCell(newRow, newCol), 0);
             }
         }
-    }, [userInput, currentDirection, grid, isBlocked, getNextCell, getPrevCell, getWordAtCell, setCrosswordData, handleFocusInputCell]);
+    }, [userInput, currentDirection, grid, isBlocked, lockedCell, getNextCell, getPrevCell, getWordAtCell, setCrosswordData, handleFocusInputCell, isCellLocked, clearPowerUpMarksAtCell, activeWord, moveToNextIncompleteWord, moveToAdjacentWord]);
 
     // Handle focus
     const handleFocus = useCallback((row: number, col: number) => {
-        const word = getWordAtCell(row, col, currentDirection);
+        if (isCellLocked(row, col)) {
+            const editableCell = findNearestEditableCell(row, col, currentDirection);
+            if (editableCell) {
+                const {
+                    direction: resolvedDirection,
+                    word: editableWord,
+                } = resolveWordSelection(editableCell.row, editableCell.col, currentDirection);
+                setCrosswordData(prev => ({
+                    ...prev,
+                    currentDirection: resolvedDirection,
+                    activeCell: editableCell,
+                    activeWord: editableWord,
+                }));
+                setTimeout(() => handleFocusInputCell(editableCell.row, editableCell.col), 0);
+            }
+            return;
+        }
+
+        const {
+            direction: resolvedDirection,
+            word,
+        } = resolveWordSelection(row, col, currentDirection);
+
         setCrosswordData(prev => ({
             ...prev,
+            currentDirection: resolvedDirection,
             activeCell: { row, col },
             activeWord: word,
         }));
-    }, [currentDirection, getWordAtCell, setCrosswordData]);
+    }, [currentDirection, setCrosswordData, isCellLocked, findNearestEditableCell, handleFocusInputCell, resolveWordSelection]);
 
 
     const cellClasses = classNames(styles.cell, {
         [styles.blocked]: props.isBlockedCell,
-        [styles.active_word]: inActiveWord && !inCompleteCorrectWord,
-        [styles.active_cell]: isActive && !inCompleteCorrectWord,
+        [styles.active_word]: inActiveWord && !inCompleteCorrectWord && !lockedCell,
+        [styles.active_cell]: isActive && !inCompleteCorrectWord && !lockedCell,
         [styles.correct_word]: inCompleteCorrectWord,
+        [styles.locked]: lockedCell,
         [styles.powerup_word]: inWordSolvedWithWordPowerUp,
         [styles.powerup_letter]: solvedWithLetterPowerUp && !inWordSolvedWithWordPowerUp,
         [styles.disabled]: isFinishedGame,

@@ -5,7 +5,7 @@ import Results from "./Results/Results";
 
 
 type Props = {
-    onNextQuestion: () => void;
+    onNextQuestion: (questionId: string) => void;
     currentQuestion: TriviaQuestion,
     currentQuestionIndex: number,
 };
@@ -18,7 +18,7 @@ const Questions = (props: Props) => {
         <>
             {!triviaData.finishedGame &&
                 <Question
-                    key={`question-${props.currentQuestionIndex}-${props.currentQuestion?.powerUp ?? "none"}`}
+                    key={`question-${props.currentQuestion.id ?? props.currentQuestionIndex}-${props.currentQuestion?.powerUp ?? "none"}`}
                     onNextQuestion={props.onNextQuestion}
                     question={props.currentQuestion}
                     currentQuestionIndex={props.currentQuestionIndex}

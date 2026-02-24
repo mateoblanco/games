@@ -8,20 +8,20 @@
         "daily_crossword": "Crucigrama diario",
         "daily_trivia": "Trivia diaria",
         "daily_topic": "Tema del día: {topic}"
-
     },
     "Error": {
         "title": "¡Ups!",
         "message": "Algo salió mal. Por favor, intentá de nuevo."
     },
-    "UserMenu": {
+    "UserMenu": {   
         "profile": "Perfil",
         "settings": "Configuración",
-        "logout": "Cerrar sesión"
+        "logout": "Cerrar sesión",
+        "preferences": "Preferencias"
     },
     "UserModal": {
         "profile_tab": "Perfil",
-        "settings_tab": "Configuración",
+        "preferences_tab": "Preferencias",
         "joined": "Se unió el {date}",
         "stats_title": "Estadísticas",
         "total_xp": "XP Total",
@@ -63,11 +63,13 @@
                 "cancel_label": "Cancelar",
                 "play_label": "Jugar",
                 "disclaimer": "Este juego está generado con IA y puede contener errores ocasionales",
-                "auto_check": "Auto-verificar",
                 "countdown": "Cuenta regresiva",
                 "seconds": "Segundos",
                 "timer": "Mostrar tiempo",
-                "power_ups": "Poderes"
+                "power_ups": "Poderes",
+                "check_mode_label": "Verificación de respuestas",
+                "auto_check_mode_label": "Auto",
+                "manual_check_mode_label": "Manual"
             },
             "Loading": {
                 "thinking": "Pensando",
@@ -90,18 +92,19 @@
                 }
             },
             "FinishedGameModal": {
-                "score_0_title": "¡Auch!",
-                "score_0_message": "Estuvo difícil. ¿Querés intentarlo de nuevo o probar otro tema?",
-                "score_3_title": "Buen intento",
-                "score_3_message": "¡Acertaste algunas! ¿Listo para otra ronda?",
-                "score_5_title": "A mitad de camino",
-                "score_5_message": "Buen puntaje. ¿Querés mejorarlo o probar otro tema?",
-                "score_7_title": "¡Muy bien!",
-                "score_7_message": "¡Gran puntaje! ¿Querés ver si podés superarlo?",
-                "score_9_title": "¡Casi perfecto!",
-                "score_9_message": "Te faltó solo una. ¿Querés intentarlo de nuevo?",
-                "score_10_title": "¡Imparable!",
-                "score_10_message": "¡Respondiste todo bien! ¿Te animás a repetirlo?",
+                "star_medal_title_1": "Sos un genio",
+                "star_medal_title_2": "Modo experto",
+                "star_medal_title_3": "Sin ayudas",
+                "gold_medal_title_1": "Puntaje perfecto",
+                "gold_medal_title_2": "Rendimiento impecable",
+                "gold_medal_title_3": "Dominio total",
+                "silver_medal_title_1": "Gran puntaje",
+                "silver_medal_title_2": "Casi perfecto",
+                "silver_medal_title_3": "Muy bien",
+                "bronze_medal_title_1": "Trivia completada",
+                "bronze_medal_title_2": "Lo lograste",
+                "bronze_medal_title_3": "Bien jugado",
+                "give_up_title": "Juego finalizado",
                 "try_another_topic_label": "Probar otro tema",
                 "review_answers_label": "Revisar respuestas",
                 "play_another_game_label": "Jugar Crucigrama"
@@ -122,14 +125,21 @@
                 "view_clues_label": "Ver pistas"
             },
             "FinishedGameModal": {
-                "well_done_title": "¡Muy bien!",
-                "well_done_message": "Crucigrama completado. ¿Querés probar un nuevo tema?",
-                "almost_there_title": "Casi listo",
-                "almost_there_message": "Estuvo complicado. ¿Querés intentarlo de nuevo o cambiar de tema?",
-                "puzzle_revealed_title": "Crucigrama revelado",
-                "puzzle_revealed_message": "A veces ver las respuestas ayuda. ¿Listo para uno nuevo?",
+                "star_medal_title_1": "Genio puro",
+                "star_medal_title_2": "Modo maestro",
+                "star_medal_title_3": "Resuelto sin ayudas",
+                "gold_medal_title_1": "Resolución perfecta",
+                "gold_medal_title_2": "Victoria impecable",
+                "gold_medal_title_3": "Puzzle dominado",
+                "silver_medal_title_1": "¡Gran trabajo!",
+                "silver_medal_title_2": "Casi perfecto",
+                "silver_medal_title_3": "Bien hecho",
+                "bronze_medal_title_1": "Puzzle completado",
+                "bronze_medal_title_2": "Lo lograste",
+                "bronze_medal_title_3": "Completado",
+                "give_up_title": "Juego finalizado",
                 "review_clues_label": "Revisar pistas",
-                "try_another_topic_label": "Probar otro tema",
+                "try_another_topic_label": "Probar otro topic",
                 "play_another_game_label": "Jugar Trivia"
             }
         }

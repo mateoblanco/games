@@ -16,7 +16,7 @@ type Props<T> = {
     config?: {
         icon?: React.ElementType;
         hideArrow?: boolean;
-        borderNone?:boolean,
+        borderNone?: boolean,
         align?: 'start' | 'end',
     }
     onValueChange: (value: T) => void;
@@ -35,23 +35,35 @@ const Select = <T,>(props: Props<T>) => {
         return <Icon width={14} height={14} />;
     }
     const selectedOption = options.find((option) => option.value === value);
+    const maxChars = options.length
+        ? Math.max(...options.map((o) => o.label.length))
+        : 0;
+    const hasIcons = options.some((o) => o.icon) || Boolean(props.config?.icon);
+    const extraPx = hasIcons ? 40 : 18; // gaps(8) + arrow(10) | + icon(14) + gaps(16)
 
     const selectClassName = classNames(styles.Select, {
         [styles.borderNone]: props.config?.borderNone,
     });
 
     return (
-        <Field.Root className={styles.field_select} >
+        <Field.Root className={styles.field_select}>
             <BaseSelect.Root items={options} value={props.value} onValueChange={(value) => handleSelectChange(value!)}>
-                <BaseSelect.Trigger className={selectClassName}>
-                    <BaseSelect.Icon className={styles.SelectIcon}>
-                        {selectedOption && selectedOption.icon ? renderIcon(selectedOption.icon) : null}
-                        {props.config?.icon && renderIcon(props.config.icon)}
-                    </BaseSelect.Icon>
-                    <BaseSelect.Value className={styles.Value} />
-                    {!props.config?.hideArrow && <BaseSelect.Icon className={styles.SelectIcon}>
-                        <ChevronDownIcon width={10} height={10} />
-                    </BaseSelect.Icon>}
+                <BaseSelect.Trigger className={classNames(selectClassName, styles.triggerWithSizer)}>
+                    <span
+                        className={styles.sizer}
+                        aria-hidden
+                        style={{ width: `calc(${maxChars}ch + ${extraPx}px)` }}
+                    />
+                    <span className={styles.triggerContent}>
+                        {(selectedOption && selectedOption.icon || props.config?.icon) && <BaseSelect.Icon className={styles.SelectIcon}>
+                            {selectedOption && selectedOption.icon ? renderIcon(selectedOption.icon) : null}
+                            {props.config?.icon && renderIcon(props.config.icon)}
+                        </BaseSelect.Icon>}
+                        <BaseSelect.Value className={styles.Value} />
+                        {!props.config?.hideArrow && <BaseSelect.Icon className={styles.SelectIcon}>
+                            <ChevronDownIcon width={10} height={10} />
+                        </BaseSelect.Icon>}
+                    </span>
                 </BaseSelect.Trigger>
                 <BaseSelect.Portal>
                     <BaseSelect.Positioner
