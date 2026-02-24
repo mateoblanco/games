@@ -12,12 +12,14 @@ import CrosswordHomeIcon from "@/assets/icons/crossword_home.svg";
 import TriviaHomeIcon from "@/assets/icons/trivia_home.svg";
 import GameIcon from "@/components/common/GameIcon/GameIcon";
 import { GameType } from "@/store/atoms/common";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 
 const Home = () => {
   const [uiData, setUiData] = useAtom(uiAtom);
   const t = useTranslations('Games');
+  const locale = useLocale();
+
 
   return (
     <section className={styles.wrapper} >
@@ -26,7 +28,7 @@ const Home = () => {
 
         <div className={styles.game_cards_container}>
 
-          <Link href="/crossword" className={classNames(styles.game_card, styles.crossword)}>
+          <Link href={`/${locale}/crossword`} className={classNames(styles.game_card, styles.crossword)}>
             <div className={styles.game_card_icon}>
               <CrosswordHomeIcon className={styles.desktop_icon}/>
               <div className={styles.mobile_icon}>
@@ -37,7 +39,7 @@ const Home = () => {
               {t('Common.game_name_crossword')}
             </h1>
           </Link>
-          <Link href="/trivia" className={classNames(styles.game_card, styles.trivia)}>
+          <Link href={`/${locale}/trivia`} className={classNames(styles.game_card, styles.trivia)}>
             <div className={styles.game_card_icon}>
               <TriviaHomeIcon className={styles.desktop_icon}/>
               <div className={styles.mobile_icon}>
