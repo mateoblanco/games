@@ -352,6 +352,7 @@ const Trivia = (props: Props) => {
                                 label: t('Header.Menu.give_up_label'),
                                 onClick: handleGiveUp,
                                 disabled: Boolean(triviaData.finishedGame),
+                                danger: true,
                                 type: "menu-item",
                             }
                         ]

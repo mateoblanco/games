@@ -18,7 +18,7 @@ const bricolageGrotesque = Bricolage_Grotesque({
 });
 
 export const metadata: Metadata = {
-  title: "PausaGames",
+  title: "Pausa Games",
   // description: "Take a pause and play some puzzles",
 };
 

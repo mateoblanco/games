@@ -12,7 +12,7 @@ type Props ={
 const CrosswordGrid = (props:Props) => {
     const { setCrosswordHeight } = props;
     const [crosswordData, setCrosswordData] = useAtom(crosswordAtom);
-    const grid = crosswordData.grid;
+    const grid = crosswordData.game.grid;
     const inputRefs = useRef<{ [key: string]: HTMLInputElement | null }>({});
     const gridRef = useRef<HTMLDivElement>(null);
 
@@ -46,11 +46,14 @@ const CrosswordGrid = (props:Props) => {
                 ? Boolean(target.closest('[data-power-up]'))
                 : false;
             
-            if (!isClickInsideInput && !clickedPowerUp && crosswordData.cluesViewMode === CluesViewMode.LIST) {
+            if (!isClickInsideInput && !clickedPowerUp && crosswordData.game.cluesViewMode === CluesViewMode.LIST) {
                 setCrosswordData(prev => ({
                     ...prev,
-                    activeCell: null,
-                    activeWord: null,
+                    game: {
+                        ...prev.game,
+                        activeCell: null,
+                        activeWord: null,
+                    },
                 }));
             }
         };
@@ -59,7 +62,7 @@ const CrosswordGrid = (props:Props) => {
         return () => {
             document.removeEventListener("mousedown", handleClickOutside);
         };
-    }, [crosswordData.cluesViewMode, setCrosswordData]);
+    }, [crosswordData.game.cluesViewMode, setCrosswordData]);
 
     if (!grid) {
         return null;

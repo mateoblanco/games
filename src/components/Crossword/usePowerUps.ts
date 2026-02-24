@@ -19,22 +19,22 @@ export const usePowerUps = () => {
         );
 
     const handleLetterPowerUp = () => {
-        const activeCell = crosswordData.activeCell;
-        const grid = crosswordData.grid;
+        const activeCell = crosswordData.game.activeCell;
+        const grid = crosswordData.game.grid;
         const letterPowerUp = getPowerUp("letter");
         if (!activeCell || !grid || !letterPowerUp?.active || letterPowerUp.uses <= 0) return;
 
         const { row, col } = activeCell;
         const gridRow = grid[row];
         if (!gridRow || gridRow[col] === '#') return;
-        if (isCellLocked(crosswordData.lockedCellKeys, row, col)) return;
+        if (isCellLocked(crosswordData.game.lockedCellKeys, row, col)) return;
 
         const correctLetter = gridRow[col].toUpperCase();
-        const existingLetter = crosswordData.userInput?.[row]?.[col]?.toUpperCase() ?? "";
+        const existingLetter = crosswordData.game.userInput?.[row]?.[col]?.toUpperCase() ?? "";
 
         if (existingLetter === correctLetter) return;
 
-        const newUserInput = [...(crosswordData.userInput || [])];
+        const newUserInput = [...(crosswordData.game.userInput || [])];
         if (!newUserInput[row]) {
             newUserInput[row] = [];
         }
@@ -43,13 +43,17 @@ export const usePowerUps = () => {
 
         setCrosswordData(prev => ({
             ...prev,
-            userInput: newUserInput,
-            lockedCellKeys: prev.lockedCellKeys.includes(getCellKey(row, col))
-                ? prev.lockedCellKeys
-                : [...prev.lockedCellKeys, getCellKey(row, col)],
-            powerUpLetterCells: prev.powerUpLetterCells.includes(getCellKey(row, col))
-                ? prev.powerUpLetterCells
-                : [...prev.powerUpLetterCells, getCellKey(row, col)],
+            game: {
+                ...prev.game,
+                userInput: newUserInput,
+                usedPowerUps: [...(prev.game.usedPowerUps || []), "letter"],
+                lockedCellKeys: prev.game.lockedCellKeys.includes(getCellKey(row, col))
+                    ? prev.game.lockedCellKeys
+                    : [...prev.game.lockedCellKeys, getCellKey(row, col)],
+                powerUpLetterCells: prev.game.powerUpLetterCells.includes(getCellKey(row, col))
+                    ? prev.game.powerUpLetterCells
+                    : [...prev.game.powerUpLetterCells, getCellKey(row, col)],
+            },
             gameConfig: {
                 ...prev.gameConfig,
                 powerUps: decrementPowerUpUses("letter", prev.gameConfig.powerUps),
@@ -58,8 +62,8 @@ export const usePowerUps = () => {
     }
 
     const handleWordPowerUp = () => {
-        const activeWord = crosswordData.activeWord;
-        const grid = crosswordData.grid;
+        const activeWord = crosswordData.game.activeWord;
+        const grid = crosswordData.game.grid;
         const wordPowerUp = getPowerUp("word");
         if (!activeWord || !grid || !wordPowerUp?.active || wordPowerUp.uses <= 0) return;
 
@@ -71,14 +75,14 @@ export const usePowerUps = () => {
             const gridRow = grid[row];
             if (!gridRow || gridRow[col] === '#') return true;
 
-            const existingLetter = crosswordData.userInput?.[row]?.[col]?.toUpperCase() ?? "";
+            const existingLetter = crosswordData.game.userInput?.[row]?.[col]?.toUpperCase() ?? "";
             const correctLetter = gridRow[col].toUpperCase();
-            return isCellLocked(crosswordData.lockedCellKeys, row, col) || existingLetter === correctLetter;
+            return isCellLocked(crosswordData.game.lockedCellKeys, row, col) || existingLetter === correctLetter;
         });
         if (isWordAlreadyLockedOrCorrect) return;
 
         const { start, word: wordText, vertical } = activeWord;
-        const newUserInput = [...(crosswordData.userInput || [])];
+        const newUserInput = [...(crosswordData.game.userInput || [])];
 
         for (let i = 0; i < wordText.length; i++) {
             const row = vertical ? start.y + i : start.y;
@@ -96,11 +100,15 @@ export const usePowerUps = () => {
 
         setCrosswordData(prev => ({
             ...prev,
-            userInput: newUserInput,
-            lockedCellKeys: Array.from(new Set([...prev.lockedCellKeys, ...wordCellKeys])),
-            powerUpWordIndexes: prev.powerUpWordIndexes.includes(activeWord.index)
-                ? prev.powerUpWordIndexes
-                : [...prev.powerUpWordIndexes, activeWord.index],
+            game: {
+                ...prev.game,
+                userInput: newUserInput,
+                usedPowerUps: [...(prev.game.usedPowerUps || []), "word"],
+                lockedCellKeys: Array.from(new Set([...prev.game.lockedCellKeys, ...wordCellKeys])),
+                powerUpWordIndexes: prev.game.powerUpWordIndexes.includes(activeWord.index)
+                    ? prev.game.powerUpWordIndexes
+                    : [...prev.game.powerUpWordIndexes, activeWord.index],
+            },
             gameConfig: {
                 ...prev.gameConfig,
                 powerUps: decrementPowerUpUses("word", prev.gameConfig.powerUps),

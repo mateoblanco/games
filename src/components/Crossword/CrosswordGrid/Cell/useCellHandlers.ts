@@ -21,15 +21,15 @@ import {
 
 const useCellHandlers = () => {
     const crosswordData = useAtomValue(crosswordAtom);
-    const annotations = crosswordData.annotations;
-    const grid = crosswordData.grid!;
-    const userInput = useMemo(() => crosswordData.userInput || [], [crosswordData.userInput]);
-    const activeCell = crosswordData.activeCell || null;
-    const activeWord = crosswordData.activeWord || null;
+    const annotations = crosswordData.game.annotations;
+    const grid = crosswordData.game.grid!;
+    const userInput = useMemo(() => crosswordData.game.userInput || [], [crosswordData.game.userInput]);
+    const activeCell = crosswordData.game.activeCell || null;
+    const activeWord = crosswordData.game.activeWord || null;
     const revealed = crosswordData.finishedGame===CrosswordFinishedGame.GIVE_UP || false;
-    const powerUpLetterCells = useMemo(() => crosswordData.powerUpLetterCells || [], [crosswordData.powerUpLetterCells]);
-    const powerUpWordIndexes = useMemo(() => crosswordData.powerUpWordIndexes || [], [crosswordData.powerUpWordIndexes]);
-    const lockedCellKeys = useMemo(() => crosswordData.lockedCellKeys || [], [crosswordData.lockedCellKeys]);
+    const powerUpLetterCells = useMemo(() => crosswordData.game.powerUpLetterCells || [], [crosswordData.game.powerUpLetterCells]);
+    const powerUpWordIndexes = useMemo(() => crosswordData.game.powerUpWordIndexes || [], [crosswordData.game.powerUpWordIndexes]);
+    const lockedCellKeys = useMemo(() => crosswordData.game.lockedCellKeys || [], [crosswordData.game.lockedCellKeys]);
 
 
     const getWordsAtCell = useCallback((row: number, col: number): Annotation[] => {

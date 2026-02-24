@@ -25,7 +25,7 @@ const CrosswordEndGameModal = (props: Props) => {
 
     const [randomIndex] = useState(() => Math.floor(Math.random() * 3));
 
-    const crosswordResults = getCrosswordResults(crosswordData.annotations, isWordCompleteAndCorrect, crosswordData.finishedGame === CrosswordFinishedGame.GIVE_UP, crosswordData.usedPowerUps);
+    const crosswordResults = getCrosswordResults(crosswordData.game.annotations, isWordCompleteAndCorrect, crosswordData.finishedGame === CrosswordFinishedGame.GIVE_UP, crosswordData.game.usedPowerUps);
 
     let title = "";
     if (crosswordData.finishedGame === CrosswordFinishedGame.GIVE_UP) {
@@ -65,7 +65,7 @@ const CrosswordEndGameModal = (props: Props) => {
             text={title}
             time={crosswordData
                 .gameConfig.timer.active ? timeMessage : undefined}
-            // xpAmount={crosswordResults.xpPoints}
+            powerUpsUsed={crosswordData.game.usedPowerUps?.length || 0}
             result={crosswordResults.result}
             openModal={openFinishedGameModal}
             onOpenChange={setOpenFinishedGameModal}

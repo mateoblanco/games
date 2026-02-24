@@ -3,6 +3,7 @@ import styles from './Menu.module.scss';
 import { useState } from 'react';
 import type { MouseEventHandler, ReactNode } from 'react';
 import React from 'react';
+import classNames from 'classnames';
 
 
 export type MenuItem = {
@@ -11,6 +12,7 @@ export type MenuItem = {
     onClick: () => void;
     disabled?: boolean;
     icon?: React.ReactNode;
+    danger?: boolean;
 } | ({
     type: "menu-render",
     label?: string,
@@ -47,10 +49,13 @@ const Menu = (props: Props) => {
     const renderItem = (item: MenuItem) => {
         switch (item.type) {
             case "menu-item":
+                const itemClassName = classNames(styles.Item, {
+                    [styles.danger]: item.danger,
+                });
                 return (
                     <div key={item.label}>
                         <BaseMenu.Item
-                            className={styles.Item}
+                            className={itemClassName}
                             key={item.label}
                             onClick={handleClick(item.onClick)}
                             disabled={item.disabled}

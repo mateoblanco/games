@@ -3,7 +3,7 @@ import { crosswordAtom } from "@/store/atoms/crosswordAtom";
 import { Difficulty } from "@/app/api/_server/logic/types";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAtom } from "jotai";
-import { useLocale, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useDeviceType } from "@/hooks/useDeviceType";
 import { useAddErrorToast } from "./useAddErrorToast";
 
@@ -44,6 +44,8 @@ export const useCrosswordQueries = () => {
     const tPrompt = useTranslations("Prompt");
     const { isMobile } = useDeviceType();
     const addErrorToast = useAddErrorToast();
+    const format = useFormatter();
+    const dateTime = new Date();
 
     const crosswordThemedMutation = useMutation({
         mutationKey: ["fetchThemedCrossword"],
@@ -55,10 +57,14 @@ export const useCrosswordQueries = () => {
         onSuccess: (data) => {
             setCrosswordData(prev => ({
                 ...prev,
-                grid: data.grid,
-                annotations: data.annotations,
                 itDailyCrossword: false,
-                lockedCellKeys: [],
+                game: {
+                    ...prev.game,
+                    grid: data.grid,
+                    annotations: data.annotations,
+                    usedPowerUps: [],
+                    lockedCellKeys: [],
+                },
             }));
             queryClient.invalidateQueries({ queryKey: ["fetchThemedCrossword"] });
         },
@@ -72,17 +78,20 @@ export const useCrosswordQueries = () => {
         mutationKey: ["fetchDailyCrossword"],
         mutationFn: () => fetchDailyCrossword(locale, isMobile),
         onMutate: () => {
-            setCrosswordData(prev => ({ ...prev, topic: tPrompt("daily_crossword") }));
+            setCrosswordData(prev => ({ ...prev, topic: `${tPrompt("daily_crossword")} - ${format.dateTime(dateTime, { year: 'numeric', month: 'short', day: 'numeric' })}` }));
         },
         onSuccess: (data) => {
             setCrosswordData(prev => ({
                 ...prev,
-                grid: data.grid,
-                annotations: data.annotations,
                 itDailyCrossword: true,
-                lockedCellKeys: [],
+                game: {
+                    ...prev.game,
+                    grid: data.grid,
+                    annotations: data.annotations,
+                    usedPowerUps: [],
+                    lockedCellKeys: [],
+                },
             }));
-            setCrosswordData(prev => ({ ...prev }));
             queryClient.invalidateQueries({ queryKey: ["fetchDailyCrossword"] });
         },
         onError: (error) => {

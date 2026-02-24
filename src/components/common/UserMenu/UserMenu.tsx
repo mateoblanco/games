@@ -31,7 +31,6 @@ const UserMenu = () => {
                         label: tMenu("profile"),
                         icon: <ProfileIcon width={16} height={16} />,
                         onClick: () => {
-                            console.log("profile");
                             setUiData(prev => ({ ...prev, userModalOpen: true, userModalTab: UserModalTab.PROFILE }))
                         }
                     },

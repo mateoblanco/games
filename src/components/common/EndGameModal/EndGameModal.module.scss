@@ -118,12 +118,11 @@
     grid-template-rows: repeat(var(--items-amount), 1fr);
     width: 100%;
     justify-items: center;
-    gap: 8px;
+    gap: 16px;
 
-    @include tablet {
+    @include desktop {
         grid-template-rows: unset;
         grid-template-columns: repeat(var(--items-amount), 1fr);
-
     }
 }
 
@@ -134,11 +133,6 @@
     justify-content: center;
     flex-direction: column;
     width: 100%;
-    
-    @include tablet {
-        width: fit-content;
-    
-    }
 }
 
 .insight_header {

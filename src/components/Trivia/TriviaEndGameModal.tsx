@@ -59,7 +59,7 @@ const TriviaEndGameModal = (props: Props) => {
         topic={triviaData.topic}
         difficulty={triviaData.difficulty}
         text={title}
-        // xpAmount={triviaResults.xpPoints}
+        powerUpsUsed={triviaResults.powerUpsUsed}
         result={triviaResults.result}
         openModal={openFinishedGameModal}
         onOpenChange={setOpenFinishedGameModal}

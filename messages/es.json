@@ -1,9 +1,9 @@
 {
     "Prompt": {
-        "heading_crossword": "¿Cuál es el tema de tu crucigrama?",
-        "heading_trivia": "¿Cuál es el tema de tu trivia?",
-        "placeholder": "Elegí uno o varios temas",
-        "trigger_label": "Crear",
+        "heading_crossword": "Elegí el tema de tu crucigrama",
+        "heading_trivia": "Elegí el tema de tu trivia",
+        "placeholder": "Escribí uno o más temas",
+        "trigger_label": "Crear juego",
         "explore_heading": "Explorar temas",
         "daily_crossword": "Crucigrama diario",
         "daily_trivia": "Trivia diaria",
@@ -13,7 +13,7 @@
         "title": "¡Ups!",
         "message": "Algo salió mal. Por favor, intentá de nuevo."
     },
-    "UserMenu": {   
+    "UserMenu": {
         "profile": "Perfil",
         "settings": "Configuración",
         "logout": "Cerrar sesión",
@@ -82,7 +82,7 @@
             "EndGameModal": {
                 "result": "Resultado",
                 "time": "Tiempo",
-                "points": "Puntos"
+                "power_ups": "Poderes"
             }
         },
         "Trivia": {
@@ -108,6 +108,14 @@
                 "try_another_topic_label": "Probar otro tema",
                 "review_answers_label": "Revisar respuestas",
                 "play_another_game_label": "Jugar Crucigrama"
+            },
+            "PowerUps": {
+                "bomb_label": "Bomba",
+                "bomb_description": "Elimina una de las opciones incorrectas.",
+                "repeat_label": "Repetir",
+                "repeat_description": "Si fallas, te permite intentarlo una vez más en la misma pregunta.",
+                "skip_label": "Saltar",
+                "skip_description": "Salta esta pregunta sin responderla y continúa con la siguiente."
             }
         },
         "Crossword": {
@@ -141,6 +149,12 @@
                 "review_clues_label": "Revisar pistas",
                 "try_another_topic_label": "Probar otro topic",
                 "play_another_game_label": "Jugar Trivia"
+            },
+            "PowerUps": {
+                "letter_label": "Adivinar letra",
+                "letter_description": "Revela una letra correcta en una palabra que elijas.",
+                "word_label": "Adivinar palabra",
+                "word_description": "Completa automáticamente una palabra entera del tablero."
             }
         }
     }

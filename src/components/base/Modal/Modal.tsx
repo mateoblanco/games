@@ -55,7 +55,6 @@ const Modal = (props: Props) => {
             <Dialog.Portal>
                 <Dialog.Backdrop className={styles.Backdrop} />
                 <Dialog.Viewport className={styles.Viewport}>
-
                     {renderContent()}
                 </Dialog.Viewport>
             </Dialog.Portal>

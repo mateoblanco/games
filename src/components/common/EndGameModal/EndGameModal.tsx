@@ -3,6 +3,7 @@ import Button from "../../base/Button/Button";
 import styles from "./EndGameModal.module.scss";
 import TimeIcon from "@/assets/icons/time_insight.svg";
 import ResultIcon from "@/assets/icons/result_insight.svg";
+import PointsIcon from "@/assets/icons/points_insight.svg";
 import classNames from "classnames";
 import { GameType } from "@/store/atoms/common";
 import GoldMedalIcon from "@/assets/icons/gold_medal_large.svg";
@@ -33,7 +34,7 @@ type Props = {
     } | null,
     gameType: GameType,
     time?: string,
-    // xpAmount: number,
+    powerUpsUsed: number,
     result: string,
     medal: 'gold' | 'silver' | 'bronze' | 'star' | null,
     topic: string,
@@ -86,7 +87,7 @@ const EndGameModal = (props: Props) => {
                     </div>
                     <div className={styles.insights_container}
                         style={{
-                            '--items-amount': props.time ? 2 : 1,
+                            '--items-amount': props.time ? 3 : 2,
                         } as React.CSSProperties}
                     >
                         <div className={styles.insight_item}>
@@ -104,13 +105,13 @@ const EndGameModal = (props: Props) => {
                             </p>
                         </div>}
 
-                        {/* <div className={styles.insight_item}>
-                            <p className={styles.points_insight_header}>{t('points')}</p>
+                        <div className={styles.insight_item}>
+                            <p className={styles.points_insight_header}>{t('power_ups')}</p>
                             <p className={styles.points_insight_value}>
                                 <PointsIcon width={16} height={16} />
-                                {props.xpAmount}
+                                {props.powerUpsUsed}
                             </p>
-                        </div> */}
+                        </div>
                     </div>
                 </div>
                 <div className={styles.modal_actions}>

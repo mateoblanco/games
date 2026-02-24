@@ -61,11 +61,9 @@ const CrosswordHome = () => {
   }
 
 
-
-
   const renderGame = () => {
     const gameAlreadyStarted = crosswordData.gameTime.minutes > 0 || crosswordData.gameTime.seconds > 0;
-    if (startGame || gameAlreadyStarted ) {
+    if (startGame || gameAlreadyStarted) {
       return (
         <Crossword setStartGame={setStartGame} />
       )
@@ -85,7 +83,7 @@ const CrosswordHome = () => {
   }
 
 
-  const hasGeneratedCrossword = !!crosswordData.grid?.length && crosswordData.annotations.length > 0;
+  const hasGeneratedCrossword = !!crosswordData.game.grid?.length && crosswordData.game.annotations.length > 0;
   const gameShouldBeShown = isLoading || hasGeneratedCrossword;
   const promptShouldBeShown = !gameShouldBeShown;
 

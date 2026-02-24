@@ -3,7 +3,7 @@ import { Difficulty } from "@/app/api/_server/logic/types";
 import { TriviaQuestion, triviaAtom } from "@/store/atoms/triviaAtom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAtom } from "jotai";
-import { useLocale, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useAddErrorToast } from "./useAddErrorToast";
 
 type ThemedTriviaVariables = {
@@ -37,6 +37,8 @@ export const useTriviaQueries = () => {
     const locale = useLocale();
     const tPrompt = useTranslations("Prompt");
     const addErrorToast = useAddErrorToast();
+    const format = useFormatter();
+    const dateTime = new Date();
 
     const triviaThemedMutation = useMutation({
         mutationKey: ["fetchThemedTrivia"],
@@ -75,7 +77,7 @@ export const useTriviaQueries = () => {
         mutationKey: ["fetchDailyTrivia"],
         mutationFn: () => fetchDailyTrivia(locale),
         onMutate: () => {
-            setTriviaData(prev => ({ ...prev, topic: tPrompt("daily_trivia") }));
+            setTriviaData(prev => ({ ...prev, topic: `${tPrompt("daily_trivia")} - ${format.dateTime(dateTime, { year: 'numeric', month: 'short', day: 'numeric' })}` }));
         },
         onSuccess: (data) => {
             const questions: TriviaQuestion[] = data.questions.map((question) => {
@@ -107,7 +109,7 @@ export const useTriviaQueries = () => {
     const onGenerateDailyTopicTrivia = async () => {
         if (!triviaData.homeTopics.dailyTopic) {
             return;
-        }   
+        }
 
         await triviaThemedMutation.mutateAsync({
             topic: triviaData.homeTopics.dailyTopic,

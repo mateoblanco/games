@@ -15,8 +15,8 @@ type Props = {
 
 const Clues = (props: Props) => {
     const [crosswordData, setCrosswordData] = useAtom(crosswordAtom);
-    const annotations = crosswordData.annotations;
-    const activeWord = crosswordData.activeWord || null
+    const annotations = crosswordData.game.annotations;
+    const activeWord = crosswordData.game.activeWord || null
     const { isWordCompleteAndCorrect } = useCellHandlers()
     const isFinishedGame = crosswordData.finishedGame === CrosswordFinishedGame.GIVE_UP || crosswordData.finishedGame === CrosswordFinishedGame.WON || crosswordData.finishedGame === CrosswordFinishedGame.LOST;
     const clueItemRefs = useRef<Record<string, HTMLLIElement | null>>({});
@@ -35,10 +35,13 @@ const Clues = (props: Props) => {
 
         setCrosswordData(prev => ({
             ...prev,
-            currentDirection: newDirection,
-            activeCell: { row: startRow, col: startCol },
-            activeWord: annotation,
-            clickFromClues: true,
+            game: {
+                ...prev.game,
+                currentDirection: newDirection,
+                activeCell: { row: startRow, col: startCol },
+                activeWord: annotation,
+                clickFromClues: true,
+            },
         }));
 
     }, [setCrosswordData, isFinishedGame]);
@@ -87,7 +90,7 @@ const Clues = (props: Props) => {
 
     useEffect(() => {
         if (!activeWord) return;
-        if (crosswordData.cluesViewMode !== CluesViewMode.LIST) return;
+        if (crosswordData.game.cluesViewMode !== CluesViewMode.LIST) return;
 
         const activeClueKey = getAnnotationKey(activeWord);
         const activeClueElement = clueItemRefs.current[activeClueKey];
@@ -98,7 +101,7 @@ const Clues = (props: Props) => {
             inline: "nearest",
             behavior: "smooth",
         });
-    }, [activeWord, crosswordData.cluesViewMode, getAnnotationKey]);
+    }, [activeWord, crosswordData.game.cluesViewMode, getAnnotationKey]);
 
     useEffect(() => {
 
@@ -106,7 +109,10 @@ const Clues = (props: Props) => {
             if (window.innerWidth < MEDIA_QUERY_CLUES_BREAKPOINT) {
                 setCrosswordData(prev => ({
                     ...prev,
-                    cluesViewMode: CluesViewMode.MINI,
+                    game: {
+                        ...prev.game,
+                        cluesViewMode: CluesViewMode.MINI,
+                    },
                 }));
 
                 if (!activeWord && !isFinishedGame) {
@@ -116,7 +122,10 @@ const Clues = (props: Props) => {
             } else {
                 setCrosswordData(prev => ({
                     ...prev,
-                    cluesViewMode: CluesViewMode.LIST,
+                    game: {
+                        ...prev.game,
+                        cluesViewMode: CluesViewMode.LIST,
+                    },
                 }));
             }
         };
@@ -192,7 +201,7 @@ const Clues = (props: Props) => {
 
     return (
         <>
-            {crosswordData.cluesViewMode === CluesViewMode.LIST
+            {crosswordData.game.cluesViewMode === CluesViewMode.LIST
                 && props.crosswordHeight
                 && <ClueList
                     acrossClues={renderClues(acrossClues)}
@@ -200,7 +209,7 @@ const Clues = (props: Props) => {
                     crosswordHeight={props.crosswordHeight}
                 />}
 
-            {crosswordData.cluesViewMode === CluesViewMode.MINI
+            {crosswordData.game.cluesViewMode === CluesViewMode.MINI
                 && <ClueMini
                     acrossClues={renderClues(acrossClues)}
                     downClues={renderClues(downClues)}

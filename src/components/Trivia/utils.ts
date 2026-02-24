@@ -34,5 +34,6 @@ export const getTriviaResults = (questions: TriviaQuestion[], giveUp: boolean) =
         correctAnswersAmount,
         medal,
         result,
+        powerUpsUsed: amountOfPowerUpsUsed,
     };
 }

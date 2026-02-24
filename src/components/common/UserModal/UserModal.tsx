@@ -95,7 +95,6 @@ const UserModal = (props: Props) => {
                 <div className={styles.content}>
                     <div className={styles.content_header}>
                         <div className={styles.menu_mobile}>
-
                             <Menu
                                 onOpenChange={setIsMenuOpen}
                                 trigger={isMenuOpen
@@ -117,8 +116,6 @@ const UserModal = (props: Props) => {
                     </div>
                     <div className={styles.tab_content}>
                         {renderTabContent()}
-
-
                     </div>
                 </div>
             </div>

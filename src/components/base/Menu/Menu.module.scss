@@ -142,7 +142,10 @@
     &[data-disabled] {
       opacity: 0.5;
       cursor: default;
+    }
 
+    &.danger {
+      color: var(--color-menu-item-text-danger);
     }
   }
   

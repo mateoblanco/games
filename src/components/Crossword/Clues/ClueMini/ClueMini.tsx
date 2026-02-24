@@ -22,7 +22,7 @@ const ClueMini = (props: Props) => {
     const [openViewCluesModal, setOpenViewCluesModal] = useState(false);
     const t = useTranslations('Games.Crossword.Clues');
     const crosswordData = useAtomValue(crosswordAtom);
-    const activeWord = crosswordData.activeWord || null
+    const activeWord = crosswordData.game.activeWord || null
 
     const handleViewClues = () => {
         setOpenViewCluesModal(true);

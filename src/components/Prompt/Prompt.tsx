@@ -4,7 +4,7 @@ import Pill from "../base/Pill/Pill";
 import Explore from "./Explore/Explore";
 import { GameType } from "@/store/atoms/common";
 import { useAtomValue } from "jotai";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { Difficulty } from "@/app/api/_server/logic/types";
 
 
@@ -30,6 +30,10 @@ type Props = {
 const Prompt = (props: Props) => {
     const t = useTranslations('Prompt');
 
+    const format = useFormatter();
+    const dateTime = new Date();
+
+
 
     const handleTopicClick = (topic: string) => {
         props.onSetTopic(topic);
@@ -48,16 +52,14 @@ const Prompt = (props: Props) => {
                     onSetDifficulty={props.onSetDifficulty}
                 />
                 <div className={styles.daily_games}>
-                    <Pill label={props.dailyGameLabel}
+                    <Pill label={`${props.dailyGameLabel} - ${format.dateTime(dateTime, { year: 'numeric', month: 'short', day: 'numeric' })}`}
                         onClick={props.onGenerateDaily}
                         variant={props.gameType}
-                    // icon={props.dailyGameIcon}
                     />
                     {props.homeTopicsLoaded && props.dailyTopic && (
                         <Pill label={t('daily_topic', { topic: props.dailyTopic })}
                             onClick={props.onGenerateDailyTopic}
                             variant={props.gameType}
-                        // icon={props.dailyGameIcon}
                         />
                     )}
 

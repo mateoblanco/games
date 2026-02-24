@@ -51,10 +51,10 @@ const Crossword = (props: Props) => {
   // Check if the game is won
   useEffect(() => {
     if (crosswordData.finishedGame) return;
-    if (!crosswordData.annotations.length) return;
-    if (crosswordData.gameConfig.checkMode === 'manual' && !crosswordData.manualCheckActive) return;
+    if (!crosswordData.game.annotations.length) return;
+    if (crosswordData.gameConfig.checkMode === 'manual' && !crosswordData.game.manualCheckActive) return;
 
-    const allComplete = crosswordData.annotations.every((annotation) =>
+    const allComplete = crosswordData.game.annotations.every((annotation) =>
       isWordCompleteAndCorrect(annotation)
     );
 
@@ -62,48 +62,54 @@ const Crossword = (props: Props) => {
       setCrosswordData((prev) => ({
         ...prev,
         finishedGame: CrosswordFinishedGame.WON,
-        activeCell: null,
-        activeWord: null,
+        game: {
+          ...prev.game,
+          activeCell: null,
+          activeWord: null,
+        },
       }));
     }
   }, [
-    crosswordData.annotations,
+    crosswordData.game.annotations,
     crosswordData.finishedGame,
-    crosswordData.userInput,
+    crosswordData.game.userInput,
     crosswordData.gameConfig.checkMode,
-    crosswordData.manualCheckActive,
+    crosswordData.game.manualCheckActive,
     isWordCompleteAndCorrect,
     setCrosswordData,
   ]);
 
   useEffect(() => {
     if (crosswordData.gameConfig.checkMode === 'auto') return;
-    if (!crosswordData.annotations.length || !crosswordData.grid) return;
+    if (!crosswordData.game.annotations.length || !crosswordData.game.grid) return;
 
     const nextLockedCellKeys = getCorrectWordCellKeys(
-      crosswordData.annotations,
-      crosswordData.userInput || [],
-      crosswordData.grid
+      crosswordData.game.annotations,
+      crosswordData.game.userInput || [],
+      crosswordData.game.grid
     );
 
     if (!nextLockedCellKeys.length) return;
 
     setCrosswordData((prev) => {
-      const mergedLockedCellKeys = mergeLockedCellKeys(prev.lockedCellKeys, nextLockedCellKeys);
-      if (mergedLockedCellKeys === prev.lockedCellKeys) {
+      const mergedLockedCellKeys = mergeLockedCellKeys(prev.game.lockedCellKeys, nextLockedCellKeys);
+      if (mergedLockedCellKeys === prev.game.lockedCellKeys) {
         return prev;
       }
 
       return {
         ...prev,
-        lockedCellKeys: mergedLockedCellKeys,
+        game: {
+          ...prev.game,
+          lockedCellKeys: mergedLockedCellKeys,
+        },
       };
     });
   }, [
-    crosswordData.annotations,
+    crosswordData.game.annotations,
     crosswordData.gameConfig.checkMode,
-    crosswordData.grid,
-    crosswordData.userInput,
+    crosswordData.game.grid,
+    crosswordData.game.userInput,
     mergeLockedCellKeys,
     setCrosswordData,
   ]);
@@ -112,13 +118,13 @@ const Crossword = (props: Props) => {
   const handleClear = () => {
     setCrosswordData(prev => {
       const preservedUserInput: string[][] = [];
-      const lockedCellKeySet = new Set(prev.lockedCellKeys);
+      const lockedCellKeySet = new Set(prev.game.lockedCellKeys);
 
-      prev.lockedCellKeys.forEach((cellKey) => {
+      prev.game.lockedCellKeys.forEach((cellKey) => {
         const [rowString, colString] = cellKey.split("-");
         const row = Number(rowString);
         const col = Number(colString);
-        const currentCellValue = prev.userInput?.[row]?.[col];
+        const currentCellValue = prev.game.userInput?.[row]?.[col];
         if (!currentCellValue) return;
 
         if (!preservedUserInput[row]) {
@@ -128,17 +134,20 @@ const Crossword = (props: Props) => {
       });
 
       const lockedWordIndexes = new Set(
-        prev.annotations
+        prev.game.annotations
           .filter((annotation) => getWordCellKeys(annotation).every((cellKey) => lockedCellKeySet.has(cellKey)))
           .map((annotation) => annotation.index)
       );
 
       return {
         ...prev,
-        userInput: preservedUserInput,
-        powerUpLetterCells: prev.powerUpLetterCells.filter((cellKey) => lockedCellKeySet.has(cellKey)),
-        powerUpWordIndexes: prev.powerUpWordIndexes.filter((wordIndex) => lockedWordIndexes.has(wordIndex)),
-        manualCheckActive: false,
+        game: {
+          ...prev.game,
+          userInput: preservedUserInput,
+          powerUpLetterCells: prev.game.powerUpLetterCells.filter((cellKey) => lockedCellKeySet.has(cellKey)),
+          powerUpWordIndexes: prev.game.powerUpWordIndexes.filter((wordIndex) => lockedWordIndexes.has(wordIndex)),
+          manualCheckActive: false,
+        },
       };
     });
   }
@@ -147,24 +156,33 @@ const Crossword = (props: Props) => {
     setCrosswordData(prev => ({
       ...prev,
       finishedGame: CrosswordFinishedGame.GIVE_UP,
-      lockedCellKeys: [],
+      game: {
+        ...prev.game,
+        lockedCellKeys: [],
+      },
     }));
   }
 
   const handleCheckResults = () => {
     setCrosswordData((prev) => {
-      if (!prev.grid) {
+      if (!prev.game.grid) {
         return {
           ...prev,
-          manualCheckActive: true,
+          game: {
+            ...prev.game,
+            manualCheckActive: true,
+          },
         };
       }
 
-      const nextLockedCellKeys = getCorrectWordCellKeys(prev.annotations, prev.userInput || [], prev.grid);
+      const nextLockedCellKeys = getCorrectWordCellKeys(prev.game.annotations, prev.game.userInput || [], prev.game.grid);
       return {
         ...prev,
-        manualCheckActive: true,
-        lockedCellKeys: mergeLockedCellKeys(prev.lockedCellKeys, nextLockedCellKeys),
+        game: {
+          ...prev.game,
+          manualCheckActive: true,
+          lockedCellKeys: mergeLockedCellKeys(prev.game.lockedCellKeys, nextLockedCellKeys),
+        },
       };
     });
   }
@@ -249,6 +267,7 @@ const Crossword = (props: Props) => {
           label: t('Header.Menu.give_up_label'),
           onClick: handleGiveUp,
           disabled: Boolean(crosswordData.finishedGame),
+          danger: true,
         }
       ]
     }
@@ -283,9 +302,9 @@ const Crossword = (props: Props) => {
             usesLeft={powerUp.uses}
             disabled={
               powerUp.uses <= 0 ||
-              !crosswordData.activeCell ||
-              !crosswordData.grid ||
-              crosswordData.grid[crosswordData.activeCell.row]?.[crosswordData.activeCell.col] === '#'
+              !crosswordData.game.activeCell ||
+              !crosswordData.game.grid ||
+              crosswordData.game.grid[crosswordData.game.activeCell.row]?.[crosswordData.game.activeCell.col] === '#'
             }
           />
         )
@@ -299,8 +318,8 @@ const Crossword = (props: Props) => {
             usesLeft={powerUp.uses}
             disabled={
               powerUp.uses <= 0 ||
-              !crosswordData.activeWord ||
-              !crosswordData.grid
+              !crosswordData.game.activeWord ||
+              !crosswordData.game.grid
             }
           />
 

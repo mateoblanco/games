@@ -1,4 +1,3 @@
-import { useAtomValue } from "jotai";
 import styles from "./GameHeader.module.scss";
 import { useState } from "react";
 import ArrowLeftIcon from "@/assets/icons/arrow_left.svg";

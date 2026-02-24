@@ -1,9 +1,9 @@
 {
     "Prompt": {
-        "heading_crossword": "What's the topic of your crossword?",
-        "heading_trivia": "What's the topic of your trivia?",
-        "placeholder": "Choose any topics",
-        "trigger_label": "Create",
+        "heading_crossword": "What’s your crossword topic?",
+        "heading_trivia": "What’s your trivia topic?",
+        "placeholder": "Choose one or more topics",
+        "trigger_label": "Create game",
         "explore_heading": "Explore topics",
         "daily_crossword": "Daily Crossword",
         "daily_trivia": "Daily Trivia",
@@ -82,8 +82,9 @@
             "EndGameModal": {
                 "result": "Result",
                 "time": "Time",
-                "points": "Points"
+                "power_ups": "Power ups"
             }
+           
         },
         "Trivia": {
             "Header": {
@@ -108,6 +109,14 @@
                 "try_another_topic_label": "Try another topic",
                 "review_answers_label": "Review answers",
                 "play_another_game_label": "Play other game"
+            },
+            "PowerUps": {
+                "bomb_label": "Bomb",
+                "bomb_description": "Removes one incorrect answer option.",
+                "repeat_label": "Repeat",
+                "repeat_description": "If you answer incorrectly, lets you try again once.",
+                "skip_label": "Skip",
+                "skip_description": "Skips this question and moves you to the next one."
             }
         },
         "Crossword": {
@@ -141,6 +150,12 @@
                 "review_clues_label": "Review clues",
                 "try_another_topic_label": "Try another topic",
                 "play_another_game_label": "Play other game"
+            },
+            "PowerUps": {
+                "letter_label": "Guess letter",
+                "letter_description": "Reveals a correct letter in a word of your choice.",
+                "word_label": "Guess word",
+                "word_description": "Automatically completes an entire word on the grid."
             }
         }
     }

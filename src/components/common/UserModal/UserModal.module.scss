@@ -6,6 +6,7 @@
     position: relative;
     height: 80vh;
     overflow: auto;
+    overflow-x: hidden;
 }
 
 .aside {
@@ -65,9 +66,12 @@
 }
 
 .content {
+    box-sizing: border-box;
+    flex: 1 1 auto;
+    min-width: 0;
     padding: 0 16px 16px 16px;
     height: 100%;
-    width: 100%;
+    width: auto;
     background-color: var(--color-user-modal-background);
     border-radius: 0 24px 24px 0;
 }
