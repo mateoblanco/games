@@ -362,5 +362,5 @@ export const emptyCrosswordData: CrosswordData = {
     }
 }
 
-export const crosswordAtom = atom<CrosswordData>(mockData);
-// export const crosswordAtom = atom<CrosswordData>(emptyCrosswordData);
+// export const crosswordAtom = atom<CrosswordData>(mockData);
+export const crosswordAtom = atom<CrosswordData>(emptyCrosswordData);
