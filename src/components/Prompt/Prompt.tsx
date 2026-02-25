@@ -3,7 +3,6 @@ import TextArea from "./TextArea/TextArea";
 import Pill from "../base/Pill/Pill";
 import Explore from "./Explore/Explore";
 import { GameType } from "@/store/atoms/common";
-import { useAtomValue } from "jotai";
 import { useFormatter, useTranslations } from "next-intl";
 import { Difficulty } from "@/app/api/_server/logic/types";
 

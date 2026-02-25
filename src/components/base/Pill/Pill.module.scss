@@ -14,7 +14,7 @@
   line-height: 14px;
   user-select: none;
   transition: transform 0.1s ease-in-out, background-color 0.1s ease-in-out;
-
+  white-space: nowrap;
   color: var(--color-pill-text);
   border: 1px solid var(--color-pill-border);
   background-color: var(--color-pill-background);

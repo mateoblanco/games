@@ -1,30 +1,32 @@
 @use '../../../styles/utils.scss' as *;
 
 .container {
-    display: flex;
+    display: none;
+
+    @include tablet {
+        gap: 24px;
+        display: flex;
     flex-direction: column;
     gap: 20px;
     align-items: center;
     justify-content: center;
     width: 100%;
-
-    @include desktop {
-        gap: 24px;
     }
 }
 
-.title{
+.title {
     font-size: 18px;
     font-weight: 600;
     color: var(--color-text);
     text-align: center;
 }
 
-.topics{
-    flex-wrap: wrap;
+.topics {
     display: flex;
     gap: 16px;
     align-items: center;
-    justify-content: center;
     width: 100%;
+    overflow-x: auto;
+    flex-wrap: wrap;
+    justify-content: center;
 }
