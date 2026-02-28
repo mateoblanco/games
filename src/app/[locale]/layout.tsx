@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Bricolage_Grotesque } from "next/font/google";
+import { Noto_Sans } from "next/font/google";
+
 import "@/styles/reset.scss";
 import "@/styles/global.scss";
 import { Providers } from "@/providers/Providers";
@@ -14,6 +16,11 @@ import { getInitialTopics } from "./topicsData";
 
 const bricolageGrotesque = Bricolage_Grotesque({
   variable: "--font-bricolage-grotesque",
+  subsets: ["latin"],
+});
+
+const notoSans = Noto_Sans({
+  variable: "--font-noto-sans",
   subsets: ["latin"],
 });
 
@@ -43,16 +50,16 @@ export default async function RootLayout({
   setRequestLocale(locale);
 
   const messages = (await import(`../../../messages/${locale}.json`)).default;
-  const { loaded, dailyTopic, exploreTopics } = await getInitialTopics(locale);
+  const { loaded, exploreCrosswordTopics, exploreTriviaTopics } = await getInitialTopics(locale);
 
   return (
     <html lang={locale}>
-      <body className={`${bricolageGrotesque.variable} ${styles.theme_light} root`}>
+      <body className={`${bricolageGrotesque.variable} ${notoSans.variable} ${styles.theme_light} root`}>
         <Providers locale={locale} messages={messages}>
           <GameAtomHydrator
             initialLoaded={loaded}
-            initialDailyTopic={dailyTopic}
-            initialExploreTopics={exploreTopics}
+            initialExploreCrosswordTopics={exploreCrosswordTopics}
+            initialExploreTriviaTopics={exploreTriviaTopics}
           >
             {children}
             <Analytics />

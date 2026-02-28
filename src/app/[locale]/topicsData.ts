@@ -3,11 +3,12 @@ import { TopicsLogic } from "../api/_server/logic/topics/topicLogic";
 
 type InitialTopics = {
   loaded: boolean;
-  dailyTopic: string | null;
-  exploreTopics: string[] | null;
+  exploreCrosswordTopics: string[] | null;
+  exploreTriviaTopics: string[] | null;
 };
 
-const TOPICS_REVALIDATE_SECONDS = 43200;
+// const TOPICS_REVALIDATE_SECONDS = 43200;
+const TOPICS_REVALIDATE_SECONDS = 10;
 
 export const getInitialTopics = async (locale: string): Promise<InitialTopics> => {
   const getCachedTopics = unstable_cache(
@@ -18,21 +19,27 @@ export const getInitialTopics = async (locale: string): Promise<InitialTopics> =
 
   try {
     const data = await getCachedTopics(locale);
-    const dailyTopic = data.dailyTopic?.topic ?? null;
-    const exploreTopicsRaw =
-      data.exploreTopics
+    const exploreCrosswordTopicsRaw =
+      data.exploreCrosswordTopics
         ?.map((t) => t.topic)
         .filter((topic): topic is string => typeof topic === "string" && topic.length > 0) ?? [];
 
-    const loaded = Boolean(dailyTopic) && exploreTopicsRaw.length > 0;
+        const exploreTriviaTopicsRaw =
+        data.exploreCrosswordTopics
+          ?.map((t) => t.topic)
+          .filter((topic): topic is string => typeof topic === "string" && topic.length > 0) ?? [];
+  
 
-    if (!loaded) {
-      return { loaded: false, dailyTopic: null, exploreTopics: null };
+    const loadedCrosswordTopics = Boolean(exploreCrosswordTopicsRaw) && exploreCrosswordTopicsRaw.length > 0;
+    const loadedTriviaTopics = Boolean(exploreTriviaTopicsRaw) && exploreTriviaTopicsRaw.length > 0;
+
+    if (!loadedCrosswordTopics || !loadedTriviaTopics) {
+      return { loaded: false, exploreCrosswordTopics: null, exploreTriviaTopics: null };
     }
 
-    return { loaded: true, dailyTopic, exploreTopics: exploreTopicsRaw };
+    return { loaded: true, exploreCrosswordTopics: exploreCrosswordTopicsRaw, exploreTriviaTopics: exploreTriviaTopicsRaw };
   } catch (error) {
     console.error("Failed to get topics:", error);
-    return { loaded: false, dailyTopic: null, exploreTopics: null };
+    return { loaded: false, exploreCrosswordTopics: null, exploreTriviaTopics: null };
   }
 };

@@ -24,7 +24,6 @@ export type CrosswordData = {
     gameConfig: CrosswordGameConfig,
     finishedGame?: CrosswordFinishedGame | null,
     gameTime: { minutes: number, seconds: number },
-    itDailyCrossword: boolean,
     game: {
         grid: string[] | null,
         annotations: Annotation[],
@@ -45,11 +44,11 @@ export type CrosswordData = {
 
 const mockData: CrosswordData = {
     // finishedGame: FinishedGame.WON,
+    gameMode: 'themed',
     topic: 'Stranger Things',
-    homeTopics: {
+    exploreTopics: {
         loaded: false,
-        dailyTopic: null,
-        exploreTopics: null,
+        topics: null,
     },
     difficulty: Difficulty.EASY,
     gameConfig: {
@@ -68,7 +67,6 @@ const mockData: CrosswordData = {
             uses: 3,
         }],
     },
-    itDailyCrossword: false,
     gameTime: { minutes: 0, seconds: 0 },
     game: {
         powerUpLetterCells: [],
@@ -321,10 +319,10 @@ const mockData: CrosswordData = {
 
 export const emptyCrosswordData: CrosswordData = {
     topic: '',
-    homeTopics: {
+    gameMode: 'themed',
+    exploreTopics: {
         loaded: false,
-        dailyTopic: null,
-        exploreTopics: null,
+        topics: null,
     },
     difficulty: Difficulty.MEDIUM,
     gameConfig: {
@@ -345,7 +343,6 @@ export const emptyCrosswordData: CrosswordData = {
     },
     finishedGame: null,
     gameTime: { minutes: 0, seconds: 0 },
-    itDailyCrossword: false,
     game: {
         cluesViewMode: CluesViewMode.LIST,
         grid: null,

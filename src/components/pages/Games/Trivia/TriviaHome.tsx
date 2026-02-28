@@ -1,20 +1,22 @@
 'use client';
 
 import Prompt from "@/components/Prompt/Prompt"
-import { GameType } from "@/store/atoms/common";
+import { GameMode, GameType } from "@/store/atoms/common";
 import { useAtom, } from "jotai";
-import { useGameQueries } from "@/providers/GameQueriesProvider";
 import GameIcon from "@/components/common/GameIcon/GameIcon";
 import { useTranslations } from "next-intl";
-import GamesLayout from "../GamesLayout/GamesLayout";
+import Layout from "../../common/Layout/Layout";
 import { useState } from "react";
-import StartGame from "@/components/common/StartGame/StartGame";
+import StartThemedGame from "@/components/common/StartGame/StartThemedGame/StartThemedGame";
+import StartDailyGame from "@/components/common/StartGame/StartDailyGame/StartDailyGame";
 import { useSetEmptyData } from "@/store/atoms/setters";
 import { GameConfig, TriviaGameConfig } from "@/store/atoms/common";
 import Trivia from "@/components/Trivia/Trivia";
 import { triviaAtom } from "@/store/atoms/triviaAtom";
 import { Difficulty } from "@/app/api/_server/logic/types";
-
+import ToggleGroup from "@/components/base/ToggleGroup/ToggleGroup";
+import styles from './TriviaHome.module.scss';
+import { useTriviaQueries } from "@/hooks/GameQueries/useTriviaQueries";
 
 const TriviaHome = () => {
   const [triviaData, setTriviaData] = useAtom(triviaAtom);
@@ -22,13 +24,7 @@ const TriviaHome = () => {
   const t = useTranslations('Prompt');
   const setEmptyData = useSetEmptyData();
 
-  const {
-    isLoading,
-    onGenerateDailyTrivia,
-    onGenerateThemedTrivia,
-    onGenerateDailyTopicTrivia,
-  } = useGameQueries().trivia;
-
+  const { themed, daily } = useTriviaQueries()
 
   const handleStart = () => {
     setStartGame(true);
@@ -60,21 +56,20 @@ const TriviaHome = () => {
     }));
   }
 
+  const handleGameModeChange = (gameMode: GameMode) => {
+    setTriviaData(prev => ({
+      ...prev,
+      gameMode,
+    }));
+  }
 
-  const renderGame = () => {
-    const gameAlreadyStarted = triviaData.questions.some(question =>
-      (question.userAnswerId !== null && question.userAnswerId !== undefined)
-      || question.status === "timed_out"
-      || question.powerUp === "skip"
-    ) || triviaData.finishedGame;
 
-    if (startGame || gameAlreadyStarted) {
-      return (
-        <Trivia setStartGame={setStartGame} />
-      )
+  const renderThemedGame = () => {
+    if (startGame) {
+      return <Trivia setStartGame={setStartGame} />
     } else {
-      return <StartGame
-        isLoading={isLoading}
+      return <StartThemedGame
+        isLoading={themed.isLoading}
         onStart={handleStart}
         onCancel={handleCancel}
         gameType={GameType.TRIVIA}
@@ -84,37 +79,78 @@ const TriviaHome = () => {
         topic={triviaData.topic}
       />
     }
+  }
 
+  const renderDailyGame = () => {
+    if (startGame) {
+      return <Trivia setStartGame={setStartGame} />
+    } else {
+      return <StartDailyGame
+        isLoading={daily.isLoading}
+        onStart={handleStart}
+        onCancel={handleCancel}
+        gameType={GameType.TRIVIA}
+        gameConfig={triviaData.gameConfig}
+        onConfigChange={handleConfigChange}
+        difficulty={triviaData.difficulty}
+        topic={triviaData.topic}
+      />
+    }
+  }
+
+  const renderGame = () => {
+    if (triviaData.gameMode === 'themed') {
+      return renderThemedGame();
+    } else if (triviaData.gameMode === 'daily') {
+      return renderDailyGame();
+    } else {
+      return null;
+    }
   }
 
 
+
   const hasGeneratedTrivia = triviaData.questions.length > 0;
-  const gameShouldBeShown = isLoading || hasGeneratedTrivia;
+  const gameShouldBeShown = themed.isLoading || daily.isLoading || hasGeneratedTrivia || triviaData.gameMode === 'daily';
+
   const promptShouldBeShown = !gameShouldBeShown;
 
+  //como separar daily y themed?
+  //teher un provider aca y pasarle el triviaData que se esa jugando?
+
   return (
-    <GamesLayout gameType={GameType.TRIVIA} isPlaying={startGame}>
+    <Layout gameType={GameType.TRIVIA} isPlaying={startGame} showNav={true}>
+      <div className={styles.container}>
 
-      {promptShouldBeShown && <Prompt
-        onGenerateThemed={onGenerateThemedTrivia}
-        onGenerateDaily={onGenerateDailyTrivia}
-        onGenerateDailyTopic={onGenerateDailyTopicTrivia}
-        heading={t('heading_trivia')}
-        dailyGameLabel={t('daily_trivia')}
-        dailyGameIcon={<GameIcon gameType={GameType.TRIVIA} size={16} withBackground={true} />}
-        gameType={GameType.TRIVIA}
-        difficulty={triviaData.difficulty}
-        topic={triviaData.topic}
-        dailyTopic={triviaData.homeTopics.dailyTopic}
-        exploreTopics={triviaData.homeTopics.exploreTopics}
-        homeTopicsLoaded={triviaData.homeTopics.loaded}
-        onSetTopic={handleTopicChange}
-        onSetDifficulty={handleDifficultyChange}
-      />}
+        {!startGame && <ToggleGroup
+          value={triviaData.gameMode}
+          gameType={GameType.TRIVIA}
+          onChange={(value) => handleGameModeChange(value as GameMode)}
+          options={[
+            { label: t('game_mode_themed'), value: 'themed' },
+            { label: t('game_mode_daily'), value: 'daily' },
+          ]}
+        />}
 
-      {gameShouldBeShown && renderGame()}
+        {promptShouldBeShown && <Prompt
+          onGenerateThemed={themed.onGenerate}
+          heading={t('heading_trivia')}
+          dailyGameLabel={t('daily_trivia')}
+          dailyGameIcon={<GameIcon gameType={GameType.TRIVIA} size={16} withBackground={true} />}
+          gameType={GameType.TRIVIA}
+          difficulty={triviaData.difficulty}
+          topic={triviaData.topic}
+          exploreTopics={triviaData.exploreTopics.topics}
+          exploreTopicsLoaded={triviaData.exploreTopics.loaded}
+          onSetTopic={handleTopicChange}
+          onSetDifficulty={handleDifficultyChange}
+        />}
 
-    </GamesLayout >
+        {gameShouldBeShown && renderGame()}
+
+      </div>
+
+    </Layout >
 
   )
 }

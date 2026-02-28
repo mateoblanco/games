@@ -1,5 +1,4 @@
 import styles from './GameTypeBadge.module.scss';
-import { useAtomValue } from 'jotai';
 import { GameType } from "@/store/atoms/common";
 import classNames from 'classnames';
 import { Difficulty } from '@/app/api/_server/logic/types';
@@ -13,7 +12,7 @@ const difficultyKeyMap = {
 
 type Props= {
     gameType: GameType;
-    difficulty: Difficulty;
+    difficulty?: Difficulty;
 }
 
 const GameTypeBadge = (props: Props) => {
@@ -22,6 +21,7 @@ const GameTypeBadge = (props: Props) => {
     const gameNameClasses = classNames(styles.game_name, {
         [styles.crossword]: props.gameType === GameType.CROSSWORD,
         [styles.trivia]: props.gameType === GameType.TRIVIA,
+        [styles.without_difficulty]: !props.difficulty,
     });
 
     const difficultyClasses = classNames(styles.difficulty, {
@@ -37,7 +37,7 @@ const GameTypeBadge = (props: Props) => {
     return (
         <div className={styles.game_type_container}>
             <p className={gameNameClasses}>{gameName}</p>
-            <p className={difficultyClasses}>{t(difficultyKeyMap[props.difficulty as keyof typeof difficultyKeyMap])}</p>
+            {props.difficulty && <p className={difficultyClasses}>{t(difficultyKeyMap[props.difficulty as keyof typeof difficultyKeyMap])}</p>}
         </div>
     )
 }

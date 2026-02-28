@@ -39,7 +39,7 @@ const UserMenu = () => {
                 {
                     items: [{
                         type: "menu-render",
-                        label: tMenu("preferences"),
+                        label: tMenu("language"),
                         renderAction: <LanguageSwitcher />
                     },],
                     sectionTitle: tMenu("preferences"),

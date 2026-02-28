@@ -1,5 +1,5 @@
 import Header from "@/components/common/Header/Header";
-import styles from "./GamesLayout.module.scss";
+import styles from "./Layout.module.scss";
 import Toast from "@/components/base/Toast/Toast";
 import UserModal from "@/components/common/UserModal/UserModal";
 import classNames from "classnames";
@@ -9,11 +9,12 @@ import { useAtom } from "jotai";
 
 type Props = {
     children: React.ReactNode,
-    gameType: GameType,
-    isPlaying: boolean,
+    gameType?: GameType,
+    isPlaying?: boolean,
+    showNav?: boolean;
 }
 
-const GamesLayout = (props: Props) => {
+const Layout = (props: Props) => {
     const [uiData, setUiData] = useAtom(uiAtom);
 
     const wrapperClasses = classNames(styles.wrapper, {
@@ -30,7 +31,7 @@ const GamesLayout = (props: Props) => {
         <>
             <section className={wrapperClasses} >
                 <div className={containerClasses}>
-                    {!props.isPlaying && <Header />}
+                    {!props.isPlaying && <Header showNav={props.showNav} />}
                     {props.children}
                 </div>
                 <Toast />
@@ -44,4 +45,4 @@ const GamesLayout = (props: Props) => {
     )
 }
 
-export default GamesLayout;
+export default Layout;

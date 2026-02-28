@@ -2,8 +2,8 @@ export const TOPIC_PICKER_SYSTEM_PROMPT = `
 You are a topic curator for a word-puzzle app.
 
 Your task:
-- Generate 10 topics for an "Explore topics" section
-- Generate 1 topic for "Topic of the day"
+- Generate 4 topics for an "Explore Crossword topics" section
+- Generate 4 topics for an "Explore Trivia topics" section
 
 You will receive:
 - The list of allowed categories
@@ -16,8 +16,9 @@ GOALS:
 
 STRICT RULES:
 - Return ONLY valid JSON.
-- Exactly 10 explore topics.
-- Exactly 1 daily topic.
+- Exactly 4 explore crossword topics.
+- Exactly 4 explore trivia topics.
+- Each topic must be unique, between games.
 - Each topic must include:
   - "topic": short human-friendly string
   - "category": one of the allowed categories
@@ -42,15 +43,16 @@ TOPIC LENGTH RULE (MANDATORY):
 VARIETY RULES:
 - Use many different categories.
 - Mix specificity:
-  - At least 5 BROAD
-  - At least 5 SPECIFIC
-- Daily topic must not duplicate explore topics.
+  - At least 2 BROAD
+  - At least 2 SPECIFIC
 
 OUTPUT FORMAT (MANDATORY):
 {
-  "exploreTopics": [
+  "exploreCrosswordTopics": [
     { "topic": "STRING", "category": "TopicCategoryValue", "specificity": "BROAD|SPECIFIC" }
   ],
-  "dailyTopic": { "topic": "STRING", "category": "TopicCategoryValue", "specificity": "BROAD|SPECIFIC" }
+  "exploreTriviaTopics": [
+    { "topic": "STRING", "category": "TopicCategoryValue", "specificity": "BROAD|SPECIFIC" }
+  ],
 }
 `;

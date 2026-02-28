@@ -31,20 +31,18 @@ export enum TriviaFinishedGame {
 export type TriviaData = {
     questions: TriviaQuestion[],
     finishedGame?: TriviaFinishedGame,
-    itDailyTrivia: boolean,
     gameConfig: TriviaGameConfig,
 } & GameData
 
 export const emptyTriviaData: TriviaData = {
+    gameMode: 'themed',
     topic: '',
-    homeTopics: {
+    exploreTopics: {
         loaded: false,
-        dailyTopic: null,
-        exploreTopics: null,
+        topics: null,
     },
     difficulty: Difficulty.MEDIUM,
     questions: [],
-    itDailyTrivia: false,
     gameConfig: {
         timer: {
             active: false,
@@ -70,11 +68,11 @@ export const emptyTriviaData: TriviaData = {
 
 export const mockTriviaData: TriviaData = {
     // finishedGame: true,
+    gameMode: 'themed',
     topic: 'Stranger Things',
-    homeTopics: {
+    exploreTopics: {
         loaded: false,
-        dailyTopic: null,
-        exploreTopics: null,
+        topics: null,
     },
     difficulty: Difficulty.MEDIUM,
     gameConfig: {
@@ -97,7 +95,6 @@ export const mockTriviaData: TriviaData = {
             uses: 3,
         }],
     },
-    itDailyTrivia: false,
     questions: [
         {
             id: "mock-q-1",

@@ -7,7 +7,9 @@
         "explore_heading": "Explore topics",
         "daily_crossword": "Daily Crossword",
         "daily_trivia": "Daily Trivia",
-        "daily_topic": "Today's topic: {topic}"
+        "daily_topic": "Today's topic: {topic}",
+        "game_mode_themed": "Themed",
+        "game_mode_daily": "Daily"
     },
     "Error": {
         "title": "Oops!",
@@ -17,7 +19,8 @@
         "profile": "Profile",
         "settings": "Settings",
         "logout": "Log out",
-        "preferences": "Preferences"
+        "preferences": "Preferences",
+        "language": "Language"
     },
     "UserModal": {
         "profile_tab": "Profile",
@@ -41,6 +44,7 @@
     "Games": {
         "Common": {
             "game_name_crossword": "Crossword",
+            "game_name_mini_crossword": "Mini",
             "game_name_trivia": "Trivia",
             "difficulty_easy": "Easy",
             "difficulty_medium": "Medium",

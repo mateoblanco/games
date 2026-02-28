@@ -19,8 +19,8 @@ export const ExploreTopicSchema = z.object({
 });
 
 export const TopicPickerOutputSchema = z.object({
-  exploreTopics: z.array(ExploreTopicSchema).length(10),
-  dailyTopic: ExploreTopicSchema,
+  exploreCrosswordTopics: z.array(ExploreTopicSchema).length(4),
+  exploreTriviaTopics: z.array(ExploreTopicSchema).length(4),
 });
 
 export type TopicPickerOutput = z.infer<typeof TopicPickerOutputSchema>;

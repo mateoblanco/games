@@ -331,7 +331,7 @@ const Crossword = (props: Props) => {
   }
 
   return (
-    <>
+    <div className={styles.wrapper}>
       <GameHeader
         topic={crosswordData.topic}
         isGameFinished={Boolean(crosswordData.finishedGame)}
@@ -371,7 +371,7 @@ const Crossword = (props: Props) => {
         />
 
       </div>
-    </>
+    </div>
   );
 };
 

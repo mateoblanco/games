@@ -46,12 +46,14 @@ export enum GameType {
 
 
 
+export type GameMode = 'themed' | 'daily';
+
 export type GameData = {
+    gameMode: GameMode,
     topic: string,
-    homeTopics: {
+    exploreTopics: {
         loaded: boolean,
-        dailyTopic: string | null,
-        exploreTopics: string[] | null,
+        topics: string[] | null,
     }
     difficulty: Difficulty
 }

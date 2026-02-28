@@ -2,19 +2,21 @@
 
 import Crossword from "@/components/Crossword/Crossword"
 import Prompt from "@/components/Prompt/Prompt"
-import { GameType } from "@/store/atoms/common";
+import { GameMode, GameType } from "@/store/atoms/common";
 import { useAtom, } from "jotai";
-import { useGameQueries } from "@/providers/GameQueriesProvider";
 import GameIcon from "@/components/common/GameIcon/GameIcon";
 import { useTranslations } from "next-intl";
-import GamesLayout from "../GamesLayout/GamesLayout";
+import Layout from "../../common/Layout/Layout";
 import { crosswordAtom } from "@/store/atoms/crosswordAtom";
 import { useState } from "react";
-import StartGame from "@/components/common/StartGame/StartGame";
+import StartThemedGame from "@/components/common/StartGame/StartThemedGame/StartThemedGame";
+import StartDailyGame from "@/components/common/StartGame/StartDailyGame/StartDailyGame";
 import { useSetEmptyData } from "@/store/atoms/setters";
 import { CrosswordGameConfig, GameConfig } from "@/store/atoms/common";
 import { Difficulty } from "@/app/api/_server/logic/types";
-
+import ToggleGroup from "@/components/base/ToggleGroup/ToggleGroup";
+import styles from './CrosswordHome.module.scss';
+import { useCrosswordQueries } from "@/hooks/GameQueries/useCrosswordQueries";
 
 const CrosswordHome = () => {
   const [crosswordData, setCrosswordData] = useAtom(crosswordAtom);
@@ -22,12 +24,8 @@ const CrosswordHome = () => {
   const t = useTranslations('Prompt');
   const setEmptyData = useSetEmptyData();
 
-  const {
-    isLoading,
-    onGenerateDailyCrossword,
-    onGenerateThemedCrossword,
-    onGenerateDailyCrosswordTopic,
-  } = useGameQueries().crossword;
+  const { themed, daily } = useCrosswordQueries()
+
 
 
   const handleStart = () => {
@@ -60,6 +58,16 @@ const CrosswordHome = () => {
     }));
   }
 
+  const handleGameModeChange = (gameMode: GameMode) => {
+    setCrosswordData(prev => ({
+      ...prev,
+      gameMode,
+    }));
+    // if (gameMode === 'daily') {
+    //   onGenerateDailyCrossword();
+    // }
+  }
+
 
   const renderGame = () => {
     const gameAlreadyStarted = crosswordData.gameTime.minutes > 0 || crosswordData.gameTime.seconds > 0;
@@ -68,8 +76,8 @@ const CrosswordHome = () => {
         <Crossword setStartGame={setStartGame} />
       )
     } else {
-      return <StartGame
-        isLoading={isLoading}
+      return <StartThemedGame
+        isLoading={themed.isLoading}
         onStart={handleStart}
         onCancel={handleCancel}
         gameType={GameType.CROSSWORD}
@@ -84,32 +92,41 @@ const CrosswordHome = () => {
 
 
   const hasGeneratedCrossword = !!crosswordData.game.grid?.length && crosswordData.game.annotations.length > 0;
-  const gameShouldBeShown = isLoading || hasGeneratedCrossword;
+  const gameShouldBeShown = themed.isLoading || daily.isLoading || hasGeneratedCrossword;
   const promptShouldBeShown = !gameShouldBeShown;
 
   return (
-    <GamesLayout gameType={GameType.CROSSWORD} isPlaying={startGame}>
+    <Layout gameType={GameType.CROSSWORD} isPlaying={startGame} showNav={true}>
+      <div className={styles.container}>
 
-      {promptShouldBeShown && <Prompt
-        onGenerateThemed={onGenerateThemedCrossword}
-        onGenerateDaily={onGenerateDailyCrossword}
-        onGenerateDailyTopic={onGenerateDailyCrosswordTopic}
-        heading={t('heading_crossword')}
-        dailyGameLabel={t('daily_crossword')}
-        dailyGameIcon={<GameIcon gameType={GameType.CROSSWORD} size={16} withBackground={true} />}
-        gameType={GameType.CROSSWORD}
-        difficulty={crosswordData.difficulty}
-        topic={crosswordData.topic}
-        dailyTopic={crosswordData.homeTopics.dailyTopic}
-        exploreTopics={crosswordData.homeTopics.exploreTopics}
-        homeTopicsLoaded={crosswordData.homeTopics.loaded}
-        onSetTopic={handleTopicChange}
-        onSetDifficulty={handleDifficultyChange}
-      />}
+        {!startGame && <ToggleGroup
+          value={crosswordData.gameMode}
+          gameType={GameType.CROSSWORD}
+          onChange={(value) => handleGameModeChange(value as GameMode)}
+          options={[
+            { label: t('game_mode_themed'), value: 'themed' },
+            { label: t('game_mode_daily'), value: 'daily' },
+          ]}
+        />}
 
-      {gameShouldBeShown && renderGame()}
+        {promptShouldBeShown && <Prompt
+          onGenerateThemed={themed.onGenerate}
+          heading={t('heading_crossword')}
+          dailyGameLabel={t('daily_crossword')}
+          dailyGameIcon={<GameIcon gameType={GameType.CROSSWORD} size={16} withBackground={true} />}
+          gameType={GameType.CROSSWORD}
+          difficulty={crosswordData.difficulty}
+          topic={crosswordData.topic}
+          exploreTopics={crosswordData.exploreTopics.topics}
+          exploreTopicsLoaded={crosswordData.exploreTopics.loaded}
+          onSetTopic={handleTopicChange}
+          onSetDifficulty={handleDifficultyChange}
+        />}
 
-    </GamesLayout >
+        {gameShouldBeShown && renderGame()}
+      </div>
+
+    </Layout >
 
   )
 }
