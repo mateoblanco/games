@@ -14,26 +14,26 @@ const Explore = (props: Props) => {
         ? (props.exploreTopics ?? [])
         : [];
 
-    if (topicsToRender.length === 0) {
-        return null;
-    }
+
 
     return (
         <div className={styles.container}>
-            {/* <h2 className={styles.title}>{t('explore_heading')}</h2> */}
-            <h2 className={styles.title}>Explore today&apos;s topics</h2>
-            <div className={styles.topics}>
-                {topicsToRender.map((topic) => {
-                    return (
-                        <Pill
-                            key={topic.split(" ").join("-")}
-                            label={topic}
-                            onClick={() => props.onTopicClick(topic)}
-                        />
-                    )
-                })}
+            {topicsToRender.length > 0 && <>
+                <h2 className={styles.title}>{t('explore_heading')}</h2>
+                <div className={styles.topics}>
+                    {topicsToRender.map((topic) => {
+                        return (
+                            <Pill
+                                key={topic.split(" ").join("-")}
+                                label={topic}
+                                onClick={() => props.onTopicClick(topic)}
+                            />
+                        )
+                    })}
 
-            </div>
+                </div>
+            </>
+            }
             {/* <div className={styles.test_topics}>
                 {topicsToRender.map((topic) => (
                     <div key={topic.split(" ").join("-")} onClick={() => props.onTopicClick(topic)} className={styles.test_card}>

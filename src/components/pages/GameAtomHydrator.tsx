@@ -1,7 +1,7 @@
 'use client';
 
-import { crosswordAtom } from '@/store/atoms/crosswordAtom';
-import { triviaAtom } from '@/store/atoms/triviaAtom';
+import { triviaDailyAtom, triviaThemedAtom } from '@/store/atoms/triviaAtom';
+import { crosswordDailyAtom, crosswordThemedAtom } from '@/store/atoms/crosswordAtom';
 import { useSetAtom } from 'jotai';
 import { useEffect } from 'react';
 
@@ -30,8 +30,10 @@ const GameAtomHydrator = ({
   initialExploreCrosswordTopics,
   initialExploreTriviaTopics,
 }: GameAtomHydratorProps) => {
-  const setCrosswordData = useSetAtom(crosswordAtom);
-  const setTriviaData = useSetAtom(triviaAtom);
+  const setThemedCrosswordData = useSetAtom(crosswordThemedAtom);
+  const setDailyCrosswordData = useSetAtom(crosswordDailyAtom);
+  const setThemedTriviaData = useSetAtom(triviaThemedAtom);
+  const setDailyTriviaData = useSetAtom(triviaDailyAtom);
 
   useEffect(() => {
       const cleanedExploreCrosswordTopics =
@@ -39,51 +41,69 @@ const GameAtomHydrator = ({
           (topic) => typeof topic === 'string' && topic.length > 0
         ) ?? null;
 
-    setCrosswordData((prev) => {
-      const loadedChanged = prev.exploreTopics.loaded !== initialLoaded;
-      const exploreCrosswordTopicsChanged = !areStringArraysEqual(
-        prev.exploreTopics.topics,
-        cleanedExploreCrosswordTopics
-      );
+    const updateCrosswordTopics = (setCrosswordState: typeof setThemedCrosswordData) => {
+      setCrosswordState((prev) => {
+        const loadedChanged = prev.exploreTopics.loaded !== initialLoaded;
+        const exploreCrosswordTopicsChanged = !areStringArraysEqual(
+          prev.exploreTopics.topics,
+          cleanedExploreCrosswordTopics
+        );
 
-      if (!loadedChanged && !exploreCrosswordTopicsChanged) {
-        return prev;
-      }
+        if (!loadedChanged && !exploreCrosswordTopicsChanged) {
+          return prev;
+        }
 
-      return {
-        ...prev,
-        exploreTopics: {
-          loaded: initialLoaded,
-          topics: cleanedExploreCrosswordTopics,
-        },
-      };
-    });
+        return {
+          ...prev,
+          exploreTopics: {
+            loaded: initialLoaded,
+            topics: cleanedExploreCrosswordTopics,
+          },
+        };
+      });
+    };
+
+    updateCrosswordTopics(setThemedCrosswordData);
+    updateCrosswordTopics(setDailyCrosswordData);
 
     const cleanedExploreTriviaTopics =
         initialExploreTriviaTopics?.filter(
           (topic) => typeof topic === 'string' && topic.length > 0
         ) ?? null;
 
-    setTriviaData((prev) => {
-      const loadedChanged = prev.exploreTopics.loaded !== initialLoaded;
-      const exploreTriviaTopicsChanged = !areStringArraysEqual(
-        prev.exploreTopics.topics,
-        cleanedExploreTriviaTopics
-      );
+    const updateTriviaTopics = (setTriviaData: typeof setThemedTriviaData) => {
+      setTriviaData((prev) => {
+        const loadedChanged = prev.exploreTopics.loaded !== initialLoaded;
+        const exploreTriviaTopicsChanged = !areStringArraysEqual(
+          prev.exploreTopics.topics,
+          cleanedExploreTriviaTopics
+        );
 
-      if (!loadedChanged && !exploreTriviaTopicsChanged) {
-        return prev;
-      }
+        if (!loadedChanged && !exploreTriviaTopicsChanged) {
+          return prev;
+        }
 
-      return {
-        ...prev,
-        exploreTopics: {
-          loaded: initialLoaded,
-          topics: cleanedExploreTriviaTopics,
-        },
-      };
-    });
-  }, [initialLoaded, initialExploreCrosswordTopics, initialExploreTriviaTopics, setCrosswordData, setTriviaData]);
+        return {
+          ...prev,
+          exploreTopics: {
+            loaded: initialLoaded,
+            topics: cleanedExploreTriviaTopics,
+          },
+        };
+      });
+    };
+
+    updateTriviaTopics(setThemedTriviaData);
+    updateTriviaTopics(setDailyTriviaData);
+  }, [
+    initialLoaded,
+    initialExploreCrosswordTopics,
+    initialExploreTriviaTopics,
+    setDailyCrosswordData,
+    setDailyTriviaData,
+    setThemedCrosswordData,
+    setThemedTriviaData,
+  ]);
 
   return children;
 };

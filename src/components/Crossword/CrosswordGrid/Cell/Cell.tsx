@@ -1,4 +1,4 @@
-import { crosswordAtom, Direction, CrosswordFinishedGame } from "@/store/atoms/crosswordAtom";
+import { Direction, CrosswordFinishedGame } from "@/store/atoms/crosswordAtom";
 import { Annotation } from "@/store/types";
 import { useAtom } from "jotai";
 import { useCallback, useEffect, useMemo, } from "react";
@@ -6,6 +6,7 @@ import useCellHandlers from "./useCellHandlers";
 import styles from "./Cell.module.scss";
 import classNames from "classnames";
 import { getWordCellKeys, isWordCompleteAndCorrect as isWordCompleteAndCorrectHelper } from "./helpers";
+import { useScopedCrosswordAtom } from "../../CrosswordModeProvider";
 
 type Props = {
     isBlockedCell: boolean;
@@ -16,6 +17,7 @@ type Props = {
 
 const Cell = (props: Props) => {
     const { inputRefs } = props;
+    const crosswordAtom = useScopedCrosswordAtom();
     const [crosswordData, setCrosswordData] = useAtom(crosswordAtom);
     const grid = crosswordData.game.grid!;
     const currentDirection = crosswordData.game.currentDirection!;

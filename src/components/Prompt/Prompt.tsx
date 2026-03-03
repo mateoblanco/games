@@ -9,8 +9,6 @@ type Props = {
     onGenerateThemed: () => void,
 
     heading: string,
-    dailyGameLabel: string,
-    dailyGameIcon: React.ReactNode,
     gameType: GameType,
     difficulty: Difficulty,
     topic: string,

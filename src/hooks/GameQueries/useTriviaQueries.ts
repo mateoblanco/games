@@ -1,15 +1,11 @@
 import type { TriviaQuestionsType } from "@/app/api/_server/logic/trivia/types";
 import { Difficulty } from "@/app/api/_server/logic/types";
-import { TriviaQuestion, triviaAtom } from "@/store/atoms/triviaAtom";
+import { triviaDailyAtom, triviaThemedAtom, TriviaQuestion } from "@/store/atoms/triviaAtom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAtom } from "jotai";
 import { useLocale } from "next-intl";
+import { useCallback } from "react";
 import { useAddErrorToast } from "./useAddErrorToast";
-
-type ThemedTriviaVariables = {
-    topic: string;
-    difficulty: Difficulty;
-};
 
 const fetchThemedTrivia = async (topic: string, difficulty: Difficulty, locale: string) => {
     const response = await fetch("/api/themed_trivia", {
@@ -31,36 +27,44 @@ const fetchDailyTrivia = async (locale: string) => {
     return data;
 };
 
+const buildQuestions = (data: TriviaQuestionsType) =>
+    data.questions.map((question): TriviaQuestion => {
+        const sortedAnswers = [...question.answers].sort((answerA, answerB) =>
+            answerA.answer.localeCompare(answerB.answer)
+        );
+
+        return {
+            ...question,
+            answers: sortedAnswers,
+            userAnswerId: null,
+            userRepeatAnswerId: null,
+            status: "idle",
+            lockedAt: undefined,
+            timeUp: false,
+            powerUp: undefined,
+        };
+    });
+
 export const useTriviaQueries = () => {
-    const [triviaData, setTriviaData] = useAtom(triviaAtom);
+    const [themedTriviaData, setThemedTriviaData] = useAtom(triviaThemedAtom);
+    const [, setDailyTriviaData] = useAtom(triviaDailyAtom);
     const queryClient = useQueryClient();
     const locale = useLocale();
     const addErrorToast = useAddErrorToast();
 
-
-    const triviaThemedMutation = useMutation({
-        mutationKey: ["fetchThemedTrivia"],
-        mutationFn: ({ topic, difficulty }: ThemedTriviaVariables) => fetchThemedTrivia(topic, difficulty, locale),
-        onMutate: (variables) => {
-            setTriviaData(prev => ({ ...prev, topic: variables.topic }));
-        },
+    const {
+        mutateAsync: mutateThemedAsync,
+        isPending: themedIsPending,
+        error: themedError,
+    } = useMutation({
+        mutationKey: ["fetchThemedTrivia", locale],
+        mutationFn: () => fetchThemedTrivia(themedTriviaData.topic, themedTriviaData.difficulty, locale),
         onSuccess: (data) => {
-            const questions: TriviaQuestion[] = data.questions.map((question) => {
-                const sortedAnswers = [...question.answers].sort((answerA, answerB) =>
-                    answerA.answer.localeCompare(answerB.answer)
-                );
-                return {
-                    ...question,
-                    answers: sortedAnswers,
-                    userAnswerId: null,
-                    userRepeatAnswerId: null,
-                    status: "idle",
-                };
-            });
-
-            setTriviaData(prev => ({
+            const questions = buildQuestions(data);
+            setThemedTriviaData(prev => ({
                 ...prev,
                 questions,
+                finishedGame: undefined,
             }));
             queryClient.invalidateQueries({ queryKey: ["fetchThemedTrivia"] });
         },
@@ -70,26 +74,19 @@ export const useTriviaQueries = () => {
         },
     });
 
-    const triviaDailyMutation = useMutation({
-        mutationKey: ["fetchDailyTrivia"],
+    const {
+        mutateAsync: mutateDailyAsync,
+        isPending: dailyIsPending,
+        error: dailyError,
+    } = useMutation({
+        mutationKey: ["fetchDailyTrivia", locale],
         mutationFn: () => fetchDailyTrivia(locale),
         onSuccess: (data) => {
-            const questions: TriviaQuestion[] = data.questions.map((question) => {
-                const sortedAnswers = [...question.answers].sort((answerA, answerB) =>
-                    answerA.answer.localeCompare(answerB.answer)
-                );
-                return {
-                    ...question,
-                    answers: sortedAnswers,
-                    userAnswerId: null,
-                    userRepeatAnswerId: null,
-                    status: "idle",
-                };
-            });
-
-            setTriviaData(prev => ({
+            const questions = buildQuestions(data);
+            setDailyTriviaData(prev => ({
                 ...prev,
                 questions,
+                finishedGame: undefined,
             }));
             queryClient.invalidateQueries({ queryKey: ["fetchDailyTrivia"] });
         },
@@ -99,27 +96,24 @@ export const useTriviaQueries = () => {
         },
     });
 
-    const onGenerateThemedTrivia = async () => {
-        await triviaThemedMutation.mutateAsync({
-            topic: triviaData.topic,
-            difficulty: triviaData.difficulty,
-        });
-    };
+    const onGenerateThemedTrivia = useCallback(async () => {
+        await mutateThemedAsync();
+    }, [mutateThemedAsync]);
 
-    const onGenerateDailyTrivia = async () => {
-        await triviaDailyMutation.mutateAsync();
-    };
+    const onGenerateDailyTrivia = useCallback(async () => {
+        await mutateDailyAsync();
+    }, [mutateDailyAsync]);
 
     return {
         themed: {
-            isLoading: triviaThemedMutation.isPending,
+            isLoading: themedIsPending,
             onGenerate: onGenerateThemedTrivia,
-            error: triviaThemedMutation.error,
+            error: themedError,
         },
         daily: {
-            isLoading: triviaDailyMutation.isPending,
+            isLoading: dailyIsPending,
             onGenerate: onGenerateDailyTrivia,
-            error: triviaDailyMutation.error,
-        }
+            error: dailyError,
+        },
     };
 };

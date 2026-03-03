@@ -1,17 +1,36 @@
-
 .user_avatar {
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    background-color: var(--color-user-avatar-background);
-    border: 1px solid var(--color-user-avatar-border);
+    background-color: var(--color-user-menu-avatar-background);
+    border: 2px solid var(--color-user-menu-avatar-border);
     text-align: center;
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 16px;
     font-weight: 600;
-    color: var(--color-user-avatar-text);
+    color: var(--color-user-menu-avatar-text);
+    transition: all 0.2s ease-in-out;
+
+    &.crossword {
+
+        background-color: var(--color-user-menu-avatar-background-crossword);
+        color: var(--color-user-menu-avatar-text-crossword);
+        border-color: var(--color-user-menu-avatar-border-crossword);
+    }
+
+    &.trivia {
+            background-color: var(--color-user-menu-avatar-background-trivia);
+        color: var(--color-user-menu-avatar-text-trivia);
+        border-color: var(--color-user-menu-avatar-border-trivia);
+    }
+
+    &.mini_crossword {
+        background-color: var(--color-user-menu-avatar-background-mini-crossword);
+        color: var(--color-user-menu-avatar-text-mini-crossword);
+        border-color: var(--color-user-menu-avatar-border-mini-crossword);
+    }
 }
 
 .menu_header {
@@ -32,4 +51,3 @@
     font-weight: 400;
     color: var(--color-user-avatar-email);
 }
-

@@ -2,6 +2,8 @@ import { GameType } from "@/store/atoms/common";
 import { useEffect, useMemo, useState } from "react";
 import styles from "./Loading.module.scss";
 import { useTranslations } from "next-intl";
+import LogoIcon from "@/assets/icons/logo_icon.svg";
+import classNames from "classnames";
 
 type Props = {
     gameType: GameType;
@@ -9,10 +11,17 @@ type Props = {
 
 type LoadingMessage = {
     key: string;
-    durationMs: number; 
+    durationMs: number;
 };
 
 const crosswordMessageKeys = [
+    { key: "thinking", durationMs: 3000 },
+    { key: "picking_clues", durationMs: 10000 },
+    { key: "building_grid", durationMs: 60000 },
+    { key: "almost_ready", durationMs: 60000 },
+] as const satisfies readonly LoadingMessage[];
+
+const miniCrosswordMessageKeys = [
     { key: "thinking", durationMs: 3000 },
     { key: "picking_clues", durationMs: 10000 },
     { key: "building_grid", durationMs: 60000 },
@@ -29,6 +38,7 @@ const triviaMessageKeys = [
 const messagesByGameType = {
     [GameType.CROSSWORD]: crosswordMessageKeys,
     [GameType.TRIVIA]: triviaMessageKeys,
+    [GameType.MINI_CROSSWORD]: miniCrosswordMessageKeys,
 } as const satisfies Record<GameType, readonly LoadingMessage[]>;
 
 const Loading = (props: Props) => {
@@ -45,9 +55,18 @@ const Loading = (props: Props) => {
             window.clearTimeout(timeoutId);
         };
     }, [messageIndex, messages]);
+    
+    const loadingIconClassName = classNames(styles.loading_icon, {
+        [styles.crossword]: props.gameType === GameType.CROSSWORD,
+        [styles.trivia]: props.gameType === GameType.TRIVIA,
+        [styles.mini_crossword]: props.gameType === GameType.MINI_CROSSWORD,
+    });
 
     return (
-        <p className={styles.text}>{t(messages[messageIndex]?.key)}</p>
+        <div className={styles.text}>
+            <LogoIcon width={16} className={loadingIconClassName} />
+            {t(messages[messageIndex]?.key)}
+        </div>
     )
 }
 

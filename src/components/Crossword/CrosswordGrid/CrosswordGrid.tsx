@@ -1,8 +1,9 @@
-import { CluesViewMode, crosswordAtom } from "@/store/atoms/crosswordAtom";
+import { CluesViewMode } from "@/store/atoms/crosswordAtom";
 import { useAtom } from "jotai";
 import { CSSProperties, useEffect, useRef } from "react";
 import Cell from "./Cell/Cell";
 import styles from "./CrosswordGrid.module.scss";
+import { useScopedCrosswordAtom } from "../CrosswordModeProvider";
 
 
 type Props ={
@@ -11,6 +12,7 @@ type Props ={
 
 const CrosswordGrid = (props:Props) => {
     const { setCrosswordHeight } = props;
+    const crosswordAtom = useScopedCrosswordAtom();
     const [crosswordData, setCrosswordData] = useAtom(crosswordAtom);
     const grid = crosswordData.game.grid;
     const inputRefs = useRef<{ [key: string]: HTMLInputElement | null }>({});

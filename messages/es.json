@@ -4,7 +4,7 @@
         "heading_trivia": "Elegí el tema de tu trivia",
         "placeholder": "Escribí uno o más temas",
         "trigger_label": "Crear juego",
-        "explore_heading": "Explorar temas",
+        "explore_heading": "Explorar los temas de hoy",
         "daily_crossword": "Crucigrama diario",
         "daily_trivia": "Trivia diaria",
         "daily_topic": "Tema del día: {topic}",
@@ -41,11 +41,17 @@
         "themed_trivias": "Trivias temáticas",
         "language": "Idioma"
     },
+    "Home":{
+        "heading": "Elegí un juego. Tomate una Pausa."
+    },
     "Games": {
         "Common": {
             "game_name_crossword": "Crucigrama",
+            "game_name_crossword_description": "Elegí cualquier tema y resolvé una grilla personalizada, o jugá el crucigrama diario.",
             "game_name_mini_crossword": "Mini",
+            "game_name_mini_crossword_description": "Un crucigrama compacto de 5×5 publicado diariamente",
             "game_name_trivia": "Trivia",
+            "game_name_trivia_description": "Elegí un tema para un quiz específico, o jugá la mezcla diaria de preguntas.",
             "difficulty_easy": "Fácil",
             "difficulty_medium": "Medio",
             "difficulty_hard": "Difícil",
@@ -111,7 +117,7 @@
                 "give_up_title": "Juego finalizado",
                 "try_another_topic_label": "Probar otro tema",
                 "review_answers_label": "Revisar respuestas",
-                "play_another_game_label": "Jugar Crucigrama"
+                "play_another_game_label": "Jugar otro juego"
             },
             "PowerUps": {
                 "bomb_label": "Bomba",
@@ -152,7 +158,7 @@
                 "give_up_title": "Juego finalizado",
                 "review_clues_label": "Revisar pistas",
                 "try_another_topic_label": "Probar otro topic",
-                "play_another_game_label": "Jugar Trivia"
+                "play_another_game_label": "Jugar otro juego"
             },
             "PowerUps": {
                 "letter_label": "Adivinar letra",

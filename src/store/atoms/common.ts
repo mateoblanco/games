@@ -41,6 +41,7 @@ export type CrosswordGameConfig = {
 
 export enum GameType {
     CROSSWORD = 'CROSSWORD',
+    MINI_CROSSWORD = 'MINI_CROSSWORD',
     TRIVIA = 'TRIVIA',
 }
 

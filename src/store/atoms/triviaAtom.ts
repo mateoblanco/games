@@ -1,5 +1,5 @@
 import { atom } from "jotai"
-import { TriviaGameConfig, TimerMode, TriviaPowerUp, GameData } from "./common"
+import { TriviaGameConfig, TimerMode, TriviaPowerUp, GameData, GameMode } from "./common"
 import { Difficulty } from "@/app/api/_server/logic/types";
 
 export type TriviaQuestionStatus = "idle" | "answered" | "timed_out" | "advancing";
@@ -34,8 +34,8 @@ export type TriviaData = {
     gameConfig: TriviaGameConfig,
 } & GameData
 
-export const emptyTriviaData: TriviaData = {
-    gameMode: 'themed',
+const createEmptyTriviaData = (gameMode: GameMode): TriviaData => ({
+    gameMode,
     topic: '',
     exploreTopics: {
         loaded: false,
@@ -63,8 +63,11 @@ export const emptyTriviaData: TriviaData = {
             uses: 1,
         }],
     },
+});
 
-}
+export const emptyTriviaThemedData: TriviaData = createEmptyTriviaData('themed');
+export const emptyTriviaDailyData: TriviaData = createEmptyTriviaData('daily');
+export const emptyTriviaData: TriviaData = emptyTriviaThemedData;
 
 export const mockTriviaData: TriviaData = {
     // finishedGame: true,
@@ -147,5 +150,9 @@ export const mockTriviaData: TriviaData = {
     ],
 }
 
-// export const triviaAtom = atom<TriviaData>(mockTriviaData);
-export const triviaAtom = atom<TriviaData>(emptyTriviaData);
+// export const triviaThemedAtom = atom<TriviaData>(mockTriviaData);
+export const triviaThemedAtom = atom<TriviaData>(emptyTriviaThemedData);
+export const triviaDailyAtom = atom<TriviaData>(emptyTriviaDailyData);
+
+export const getTriviaAtomByMode = (mode: GameMode) =>
+    mode === 'daily' ? triviaDailyAtom : triviaThemedAtom;

@@ -40,7 +40,7 @@ const ProfileTab = () => {
             <div className={styles.insights_container}>
                 <p className={styles.insights_title}>{t('stats_title')}</p>
 
-                <div className={styles.double_stats_container}>
+                {/* <div className={styles.double_stats_container}> */}
                     {/* <div className={styles.stats_container}>
                         <PointsIcon width={18} />
                         <div className={styles.stats_value}>
@@ -48,7 +48,7 @@ const ProfileTab = () => {
                             <p className={styles.stats_subtitle}>{t('total_xp')}</p>
                         </div>
                     </div> */}
-                    <div className={styles.stats_container}>
+                    {/* <div className={styles.stats_container}>
                         <UY className={styles.flag} width={24} />
                         <div className={styles.stats_value}>
                             {userData.ranking.country === 0 ? "-" : `#${userData.ranking.country}`}
@@ -63,7 +63,7 @@ const ProfileTab = () => {
                         </div>
                     </div>
 
-                </div>
+                </div> */}
 
                 <div className={styles.quadruple_stats_container}>
 

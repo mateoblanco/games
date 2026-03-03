@@ -1,38 +1,59 @@
 import Link from "next/link";
 import UserMenu from "../UserMenu/UserMenu";
 import styles from "./Header.module.scss";
-import { useLocale } from "next-intl";
-import Logo from "@/assets/icons/logo.svg";
+import { useLocale, useTranslations } from "next-intl";
+import LogoText from "@/assets/icons/logo_text.svg";
+import LogoIcon from "@/assets/icons/logo_icon.svg";
+import classNames from "classnames";
+import { GameType } from "@/store/atoms/common";
 
 
 type Props = {
     showNav?: boolean;
+    gameType?: GameType;
 }
 
 const Header = (props: Props) => {
     const locale = useLocale();
+    const t = useTranslations('Games.Common');
+
+    const logoIconClassName = classNames(styles.logo_icon, {
+        [styles.trivia]: props.gameType === GameType.TRIVIA,
+        [styles.crossword]: props.gameType === GameType.CROSSWORD,
+    });
 
     return (
         <header className={styles.header}>
             <div className={styles.left_column}>
-                <Link href={`/${locale}`} className={styles.logo}>
-                    <Logo width={52.62} />
+                <Link href={`/${locale}`} className={styles.logo_container}>
+                    <LogoIcon width={19.2} className={logoIconClassName} />
+                    <LogoText width={52.62} />
                 </Link>
-               {props.showNav && <nav className={styles.nav}>
+
+                {props.showNav && <nav className={styles.nav}>
                     <ul className={styles.nav_list}>
-                        <li className={styles.nav_item}>
-                            <Link href={`/${locale}/crossword`} className={styles.nav_link}>Crossword</Link>
+                        <li className={classNames(styles.nav_item, {
+                            [styles.active]: props.gameType === GameType.CROSSWORD,
+                        })}
+                        >
+                            <Link href={`/${locale}/crossword`} className={styles.nav_link}>{t('game_name_crossword')}</Link>
                         </li>
-                        <li className={styles.nav_item}>
-                            <Link href={`/${locale}/trivia`} className={styles.nav_link}>Trivia</Link>
+                        <li className={classNames(styles.nav_item, {
+                            [styles.active]: props.gameType === GameType.TRIVIA,
+                        })}
+                        >
+                            <Link href={`/${locale}/trivia`} className={styles.nav_link}>{t('game_name_trivia')}</Link>
                         </li>
-                        <li className={styles.nav_item}>
-                            <Link href={`/${locale}/mini`} className={styles.nav_link}>Mini Crossword</Link>
+                        <li className={classNames(styles.nav_item, {
+                            [styles.active]: props.gameType === GameType.MINI_CROSSWORD,
+                        })}
+                        >
+                            <Link href={`/${locale}/mini`} className={styles.nav_link}>{t('game_name_mini_crossword')}</Link>
                         </li>
                     </ul>
                 </nav>}
             </div>
-            <UserMenu />
+            <UserMenu gameType={props.gameType} />
         </header>
     )
 }

@@ -1,6 +1,6 @@
 import { atom } from "jotai"
 import { Annotation } from "../types"
-import { CrosswordPowerUp, CrosswordGameConfig, TimerMode, GameData } from "./common"
+import { CrosswordPowerUp, CrosswordGameConfig, TimerMode, GameData, GameMode } from "./common"
 import { Difficulty } from "@/app/api/_server/logic/types"
 
 export enum Direction {
@@ -317,9 +317,9 @@ const mockData: CrosswordData = {
     }
 }
 
-export const emptyCrosswordData: CrosswordData = {
+const createEmptyCrosswordData = (gameMode: GameMode): CrosswordData => ({
     topic: '',
-    gameMode: 'themed',
+    gameMode,
     exploreTopics: {
         loaded: false,
         topics: null,
@@ -357,7 +357,15 @@ export const emptyCrosswordData: CrosswordData = {
         lockedCellKeys: [],
         manualCheckActive: false,
     }
-}
+})
 
-// export const crosswordAtom = atom<CrosswordData>(mockData);
-export const crosswordAtom = atom<CrosswordData>(emptyCrosswordData);
+export const emptyCrosswordThemedData: CrosswordData = createEmptyCrosswordData('themed');
+export const emptyCrosswordDailyData: CrosswordData = createEmptyCrosswordData('daily');
+export const emptyCrosswordData: CrosswordData = emptyCrosswordThemedData;
+
+// export const crosswordThemedAtom = atom<CrosswordData>(mockData);
+export const crosswordThemedAtom = atom<CrosswordData>(emptyCrosswordThemedData);
+export const crosswordDailyAtom = atom<CrosswordData>(emptyCrosswordDailyData);
+
+export const getCrosswordAtomByMode = (mode: GameMode) =>
+    mode === 'daily' ? crosswordDailyAtom : crosswordThemedAtom;

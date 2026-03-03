@@ -1,21 +1,25 @@
-import { triviaAtom, TriviaFinishedGame } from "@/store/atoms/triviaAtom";
+import { TriviaFinishedGame } from "@/store/atoms/triviaAtom";
 import { useAtomValue } from "jotai";
 import { useTranslations } from "next-intl";
 import { getTriviaResults } from "./utils";
 import { useSetEmptyData } from "@/store/atoms/setters";
 import EndGameModal from "../common/EndGameModal/EndGameModal";
-import {  GameType } from "@/store/atoms/common";
+import {  GameMode, GameType } from "@/store/atoms/common";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useScopedTriviaAtom, useScopedTriviaMode } from "./TriviaModeProvider";
 
 type Props = {
     openFinishedGameModal: boolean;
     setStartGame: (start: boolean) => void;
-    setOpenFinishedGameModal: (open: boolean) => void;
+    setOpenFinishedGameModal: (open: boolean) => void;  
+    gameMode: GameMode;
 }
 const TriviaEndGameModal = (props: Props) => {
     const { openFinishedGameModal, setStartGame, setOpenFinishedGameModal } = props;
     const t = useTranslations('Games.Trivia.FinishedGameModal');
+    const triviaAtom = useScopedTriviaAtom();
+    const mode = useScopedTriviaMode();
     const triviaData = useAtomValue(triviaAtom);
     const setEmptyData = useSetEmptyData();
     const router = useRouter();
@@ -43,14 +47,12 @@ const TriviaEndGameModal = (props: Props) => {
 
 
     const handleTryAnotherTopic = () => {
-        setEmptyData();
+        setEmptyData(mode);
         setStartGame(false);
         setOpenFinishedGameModal(false);
     }
 
     const handlePlayAnotherGame = () => {
-        setEmptyData();
-
         router.push("/");
     }
 
@@ -64,6 +66,7 @@ const TriviaEndGameModal = (props: Props) => {
         openModal={openFinishedGameModal}
         onOpenChange={setOpenFinishedGameModal}
         gameType={GameType.TRIVIA}
+        gameMode={props.gameMode}
         onCloseButton={{
             label: t('review_answers_label'),
             onClick: () => setOpenFinishedGameModal(false),

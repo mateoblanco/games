@@ -13,6 +13,7 @@ import { setRequestLocale } from "next-intl/server";
 import { Analytics } from "@vercel/analytics/next";
 import GameAtomHydrator from "@/components/pages/GameAtomHydrator";
 import { getInitialTopics } from "./topicsData";
+import Layout from "@/components/pages/common/Layout/Layout";
 
 const bricolageGrotesque = Bricolage_Grotesque({
   variable: "--font-bricolage-grotesque",
@@ -26,7 +27,7 @@ const notoSans = Noto_Sans({
 
 export const metadata: Metadata = {
   title: "Pausa Games",
-  // description: "Take a pause and play some puzzles",
+  description: "Pick a game. Take a pausa",
 };
 
 export function generateStaticParams() {
@@ -61,7 +62,9 @@ export default async function RootLayout({
             initialExploreCrosswordTopics={exploreCrosswordTopics}
             initialExploreTriviaTopics={exploreTriviaTopics}
           >
-            {children}
+            <Layout>
+              {children}
+            </Layout>
             <Analytics />
           </GameAtomHydrator>
         </Providers>

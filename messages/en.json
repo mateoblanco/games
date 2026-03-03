@@ -4,7 +4,7 @@
         "heading_trivia": "What’s your trivia topic?",
         "placeholder": "Choose one or more topics",
         "trigger_label": "Create game",
-        "explore_heading": "Explore topics",
+        "explore_heading": "Explore today's topics",
         "daily_crossword": "Daily Crossword",
         "daily_trivia": "Daily Trivia",
         "daily_topic": "Today's topic: {topic}",
@@ -41,11 +41,17 @@
         "themed_trivias": "Themed trivias",
         "language": "Language"
     },
+    "Home":{
+        "heading": "Pick a game. Take a pausa"
+    },
     "Games": {
         "Common": {
             "game_name_crossword": "Crossword",
+            "game_name_crossword_description": "Select any topic and solve a custom grid, or take on the daily crossword.",
             "game_name_mini_crossword": "Mini",
+            "game_name_mini_crossword_description": "A compact 5×5 crossword released daily",
             "game_name_trivia": "Trivia",
+            "game_name_trivia_description": "Pick a topic for a focused quiz, or play the daily mix of questions.",
             "difficulty_easy": "Easy",
             "difficulty_medium": "Medium",
             "difficulty_hard": "Hard",
@@ -109,10 +115,10 @@
                 "bronze_medal_title_1": "Quiz Completed",
                 "bronze_medal_title_2": "You Made It",
                 "bronze_medal_title_3": "Score Locked In",
-                "give_up_title": " Game Ended",
+                "give_up_title": "Game Ended",
                 "try_another_topic_label": "Try another topic",
                 "review_answers_label": "Review answers",
-                "play_another_game_label": "Play other game"
+                "play_another_game_label": "Play another game"
             },
             "PowerUps": {
                 "bomb_label": "Bomb",
@@ -153,7 +159,7 @@
                 "give_up_title": " Game Ended",
                 "review_clues_label": "Review clues",
                 "try_another_topic_label": "Try another topic",
-                "play_another_game_label": "Play other game"
+                "play_another_game_label": "Play another game"
             },
             "PowerUps": {
                 "letter_label": "Guess letter",

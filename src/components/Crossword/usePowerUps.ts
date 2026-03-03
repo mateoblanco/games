@@ -1,9 +1,10 @@
-import { crosswordAtom } from "@/store/atoms/crosswordAtom";
 import { CrosswordPowerUp, PowerUp } from "@/store/atoms/common";
 import { useAtom } from "jotai";
 import { getWordCellKeys, isCellLocked } from "./CrosswordGrid/Cell/helpers";
+import { useScopedCrosswordAtom } from "./CrosswordModeProvider";
 
 export const usePowerUps = () => {
+    const crosswordAtom = useScopedCrosswordAtom();
     const [crosswordData, setCrosswordData] = useAtom(crosswordAtom);
     const powerUps = crosswordData.gameConfig.powerUps;
     const getCellKey = (row: number, col: number) => `${row}-${col}`;
