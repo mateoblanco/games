@@ -1,8 +1,9 @@
-import { triviaAtom, TriviaQuestion } from "@/store/atoms/triviaAtom";
+import { TriviaQuestion } from "@/store/atoms/triviaAtom";
 import Answer from "./Answer/Answer";
 import styles from "./Question.module.scss";
 import { useAtom, } from "jotai";
 import { useMemo, useState } from "react";
+import { useScopedTriviaAtom } from "../../TriviaModeProvider";
 
 type Props = {
     onNextQuestion: (questionId: string) => void;
@@ -15,6 +16,7 @@ const getQuestionId = (question: TriviaQuestion, questionIndex: number) =>
 
 const Question = (props: Props) => {
 
+    const triviaAtom = useScopedTriviaAtom();
     const [triviaData, setTriviaData] = useAtom(triviaAtom);
     const [showResult, setShowResult] = useState<boolean>(true);
     const [repeatAttempts, setRepeatAttempts] = useState(0);

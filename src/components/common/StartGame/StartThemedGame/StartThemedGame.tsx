@@ -1,0 +1,32 @@
+import { GameConfig, GameType } from "@/store/atoms/common";
+import { Difficulty } from "@/app/api/_server/logic/types";
+import StartGameLayout from "../StartGameLayout/StartGameLayout";
+
+type Props = {
+    onStart: () => void;
+    onCancel: () => void;
+    gameType: GameType;
+    isLoading: boolean;
+    gameConfig: GameConfig;
+    onConfigChange: (config: GameConfig) => void;
+    difficulty: Difficulty;
+    topic: string;
+};
+
+const StartThemedGame = (props: Props) => {
+    return (
+        <StartGameLayout
+            onStart={props.onStart}
+            onCancel={props.onCancel}
+            gameType={props.gameType}
+            isLoading={props.isLoading}
+            gameConfig={props.gameConfig}
+            difficulty={props.difficulty}
+            title={props.topic}
+            onConfigChange={props.onConfigChange}
+        />
+    )
+
+}
+
+export default StartThemedGame

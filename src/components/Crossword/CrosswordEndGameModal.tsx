@@ -2,21 +2,25 @@ import { useState } from "react";
 import { useAtomValue } from "jotai";
 import EndGameModal from "../common/EndGameModal/EndGameModal";
 import { getCrosswordResults } from "./utils";
-import { crosswordAtom, CrosswordFinishedGame } from "@/store/atoms/crosswordAtom";
+import { CrosswordFinishedGame } from "@/store/atoms/crosswordAtom";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import useCellHandlers from "./CrosswordGrid/Cell/useCellHandlers";
 import { useSetEmptyData } from "@/store/atoms/setters";
-import { GameType } from "@/store/atoms/common";
+import { GameMode, GameType } from "@/store/atoms/common";
+import { useScopedCrosswordAtom, useScopedCrosswordMode } from "./CrosswordModeProvider";
 
 type Props = {
     openFinishedGameModal: boolean;
     setStartGame: (start: boolean) => void;
     setOpenFinishedGameModal: (open: boolean) => void;
+    gameMode: GameMode;
 }
 
 const CrosswordEndGameModal = (props: Props) => {
     const { openFinishedGameModal, setStartGame, setOpenFinishedGameModal } = props;
+    const crosswordAtom = useScopedCrosswordAtom();
+    const mode = useScopedCrosswordMode();
     const crosswordData = useAtomValue(crosswordAtom);
     const t = useTranslations('Games.Crossword.FinishedGameModal');
     const setEmptyData = useSetEmptyData();
@@ -48,13 +52,12 @@ const CrosswordEndGameModal = (props: Props) => {
 
 
     const handleTryAnotherTopic = () => {
-        setEmptyData();
+        setEmptyData(mode === "daily" ? "crossword-daily" : "crossword-themed");
         setStartGame(false);
         setOpenFinishedGameModal(false);
     }
 
     const handlePlayAnotherGame = () => {
-        setEmptyData();
         router.push("/");
     }
 
@@ -70,6 +73,7 @@ const CrosswordEndGameModal = (props: Props) => {
             openModal={openFinishedGameModal}
             onOpenChange={setOpenFinishedGameModal}
             gameType={GameType.CROSSWORD}
+            gameMode={props.gameMode}
             onCloseButton={{
                 label: t('review_clues_label'),
                 onClick: () => setOpenFinishedGameModal(false),

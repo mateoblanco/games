@@ -11,6 +11,7 @@
   border: 1px solid var(--color-primary-input-border);
   box-shadow: 0 2px 2px 0 rgba(74, 74, 74, 0.1);
   transition: outline 0.1s ease-in-out, border 0.1s ease-in-out;
+  background-color: var(--color-input-background);
 
   &.crossword {
     outline: 0px solid var(--color-primary-input-outline-focus-crossword);
@@ -51,7 +52,7 @@
   font-family: inherit;
   font-size: 16px;
   font-weight: normal;
-  background-color: transparent;
+  background-color: var(--color-input-background);
   color: var(--color-text);
   border: none;
   resize: none;

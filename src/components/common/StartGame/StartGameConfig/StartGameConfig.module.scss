@@ -1,0 +1,72 @@
+@use '../../../../styles/utils.scss' as *;
+
+.gameConfig_section {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.config_container {
+    border: 1px solid var(--color-start-game-config-border);
+    border-radius: 12px;
+}
+
+.config_item_parent {
+    display: flex;
+    flex-direction: column;
+    padding: 8px;
+    border-radius: 12px 12px 12px 12px;
+    background-color: var(--color-start-game-config-background);
+
+    &.open{
+        border-radius: 12px 12px 0 0;
+    }
+
+}
+
+.divider {
+    display: block;
+    width: 100%;
+    height: 1px;
+    background-color: var(--color-start-game-config-border);
+}
+
+.config_item_with_label {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.config_item_child {
+    // border-top: 1px solid var(--color-start-game-config-border);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px;
+    border-radius: 0 0 12px 12px;
+}
+
+
+.label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 14px;
+    color: var(--color-label-text);
+    width: 100%;
+    text-transform: capitalize;
+  }
+
+  .power_up_description{
+    display: none;
+
+    @include tablet {
+        display: block;
+        font-size: 13px;
+        color: var(--color-start-game-text-secondary);
+        font-weight: 400;
+        text-align: left;
+        line-height: 1.5;
+    }
+  }

@@ -69,7 +69,8 @@ html:focus-within {
 body {
 	background-color: #FFFFFF;
 	font-feature-settings: 'liga' 1, 'calt' 1;
-	font-family: var(--font-bricolage-grotesque), sans-serif;
+	// font-family: var(--font-bricolage-grotesque), sans-serif;
+	font-family: var(--font-noto-sans), sans-serif;
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
 	font-style: normal;

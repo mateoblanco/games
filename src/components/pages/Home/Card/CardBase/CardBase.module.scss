@@ -1,0 +1,206 @@
+@use '../../../../../styles/utils.scss' as *;
+
+.card {
+    width: 100%;
+    border-radius: 16px;
+    padding: 24px 24px 24px 24px;
+    text-decoration: none;
+    transition: box-shadow 0.1s ease-in-out, transform 0.1s ease-in-out, background-color 0.1s ease-in-out;
+
+    @include tablet {
+        padding: 40px 24px 24px 24px;
+    }
+
+   
+
+    &.crossword {
+        color: var(--color-home-crossword-card-text);
+        border: 3px solid var(--color-home-crossword-card-border);
+        background-color: var(--color-home-crossword-card-background);
+        box-shadow:
+            inset 0 2px 4px rgba(255, 255, 255, 0.40),
+            inset 0 -2px 4px color-mix(in srgb, var(--color-home-crossword-card-background) 80%, black 20%),
+            0 2px 2px rgba(0, 0, 0, 0.2);
+
+        @media (hover: hover) {
+            &:hover:not([data-disabled]) {
+                background-color: var(--color-home-crossword-card-background-hover);
+            }
+        }
+
+        &:active:not([data-disabled]) {
+            box-shadow:
+                inset 0 2px 4px rgba(255, 255, 255, 0.40),
+                inset 0 -2px 4px color-mix(in srgb, var(--color-home-crossword-card-background) 80%, black 20%),
+                0 0px 0px rgba(0, 0, 0, 0.2);
+            transform: scale(0.99) translateY(1px);
+        }
+
+        @include tablet {
+            grid-column: 1 / 3;
+            width: 100%;
+            height: 250px;
+
+        }
+
+        @include desktop {
+            grid-column: auto;
+            width: 250px;
+            height: 270px;
+        }
+
+    }
+
+    &.mini_crossword {
+        color: var(--color-home-mini-crossword-card-text);
+        border: 3px solid var(--color-home-mini-crossword-card-border);
+        background-color: var(--color-home-mini-crossword-card-background);
+        box-shadow:
+            inset 0 2px 4px rgba(255, 255, 255, 0.40),
+            inset 0 -2px 4px color-mix(in srgb, var(--color-home-mini-crossword-card-background) 80%, black 20%),
+            0 2px 2px rgba(0, 0, 0, 0.2);
+
+        @media (hover: hover) {
+            &:hover:not([data-disabled]) {
+                background-color: var(--color-home-mini-crossword-card-background-hover);
+            }
+        }
+
+        &:active:not([data-disabled]) {
+            box-shadow:
+                inset 0 2px 4px rgba(255, 255, 255, 0.40),
+                inset 0 -2px 4px color-mix(in srgb, var(--color-home-mini-crossword-card-background) 80%, black 20%),
+                0 0px 0px rgba(0, 0, 0, 0.2);
+            transform: scale(0.99) translateY(1px);
+        }
+
+        @include tablet {
+            width: 250px;
+            height: 250px;
+        }
+
+        @include desktop {
+            width: 250px;
+            height: 270px;
+        }
+
+    }
+
+
+    &.trivia {
+        color: var(--color-home-trivia-card-text);
+        border: 3px solid var(--color-home-trivia-card-border);
+        background-color: var(--color-home-trivia-card-background);
+        box-shadow:
+            inset 0 2px 4px rgba(255, 255, 255, 0.40),
+            inset 0 -2px 4px color-mix(in srgb, var(--color-home-trivia-card-background) 80%, black 20%),
+            0 2px 2px rgba(0, 0, 0, 0.2);
+
+        @media (hover: hover) {
+            &:hover:not([data-disabled]) {
+                background-color: var(--color-home-trivia-card-background-hover);
+            }
+        }
+
+        &:active:not([data-disabled]) {
+            box-shadow:
+                inset 0 2px 4px rgba(255, 255, 255, 0.40),
+                inset 0 -2px 4px color-mix(in srgb, var(--color-home-trivia-card-background) 80%, black 20%),
+                0 0px 0px rgba(0, 0, 0, 0.2);
+            transform: scale(0.99) translateY(1px);
+        }
+
+        @include tablet {
+            width: 250px;
+            height: 250px;
+        }
+
+        @include desktop {
+            width: 250px;
+            height: 270px;
+        }
+
+    }
+}
+
+
+
+.container {
+    display: grid;
+    
+    height: 100%;
+    gap: 24px;
+    align-content: center;
+    justify-items: flex-start;
+    justify-content: flex-start;
+    grid-template-rows: auto;
+    grid-template-columns: auto auto;
+
+    @include tablet {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto;
+        justify-items: center;
+        place-content: flex-start;
+    }
+
+}
+
+.game_icon {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 12px;
+    width: 75px;
+    height: 75px;
+
+    // &.crossword {
+    //     border: 2px solid var(--color-home-crossword-card-border);
+    // }
+
+    // &.trivia {
+    //     border: 2px solid var(--color-home-trivia-card-border);
+    // }
+
+    // &.mini_crossword {
+    //     border: 2px solid var(--color-home-mini-crossword-card-border);
+    // }
+}
+
+.game_name {
+    width: 100%;
+    height: 100%;
+    color: black;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    text-align: left;
+
+    @include tablet {
+        text-align: center;
+
+    }
+
+    &.crossword {
+        color: var(--color-home-crossword-card-text);
+    }
+
+    &.trivia {
+        color: var(--color-home-trivia-card-text);
+    }
+
+    &.mini_crossword {
+        color: var(--color-home-mini-crossword-card-text);
+    }
+}
+
+.game_name_title {
+    font-family: var(--font-bricolage-grotesque);
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.game_name_description {
+    font-size: 14px;
+    font-weight: 500;
+}

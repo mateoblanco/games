@@ -1,0 +1,62 @@
+.text {
+   font-size: 16px;
+   font-optical-sizing: auto;
+   font-weight: 500;
+   font-style: normal;
+   background: linear-gradient(135deg, var(--color-loading-text-gradient-1), var(--color-loading-text-gradient-2), var(--color-loading-text-gradient-1));
+   background-clip: text;
+   color: transparent;
+   background-size: 200% 100%;
+   animation: shimmer 3s linear infinite;
+   display: flex;
+   align-items: center;
+   gap: 4px;
+   height: 34px;
+   justify-content: center;
+}
+
+@keyframes shimmer {
+   0% {
+      background-position: 200% 0;
+   }
+
+   100% {
+      background-position: -200% 0;
+   }
+}
+
+.loading_icon {
+   animation: rotate 1.5s linear infinite;
+
+   &.crossword {
+      path {
+         fill: var(--color-loading-icon-crossword);
+      }
+   }
+
+   &.trivia {
+      path {
+         fill: var(--color-loading-icon-trivia);
+      }
+   }
+
+   &.mini-crossword {
+      path {
+         fill: var(--color-loading-icon-mini-crossword);
+      }
+   }
+}
+
+@keyframes rotate {
+   0% {
+      transform: rotate(0deg) scale(1);
+   }
+
+   50% {
+      transform: rotate(180deg) scale(0.9);
+   }
+
+   100% {
+      transform: rotate(360deg) scale(1);
+   }
+}

@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { TriviaFinishedGame, TriviaQuestion, triviaAtom } from "@/store/atoms/triviaAtom";
+import { TriviaFinishedGame, TriviaQuestion } from "@/store/atoms/triviaAtom";
 import { useAtom } from "jotai";
 import Questions from "./Questions/Questions";
 import GameHeader from "../common/GameHeader/GameHeader";
 import { useTranslations } from "next-intl";
-import { PowerUp, TimerMode } from "@/store/atoms/common";
+import { GameType, PowerUp, TimerMode } from "@/store/atoms/common";
 import TriviaEndGameModal from "./TriviaEndGameModal";
 import { TriviaPowerUp } from "@/store/atoms/common";
 import PowerUpButton from "../common/PowerUpButton/PowerUpButton";
+import { useScopedTriviaAtom, useScopedTriviaMode } from "./TriviaModeProvider";
 
 type Props = {
     setStartGame: (start: boolean) => void;
@@ -20,6 +21,8 @@ const getQuestionId = (question: TriviaQuestion | undefined, questionIndex: numb
 
 const Trivia = (props: Props) => {
     const { setStartGame } = props;
+    const triviaAtom = useScopedTriviaAtom();
+    const mode = useScopedTriviaMode();
     const [triviaData, setTriviaData] = useAtom(triviaAtom);
     const [openFinishedGameModal, setOpenFinishedGameModal] = useState(false);
     const [prevFinishedGame, setPrevFinishedGame] = useState(triviaData.finishedGame);
@@ -338,6 +341,8 @@ const Trivia = (props: Props) => {
         <>
             <GameHeader
                 topic={triviaData.topic}
+                gameMode={mode}
+                gameType={GameType.TRIVIA}
                 isGameFinished={Boolean(triviaData.finishedGame)}
                 mode={TimerMode.COUNTDOWN}
                 setStartGame={setStartGame}
@@ -382,6 +387,8 @@ const Trivia = (props: Props) => {
                 openFinishedGameModal={openFinishedGameModal}
                 setStartGame={setStartGame}
                 setOpenFinishedGameModal={setOpenFinishedGameModal}
+                gameMode={mode}
+
             />
 
         </>

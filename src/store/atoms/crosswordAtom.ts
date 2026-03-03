@@ -1,6 +1,6 @@
 import { atom } from "jotai"
 import { Annotation } from "../types"
-import { CrosswordPowerUp, CrosswordGameConfig, TimerMode, GameData } from "./common"
+import { CrosswordPowerUp, CrosswordGameConfig, TimerMode, GameData, GameMode } from "./common"
 import { Difficulty } from "@/app/api/_server/logic/types"
 
 export enum Direction {
@@ -24,7 +24,6 @@ export type CrosswordData = {
     gameConfig: CrosswordGameConfig,
     finishedGame?: CrosswordFinishedGame | null,
     gameTime: { minutes: number, seconds: number },
-    itDailyCrossword: boolean,
     game: {
         grid: string[] | null,
         annotations: Annotation[],
@@ -45,11 +44,11 @@ export type CrosswordData = {
 
 const mockData: CrosswordData = {
     // finishedGame: FinishedGame.WON,
+    gameMode: 'themed',
     topic: 'Stranger Things',
-    homeTopics: {
+    exploreTopics: {
         loaded: false,
-        dailyTopic: null,
-        exploreTopics: null,
+        topics: null,
     },
     difficulty: Difficulty.EASY,
     gameConfig: {
@@ -68,7 +67,6 @@ const mockData: CrosswordData = {
             uses: 3,
         }],
     },
-    itDailyCrossword: false,
     gameTime: { minutes: 0, seconds: 0 },
     game: {
         powerUpLetterCells: [],
@@ -319,12 +317,12 @@ const mockData: CrosswordData = {
     }
 }
 
-export const emptyCrosswordData: CrosswordData = {
+const createEmptyCrosswordData = (gameMode: GameMode): CrosswordData => ({
     topic: '',
-    homeTopics: {
+    gameMode,
+    exploreTopics: {
         loaded: false,
-        dailyTopic: null,
-        exploreTopics: null,
+        topics: null,
     },
     difficulty: Difficulty.MEDIUM,
     gameConfig: {
@@ -345,7 +343,6 @@ export const emptyCrosswordData: CrosswordData = {
     },
     finishedGame: null,
     gameTime: { minutes: 0, seconds: 0 },
-    itDailyCrossword: false,
     game: {
         cluesViewMode: CluesViewMode.LIST,
         grid: null,
@@ -360,7 +357,15 @@ export const emptyCrosswordData: CrosswordData = {
         lockedCellKeys: [],
         manualCheckActive: false,
     }
-}
+})
 
-// export const crosswordAtom = atom<CrosswordData>(mockData);
-export const crosswordAtom = atom<CrosswordData>(emptyCrosswordData);
+export const emptyCrosswordThemedData: CrosswordData = createEmptyCrosswordData('themed');
+export const emptyCrosswordDailyData: CrosswordData = createEmptyCrosswordData('daily');
+export const emptyCrosswordData: CrosswordData = emptyCrosswordThemedData;
+
+// export const crosswordThemedAtom = atom<CrosswordData>(mockData);
+export const crosswordThemedAtom = atom<CrosswordData>(emptyCrosswordThemedData);
+export const crosswordDailyAtom = atom<CrosswordData>(emptyCrosswordDailyData);
+
+export const getCrosswordAtomByMode = (mode: GameMode) =>
+    mode === 'daily' ? crosswordDailyAtom : crosswordThemedAtom;

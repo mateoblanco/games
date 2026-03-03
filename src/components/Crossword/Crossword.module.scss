@@ -1,5 +1,14 @@
 @use "../../styles/utils.scss" as *;
 
+.wrapper{
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    justify-content: flex-start;
+}
+
 .container {
     display:grid;
     grid-template-columns: auto;

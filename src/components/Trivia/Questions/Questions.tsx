@@ -1,7 +1,8 @@
-import { triviaAtom, TriviaQuestion } from "@/store/atoms/triviaAtom";
+import { TriviaQuestion } from "@/store/atoms/triviaAtom";
 import { useAtomValue } from "jotai";
 import Question from "./Question/Question";
 import Results from "./Results/Results";
+import { useScopedTriviaAtom } from "../TriviaModeProvider";
 
 
 type Props = {
@@ -11,6 +12,7 @@ type Props = {
 };
 
 const Questions = (props: Props) => {
+    const triviaAtom = useScopedTriviaAtom();
     const triviaData = useAtomValue(triviaAtom);
 
 

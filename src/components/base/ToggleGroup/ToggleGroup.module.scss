@@ -4,6 +4,13 @@
     border-radius: 8px;
     padding: 3px;
     border: 1px solid var(--color-toggle-group-border);
+
+    &.crossword {
+        border-color: var(--color-toggle-group-crossword-border);
+    }
+    &.trivia {
+        border-color: var(--color-toggle-group-trivia-border);
+    }
 }
 
 .Button {
@@ -32,17 +39,54 @@
 
     @media (hover: hover) {
         &:hover {
-            background-color: var(--color-toggle-group-background-hover);
+            color: var(--color-toggle-group-text-active);
         }
     }
 
     &:active {
         background-color: var(--color-toggle-group-background-active);
-
+        color: var(--color-toggle-group-text-active);
     }
 
     &[data-pressed] {
         background-color: var(--color-toggle-group-background-active);
         color: var(--color-toggle-group-text-active);
     }
+
+    &.crossword {
+        @media (hover: hover) {
+            &:hover {
+                color: var(--color-toggle-group-crossword-text-active);
+            }
+        }
+    
+        &:active {
+            background-color: var(--color-toggle-group-crossword-background-active);
+            color: var(--color-toggle-group-crossword-text-active);
+    
+        }
+        &[data-pressed] {
+            background-color: var(--color-toggle-group-crossword-background-active);
+            color: var(--color-toggle-group-crossword-text-active);
+        }
+    }
+
+    &.trivia {
+        @media (hover: hover) {
+            &:hover {
+                color: var(--color-toggle-group-trivia-text-active);
+            }
+        }
+    
+        &:active {
+            background-color: var(--color-toggle-group-trivia-background-active);
+            color: var(--color-toggle-group-trivia-text-active);
+    
+        }
+        &[data-pressed] {
+            background-color: var(--color-toggle-group-trivia-background-active);
+            color: var(--color-toggle-group-trivia-text-active);
+        }
+    }
+
 }

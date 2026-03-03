@@ -1,0 +1,25 @@
+.container {
+    width: 100%;
+    height: 100%;
+    background-color: var(--color-home-trivia-icon-background);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+}
+
+.question_card{
+    background-color: var(--color-home-trivia-icon-question-background);
+    border:3px solid var(--color-home-trivia-icon-question-border);
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    aspect-ratio: 1 / 1;
+    padding: 12px;
+    transform:scale(0.8);
+    transition: transform 0.3s ease-in-out;
+
+    &.active{
+        transform:scale(1);
+    }
+}

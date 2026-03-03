@@ -41,17 +41,20 @@ export type CrosswordGameConfig = {
 
 export enum GameType {
     CROSSWORD = 'CROSSWORD',
+    MINI_CROSSWORD = 'MINI_CROSSWORD',
     TRIVIA = 'TRIVIA',
 }
 
 
 
+export type GameMode = 'themed' | 'daily';
+
 export type GameData = {
+    gameMode: GameMode,
     topic: string,
-    homeTopics: {
+    exploreTopics: {
         loaded: boolean,
-        dailyTopic: string | null,
-        exploreTopics: string[] | null,
+        topics: string[] | null,
     }
     difficulty: Difficulty
 }

@@ -7,7 +7,7 @@ type Props = {
     label?: string,
     disabled?: boolean,
     icon?: React.ReactNode,
-    variant: "primary" | "secondary" | GameType.CROSSWORD | GameType.TRIVIA,
+    variant: "primary" | "secondary" | GameType.CROSSWORD | GameType.TRIVIA | GameType.MINI_CROSSWORD,
     iconPosition?: "left" | "right",
     fullWidth?: boolean,
 } & (

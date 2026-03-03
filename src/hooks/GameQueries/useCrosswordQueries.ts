@@ -1,10 +1,14 @@
-import { Annotation } from "@/store/types";
-import { crosswordAtom } from "@/store/atoms/crosswordAtom";
 import { Difficulty } from "@/app/api/_server/logic/types";
+import { useDeviceType } from "@/hooks/useDeviceType";
+import {
+    crosswordDailyAtom,
+    crosswordThemedAtom,
+} from "@/store/atoms/crosswordAtom";
+import { Annotation } from "@/store/types";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAtom } from "jotai";
-import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { useDeviceType } from "@/hooks/useDeviceType";
+import { useLocale } from "next-intl";
+import { useCallback } from "react";
 import { useAddErrorToast } from "./useAddErrorToast";
 
 type CrosswordResponse = {
@@ -38,32 +42,42 @@ const fetchDailyCrossword = async (locale: string, isMobile: boolean) => {
 };
 
 export const useCrosswordQueries = () => {
-    const [crosswordData, setCrosswordData] = useAtom(crosswordAtom);
+    const [themedCrosswordData, setThemedCrosswordData] = useAtom(crosswordThemedAtom);
+    const [, setDailyCrosswordData] = useAtom(crosswordDailyAtom);
     const queryClient = useQueryClient();
     const locale = useLocale();
-    const tPrompt = useTranslations("Prompt");
     const { isMobile } = useDeviceType();
     const addErrorToast = useAddErrorToast();
-    const format = useFormatter();
-    const dateTime = new Date();
 
-    const crosswordThemedMutation = useMutation({
-        mutationKey: ["fetchThemedCrossword"],
+    const {
+        mutateAsync: mutateThemedAsync,
+        isPending: themedIsPending,
+        error: themedError,
+    } = useMutation({
+        mutationKey: ["fetchThemedCrossword", locale, isMobile],
         mutationFn: ({ topic, difficulty }: ThemedCrosswordVariables) =>
             fetchThemedCrossword(topic, difficulty, locale, isMobile),
         onMutate: (variables) => {
-            setCrosswordData(prev => ({ ...prev, topic: variables.topic }));
+            setThemedCrosswordData(prev => ({ ...prev, topic: variables.topic }));
         },
         onSuccess: (data) => {
-            setCrosswordData(prev => ({
+            setThemedCrosswordData(prev => ({
                 ...prev,
-                itDailyCrossword: false,
+                finishedGame: null,
+                gameTime: { minutes: 0, seconds: 0 },
                 game: {
                     ...prev.game,
                     grid: data.grid,
                     annotations: data.annotations,
+                    userInput: [],
+                    activeCell: null,
+                    activeWord: null,
                     usedPowerUps: [],
+                    powerUpLetterCells: [],
+                    powerUpWordIndexes: [],
                     lockedCellKeys: [],
+                    manualCheckActive: false,
+                    clickFromClues: false,
                 },
             }));
             queryClient.invalidateQueries({ queryKey: ["fetchThemedCrossword"] });
@@ -74,22 +88,31 @@ export const useCrosswordQueries = () => {
         },
     });
 
-    const crosswordDailyMutation = useMutation({
-        mutationKey: ["fetchDailyCrossword"],
+    const {
+        mutateAsync: mutateDailyAsync,
+        isPending: dailyIsPending,
+        error: dailyError,
+    } = useMutation({
+        mutationKey: ["fetchDailyCrossword", locale, isMobile],
         mutationFn: () => fetchDailyCrossword(locale, isMobile),
-        onMutate: () => {
-            setCrosswordData(prev => ({ ...prev, topic: `${tPrompt("daily_crossword")} - ${format.dateTime(dateTime, { year: 'numeric', month: 'short', day: 'numeric' })}` }));
-        },
         onSuccess: (data) => {
-            setCrosswordData(prev => ({
+            setDailyCrosswordData(prev => ({
                 ...prev,
-                itDailyCrossword: true,
+                finishedGame: null,
+                gameTime: { minutes: 0, seconds: 0 },
                 game: {
                     ...prev.game,
                     grid: data.grid,
                     annotations: data.annotations,
+                    userInput: [],
+                    activeCell: null,
+                    activeWord: null,
                     usedPowerUps: [],
+                    powerUpLetterCells: [],
+                    powerUpWordIndexes: [],
                     lockedCellKeys: [],
+                    manualCheckActive: false,
+                    clickFromClues: false,
                 },
             }));
             queryClient.invalidateQueries({ queryKey: ["fetchDailyCrossword"] });
@@ -100,33 +123,27 @@ export const useCrosswordQueries = () => {
         },
     });
 
-    const onGenerateThemedCrossword = async () => {
-        await crosswordThemedMutation.mutateAsync({
-            topic: crosswordData.topic,
-            difficulty: crosswordData.difficulty,
+    const onGenerateThemedCrossword = useCallback(async () => {
+        await mutateThemedAsync({
+            topic: themedCrosswordData.topic,
+            difficulty: themedCrosswordData.difficulty,
         });
-    };
+    }, [mutateThemedAsync, themedCrosswordData.topic, themedCrosswordData.difficulty]);
 
-    const onGenerateDailyCrosswordTopic = async () => {
-        if (!crosswordData.homeTopics.dailyTopic) {
-            return;
-        }
-
-        await crosswordThemedMutation.mutateAsync({
-            topic: crosswordData.homeTopics.dailyTopic,
-            difficulty: crosswordData.difficulty,
-        });
-    };
-
-    const onGenerateDailyCrossword = async () => {
-        await crosswordDailyMutation.mutateAsync();
-    };
+    const onGenerateDailyCrossword = useCallback(async () => {
+        await mutateDailyAsync();
+    }, [mutateDailyAsync]);
 
     return {
-        onGenerateThemedCrossword,
-        onGenerateDailyCrossword,
-        onGenerateDailyCrosswordTopic,
-        isLoading: crosswordThemedMutation.isPending || crosswordDailyMutation.isPending,
-        error: crosswordThemedMutation.error || crosswordDailyMutation.error,
+        themed: {
+            isLoading: themedIsPending,
+            onGenerate: onGenerateThemedCrossword,
+            error: themedError,
+        },
+        daily: {
+            isLoading: dailyIsPending,
+            onGenerate: onGenerateDailyCrossword,
+            error: dailyError,
+        }
     };
 };
