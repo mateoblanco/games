@@ -3,23 +3,32 @@ import Menu from "@/components/base/Menu/Menu";
 import { useUser } from "@/providers/UserProvider";
 import { useTranslations } from "next-intl";
 import ProfileIcon from "@/assets/icons/profile.svg";
-import SettingsIcon from "@/assets/icons/settings.svg";
 import LogoutIcon from "@/assets/icons/logout.svg";
 import { uiAtom } from "@/store/atoms/uiAtom";
 import { useSetAtom } from "jotai";
 import { UserModalTab } from "../UserModal/UserModal";
 import LanguageSwitcher from "@/components/Prompt/LanguageSwitcher/LanguageSwitcher";
+import { GameType } from "@/store/atoms/common";
+import classNames from "classnames";
 
+type Props = {
+    gameType?: GameType;
+}
 
-
-const UserMenu = () => {
+const UserMenu = (props: Props) => {
     const tMenu = useTranslations('UserMenu');
     const userData = useUser();
     const setUiData = useSetAtom(uiAtom);
 
     return (
         <Menu
-            trigger={<div className={styles.user_avatar}>{userData.name.charAt(0)}</div>}
+            trigger={<div className={classNames(styles.user_avatar, {
+                [styles.crossword]: props.gameType === GameType.CROSSWORD,
+                [styles.trivia]: props.gameType === GameType.TRIVIA,
+                [styles.mini_crossword]: props.gameType === GameType.MINI_CROSSWORD,
+            })}>
+                {userData.name.charAt(0)}
+            </div>}
             menuHeader={<div className={styles.menu_header}>
                 <div className={styles.menu_header_user}>{userData.name}</div>
                 <div className={styles.menu_header_email}>{userData.email}</div>
@@ -39,7 +48,7 @@ const UserMenu = () => {
                 {
                     items: [{
                         type: "menu-render",
-                        label: tMenu("preferences"),
+                        label: tMenu("language"),
                         renderAction: <LanguageSwitcher />
                     },],
                     sectionTitle: tMenu("preferences"),

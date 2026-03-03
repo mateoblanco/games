@@ -1,4 +1,4 @@
-import { CluesViewMode, crosswordAtom, Direction, CrosswordFinishedGame } from "@/store/atoms/crosswordAtom";
+import { CluesViewMode, Direction, CrosswordFinishedGame } from "@/store/atoms/crosswordAtom";
 import { Annotation } from "@/store/types";
 import classNames from "classnames";
 import { useAtom } from "jotai";
@@ -8,12 +8,14 @@ import useCellHandlers from "../CrosswordGrid/Cell/useCellHandlers";
 import ClueList from "./ClueList/ClueList";
 import ClueMini from "./ClueMini/ClueMini";
 import { MEDIA_QUERY_CLUES_BREAKPOINT } from "../constants";
+import { useScopedCrosswordAtom } from "../CrosswordModeProvider";
 
 type Props = {
     crosswordHeight: number;
 }
 
 const Clues = (props: Props) => {
+    const crosswordAtom = useScopedCrosswordAtom();
     const [crosswordData, setCrosswordData] = useAtom(crosswordAtom);
     const annotations = crosswordData.game.annotations;
     const activeWord = crosswordData.game.activeWord || null

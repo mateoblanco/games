@@ -3,12 +3,12 @@ import ChevronLeftIcon from "@/assets/icons/large_chevron_left.svg";
 import Button from "@/components/base/Button/Button";
 import Modal from "@/components/base/Modal/Modal";
 import styles from "./ClueMini.module.scss";
-import { crosswordAtom } from "@/store/atoms/crosswordAtom";
 import { useAtomValue } from "jotai";
 import { useState } from "react";
 import { Annotation } from "@/store/types";
 import { MEDIA_QUERY_CLUES_BREAKPOINT } from "../../constants";
 import { useTranslations } from "next-intl";
+import { useScopedCrosswordAtom } from "../../CrosswordModeProvider";
 
 type Props = {
     isFinishedGame: boolean;
@@ -21,6 +21,7 @@ type Props = {
 const ClueMini = (props: Props) => {
     const [openViewCluesModal, setOpenViewCluesModal] = useState(false);
     const t = useTranslations('Games.Crossword.Clues');
+    const crosswordAtom = useScopedCrosswordAtom();
     const crosswordData = useAtomValue(crosswordAtom);
     const activeWord = crosswordData.game.activeWord || null
 

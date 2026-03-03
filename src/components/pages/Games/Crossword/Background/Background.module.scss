@@ -1,0 +1,31 @@
+@use '../../../../../styles/utils.scss' as *;
+
+.grid{
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    // background-color: yellow;
+    // z-index: -1;
+}
+
+.grid_item{
+    // opacity: 0;
+    outline: 0.5px dashed #F2F2F2;
+    background-color: transparent;
+    transition: background-color .2s ease-out;
+    // width: calc(100% / 6);
+    // aspect-ratio: 1/1;
+    // aspect-ratio: 2/1;
+    // animation: fadeIn 1s linear forwards;
+
+    // @include tablet {
+    //     width: calc(100% / 10);
+    // }
+    // @include desktop {
+    //     width: calc(100% / 24);
+    // }
+  
+}

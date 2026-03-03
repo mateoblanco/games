@@ -1,15 +1,15 @@
 'use client';
 
-import { crosswordAtom } from '@/store/atoms/crosswordAtom';
-import { triviaAtom } from '@/store/atoms/triviaAtom';
+import { triviaDailyAtom, triviaThemedAtom } from '@/store/atoms/triviaAtom';
+import { crosswordDailyAtom, crosswordThemedAtom } from '@/store/atoms/crosswordAtom';
 import { useSetAtom } from 'jotai';
 import { useEffect } from 'react';
 
 type GameAtomHydratorProps = {
   children: React.ReactNode;
   initialLoaded: boolean;
-  initialDailyTopic: string | null;
-  initialExploreTopics: string[] | null;
+  initialExploreCrosswordTopics: string[] | null;
+  initialExploreTriviaTopics: string[] | null;
 };
 
 const areStringArraysEqual = (a: string[] | null, b: string[] | null) => {
@@ -27,61 +27,83 @@ const areStringArraysEqual = (a: string[] | null, b: string[] | null) => {
 const GameAtomHydrator = ({
   children,
   initialLoaded,
-  initialDailyTopic,
-  initialExploreTopics,
+  initialExploreCrosswordTopics,
+  initialExploreTriviaTopics,
 }: GameAtomHydratorProps) => {
-  const setCrosswordData = useSetAtom(crosswordAtom);
-  const setTriviaData = useSetAtom(triviaAtom);
+  const setThemedCrosswordData = useSetAtom(crosswordThemedAtom);
+  const setDailyCrosswordData = useSetAtom(crosswordDailyAtom);
+  const setThemedTriviaData = useSetAtom(triviaThemedAtom);
+  const setDailyTriviaData = useSetAtom(triviaDailyAtom);
 
   useEffect(() => {
-    const cleanedExploreTopics =
-      initialExploreTopics?.filter(
-        (topic) => typeof topic === 'string' && topic.length > 0
-      ) ?? null;
+      const cleanedExploreCrosswordTopics =
+        initialExploreCrosswordTopics?.filter(
+          (topic) => typeof topic === 'string' && topic.length > 0
+        ) ?? null;
 
-    setCrosswordData((prev) => {
-      const loadedChanged = prev.homeTopics.loaded !== initialLoaded;
-      const dailyTopicChanged = prev.homeTopics.dailyTopic !== initialDailyTopic;
-      const exploreTopicsChanged = !areStringArraysEqual(
-        prev.homeTopics.exploreTopics,
-        cleanedExploreTopics
-      );
+    const updateCrosswordTopics = (setCrosswordState: typeof setThemedCrosswordData) => {
+      setCrosswordState((prev) => {
+        const loadedChanged = prev.exploreTopics.loaded !== initialLoaded;
+        const exploreCrosswordTopicsChanged = !areStringArraysEqual(
+          prev.exploreTopics.topics,
+          cleanedExploreCrosswordTopics
+        );
 
-      if (!loadedChanged && !dailyTopicChanged && !exploreTopicsChanged) {
-        return prev;
-      }
+        if (!loadedChanged && !exploreCrosswordTopicsChanged) {
+          return prev;
+        }
 
-      return {
-        ...prev,
-        homeTopics: {
-          loaded: initialLoaded,
-          dailyTopic: initialDailyTopic,
-          exploreTopics: cleanedExploreTopics,
-        },
-      };
-    });
-    setTriviaData((prev) => {
-      const loadedChanged = prev.homeTopics.loaded !== initialLoaded;
-      const dailyTopicChanged = prev.homeTopics.dailyTopic !== initialDailyTopic;
-      const exploreTopicsChanged = !areStringArraysEqual(
-        prev.homeTopics.exploreTopics,
-        cleanedExploreTopics
-      );
+        return {
+          ...prev,
+          exploreTopics: {
+            loaded: initialLoaded,
+            topics: cleanedExploreCrosswordTopics,
+          },
+        };
+      });
+    };
 
-      if (!loadedChanged && !dailyTopicChanged && !exploreTopicsChanged) {
-        return prev;
-      }
+    updateCrosswordTopics(setThemedCrosswordData);
+    updateCrosswordTopics(setDailyCrosswordData);
 
-      return {
-        ...prev,
-        homeTopics: {
-          loaded: initialLoaded,
-          dailyTopic: initialDailyTopic,
-          exploreTopics: cleanedExploreTopics,
-        },
-      };
-    });
-  }, [initialLoaded, initialDailyTopic, initialExploreTopics, setCrosswordData, setTriviaData]);
+    const cleanedExploreTriviaTopics =
+        initialExploreTriviaTopics?.filter(
+          (topic) => typeof topic === 'string' && topic.length > 0
+        ) ?? null;
+
+    const updateTriviaTopics = (setTriviaData: typeof setThemedTriviaData) => {
+      setTriviaData((prev) => {
+        const loadedChanged = prev.exploreTopics.loaded !== initialLoaded;
+        const exploreTriviaTopicsChanged = !areStringArraysEqual(
+          prev.exploreTopics.topics,
+          cleanedExploreTriviaTopics
+        );
+
+        if (!loadedChanged && !exploreTriviaTopicsChanged) {
+          return prev;
+        }
+
+        return {
+          ...prev,
+          exploreTopics: {
+            loaded: initialLoaded,
+            topics: cleanedExploreTriviaTopics,
+          },
+        };
+      });
+    };
+
+    updateTriviaTopics(setThemedTriviaData);
+    updateTriviaTopics(setDailyTriviaData);
+  }, [
+    initialLoaded,
+    initialExploreCrosswordTopics,
+    initialExploreTriviaTopics,
+    setDailyCrosswordData,
+    setDailyTriviaData,
+    setThemedCrosswordData,
+    setThemedTriviaData,
+  ]);
 
   return children;
 };

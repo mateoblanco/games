@@ -5,11 +5,10 @@ import styles from "./Crossword.module.scss";
 import GameHeader from "../common/GameHeader/GameHeader";
 import { CrosswordFinishedGame } from "@/store/atoms/crosswordAtom";
 import { useAtom } from "jotai";
-import { crosswordAtom } from "@/store/atoms/crosswordAtom";
 import useCellHandlers from "./CrosswordGrid/Cell/useCellHandlers";
 import { MEDIA_QUERY_CLUES_BREAKPOINT } from "./constants";
 import { useTranslations } from "next-intl";
-import { CheckMode, PowerUp, TimerMode } from "@/store/atoms/common";
+import { CheckMode, GameType, PowerUp, TimerMode } from "@/store/atoms/common";
 import CrosswordEndGameModal from "./CrosswordEndGameModal";
 import { usePowerUps } from "./usePowerUps";
 import PowerUpButton from "../common/PowerUpButton/PowerUpButton";
@@ -17,6 +16,7 @@ import { getCorrectWordCellKeys, getWordCellKeys } from "./CrosswordGrid/Cell/he
 import { MenuItemSection } from "../base/Menu/Menu";
 import Select from "../base/Select/Select";
 import Switch from "../base/Switch/Switch";
+import { useScopedCrosswordAtom, useScopedCrosswordMode } from "./CrosswordModeProvider";
 
 
 type Props = {
@@ -26,6 +26,8 @@ type Props = {
 const Crossword = (props: Props) => {
   const { setStartGame } = props;
   const [crosswordHeight, setCrosswordHeight] = useState(0);
+  const crosswordAtom = useScopedCrosswordAtom();
+  const mode = useScopedCrosswordMode();
   const [crosswordData, setCrosswordData] = useAtom(crosswordAtom);
   const [openFinishedGameModal, setOpenFinishedGameModal] = useState(false);
   const [prevFinishedGame, setPrevFinishedGame] = useState(crosswordData.finishedGame);
@@ -331,9 +333,11 @@ const Crossword = (props: Props) => {
   }
 
   return (
-    <>
+    <div className={styles.wrapper}>
       <GameHeader
         topic={crosswordData.topic}
+        gameMode={mode}
+        gameType={GameType.CROSSWORD}
         isGameFinished={Boolean(crosswordData.finishedGame)}
         setStartGame={setStartGame}
         mode={TimerMode.STOPWATCH}
@@ -368,10 +372,12 @@ const Crossword = (props: Props) => {
           openFinishedGameModal={openFinishedGameModal}
           setStartGame={setStartGame}
           setOpenFinishedGameModal={setOpenFinishedGameModal}
+          gameMode={mode}
+
         />
 
       </div>
-    </>
+    </div>
   );
 };
 

@@ -1,11 +1,12 @@
-import { triviaAtom } from "@/store/atoms/triviaAtom";
 import styles from "./Results.module.scss";
 import { useAtomValue } from "jotai";
 import classNames from "classnames";
 import PowerUpButton from "@/components/common/PowerUpButton/PowerUpButton";
 import TimerIcon from "@/assets/icons/timer.svg";
+import { useScopedTriviaAtom } from "../../TriviaModeProvider";
 
 const Results = () => {
+    const triviaAtom = useScopedTriviaAtom();
     const triviaData = useAtomValue(triviaAtom);
 
     return (

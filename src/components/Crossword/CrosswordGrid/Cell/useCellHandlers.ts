@@ -1,4 +1,4 @@
-import { crosswordAtom, CrosswordFinishedGame } from "@/store/atoms/crosswordAtom";
+import { CrosswordFinishedGame } from "@/store/atoms/crosswordAtom";
 import { Annotation } from "@/store/types";
 import { useAtomValue } from "jotai";
 import { useCallback, useMemo } from "react";
@@ -18,8 +18,10 @@ import {
     isInCompleteCorrectWord as isInCompleteCorrectWordHelper,
     isWordCompleteAndCorrect as isWordCompleteAndCorrectHelper,
 } from "./helpers";
+import { useScopedCrosswordAtom } from "../../CrosswordModeProvider";
 
 const useCellHandlers = () => {
+    const crosswordAtom = useScopedCrosswordAtom();
     const crosswordData = useAtomValue(crosswordAtom);
     const annotations = crosswordData.game.annotations;
     const grid = crosswordData.game.grid!;

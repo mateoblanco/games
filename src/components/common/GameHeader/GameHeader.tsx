@@ -7,24 +7,30 @@ import CloseIcon from "@/assets/icons/close.svg";
 import QuitModal from "@/components/common/GameHeader/QuitModal/QuitModal";
 import Timer, { TimerProps } from "./Timer/Timer";
 import { useSetEmptyData } from "@/store/atoms/setters";
+import { GameMode, GameType } from "@/store/atoms/common";
+import useDailyGameLabel from "../helpers/useDailyGameLabel";
 
 type Props = {
     menu?: {
         itemsSections: MenuItemSection[];
     };
+    gameMode: GameMode;
     powerUps?: {
         render: React.ReactNode;
     }[];
     timerActive: boolean;
     setStartGame: (start: boolean) => void;
     topic: string;
+    gameType: GameType;
 } & TimerProps
 
 const GameHeader = (props: Props) => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [openQuitModal, setOpenQuitModal] = useState(false);
     const setEmptyData = useSetEmptyData();
+    const { label: dailyGameLabel } = useDailyGameLabel({ gameType: props.gameType });
 
+   
 
     const handleGoBack = () => {
         if (props.isGameFinished) {
@@ -41,7 +47,7 @@ const GameHeader = (props: Props) => {
 
     const handleQuit = () => {
         props.setStartGame(false);
-        setEmptyData();
+        setEmptyData(props.gameMode);
     }
 
 
@@ -65,7 +71,7 @@ const GameHeader = (props: Props) => {
 
                     <div className={styles.topic}>
                         <div className={styles.divider} />
-                        {props.topic}
+                        {props.gameMode === "daily" ? dailyGameLabel : props.topic}
                     </div>
                 </div>
 

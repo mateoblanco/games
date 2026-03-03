@@ -18,6 +18,7 @@
     "classnames": "^2.5.1",
     "country-flag-icons": "^1.6.13",
     "jotai": "^2.16.1",
+    "motion": "^12.34.3",
     "next": "16.1.1",
     "next-intl": "^4.7.0",
     "react": "19.2.3",
