@@ -1,31 +1,12 @@
 import type { TriviaQuestionsType } from "@/app/api/_server/logic/trivia/types";
-import { Difficulty } from "@/app/api/_server/logic/types";
 import { triviaDailyAtom, triviaThemedAtom, TriviaQuestion } from "@/store/atoms/triviaAtom";
+import { isUnauthorizedORPCError } from "@/lib/orpc/client";
+import { useOrpc } from "@/providers/OrpcProvider";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAtom } from "jotai";
 import { useLocale } from "next-intl";
 import { useCallback } from "react";
 import { useAddErrorToast } from "./useAddErrorToast";
-
-const fetchThemedTrivia = async (topic: string, difficulty: Difficulty, locale: string) => {
-    const response = await fetch("/api/themed_trivia", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ topic, difficulty, locale }),
-    });
-    const data: TriviaQuestionsType = await response.json();
-    return data;
-};
-
-const fetchDailyTrivia = async (locale: string) => {
-    const response = await fetch("/api/daily_trivia", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ locale }),
-    });
-    const data: TriviaQuestionsType = await response.json();
-    return data;
-};
 
 const buildQuestions = (data: TriviaQuestionsType) =>
     data.questions.map((question): TriviaQuestion => {
@@ -48,6 +29,7 @@ const buildQuestions = (data: TriviaQuestionsType) =>
 export const useTriviaQueries = () => {
     const [themedTriviaData, setThemedTriviaData] = useAtom(triviaThemedAtom);
     const [, setDailyTriviaData] = useAtom(triviaDailyAtom);
+    const { queryUtils } = useOrpc();
     const queryClient = useQueryClient();
     const locale = useLocale();
     const addErrorToast = useAddErrorToast();
@@ -57,8 +39,8 @@ export const useTriviaQueries = () => {
         isPending: themedIsPending,
         error: themedError,
     } = useMutation({
+        ...queryUtils.themedTrivia.mutationOptions({ mutationKey: ["fetchThemedTrivia", locale] }),
         mutationKey: ["fetchThemedTrivia", locale],
-        mutationFn: () => fetchThemedTrivia(themedTriviaData.topic, themedTriviaData.difficulty, locale),
         onSuccess: (data) => {
             const questions = buildQuestions(data);
             setThemedTriviaData(prev => ({
@@ -69,7 +51,11 @@ export const useTriviaQueries = () => {
             queryClient.invalidateQueries({ queryKey: ["fetchThemedTrivia"] });
         },
         onError: (error) => {
-            console.error(error);
+            if (isUnauthorizedORPCError(error)) {
+                console.error("Unauthorized request when trying to generate themed trivia.");
+            } else {
+                console.error(error);
+            }
             addErrorToast();
         },
     });
@@ -79,8 +65,8 @@ export const useTriviaQueries = () => {
         isPending: dailyIsPending,
         error: dailyError,
     } = useMutation({
+        ...queryUtils.dailyTrivia.mutationOptions({ mutationKey: ["fetchDailyTrivia", locale] }),
         mutationKey: ["fetchDailyTrivia", locale],
-        mutationFn: () => fetchDailyTrivia(locale),
         onSuccess: (data) => {
             const questions = buildQuestions(data);
             setDailyTriviaData(prev => ({
@@ -91,18 +77,26 @@ export const useTriviaQueries = () => {
             queryClient.invalidateQueries({ queryKey: ["fetchDailyTrivia"] });
         },
         onError: (error) => {
-            console.error(error);
+            if (isUnauthorizedORPCError(error)) {
+                console.error("Unauthorized request when trying to generate daily trivia.");
+            } else {
+                console.error(error);
+            }
             addErrorToast();
         },
     });
 
     const onGenerateThemedTrivia = useCallback(async () => {
-        await mutateThemedAsync();
-    }, [mutateThemedAsync]);
+        await mutateThemedAsync({
+            topic: themedTriviaData.topic,
+            difficulty: themedTriviaData.difficulty,
+            locale,
+        });
+    }, [locale, mutateThemedAsync, themedTriviaData.difficulty, themedTriviaData.topic]);
 
     const onGenerateDailyTrivia = useCallback(async () => {
-        await mutateDailyAsync();
-    }, [mutateDailyAsync]);
+        await mutateDailyAsync({ locale });
+    }, [locale, mutateDailyAsync]);
 
     return {
         themed: {

@@ -1520,6 +1520,162 @@
   resolved "https://registry.yarnpkg.com/@opentelemetry/api/-/api-1.9.0.tgz#d03eba68273dc0f7509e2a3d5cba21eae10379fe"
   integrity sha512-3giAOQvZiH5F9bMlMiv8+GSPMeqg0dbaeo58/0SlA9sxSqZhnUtxzX9/2FzyhS9sWQf5S0GJE0AKBrFqjpeYcg==
 
+"@orpc/client@1.13.6", "@orpc/client@^1.13.6":
+  version "1.13.6"
+  resolved "https://registry.yarnpkg.com/@orpc/client/-/client-1.13.6.tgz#ec46bd58563f72a66698266b9f1df728e5a54ef4"
+  integrity sha512-M6lYM6fJUFp9GR+It/qglYTeXwspb6sGj46xXWHqHS6iDVquqju0bdYuLOfHx8CGJcUSzi0aKUcqMXiGJhBG3w==
+  dependencies:
+    "@orpc/shared" "1.13.6"
+    "@orpc/standard-server" "1.13.6"
+    "@orpc/standard-server-fetch" "1.13.6"
+    "@orpc/standard-server-peer" "1.13.6"
+
+"@orpc/contract@1.13.6", "@orpc/contract@^1.13.6":
+  version "1.13.6"
+  resolved "https://registry.yarnpkg.com/@orpc/contract/-/contract-1.13.6.tgz#90f2418ccf64fe4c800d21cf0ae0411ef761d69f"
+  integrity sha512-wjnpKMsCBbUE7MxdS+9by1BIDTJ4vnfUk9he4GmxKQ8fvK/MRNHUR5jkNhsBCoLnigBrsAedHrr9AIqNgqquyQ==
+  dependencies:
+    "@orpc/client" "1.13.6"
+    "@orpc/shared" "1.13.6"
+    "@standard-schema/spec" "^1.1.0"
+    openapi-types "^12.1.3"
+
+"@orpc/interop@1.13.6":
+  version "1.13.6"
+  resolved "https://registry.yarnpkg.com/@orpc/interop/-/interop-1.13.6.tgz#fe8e0a50f4d7b929c81c334ec060e786960783e9"
+  integrity sha512-m28QpydaYIAkP9lRfwX8lRCxbdsqn734F/bSiS0yuakSCv+PP10SXBUkt4w+OkvZxdxRpj0pOJFJP8F5O0nAoA==
+
+"@orpc/json-schema@1.13.6":
+  version "1.13.6"
+  resolved "https://registry.yarnpkg.com/@orpc/json-schema/-/json-schema-1.13.6.tgz#518956df8eee05b08c73b3dbe86a34731d47372e"
+  integrity sha512-kvih/ZN9FzUq18zLpAaU/tngg/OOQW6lQtqX7xza+gq1th8Js3mrI/E+6H+C4Exdx4sWdMpVna2PdA2T8igplw==
+  dependencies:
+    "@orpc/contract" "1.13.6"
+    "@orpc/interop" "1.13.6"
+    "@orpc/openapi" "1.13.6"
+    "@orpc/server" "1.13.6"
+    "@orpc/shared" "1.13.6"
+    json-schema-typed "^8.0.2"
+
+"@orpc/openapi-client@1.13.6", "@orpc/openapi-client@^1.13.6":
+  version "1.13.6"
+  resolved "https://registry.yarnpkg.com/@orpc/openapi-client/-/openapi-client-1.13.6.tgz#e030ac5fcdc79ea17b4e81653aa385df55f4c3dd"
+  integrity sha512-d1bAWpJSoK1HdVBPRmMlYCuqkR2nbdF3kztd7Xz2EsRdl5TRhNLqUJ+5CIfBZHuueicrpdBlwrOuLMmSlcGrew==
+  dependencies:
+    "@orpc/client" "1.13.6"
+    "@orpc/contract" "1.13.6"
+    "@orpc/shared" "1.13.6"
+    "@orpc/standard-server" "1.13.6"
+
+"@orpc/openapi@1.13.6", "@orpc/openapi@^1.13.6":
+  version "1.13.6"
+  resolved "https://registry.yarnpkg.com/@orpc/openapi/-/openapi-1.13.6.tgz#27e39d6f4f683e41322eeff55b11bc15bef4cba9"
+  integrity sha512-biqyRD9nZL+YOZ74k0Dbw6BIoa6liTk/tsGgIt2rfjztyElFwPnHeZ0OMrgaHnUGVYUTRSKL5dQlRmfp5LTeGg==
+  dependencies:
+    "@orpc/client" "1.13.6"
+    "@orpc/contract" "1.13.6"
+    "@orpc/interop" "1.13.6"
+    "@orpc/openapi-client" "1.13.6"
+    "@orpc/server" "1.13.6"
+    "@orpc/shared" "1.13.6"
+    "@orpc/standard-server" "1.13.6"
+    json-schema-typed "^8.0.2"
+    rou3 "^0.7.12"
+
+"@orpc/server@1.13.6", "@orpc/server@^1.13.6":
+  version "1.13.6"
+  resolved "https://registry.yarnpkg.com/@orpc/server/-/server-1.13.6.tgz#31a47f8abd6b95a0720d22a07ecb55fe3d757d35"
+  integrity sha512-58NaUE8sppxxpKDyEYtkR65jOSK9ycwP9TMqkvdHEg33wR17FDHIDws9iNDAo17l4bYGWgPKZtMn6ruRpJjTKQ==
+  dependencies:
+    "@orpc/client" "1.13.6"
+    "@orpc/contract" "1.13.6"
+    "@orpc/interop" "1.13.6"
+    "@orpc/shared" "1.13.6"
+    "@orpc/standard-server" "1.13.6"
+    "@orpc/standard-server-aws-lambda" "1.13.6"
+    "@orpc/standard-server-fastify" "1.13.6"
+    "@orpc/standard-server-fetch" "1.13.6"
+    "@orpc/standard-server-node" "1.13.6"
+    "@orpc/standard-server-peer" "1.13.6"
+    cookie "^1.1.1"
+
+"@orpc/shared@1.13.6":
+  version "1.13.6"
+  resolved "https://registry.yarnpkg.com/@orpc/shared/-/shared-1.13.6.tgz#3f7617ed636393ec137b06045a9db2280ca6f053"
+  integrity sha512-XqpXPgmtkg2tviDXZC13Y4a3B0D5r1yuG4Q2qPG3gM1dargxob6/aSIeKE6rs1tNXOoI+IpJaGV53EWWB+x+iA==
+  dependencies:
+    radash "^12.1.1"
+    type-fest "^5.4.4"
+
+"@orpc/standard-server-aws-lambda@1.13.6":
+  version "1.13.6"
+  resolved "https://registry.yarnpkg.com/@orpc/standard-server-aws-lambda/-/standard-server-aws-lambda-1.13.6.tgz#f661ad9b1dba4d39dc940071071d51c30f9b9175"
+  integrity sha512-62/53mepru9yDet1AUxUsQ5NdAGbBsobX8UDHSF0qFUsS6RcYcSV7lHNS8vNozGwxzQ8zyn8x+47RItZDd4Akg==
+  dependencies:
+    "@orpc/shared" "1.13.6"
+    "@orpc/standard-server" "1.13.6"
+    "@orpc/standard-server-fetch" "1.13.6"
+    "@orpc/standard-server-node" "1.13.6"
+
+"@orpc/standard-server-fastify@1.13.6":
+  version "1.13.6"
+  resolved "https://registry.yarnpkg.com/@orpc/standard-server-fastify/-/standard-server-fastify-1.13.6.tgz#265d7894991d90dba2dc98b63cb76a77c3196943"
+  integrity sha512-1YnVbkriAJLI4SAP8NiDr1kQ3iaDwcYKPHaEk0fq0MKV64HfafL2ftnGwBKRKGp/TLeYTCvwtgwiRJ13Dw4sPw==
+  dependencies:
+    "@orpc/shared" "1.13.6"
+    "@orpc/standard-server" "1.13.6"
+    "@orpc/standard-server-node" "1.13.6"
+
+"@orpc/standard-server-fetch@1.13.6":
+  version "1.13.6"
+  resolved "https://registry.yarnpkg.com/@orpc/standard-server-fetch/-/standard-server-fetch-1.13.6.tgz#d70d3d47763bc4ab6f669611f669e8f3bd09646d"
+  integrity sha512-O0bK4crjEOU9H4LzJ2abMjku3dvEhs8tcLXP/W5NXyH+Wm7qjBjDr6psxZ3YuaWdVbfd/P7CHtvw2rQDHJCNfQ==
+  dependencies:
+    "@orpc/shared" "1.13.6"
+    "@orpc/standard-server" "1.13.6"
+
+"@orpc/standard-server-node@1.13.6":
+  version "1.13.6"
+  resolved "https://registry.yarnpkg.com/@orpc/standard-server-node/-/standard-server-node-1.13.6.tgz#d696532a61346318004ab6a9eb48926fd0883803"
+  integrity sha512-Q71ijpi7kLjn222uYKg7ZOr6yxcDoszAtVz7gHmSbNBdhB/7pF7NkJLxlL/MKbpM1YBSm4/lZyi7WDuhDLf1TA==
+  dependencies:
+    "@orpc/shared" "1.13.6"
+    "@orpc/standard-server" "1.13.6"
+    "@orpc/standard-server-fetch" "1.13.6"
+
+"@orpc/standard-server-peer@1.13.6":
+  version "1.13.6"
+  resolved "https://registry.yarnpkg.com/@orpc/standard-server-peer/-/standard-server-peer-1.13.6.tgz#27010437267d5a2624897bc84361d702c576be2d"
+  integrity sha512-WTqjNS6A9sxR4HVxWUb9ZoBHeQiesHeANmVBFdM/QjAaPUZYKn6WACYU6Q2eGmsCUeTQFfMssk0BG2EsgRNEYw==
+  dependencies:
+    "@orpc/shared" "1.13.6"
+    "@orpc/standard-server" "1.13.6"
+
+"@orpc/standard-server@1.13.6":
+  version "1.13.6"
+  resolved "https://registry.yarnpkg.com/@orpc/standard-server/-/standard-server-1.13.6.tgz#2df3c7a560e2f0e62e26f70aa3944de1a8477d5c"
+  integrity sha512-GNYZXCWxYLVHsxBWR+bg5F12vDCsQghqxbqoFpMnA4goe58dugNWmuxM+aSDbI0D81YxkKDULSqft5S+GWi5ww==
+  dependencies:
+    "@orpc/shared" "1.13.6"
+
+"@orpc/tanstack-query@^1.13.6":
+  version "1.13.6"
+  resolved "https://registry.yarnpkg.com/@orpc/tanstack-query/-/tanstack-query-1.13.6.tgz#e4a5a5bc68a62b3e779f70d8b05e1c2d11236748"
+  integrity sha512-OBseuArjkAobKtKLVdzpepiS0fhc0TzW0O0Jixt1gkhkCiWG1xK8z0gZ7daQ85UBXRIoI9SXzwXhl+HVP+j14w==
+  dependencies:
+    "@orpc/shared" "1.13.6"
+
+"@orpc/zod@^1.13.6":
+  version "1.13.6"
+  resolved "https://registry.yarnpkg.com/@orpc/zod/-/zod-1.13.6.tgz#6c1b7e42fafc2eb24f82c134ae706c5ad81c04de"
+  integrity sha512-Sj3KQbtV1Zuy2QnSs3NrFBnuZfttmWnXb39gLarD3rEKaxE4Mugv2yXIZ7vnBOj5cL24V+ysgharU/Dl7Ro0yA==
+  dependencies:
+    "@orpc/json-schema" "1.13.6"
+    "@orpc/openapi" "1.13.6"
+    "@orpc/shared" "1.13.6"
+    escape-string-regexp "^5.0.0"
+    wildcard-match "^5.1.4"
+
 "@parcel/watcher-android-arm64@2.5.1":
   version "2.5.1"
   resolved "https://registry.yarnpkg.com/@parcel/watcher-android-arm64/-/watcher-android-arm64-2.5.1.tgz#507f836d7e2042f798c7d07ad19c3546f9848ac1"
@@ -2610,6 +2766,11 @@ convert-source-map@^2.0.0:
   resolved "https://registry.yarnpkg.com/convert-source-map/-/convert-source-map-2.0.0.tgz#4b560f649fc4e918dd0ab75cf4961e8bc882d82a"
   integrity sha512-Kvp459HrV2FEJ1CAsi1Ku+MY3kasH19TFykTz2xWmMeq6bk2NU3XXvfJ+Q61m0xktWwt+1HSYf3JZsTms3aRJg==
 
+cookie@^1.1.1:
+  version "1.1.1"
+  resolved "https://registry.yarnpkg.com/cookie/-/cookie-1.1.1.tgz#3bb9bdfc82369db9c2f69c93c9c3ceb310c88b3c"
+  integrity sha512-ei8Aos7ja0weRpFzJnEA9UHJ/7XQmqglbRwnf2ATjcB9Wq874VKH9kfjjirM6UhU2/E5fFYadylyhFldcqSidQ==
+
 core-js-compat@^3.43.0:
   version "3.47.0"
   resolved "https://registry.yarnpkg.com/core-js-compat/-/core-js-compat-3.47.0.tgz#698224bbdbb6f2e3f39decdda4147b161e3772a3"
@@ -3004,6 +3165,11 @@ escape-string-regexp@^4.0.0:
   version "4.0.0"
   resolved "https://registry.yarnpkg.com/escape-string-regexp/-/escape-string-regexp-4.0.0.tgz#14ba83a5d373e3d311e5afca29cf5bfad965bf34"
   integrity sha512-TtpcNJ3XAzx3Gq8sWRzJaVajRs0uVxA2YAkdb1jm2YkPz4G6egUFAyA3n5vtEIZefPk5Wa4UXbKuS5fKkJWdgA==
+
+escape-string-regexp@^5.0.0:
+  version "5.0.0"
+  resolved "https://registry.yarnpkg.com/escape-string-regexp/-/escape-string-regexp-5.0.0.tgz#4683126b500b61762f2dbebace1806e8be31b1c8"
+  integrity sha512-/veY75JbMK4j1yjvuUxuVsiS/hr/4iHs9FTT6cgTexxdE0Ly/glccBAkloH/DofkjRbZU3bnoj38mOmhkZ0lHw==
 
 eslint-config-next@16.1.1:
   version "16.1.1"
@@ -3839,6 +4005,11 @@ json-schema-traverse@^0.4.1:
   resolved "https://registry.yarnpkg.com/json-schema-traverse/-/json-schema-traverse-0.4.1.tgz#69f6a87d9513ab8bb8fe63bdb0979c448e684660"
   integrity sha512-xbbCH5dCYU5T8LcEhhuh7HJ88HXuW3qsI3Y0zOZFKfZEHcpWiHU/Jxzk629Brsab/mMiHQti9wMP+845RPe3Vg==
 
+json-schema-typed@^8.0.2:
+  version "8.0.2"
+  resolved "https://registry.yarnpkg.com/json-schema-typed/-/json-schema-typed-8.0.2.tgz#e98ee7b1899ff4a184534d1f167c288c66bbeff4"
+  integrity sha512-fQhoXdcvc3V28x7C7BMs4P5+kNlgUURe2jmUT1T//oBRMDrqy1QPelJimwZGo7Hg9VPV3EQV5Bnq4hbFy2vetA==
+
 json-schema@^0.4.0:
   version "0.4.0"
   resolved "https://registry.yarnpkg.com/json-schema/-/json-schema-0.4.0.tgz#f7de4cf6efab838ebaeb3236474cbba5a1930ab5"
@@ -4184,6 +4355,11 @@ object.values@^1.1.6, object.values@^1.2.1:
     define-properties "^1.2.1"
     es-object-atoms "^1.0.0"
 
+openapi-types@^12.1.3:
+  version "12.1.3"
+  resolved "https://registry.yarnpkg.com/openapi-types/-/openapi-types-12.1.3.tgz#471995eb26c4b97b7bd356aacf7b91b73e777dd3"
+  integrity sha512-N4YtSYJqghVu4iek2ZUvcN/0aqH1kRDuNqzcycDxhOUpg7GdvLa2F3DgS6yBNhInhv2r/6I0Flkn7CqL8+nIcw==
+
 optionator@^0.9.3:
   version "0.9.4"
   resolved "https://registry.yarnpkg.com/optionator/-/optionator-0.9.4.tgz#7ea1c1a5d91d764fb282139c88fe11e182a3a734"
@@ -4341,6 +4517,11 @@ queue@^6.0.1:
   dependencies:
     inherits "~2.0.3"
 
+radash@^12.1.1:
+  version "12.1.1"
+  resolved "https://registry.yarnpkg.com/radash/-/radash-12.1.1.tgz#4858a08a04318a07d6d92d17d11b7528938edd93"
+  integrity sha512-h36JMxKRqrAxVD8201FrCpyeNuUY9Y5zZwujr20fFO77tpUtGa6EZzfKw/3WaiBX95fq7+MpsuMLNdSnORAwSA==
+
 react-dom@19.2.3:
   version "19.2.3"
   resolved "https://registry.yarnpkg.com/react-dom/-/react-dom-19.2.3.tgz#f0b61d7e5c4a86773889fcc1853af3ed5f215b17"
@@ -4472,6 +4653,11 @@ reusify@^1.0.4:
   version "1.1.0"
   resolved "https://registry.yarnpkg.com/reusify/-/reusify-1.1.0.tgz#0fe13b9522e1473f51b558ee796e08f11f9b489f"
   integrity sha512-g6QUff04oZpHs0eG5p83rFLhHeV00ug/Yf9nZM6fLeUrPguBTkTQOdpAWWspMh55TZfVQDPaN3NQJfbVRAxdIw==
+
+rou3@^0.7.12:
+  version "0.7.12"
+  resolved "https://registry.yarnpkg.com/rou3/-/rou3-0.7.12.tgz#cac17425c04abddba854a42385cabfe0b971a179"
+  integrity sha512-iFE4hLDuloSWcD7mjdCDhx2bKcIsYbtOTpfH5MHHLSKMOUyjqQXTeZVa289uuwEGEKFoE/BAPbhaU4B774nceg==
 
 run-parallel@^1.1.9:
   version "1.2.0"
@@ -4834,6 +5020,11 @@ tabbable@^6.3.0:
   resolved "https://registry.yarnpkg.com/tabbable/-/tabbable-6.4.0.tgz#36eb7a06d80b3924a22095daf45740dea3bf5581"
   integrity sha512-05PUHKSNE8ou2dwIxTngl4EzcnsCDZGJ/iCLtDflR/SHB/ny14rXc+qU5P4mG9JkusiV7EivzY9Mhm55AzAvCg==
 
+tagged-tag@^1.0.0:
+  version "1.0.0"
+  resolved "https://registry.yarnpkg.com/tagged-tag/-/tagged-tag-1.0.0.tgz#a0b5917c2864cba54841495abfa3f6b13edcf4d6"
+  integrity sha512-yEFYrVhod+hdNyx7g5Bnkkb0G6si8HJurOoOEgC8B/O0uXLHlaey/65KRv6cuWBNhBgHKAROVpc7QyYqE5gFng==
+
 throttleit@2.1.0:
   version "2.1.0"
   resolved "https://registry.yarnpkg.com/throttleit/-/throttleit-2.1.0.tgz#a7e4aa0bf4845a5bd10daa39ea0c783f631a07b4"
@@ -4885,6 +5076,13 @@ type-check@^0.4.0, type-check@~0.4.0:
   integrity sha512-XleUoc9uwGXqjWwXaUTZAmzMcFZ5858QA2vvx1Ur5xIcixXIP+8LnFDgRplU30us6teqdlskFfu+ae4K79Ooew==
   dependencies:
     prelude-ls "^1.2.1"
+
+type-fest@^5.4.4:
+  version "5.4.4"
+  resolved "https://registry.yarnpkg.com/type-fest/-/type-fest-5.4.4.tgz#577f165b5ecb44cfc686559cc54ca77f62aa374d"
+  integrity sha512-JnTrzGu+zPV3aXIUhnyWJj4z/wigMsdYajGLIYakqyOW1nPllzXEJee0QQbHj+CTIQtXGlAjuK0UY+2xTyjVAw==
+  dependencies:
+    tagged-tag "^1.0.0"
 
 typed-array-buffer@^1.0.3:
   version "1.0.3"
@@ -5129,6 +5327,11 @@ which@^2.0.1:
   integrity sha512-BLI3Tl1TW3Pvl70l3yq3Y64i+awpwXqsGBYWkkqMtnbXgrMD+yj7rhW0kuEDxzJaYXGjEW5ogapKNMEKNMjibA==
   dependencies:
     isexe "^2.0.0"
+
+wildcard-match@^5.1.4:
+  version "5.1.4"
+  resolved "https://registry.yarnpkg.com/wildcard-match/-/wildcard-match-5.1.4.tgz#26428c802f20743ebae255e4e9526ae81ddf1816"
+  integrity sha512-wldeCaczs8XXq7hj+5d/F38JE2r7EXgb6WQDM84RVwxy81T/sxB5e9+uZLK9Q9oNz1mlvjut+QtvgaOQFPVq/g==
 
 word-wrap@^1.2.5:
   version "1.2.5"

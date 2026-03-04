@@ -17,7 +17,7 @@ const Header = (props: Props) => {
     const locale = useLocale();
     const t = useTranslations('Games.Common');
 
-    const logoIconClassName = classNames(styles.logo_icon, {
+    const logoTextClassName = classNames(styles.logo_icon, {
         [styles.trivia]: props.gameType === GameType.TRIVIA,
         [styles.crossword]: props.gameType === GameType.CROSSWORD,
     });
@@ -26,8 +26,8 @@ const Header = (props: Props) => {
         <header className={styles.header}>
             <div className={styles.left_column}>
                 <Link href={`/${locale}`} className={styles.logo_container}>
-                    <LogoIcon width={19.2} className={logoIconClassName} />
-                    <LogoText width={52.62} />
+                    {/* <LogoIcon width={19.2} className={logoTextClassName} /> */}
+                    <LogoText width={52.62} className={logoTextClassName} />
                 </Link>
 
                 {props.showNav && <nav className={styles.nav}>

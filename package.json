@@ -11,6 +11,13 @@
   "dependencies": {
     "@ai-sdk/react": "^3.0.6",
     "@base-ui/react": "^1.0.0",
+    "@orpc/client": "^1.13.6",
+    "@orpc/contract": "^1.13.6",
+    "@orpc/openapi": "^1.13.6",
+    "@orpc/openapi-client": "^1.13.6",
+    "@orpc/server": "^1.13.6",
+    "@orpc/tanstack-query": "^1.13.6",
+    "@orpc/zod": "^1.13.6",
     "@react-pdf/renderer": "^4.3.2",
     "@tanstack/react-query": "^5.90.18",
     "@vercel/analytics": "^1.6.1",
