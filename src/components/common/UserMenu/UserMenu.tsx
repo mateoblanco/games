@@ -1,4 +1,5 @@
 import styles from "./UserMenu.module.scss";
+import { useClerk } from "@clerk/nextjs";
 import Menu from "@/components/base/Menu/Menu";
 import { useUser } from "@/providers/UserProvider";
 import { useTranslations } from "next-intl";
@@ -17,8 +18,10 @@ type Props = {
 
 const UserMenu = (props: Props) => {
     const tMenu = useTranslations('UserMenu');
+    const clerk = useClerk();
     const userData = useUser();
     const setUiData = useSetAtom(uiAtom);
+    const avatarLetter = userData.name.charAt(0).toUpperCase() || "?";
 
     return (
         <Menu
@@ -27,7 +30,7 @@ const UserMenu = (props: Props) => {
                 [styles.trivia]: props.gameType === GameType.TRIVIA,
                 [styles.mini_crossword]: props.gameType === GameType.MINI_CROSSWORD,
             })}>
-                {userData.name.charAt(0)}
+                {avatarLetter}
             </div>}
             menuHeader={<div className={styles.menu_header}>
                 <div className={styles.menu_header_user}>{userData.name}</div>
@@ -59,7 +62,7 @@ const UserMenu = (props: Props) => {
                         label: tMenu("logout"),
                         icon: <LogoutIcon width={16} height={16} />,
                         onClick: () => {
-                            console.log("logout");
+                            void clerk.signOut();
                         },
                     }],
                 }

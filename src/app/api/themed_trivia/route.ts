@@ -1,5 +1,7 @@
+import { auth } from '@clerk/nextjs/server';
 import { handleORPCRequest } from '@/lib/orpc/handler';
 
 export async function POST(req: Request) {
-  return handleORPCRequest(req);
+  const { userId } = await auth();
+  return handleORPCRequest(req, { userId });
 }

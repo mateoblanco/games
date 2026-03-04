@@ -2,17 +2,16 @@ import { ORPCError, implement } from "@orpc/server";
 import { CrosswordLogic } from "@/app/api/_server/logic/crossword/crosswordLogic";
 import { TriviaLogic } from "@/app/api/_server/logic/trivia/triviaLogic";
 import { TopicsLogic } from "@/app/api/_server/logic/topics/topicLogic";
-import { MOCK_USER } from "@/lib/auth/mockUser";
 import { apiContract } from "./contract";
 
 type ORPCContext = {
-  sessionUserId: string | null;
+  userId: string | null;
 };
 
 const os = implement(apiContract).$context<ORPCContext>();
 
 const assertAuthenticated = (context: ORPCContext) => {
-  if (context.sessionUserId !== MOCK_USER.id) {
+  if (!context.userId) {
     throw new ORPCError("UNAUTHORIZED", {
       data: { message: "You must be logged in to generate games" },
     });

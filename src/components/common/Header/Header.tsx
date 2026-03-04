@@ -2,8 +2,8 @@ import Link from "next/link";
 import UserMenu from "../UserMenu/UserMenu";
 import styles from "./Header.module.scss";
 import { useLocale, useTranslations } from "next-intl";
+import { Show, SignInButton, SignUpButton } from "@clerk/nextjs";
 import LogoText from "@/assets/icons/logo_text.svg";
-import LogoIcon from "@/assets/icons/logo_icon.svg";
 import classNames from "classnames";
 import { GameType } from "@/store/atoms/common";
 
@@ -16,6 +16,7 @@ type Props = {
 const Header = (props: Props) => {
     const locale = useLocale();
     const t = useTranslations('Games.Common');
+    const tMenu = useTranslations("UserMenu");
 
     const logoTextClassName = classNames(styles.logo_icon, {
         [styles.trivia]: props.gameType === GameType.TRIVIA,
@@ -26,7 +27,6 @@ const Header = (props: Props) => {
         <header className={styles.header}>
             <div className={styles.left_column}>
                 <Link href={`/${locale}`} className={styles.logo_container}>
-                    {/* <LogoIcon width={19.2} className={logoTextClassName} /> */}
                     <LogoText width={52.62} className={logoTextClassName} />
                 </Link>
 
@@ -53,7 +53,23 @@ const Header = (props: Props) => {
                     </ul>
                 </nav>}
             </div>
-            <UserMenu gameType={props.gameType} />
+            <Show when="signed-out">
+                <div className={styles.auth_actions}>
+                    <SignInButton mode="modal">
+                        <button className={styles.auth_button} type="button">
+                            {tMenu("sign_in")}
+                        </button>
+                    </SignInButton>
+                    <SignUpButton mode="modal">
+                        <button className={classNames(styles.auth_button, styles.auth_button_primary)} type="button">
+                            {tMenu("sign_up")}
+                        </button>
+                    </SignUpButton>
+                </div>
+            </Show>
+            <Show when="signed-in">
+                <UserMenu gameType={props.gameType} />
+            </Show>
         </header>
     )
 }

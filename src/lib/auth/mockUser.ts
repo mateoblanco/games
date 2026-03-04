@@ -1,8 +1,4 @@
-export type UserProfile = {
-  id: string;
-  name: string;
-  email: string;
-  joinedDateISOString: string;
+export type UserStats = {
   country: string;
   countryName: string;
   streak: number;
@@ -26,11 +22,7 @@ export type UserProfile = {
   };
 };
 
-export const MOCK_USER: UserProfile = {
-  id: "1234567890",
-  name: "Mateo Blanco",
-  email: "mateoblanco34@gmail.com",
-  joinedDateISOString: new Date("2026-02-17").toISOString(),
+export const MOCK_USER_STATS: UserStats = {
   country: "UY",
   countryName: "Uruguay",
   streak: 0,

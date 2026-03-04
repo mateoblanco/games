@@ -19,6 +19,8 @@
         "profile": "Perfil",
         "settings": "Configuración",
         "logout": "Cerrar sesión",
+        "sign_in": "Iniciar sesión",
+        "sign_up": "Crear cuenta",
         "preferences": "Preferencias",
         "language": "Idioma"
     },

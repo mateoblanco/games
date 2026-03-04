@@ -1,16 +1,17 @@
 import { OpenAPIHandler } from "@orpc/openapi/fetch";
-import { getCookieValue, SESSION_COOKIE_NAME } from "@/lib/auth/session";
 import { apiRouter } from "./router";
 
 const openAPIHandler = new OpenAPIHandler(apiRouter);
 
-export const handleORPCRequest = async (request: Request) => {
-  const sessionUserId = getCookieValue(request.headers.get("cookie"), SESSION_COOKIE_NAME);
+type ORPCRequestContext = {
+  userId?: string | null;
+};
 
+export const handleORPCRequest = async (request: Request, context: ORPCRequestContext = {}) => {
   const result = await openAPIHandler.handle(request, {
     prefix: "/api",
     context: {
-      sessionUserId,
+      userId: context.userId ?? null,
     },
   });
 
