@@ -15,7 +15,7 @@ const Results = () => {
             {triviaData.questions.map((question, questionIndex) => {
                 const userAnswerId = question.userAnswerId;
                 const userRepeatAnswerId = question.userRepeatAnswerId;
-                const answerCorrectId = question.answers.find((answer) => answer.isCorrect)?.id;
+                const answerCorrectId = question.revealedCorrectAnswerId ?? question.answers.find((answer) => answer.isCorrect)?.id;
                 const userAnswered = userAnswerId !== null && userAnswerId !== undefined;
                 const hasRepeatAnswer = userRepeatAnswerId !== null && userRepeatAnswerId !== undefined;
                 const powerUp = question.powerUp;
@@ -46,7 +46,7 @@ const Results = () => {
                         <div className={styles.finished_game_question_answers}>
                             {question.answers.map((answer) => {
 
-                                const isAnswerCorrect = answer.isCorrect;
+                                const isAnswerCorrect = answer.id === answerCorrectId;
                                 const isFirstAttempt = answer.id === userAnswerId && !isAnswerCorrect;
                                 const isRepeatAttempt = hasRepeatAnswer && answer.id === userRepeatAnswerId && !isAnswerCorrect;
 

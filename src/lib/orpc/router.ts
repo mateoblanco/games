@@ -23,6 +23,20 @@ import {
   type CrosswordSessionAnnotation,
 } from "@/lib/crossword-session/session";
 import { buildCrosswordScoreSnapshot } from "@/lib/crossword-session/scoring";
+import {
+  assertTriviaRateLimit,
+  createTriviaSession,
+  getCurrentTriviaQuestion,
+  getTriviaQuestionById,
+  getTriviaSession,
+  isTriviaSessionOwnedByUser,
+  saveTriviaSession,
+  toPublicTriviaPowerUpsState,
+  toPublicTriviaQuestion,
+  toPublicTriviaQuestions,
+  type TriviaSession,
+} from "@/lib/trivia-session/session";
+import { buildTriviaScoreSnapshot } from "@/lib/trivia-session/scoring";
 import { apiContract } from "./contract";
 
 type ORPCContext = {
@@ -70,7 +84,7 @@ const parseSessionOrThrow = async (sessionId: string): Promise<CrosswordSession>
   return session;
 };
 
-const withRateLimit = async (
+const withCrosswordRateLimit = async (
   context: ORPCContext,
   action: "check_word" | "check_manual" | "powerup" | "give_up"
 ): Promise<void> => {
@@ -126,14 +140,489 @@ const toPowerUpsState = (powerUps: CrosswordPowerUpsState) => ({
   },
 });
 
+const parseTriviaSessionOrThrow = async (sessionId: string): Promise<TriviaSession> => {
+  const session = await getTriviaSession(sessionId);
+
+  if (!session) {
+    throw new ORPCError("NOT_FOUND", {
+      data: { message: "Trivia session not found or expired" },
+    });
+  }
+
+  return session;
+};
+
+const assertTriviaSessionOwner = (session: TriviaSession, userId: string): void => {
+  if (!isTriviaSessionOwnedByUser(session, userId)) {
+    throw new ORPCError("UNAUTHORIZED", {
+      data: { message: "This trivia session does not belong to the current user" },
+    });
+  }
+};
+
+const assertTriviaSessionActive = (session: TriviaSession): void => {
+  if (session.status !== "active") {
+    throw new ORPCError("CONFLICT", {
+      data: { message: "Trivia session is no longer active" },
+    });
+  }
+};
+
+const withTriviaRateLimit = async (
+  context: ORPCContext,
+  action: "submit_answer" | "apply_powerup" | "timeout_question" | "give_up"
+): Promise<void> => {
+  const identifier = context.userId ?? context.ip ?? "anonymous";
+
+  try {
+    await assertTriviaRateLimit(action, identifier);
+  } catch (error) {
+    if (error instanceof Error && error.message === "RATE_LIMIT_EXCEEDED") {
+      throw new ORPCError("TOO_MANY_REQUESTS", {
+        data: { message: "Too many requests, please try again in a minute" },
+      });
+    }
+
+    throw error;
+  }
+};
+
+const toTriviaFinishedGame = (status: TriviaSession["status"]): "finished" | "gave_up" | null => {
+  if (status === "finished") return "finished";
+  if (status === "gave_up") return "gave_up";
+  return null;
+};
+
+const toTriviaSnapshot = (sessionId: string, session: TriviaSession) => ({
+  sessionId,
+  questions: toPublicTriviaQuestions(session.questions),
+  currentQuestionIndex: session.currentQuestionIndex,
+  finishedGame: toTriviaFinishedGame(session.status),
+  powerUpsState: toPublicTriviaPowerUpsState(session.powerUps),
+  scoreSnapshot: buildTriviaScoreSnapshot(session),
+});
+
+const toTriviaProgressPayload = (
+  sessionId: string,
+  session: TriviaSession,
+  params: {
+    questionState: TriviaSession["questions"][number] | null;
+    nextQuestionIndex: number | null;
+    shouldAdvance: boolean;
+  }
+) => ({
+  ...toTriviaSnapshot(sessionId, session),
+  questionState: params.questionState ? toPublicTriviaQuestion(params.questionState) : null,
+  nextQuestionIndex: params.nextQuestionIndex,
+  shouldAdvance: params.shouldAdvance,
+});
+
+const advanceTriviaSession = (
+  session: TriviaSession,
+  answeredQuestionIndex: number
+): { nextSession: TriviaSession; nextQuestionIndex: number | null } => {
+  if (answeredQuestionIndex >= session.questions.length - 1) {
+    return {
+      nextSession: {
+        ...session,
+        status: "finished",
+      },
+      nextQuestionIndex: null,
+    };
+  }
+
+  return {
+    nextSession: {
+      ...session,
+      currentQuestionIndex: answeredQuestionIndex + 1,
+    },
+    nextQuestionIndex: answeredQuestionIndex + 1,
+  };
+};
+
 export const apiRouter = {
   dailyTrivia: os.dailyTrivia.handler(async ({ input, context }) => {
-    assertAuthenticated(context);
-    return TriviaLogic.getDailyTrivia(input.locale);
+    const userId = assertAuthenticated(context);
+    const trivia = await TriviaLogic.getDailyTrivia(input.locale);
+
+    const { sessionId, session } = await createTriviaSession({
+      userId,
+      locale: input.locale,
+      questions: trivia.questions,
+      powerUps: input.powerUps,
+    });
+
+    return toTriviaSnapshot(sessionId, session);
   }),
   themedTrivia: os.themedTrivia.handler(async ({ input, context }) => {
-    assertAuthenticated(context);
-    return TriviaLogic.getThemedTrivia(input.topic, input.difficulty, input.locale);
+    const userId = assertAuthenticated(context);
+    const trivia = await TriviaLogic.getThemedTrivia(input.topic, input.difficulty, input.locale);
+
+    const { sessionId, session } = await createTriviaSession({
+      userId,
+      locale: input.locale,
+      questions: trivia.questions,
+      powerUps: input.powerUps,
+    });
+
+    return toTriviaSnapshot(sessionId, session);
+  }),
+  triviaSubmitAnswer: os.triviaSubmitAnswer.handler(async ({ input, context }) => {
+    const userId = assertAuthenticated(context);
+    await withTriviaRateLimit(context, "submit_answer");
+
+    const session = await parseTriviaSessionOrThrow(input.sessionId);
+    assertTriviaSessionOwner(session, userId);
+    assertTriviaSessionActive(session);
+
+    const currentQuestionRef = getCurrentTriviaQuestion(session);
+    if (!currentQuestionRef) {
+      throw new ORPCError("CONFLICT", {
+        data: { message: "No active trivia question available" },
+      });
+    }
+
+    if (currentQuestionRef.question.id !== input.questionId) {
+      const found = getTriviaQuestionById(session, input.questionId);
+      if (!found) {
+        throw new ORPCError("NOT_FOUND", {
+          data: { message: "Question not found in trivia session" },
+        });
+      }
+
+      if (!found.question.resolved) {
+        throw new ORPCError("CONFLICT", {
+          data: { message: "Can only answer the current trivia question" },
+        });
+      }
+
+      const effectiveAnswerId = found.question.userRepeatAnswerId ?? found.question.userAnswerId;
+      return {
+        ...toTriviaProgressPayload(input.sessionId, session, {
+          questionState: found.question,
+          nextQuestionIndex: session.currentQuestionIndex,
+          shouldAdvance: false,
+        }),
+        isCorrect: Boolean(effectiveAnswerId && effectiveAnswerId === found.question.correctAnswerId),
+      };
+    }
+
+    const answerExists = currentQuestionRef.question.answers.some((answer) => answer.id === input.answerId);
+    if (!answerExists) {
+      throw new ORPCError("NOT_FOUND", {
+        data: { message: "Answer not found for this trivia question" },
+      });
+    }
+
+    if (currentQuestionRef.question.resolved) {
+      const effectiveAnswerId = currentQuestionRef.question.userRepeatAnswerId ?? currentQuestionRef.question.userAnswerId;
+      return {
+        ...toTriviaProgressPayload(input.sessionId, session, {
+          questionState: currentQuestionRef.question,
+          nextQuestionIndex: session.currentQuestionIndex,
+          shouldAdvance: false,
+        }),
+        isCorrect: Boolean(effectiveAnswerId && effectiveAnswerId === currentQuestionRef.question.correctAnswerId),
+      };
+    }
+
+    const currentQuestion = currentQuestionRef.question;
+    const isRepeatPowerUp = currentQuestion.powerUp === "repeat";
+    const isFirstAttempt = currentQuestion.userAnswerId === null;
+    const isCorrect = input.answerId === currentQuestion.correctAnswerId;
+
+    let nextQuestion = currentQuestion;
+    let shouldAdvance = false;
+
+    if (isRepeatPowerUp && isFirstAttempt && !isCorrect) {
+      nextQuestion = {
+        ...currentQuestion,
+        userAnswerId: input.answerId,
+        status: "idle",
+        revealedCorrectAnswerId: null,
+      };
+    } else if (isRepeatPowerUp && !isFirstAttempt) {
+      nextQuestion = {
+        ...currentQuestion,
+        userRepeatAnswerId: input.answerId,
+        status: "answered",
+        revealedCorrectAnswerId: currentQuestion.correctAnswerId,
+        resolved: true,
+      };
+      shouldAdvance = true;
+    } else {
+      nextQuestion = {
+        ...currentQuestion,
+        userAnswerId: input.answerId,
+        status: "answered",
+        revealedCorrectAnswerId: currentQuestion.correctAnswerId,
+        resolved: true,
+      };
+      shouldAdvance = true;
+    }
+
+    const nextQuestions = [...session.questions];
+    nextQuestions[currentQuestionRef.index] = nextQuestion;
+
+    let nextSession: TriviaSession = {
+      ...session,
+      questions: nextQuestions,
+    };
+    let nextQuestionIndex: number | null = session.currentQuestionIndex;
+
+    if (shouldAdvance) {
+      const advanced = advanceTriviaSession(nextSession, currentQuestionRef.index);
+      nextSession = advanced.nextSession;
+      nextQuestionIndex = advanced.nextQuestionIndex;
+    }
+
+    await saveTriviaSession(input.sessionId, nextSession);
+
+    return {
+      ...toTriviaProgressPayload(input.sessionId, nextSession, {
+        questionState: nextQuestion,
+        nextQuestionIndex,
+        shouldAdvance,
+      }),
+      isCorrect,
+    };
+  }),
+  triviaApplyPowerup: os.triviaApplyPowerup.handler(async ({ input, context }) => {
+    const userId = assertAuthenticated(context);
+    await withTriviaRateLimit(context, "apply_powerup");
+
+    const session = await parseTriviaSessionOrThrow(input.sessionId);
+    assertTriviaSessionOwner(session, userId);
+    assertTriviaSessionActive(session);
+
+    const currentQuestionRef = getCurrentTriviaQuestion(session);
+    if (!currentQuestionRef) {
+      throw new ORPCError("CONFLICT", {
+        data: { message: "No active trivia question available" },
+      });
+    }
+
+    if (currentQuestionRef.question.id !== input.questionId) {
+      const found = getTriviaQuestionById(session, input.questionId);
+      if (!found) {
+        throw new ORPCError("NOT_FOUND", {
+          data: { message: "Question not found in trivia session" },
+        });
+      }
+
+      if (!found.question.resolved) {
+        throw new ORPCError("CONFLICT", {
+          data: { message: "Can only apply power-up to the current trivia question" },
+        });
+      }
+
+      return {
+        ...toTriviaProgressPayload(input.sessionId, session, {
+          questionState: found.question,
+          nextQuestionIndex: session.currentQuestionIndex,
+          shouldAdvance: false,
+        }),
+        appliedPowerUp: input.powerUp,
+      };
+    }
+
+    const currentQuestion = currentQuestionRef.question;
+    if (currentQuestion.resolved) {
+      return {
+        ...toTriviaProgressPayload(input.sessionId, session, {
+          questionState: currentQuestion,
+          nextQuestionIndex: session.currentQuestionIndex,
+          shouldAdvance: false,
+        }),
+        appliedPowerUp: input.powerUp,
+      };
+    }
+
+    if (currentQuestion.powerUp && currentQuestion.powerUp !== input.powerUp) {
+      throw new ORPCError("CONFLICT", {
+        data: { message: "This trivia question already has a different active power-up" },
+      });
+    }
+
+    if (currentQuestion.powerUp === input.powerUp) {
+      return {
+        ...toTriviaProgressPayload(input.sessionId, session, {
+          questionState: currentQuestion,
+          nextQuestionIndex: session.currentQuestionIndex,
+          shouldAdvance: false,
+        }),
+        appliedPowerUp: input.powerUp,
+      };
+    }
+
+    const powerUpConfig = session.powerUps[input.powerUp];
+    if (!powerUpConfig.enabled || powerUpConfig.remaining <= 0) {
+      throw new ORPCError("CONFLICT", {
+        data: { message: `${input.powerUp} power-up has no uses left` },
+      });
+    }
+
+    let nextQuestion = currentQuestion;
+    let shouldAdvance = false;
+
+    if (input.powerUp === "bomb") {
+      const candidateIds = currentQuestion.answers
+        .filter((answer) => answer.id !== currentQuestion.correctAnswerId)
+        .map((answer) => answer.id)
+        .filter((answerId) => !currentQuestion.hiddenAnswerIds.includes(answerId));
+
+      nextQuestion = {
+        ...currentQuestion,
+        powerUp: "bomb",
+        hiddenAnswerIds: Array.from(new Set([...currentQuestion.hiddenAnswerIds, ...candidateIds.slice(0, 1)])).sort(),
+      };
+    } else if (input.powerUp === "repeat") {
+      nextQuestion = {
+        ...currentQuestion,
+        powerUp: "repeat",
+      };
+    } else {
+      nextQuestion = {
+        ...currentQuestion,
+        powerUp: "skip",
+        revealedCorrectAnswerId: currentQuestion.correctAnswerId,
+        status: "answered",
+        resolved: true,
+      };
+      shouldAdvance = true;
+    }
+
+    const nextPowerUps = {
+      ...session.powerUps,
+      [input.powerUp]: {
+        ...session.powerUps[input.powerUp],
+        remaining: Math.max(session.powerUps[input.powerUp].remaining - 1, 0),
+      },
+    };
+
+    const nextQuestions = [...session.questions];
+    nextQuestions[currentQuestionRef.index] = nextQuestion;
+
+    let nextSession: TriviaSession = {
+      ...session,
+      questions: nextQuestions,
+      powerUps: nextPowerUps,
+      powerUpsUsedCount: session.powerUpsUsedCount + 1,
+    };
+    let nextQuestionIndex: number | null = session.currentQuestionIndex;
+
+    if (shouldAdvance) {
+      const advanced = advanceTriviaSession(nextSession, currentQuestionRef.index);
+      nextSession = advanced.nextSession;
+      nextQuestionIndex = advanced.nextQuestionIndex;
+    }
+
+    await saveTriviaSession(input.sessionId, nextSession);
+
+    return {
+      ...toTriviaProgressPayload(input.sessionId, nextSession, {
+        questionState: nextQuestion,
+        nextQuestionIndex,
+        shouldAdvance,
+      }),
+      appliedPowerUp: input.powerUp,
+    };
+  }),
+  triviaTimeoutQuestion: os.triviaTimeoutQuestion.handler(async ({ input, context }) => {
+    const userId = assertAuthenticated(context);
+    await withTriviaRateLimit(context, "timeout_question");
+
+    const session = await parseTriviaSessionOrThrow(input.sessionId);
+    assertTriviaSessionOwner(session, userId);
+    assertTriviaSessionActive(session);
+
+    const currentQuestionRef = getCurrentTriviaQuestion(session);
+    if (!currentQuestionRef) {
+      throw new ORPCError("CONFLICT", {
+        data: { message: "No active trivia question available" },
+      });
+    }
+
+    if (currentQuestionRef.question.id !== input.questionId) {
+      const found = getTriviaQuestionById(session, input.questionId);
+      if (!found) {
+        throw new ORPCError("NOT_FOUND", {
+          data: { message: "Question not found in trivia session" },
+        });
+      }
+
+      return toTriviaProgressPayload(input.sessionId, session, {
+        questionState: found.question,
+        nextQuestionIndex: session.currentQuestionIndex,
+        shouldAdvance: false,
+      });
+    }
+
+    const currentQuestion = currentQuestionRef.question;
+    if (currentQuestion.resolved) {
+      return toTriviaProgressPayload(input.sessionId, session, {
+        questionState: currentQuestion,
+        nextQuestionIndex: session.currentQuestionIndex,
+        shouldAdvance: false,
+      });
+    }
+
+    const nextQuestion: TriviaSession["questions"][number] = {
+      ...currentQuestion,
+      timeUp: true,
+      status: "timed_out",
+      revealedCorrectAnswerId: currentQuestion.correctAnswerId,
+      resolved: true,
+    };
+
+    const nextQuestions = [...session.questions];
+    nextQuestions[currentQuestionRef.index] = nextQuestion;
+
+    const nextSessionBase: TriviaSession = {
+      ...session,
+      questions: nextQuestions,
+    };
+
+    const advanced = advanceTriviaSession(nextSessionBase, currentQuestionRef.index);
+    await saveTriviaSession(input.sessionId, advanced.nextSession);
+
+    return toTriviaProgressPayload(input.sessionId, advanced.nextSession, {
+      questionState: nextQuestion,
+      nextQuestionIndex: advanced.nextQuestionIndex,
+      shouldAdvance: true,
+    });
+  }),
+  triviaGiveUp: os.triviaGiveUp.handler(async ({ input, context }) => {
+    const userId = assertAuthenticated(context);
+    await withTriviaRateLimit(context, "give_up");
+
+    const session = await parseTriviaSessionOrThrow(input.sessionId);
+    assertTriviaSessionOwner(session, userId);
+
+    const nextSession: TriviaSession = {
+      ...session,
+      status: "gave_up",
+      questions: session.questions.map((question) => ({
+        ...question,
+        revealedCorrectAnswerId: question.correctAnswerId,
+      })),
+    };
+
+    await saveTriviaSession(input.sessionId, nextSession);
+
+    return toTriviaProgressPayload(input.sessionId, nextSession, {
+      questionState: null,
+      nextQuestionIndex: null,
+      shouldAdvance: false,
+    });
+  }),
+  triviaSessionState: os.triviaSessionState.handler(async ({ input, context }) => {
+    const userId = assertAuthenticated(context);
+
+    const session = await parseTriviaSessionOrThrow(input.sessionId);
+    assertTriviaSessionOwner(session, userId);
+
+    return toTriviaSnapshot(input.sessionId, session);
   }),
   dailyCrossword: os.dailyCrossword.handler(async ({ input, context }) => {
     const userId = assertAuthenticated(context);
@@ -183,7 +672,7 @@ export const apiRouter = {
   }),
   crosswordCheckWord: os.crosswordCheckWord.handler(async ({ input, context }) => {
     const userId = assertAuthenticated(context);
-    await withRateLimit(context, "check_word");
+    await withCrosswordRateLimit(context, "check_word");
 
     const session = await parseSessionOrThrow(input.sessionId);
     assertSessionOwner(session, userId);
@@ -215,7 +704,7 @@ export const apiRouter = {
   }),
   crosswordCheckManual: os.crosswordCheckManual.handler(async ({ input, context }) => {
     const userId = assertAuthenticated(context);
-    await withRateLimit(context, "check_manual");
+    await withCrosswordRateLimit(context, "check_manual");
 
     const session = await parseSessionOrThrow(input.sessionId);
     assertSessionOwner(session, userId);
@@ -246,7 +735,7 @@ export const apiRouter = {
   }),
   crosswordPowerupLetter: os.crosswordPowerupLetter.handler(async ({ input, context }) => {
     const userId = assertAuthenticated(context);
-    await withRateLimit(context, "powerup");
+    await withCrosswordRateLimit(context, "powerup");
 
     const session = await parseSessionOrThrow(input.sessionId);
     assertSessionOwner(session, userId);
@@ -309,7 +798,7 @@ export const apiRouter = {
   }),
   crosswordPowerupWord: os.crosswordPowerupWord.handler(async ({ input, context }) => {
     const userId = assertAuthenticated(context);
-    await withRateLimit(context, "powerup");
+    await withCrosswordRateLimit(context, "powerup");
 
     const session = await parseSessionOrThrow(input.sessionId);
     assertSessionOwner(session, userId);
@@ -373,7 +862,7 @@ export const apiRouter = {
   }),
   crosswordGiveUp: os.crosswordGiveUp.handler(async ({ input, context }) => {
     const userId = assertAuthenticated(context);
-    await withRateLimit(context, "give_up");
+    await withCrosswordRateLimit(context, "give_up");
 
     const session = await parseSessionOrThrow(input.sessionId);
     assertSessionOwner(session, userId);

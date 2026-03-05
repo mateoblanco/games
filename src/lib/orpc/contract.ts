@@ -2,7 +2,6 @@ import { oc } from "@orpc/contract";
 import { z } from "zod";
 import { Difficulty } from "@/app/api/_server/logic/types";
 import { TopicPickerOutputSchema } from "@/app/api/_server/logic/topics/types";
-import { TriviaQuestionsSchema } from "@/app/api/_server/logic/trivia/types";
 
 const localeSchema = z.string().min(2).max(10);
 
@@ -53,6 +52,70 @@ const generationPowerUpsInputSchema = z.object({
     enabled: z.boolean(),
     remaining: z.number().int().min(0),
   }),
+});
+
+const triviaPowerUpSchema = z.enum(["bomb", "repeat", "skip"]);
+
+const triviaPowerUpsStateSchema = z.object({
+  bomb: z.object({
+    enabled: z.boolean(),
+    remaining: z.number().int().min(0),
+  }),
+  repeat: z.object({
+    enabled: z.boolean(),
+    remaining: z.number().int().min(0),
+  }),
+  skip: z.object({
+    enabled: z.boolean(),
+    remaining: z.number().int().min(0),
+  }),
+});
+
+const triviaGenerationPowerUpsInputSchema = triviaPowerUpsStateSchema;
+
+const triviaPublicAnswerSchema = z.object({
+  id: z.string(),
+  answer: z.string().min(1),
+});
+
+const triviaQuestionStatusSchema = z.enum(["idle", "answered", "timed_out", "advancing"]);
+
+const triviaPublicQuestionSchema = z.object({
+  id: z.string(),
+  question: z.string().min(1),
+  answers: z.array(triviaPublicAnswerSchema).length(4),
+  userAnswerId: z.string().nullable(),
+  userRepeatAnswerId: z.string().nullable(),
+  revealedCorrectAnswerId: z.string().nullable(),
+  hiddenAnswerIds: z.array(z.string()),
+  timeUp: z.boolean(),
+  status: triviaQuestionStatusSchema,
+  powerUp: triviaPowerUpSchema.nullable(),
+  isResolved: z.boolean(),
+});
+
+const triviaScoreSnapshotSchema = z.object({
+  correctAnswers: z.number().int().min(0),
+  totalQuestions: z.number().int().min(0),
+  points: z.number().int(),
+  result: z.string(),
+  medal: z.enum(["star", "gold", "silver", "bronze"]).nullable(),
+  powerUpsUsed: z.number().int().min(0),
+});
+
+const triviaGameSnapshotSchema = z.object({
+  sessionId: z.string(),
+  questions: z.array(triviaPublicQuestionSchema).length(12),
+  currentQuestionIndex: z.number().int().min(0),
+  finishedGame: z.enum(["finished", "gave_up"]).nullable(),
+  powerUpsState: triviaPowerUpsStateSchema,
+  scoreSnapshot: triviaScoreSnapshotSchema,
+});
+
+const triviaProgressResponseSchema = triviaGameSnapshotSchema.extend({
+  questionState: triviaPublicQuestionSchema.nullable(),
+  nextQuestionIndex: z.number().int().nullable(),
+  shouldAdvance: z.boolean(),
 });
 
 export const crosswordGenerationResponseSchema = z.object({
@@ -125,9 +188,10 @@ export const apiContract = {
     .input(
       z.object({
         locale: localeSchema,
+        powerUps: triviaGenerationPowerUpsInputSchema,
       })
     )
-    .output(TriviaQuestionsSchema)
+    .output(triviaGameSnapshotSchema)
     .errors({
       UNAUTHORIZED: {
         data: unauthorizedErrorSchema,
@@ -144,14 +208,93 @@ export const apiContract = {
         topic: z.string().min(1),
         difficulty: z.nativeEnum(Difficulty),
         locale: localeSchema,
+        powerUps: triviaGenerationPowerUpsInputSchema,
       })
     )
-    .output(TriviaQuestionsSchema)
+    .output(triviaGameSnapshotSchema)
     .errors({
       UNAUTHORIZED: {
         data: unauthorizedErrorSchema,
       },
     }),
+  triviaSubmitAnswer: oc
+    .route({
+      method: "POST",
+      path: "/trivia_submit_answer",
+      tags: ["trivia"],
+    })
+    .input(
+      z.object({
+        sessionId: z.string().min(1),
+        questionId: z.string().min(1),
+        answerId: z.string().min(1),
+      })
+    )
+    .output(
+      triviaProgressResponseSchema.extend({
+        isCorrect: z.boolean(),
+      })
+    )
+    .errors(protectedErrors),
+  triviaApplyPowerup: oc
+    .route({
+      method: "POST",
+      path: "/trivia_apply_powerup",
+      tags: ["trivia"],
+    })
+    .input(
+      z.object({
+        sessionId: z.string().min(1),
+        questionId: z.string().min(1),
+        powerUp: triviaPowerUpSchema,
+      })
+    )
+    .output(
+      triviaProgressResponseSchema.extend({
+        appliedPowerUp: triviaPowerUpSchema,
+      })
+    )
+    .errors(protectedErrors),
+  triviaTimeoutQuestion: oc
+    .route({
+      method: "POST",
+      path: "/trivia_timeout_question",
+      tags: ["trivia"],
+    })
+    .input(
+      z.object({
+        sessionId: z.string().min(1),
+        questionId: z.string().min(1),
+      })
+    )
+    .output(triviaProgressResponseSchema)
+    .errors(protectedErrors),
+  triviaGiveUp: oc
+    .route({
+      method: "POST",
+      path: "/trivia_give_up",
+      tags: ["trivia"],
+    })
+    .input(
+      z.object({
+        sessionId: z.string().min(1),
+      })
+    )
+    .output(triviaProgressResponseSchema)
+    .errors(protectedErrors),
+  triviaSessionState: oc
+    .route({
+      method: "GET",
+      path: "/trivia_session_state",
+      tags: ["trivia"],
+    })
+    .input(
+      z.object({
+        sessionId: z.string().min(1),
+      })
+    )
+    .output(triviaGameSnapshotSchema)
+    .errors(protectedErrors),
   dailyCrossword: oc
     .route({
       method: "POST",

@@ -1,41 +1,34 @@
 import classNames from "classnames";
+import { Button as BaseButton } from "@base-ui/react/button";
 import styles from "./Answer.module.scss";
-import { TriviaAnswer } from "@/store/atoms/triviaAtom";
-import { Button as BaseButton } from '@base-ui/react/button';
 
 type Props = {
-    answerId: string;
-    answer: TriviaAnswer;
-    onClick: () => void;
-    userAnswerId?: string | null;
-    userRepeatAnswerId?: string | null;
-    showResult: boolean;
-    disabled?: boolean;
-}
+  answer: string;
+  onClick: () => void;
+  disabled?: boolean;
+  isCorrect?: boolean;
+  isIncorrect?: boolean;
+  isPendingValidation?: boolean;
+};
 
 const Answer = (props: Props) => {
-    const isFirstAttempt = props.answerId === props.userAnswerId && !props.answer.isCorrect;
-    const isRepeatAttempt = props.answerId === props.userRepeatAnswerId && !props.answer.isCorrect;
-    const hasAnswered = props.userAnswerId !== null && props.userAnswerId !== undefined;
+  const hasResolvedResult = Boolean(props.isCorrect || props.isIncorrect);
+  const answerClassnames = classNames(styles.answer, {
+    [styles.correct]: Boolean(props.isCorrect),
+    [styles.incorrect]: Boolean(props.isIncorrect),
+    [styles.pending_validation]: Boolean(props.isPendingValidation && !hasResolvedResult),
+  });
 
-    const answerClassnames = classNames(styles.answer, {
-        [styles.correct]: props.showResult && hasAnswered && props.answer.isCorrect,
-        [styles.incorrect]: isFirstAttempt || (props.showResult && isRepeatAttempt),
-    });
-
-    const isDisabledByFirstAttempt = isFirstAttempt && props.userRepeatAnswerId === undefined;
-
-    return (
-        <BaseButton
-            type="button"
-            className={answerClassnames}
-            onClick={props.onClick}
-            disabled={Boolean(props.disabled) || (props.showResult && hasAnswered) || isDisabledByFirstAttempt}
-        >
-            {props.answer.answer}
-        </BaseButton>
-
-    );
+  return (
+    <BaseButton
+      type="button"
+      className={answerClassnames}
+      onClick={props.onClick}
+      disabled={Boolean(props.disabled)}
+    >
+      {props.answer}
+    </BaseButton>
+  );
 };
 
 export default Answer;

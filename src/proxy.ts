@@ -8,6 +8,11 @@ const intlMiddleware = createMiddleware(routing);
 const isProtectedGameApiRoute = createRouteMatcher([
   "/api/daily_trivia(.*)",
   "/api/themed_trivia(.*)",
+  "/api/trivia_submit_answer(.*)",
+  "/api/trivia_apply_powerup(.*)",
+  "/api/trivia_timeout_question(.*)",
+  "/api/trivia_give_up(.*)",
+  "/api/trivia_session_state(.*)",
   "/api/daily_crossword(.*)",
   "/api/themed_crossword(.*)",
   "/api/crossword_check_word(.*)",
