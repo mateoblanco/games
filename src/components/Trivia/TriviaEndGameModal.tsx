@@ -1,7 +1,6 @@
 import { TriviaFinishedGame } from "@/store/atoms/triviaAtom";
 import { useAtomValue } from "jotai";
 import { useTranslations } from "next-intl";
-import { getTriviaResults } from "./utils";
 import { useSetEmptyData } from "@/store/atoms/setters";
 import EndGameModal from "../common/EndGameModal/EndGameModal";
 import {  GameMode, GameType } from "@/store/atoms/common";
@@ -25,22 +24,21 @@ const TriviaEndGameModal = (props: Props) => {
     const router = useRouter();
     const [randomIndex] = useState(() => Math.floor(Math.random() * 3));
 
-
-    const triviaResults = getTriviaResults(triviaData.questions, triviaData.finishedGame === TriviaFinishedGame.GIVE_UP);
+    const triviaSnapshot = triviaData.scoreSnapshot;
 
     let title = "";
     if (triviaData.finishedGame === TriviaFinishedGame.GIVE_UP) {
         title = t("give_up_title");
-    } else if (triviaResults.medal === "gold") {
+    } else if (triviaSnapshot.medal === "gold") {
         const messages = [t("gold_medal_title_1"), t("gold_medal_title_2"), t("gold_medal_title_3")];
         title = messages[randomIndex];
-    } else if (triviaResults.medal === "silver") {
+    } else if (triviaSnapshot.medal === "silver") {
         const messages = [t("silver_medal_title_1"), t("silver_medal_title_2"), t("silver_medal_title_3")];
         title = messages[randomIndex];
-    } else if (triviaResults.medal === "bronze") {
+    } else if (triviaSnapshot.medal === "bronze") {
         const messages = [t("bronze_medal_title_1"), t("bronze_medal_title_2"), t("bronze_medal_title_3")];
         title = messages[randomIndex];
-    } else if (triviaResults.medal === "star") {
+    } else if (triviaSnapshot.medal === "star") {
         const messages = [t("star_medal_title_1"), t("star_medal_title_2"), t("star_medal_title_3")];
         title = messages[randomIndex];
     }
@@ -61,8 +59,8 @@ const TriviaEndGameModal = (props: Props) => {
         topic={triviaData.topic}
         difficulty={triviaData.difficulty}
         text={title}
-        powerUpsUsed={triviaResults.powerUpsUsed}
-        result={triviaResults.result}
+        powerUpsUsed={triviaSnapshot.powerUpsUsed}
+        result={triviaSnapshot.result}
         openModal={openFinishedGameModal}
         onOpenChange={setOpenFinishedGameModal}
         gameType={GameType.TRIVIA}
@@ -79,7 +77,7 @@ const TriviaEndGameModal = (props: Props) => {
             label: t('play_another_game_label'),
             onClick: handlePlayAnotherGame,
         }}
-        medal={triviaResults.medal as 'gold' | 'silver' | 'bronze' | null}
+        medal={triviaSnapshot.medal}
     />
 }
 

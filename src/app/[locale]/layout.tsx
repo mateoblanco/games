@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ClerkProvider } from "@clerk/nextjs";
 import { Bricolage_Grotesque } from "next/font/google";
 import { Noto_Sans } from "next/font/google";
 
@@ -56,18 +57,20 @@ export default async function RootLayout({
   return (
     <html lang={locale}>
       <body className={`${bricolageGrotesque.variable} ${notoSans.variable} ${styles.theme_light} root`}>
-        <Providers locale={locale} messages={messages}>
-          <GameAtomHydrator
-            initialLoaded={loaded}
-            initialExploreCrosswordTopics={exploreCrosswordTopics}
-            initialExploreTriviaTopics={exploreTriviaTopics}
-          >
-            <Layout>
-              {children}
-            </Layout>
-            <Analytics />
-          </GameAtomHydrator>
-        </Providers>
+        <ClerkProvider>
+          <Providers locale={locale} messages={messages}>
+            <GameAtomHydrator
+              initialLoaded={loaded}
+              initialExploreCrosswordTopics={exploreCrosswordTopics}
+              initialExploreTriviaTopics={exploreTriviaTopics}
+            >
+              <Layout>
+                {children}
+              </Layout>
+              <Analytics />
+            </GameAtomHydrator>
+          </Providers>
+        </ClerkProvider>
       </body>
     </html>
   );

@@ -52,6 +52,7 @@
     &.correct_word {
         background-color: var(--color-crossword-grid-correct-word-background);
         border-color: var(--color-crossword-grid-correct-word-border);
+        user-select: none;
     }
 
     &.locked {
@@ -67,6 +68,12 @@
         background-color: var(--color-crossword-grid-correct-word-background);
         border-color: var(--color-crossword-grid-correct-word-border);
         border-style: dashed;
+
+    }
+
+    &.pending_validation {
+        border-style: dashed;
+        animation: borderColorChange 2s infinite;
 
     }
 
@@ -130,5 +137,27 @@
 
     &:focus:not(.disabled) {
         cursor: text;
+    }
+}
+
+
+@keyframes borderColorChange {
+    0% {
+        border-color: var(  --color-token-neutral-50);
+    }
+    25% {
+        border-color: var(  --color-token-neutral-40);
+    }
+    50% {
+        border-color: var(  --color-token-neutral-30);
+    }
+    50% {
+        border-color: var(--color-token-neutral-20);
+    }
+    75% {
+        border-color: var(--color-token-neutral-30);
+    }
+    100% {
+        border-color: var(--color-token-neutral-50);
     }
 }

@@ -19,6 +19,8 @@
         "profile": "Perfil",
         "settings": "Configuración",
         "logout": "Cerrar sesión",
+        "sign_in": "Iniciar sesión",
+        "sign_up": "Crear cuenta",
         "preferences": "Preferencias",
         "language": "Idioma"
     },
@@ -134,7 +136,8 @@
                     "check_results_label": "Verificar resultados",
                     "clear_label": "Limpiar grilla",
                     "give_up_label": "Rendirse",
-                    "print_label": "Imprimir"
+                    "print_label": "Imprimir",
+                    "game_preferences_label": "Preferencias de juego"
                 }
             },
             "Clues": {

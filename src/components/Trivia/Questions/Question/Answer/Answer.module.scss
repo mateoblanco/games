@@ -4,6 +4,8 @@
 .answer {
     box-sizing: border-box;
     display: flex;
+    position: relative;
+    overflow: hidden;
     align-items: center;
     justify-content: center;
     padding: 12px 24px;
@@ -31,6 +33,15 @@
         }
     }
 
+    &.pending_validation {
+        border-style: dashed;
+        border-color:var(--color-trivia-answer-border-hover);
+        background: linear-gradient(135deg, var(--color-token-purple-0),  var(--color-token-purple-10), var(--color-token-purple-10), var(--color-token-purple-10), var(--color-token-purple-0));
+        background-size: 200% 100%;
+        animation: shimmer 3s linear infinite;
+
+    }
+
     &:active:not([data-disabled]) {
         transform: scale(0.98) translateY(2px);
     }
@@ -47,6 +58,8 @@
         background-color: var(--color-trivia-answer-incorrect-background);
     }
 
+    
+
     &:focus-visible {
         outline: 2px solid var(--color-focus-outline);
         outline-offset: -1px;
@@ -60,3 +73,14 @@
         padding: 16px 24px;
     }
 }
+
+@keyframes shimmer {
+    0% {
+       background-position: 200% 0;
+    }
+ 
+    100% {
+       background-position: -200% 0;
+    }
+ }
+ 

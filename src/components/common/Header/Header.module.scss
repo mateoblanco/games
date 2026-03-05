@@ -93,3 +93,37 @@
     padding: 4px 8px;
 
 }
+
+.auth_actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.auth_button {
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--color-header-nav-item-text);
+    background: transparent;
+    border: 1px solid var(--color-header-nav-item-border-hover);
+    border-radius: 8px;
+    padding: 6px 10px;
+    cursor: pointer;
+    transition: border 0.1s linear, color 0.1s linear, background-color 0.1s linear;
+
+    &:hover {
+        color: var(--color-header-nav-item-text-hover);
+        border-color: var(--color-header-nav-item-border-active);
+    }
+}
+
+.auth_button_primary {
+    background-color: var(--color-header-nav-item-background-active);
+    border-color: var(--color-header-nav-item-border-active);
+    color: var(--color-header-nav-item-text-active);
+
+    &:hover {
+        color: var(--color-header-nav-item-text-active);
+    }
+}
