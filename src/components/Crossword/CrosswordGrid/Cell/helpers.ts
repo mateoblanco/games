@@ -3,17 +3,21 @@ import { Annotation } from "@/store/types";
 type Direction = "across" | "down";
 type CellPosition = { row: number; col: number };
 
+export const getWordKey = (annotation: Pick<Annotation, "index" | "vertical">): string => {
+    return `${annotation.vertical ? "D" : "A"}-${annotation.index}`;
+};
+
 export const getWordsAtCell = (annotations: Annotation[], row: number, col: number): Annotation[] => {
     return annotations.filter(annotation => {
-        const { start, word, vertical } = annotation;
+        const { start, length, vertical } = annotation;
         const startRow = start.y;
         const startCol = start.x;
 
         if (vertical) {
-            return startCol === col && row >= startRow && row < startRow + word.length;
+            return startCol === col && row >= startRow && row < startRow + length;
         }
 
-        return startRow === row && col >= startCol && col < startCol + word.length;
+        return startRow === row && col >= startCol && col < startCol + length;
     });
 };
 
@@ -46,13 +50,13 @@ export const getNextCell = (
     const word = getWordAtCell(annotations, row, col, direction);
     if (!word) return null;
 
-    const { start, word: wordText, vertical } = word;
+    const { start, length, vertical } = word;
     const startRow = start.y;
     const startCol = start.x;
 
     if (vertical) {
         const position = row - startRow;
-        if (position < wordText.length - 1) {
+        if (position < length - 1) {
             return { row: row + 1, col };
         }
 
@@ -60,7 +64,7 @@ export const getNextCell = (
     }
 
     const position = col - startCol;
-    if (position < wordText.length - 1) {
+    if (position < length - 1) {
         return { row, col: col + 1 };
     }
 
@@ -99,18 +103,18 @@ export const getPrevCell = (
 
 export const getCellValue = (
     userInput: string[][],
-    grid: string[],
+    solutionGrid: string[] | null,
     revealed: boolean,
     row: number,
     col: number
 ): string => {
-    if (userInput[row] && userInput[row][col]) {
-        return userInput[row][col];
+    if (revealed && solutionGrid) {
+        const cell = solutionGrid[row]?.[col];
+        return !cell || cell === "#" ? "" : cell;
     }
 
-    if (revealed) {
-        const cell = grid[row][col];
-        return cell === "#" ? "" : cell;
+    if (userInput[row] && userInput[row][col]) {
+        return userInput[row][col];
     }
 
     return "";
@@ -123,38 +127,32 @@ export const isBlocked = (grid: string[], row: number, col: number): boolean => 
 export const isInActiveWord = (activeWord: Annotation | null, row: number, col: number): boolean => {
     if (!activeWord) return false;
 
-    const { start, word: wordText, vertical } = activeWord;
+    const { start, length, vertical } = activeWord;
     const startRow = start.y;
     const startCol = start.x;
 
     if (vertical) {
-        return startCol === col && row >= startRow && row < startRow + wordText.length;
+        return startCol === col && row >= startRow && row < startRow + length;
     }
 
-    return startRow === row && col >= startCol && col < startCol + wordText.length;
+    return startRow === row && col >= startCol && col < startCol + length;
 };
 
 export const isActiveCell = (activeCell: CellPosition | null, row: number, col: number): boolean => {
     return activeCell?.row === row && activeCell?.col === col;
 };
 
-export const isWordCompleteAndCorrect = (userInput: string[][], grid: string[], annotation: Annotation): boolean => {
-    const { start, word: wordText, vertical } = annotation;
+export const isWordComplete = (userInput: string[][], annotation: Annotation): boolean => {
+    const { start, length, vertical } = annotation;
     const startRow = start.y;
     const startCol = start.x;
 
-    for (let i = 0; i < wordText.length; i++) {
+    for (let i = 0; i < length; i++) {
         const row = vertical ? startRow + i : startRow;
         const col = vertical ? startCol : startCol + i;
-
         const userInputValue = userInput[row]?.[col] || "";
-        const gridValue = grid[row][col];
 
         if (!userInputValue) {
-            return false;
-        }
-
-        if (userInputValue.toUpperCase() !== gridValue.toUpperCase()) {
             return false;
         }
     }
@@ -162,11 +160,15 @@ export const isWordCompleteAndCorrect = (userInput: string[][], grid: string[], 
     return true;
 };
 
+export const isWordCompleteAndCorrect = (solvedWordKeys: string[], annotation: Annotation): boolean => {
+    return solvedWordKeys.includes(getWordKey(annotation));
+};
+
 export const getWordCellKeys = (annotation: Annotation): string[] => {
-    const { start, word: wordText, vertical } = annotation;
+    const { start, length, vertical } = annotation;
     const keys: string[] = [];
 
-    for (let i = 0; i < wordText.length; i++) {
+    for (let i = 0; i < length; i++) {
         const row = vertical ? start.y + i : start.y;
         const col = vertical ? start.x : start.x + i;
         keys.push(`${row}-${col}`);
@@ -175,15 +177,41 @@ export const getWordCellKeys = (annotation: Annotation): string[] => {
     return keys;
 };
 
+export const getWordValueFromUserInput = (userInput: string[][], annotation: Annotation): string => {
+    const chars: string[] = [];
+
+    for (const cellKey of getWordCellKeys(annotation)) {
+        const [rowStr, colStr] = cellKey.split("-");
+        const row = Number(rowStr);
+        const col = Number(colStr);
+        const value = userInput[row]?.[col] ?? "";
+        chars.push(value.toUpperCase());
+    }
+
+    return chars.join("");
+};
+
+export const getCompletedWordsFromUserInput = (
+    annotations: Annotation[],
+    userInput: string[][]
+): Array<{ index: number; vertical: boolean; value: string }> => {
+    return annotations
+        .filter((annotation) => isWordComplete(userInput, annotation))
+        .map((annotation) => ({
+            index: annotation.index,
+            vertical: annotation.vertical,
+            value: getWordValueFromUserInput(userInput, annotation),
+        }));
+};
+
 export const getCorrectWordCellKeys = (
     annotations: Annotation[],
-    userInput: string[][],
-    grid: string[]
+    solvedWordKeys: string[]
 ): string[] => {
     const lockedCellKeys = new Set<string>();
 
     annotations.forEach((annotation) => {
-        if (!isWordCompleteAndCorrect(userInput, grid, annotation)) return;
+        if (!isWordCompleteAndCorrect(solvedWordKeys, annotation)) return;
         getWordCellKeys(annotation).forEach((key) => lockedCellKeys.add(key));
     });
 
@@ -192,13 +220,12 @@ export const getCorrectWordCellKeys = (
 
 export const isInCompleteCorrectWord = (
     annotations: Annotation[],
-    userInput: string[][],
-    grid: string[],
+    solvedWordKeys: string[],
     row: number,
     col: number
 ): boolean => {
     const words = getWordsAtCell(annotations, row, col);
-    return words.some(word => isWordCompleteAndCorrect(userInput, grid, word));
+    return words.some(word => isWordCompleteAndCorrect(solvedWordKeys, word));
 };
 
 export const isCellSolvedWithLetterPowerUp = (

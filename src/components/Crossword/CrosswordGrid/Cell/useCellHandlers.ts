@@ -3,8 +3,6 @@ import { Annotation } from "@/store/types";
 import { useAtomValue } from "jotai";
 import { useCallback, useMemo } from "react";
 import {
-    isCellInWordSolvedWithWordPowerUp as isCellInWordSolvedWithWordPowerUpHelper,
-    isCellSolvedWithLetterPowerUp as isCellSolvedWithLetterPowerUpHelper,
     getCellValue as getCellValueHelper,
     getNextCell as getNextCellHelper,
     getPrevCell as getPrevCellHelper,
@@ -13,7 +11,9 @@ import {
     getWordsAtCell as getWordsAtCellHelper,
     isActiveCell as isActiveCellHelper,
     isBlocked as isBlockedHelper,
+    isCellInWordSolvedWithWordPowerUp as isCellInWordSolvedWithWordPowerUpHelper,
     isCellLocked as isCellLockedHelper,
+    isCellSolvedWithLetterPowerUp as isCellSolvedWithLetterPowerUpHelper,
     isInActiveWord as isInActiveWordHelper,
     isInCompleteCorrectWord as isInCompleteCorrectWordHelper,
     isWordCompleteAndCorrect as isWordCompleteAndCorrectHelper,
@@ -25,14 +25,15 @@ const useCellHandlers = () => {
     const crosswordData = useAtomValue(crosswordAtom);
     const annotations = crosswordData.game.annotations;
     const grid = crosswordData.game.grid!;
+    const solutionGrid = crosswordData.game.solutionGrid;
     const userInput = useMemo(() => crosswordData.game.userInput || [], [crosswordData.game.userInput]);
     const activeCell = crosswordData.game.activeCell || null;
     const activeWord = crosswordData.game.activeWord || null;
-    const revealed = crosswordData.finishedGame===CrosswordFinishedGame.GIVE_UP || false;
+    const revealed = crosswordData.finishedGame === CrosswordFinishedGame.GIVE_UP || false;
     const powerUpLetterCells = useMemo(() => crosswordData.game.powerUpLetterCells || [], [crosswordData.game.powerUpLetterCells]);
     const powerUpWordIndexes = useMemo(() => crosswordData.game.powerUpWordIndexes || [], [crosswordData.game.powerUpWordIndexes]);
     const lockedCellKeys = useMemo(() => crosswordData.game.lockedCellKeys || [], [crosswordData.game.lockedCellKeys]);
-
+    const solvedWordKeys = useMemo(() => crosswordData.game.solvedWordKeys || [], [crosswordData.game.solvedWordKeys]);
 
     const getWordsAtCell = useCallback((row: number, col: number): Annotation[] => {
         return getWordsAtCellHelper(annotations, row, col);
@@ -55,8 +56,8 @@ const useCellHandlers = () => {
     }, [annotations]);
 
     const getCellValue = useCallback((row: number, col: number): string => {
-        return getCellValueHelper(userInput, grid, revealed, row, col);
-    }, [userInput, grid, revealed]);
+        return getCellValueHelper(userInput, solutionGrid ?? null, revealed, row, col);
+    }, [userInput, solutionGrid, revealed]);
 
     const isBlocked = useCallback((row: number, col: number): boolean => {
         return isBlockedHelper(grid, row, col);
@@ -71,12 +72,12 @@ const useCellHandlers = () => {
     }, [activeCell]);
 
     const isWordCompleteAndCorrect = useCallback((annotation: Annotation): boolean => {
-        return isWordCompleteAndCorrectHelper(userInput, grid, annotation);
-    }, [userInput, grid]);
+        return isWordCompleteAndCorrectHelper(solvedWordKeys, annotation);
+    }, [solvedWordKeys]);
 
     const isInCompleteCorrectWord = useCallback((row: number, col: number): boolean => {
-        return isInCompleteCorrectWordHelper(annotations, userInput, grid, row, col);
-    }, [annotations, userInput, grid]);
+        return isInCompleteCorrectWordHelper(annotations, solvedWordKeys, row, col);
+    }, [annotations, solvedWordKeys]);
 
     const isCellSolvedWithLetterPowerUp = useCallback((row: number, col: number): boolean => {
         return isCellSolvedWithLetterPowerUpHelper(powerUpLetterCells, row, col);

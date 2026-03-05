@@ -5,6 +5,7 @@ const openAPIHandler = new OpenAPIHandler(apiRouter);
 
 type ORPCRequestContext = {
   userId?: string | null;
+  ip?: string | null;
 };
 
 export const handleORPCRequest = async (request: Request, context: ORPCRequestContext = {}) => {
@@ -12,6 +13,7 @@ export const handleORPCRequest = async (request: Request, context: ORPCRequestCo
     prefix: "/api",
     context: {
       userId: context.userId ?? null,
+      ip: context.ip ?? null,
     },
   });
 

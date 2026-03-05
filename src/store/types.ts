@@ -1,7 +1,7 @@
 export type Annotation = {
     index: number;
     vertical: boolean;
-    word: string;
+    length: number;
     start: { x: number; y: number };
     clue?: string;
-  };
+};

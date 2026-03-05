@@ -40,10 +40,26 @@ export const createAppORPC = () => {
   };
 };
 
-export const isUnauthorizedORPCError = (error: unknown): boolean => {
+export const getORPCErrorStatus = (error: unknown): number | null => {
   if (error instanceof ORPCError) {
-    return error.status === 401;
+    return error.status;
   }
 
-  return false;
+  return null;
+};
+
+export const isUnauthorizedORPCError = (error: unknown): boolean => {
+  return getORPCErrorStatus(error) === 401;
+};
+
+export const isNotFoundORPCError = (error: unknown): boolean => {
+  return getORPCErrorStatus(error) === 404;
+};
+
+export const isConflictORPCError = (error: unknown): boolean => {
+  return getORPCErrorStatus(error) === 409;
+};
+
+export const isRateLimitORPCError = (error: unknown): boolean => {
+  return getORPCErrorStatus(error) === 429;
 };

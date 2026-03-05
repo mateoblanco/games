@@ -23,7 +23,6 @@ const UserContext = createContext<UserContextType>(ANONYMOUS_USER);
 
 export const UserProvider = ({ children }: { children: React.ReactNode }) => {
     const { user } = useClerkUser();
-console.log(user);
     const value = useMemo<UserContextType>(() => {
         if (!user) {
             return ANONYMOUS_USER;

@@ -6,15 +6,19 @@ import { TriviaQuestionsSchema } from "@/app/api/_server/logic/trivia/types";
 
 const localeSchema = z.string().min(2).max(10);
 
-const annotationSchema = z.object({
+const crosswordPublicAnnotationSchema = z.object({
   index: z.number(),
   vertical: z.boolean(),
-  word: z.string(),
+  length: z.number().int().positive(),
   start: z.object({
     x: z.number(),
     y: z.number(),
   }),
   clue: z.string().optional(),
+});
+
+const crosswordAnswerAnnotationSchema = crosswordPublicAnnotationSchema.extend({
+  answer: z.string().min(1),
 });
 
 const placementStatsSchema = z.object({
@@ -29,16 +33,87 @@ const placementStatsSchema = z.object({
   deadlineHit: z.boolean(),
 });
 
-export const crosswordResponseSchema = z.object({
-  grid: z.array(z.string()),
-  annotations: z.array(annotationSchema),
+const crosswordPowerUpsStateSchema = z.object({
+  letter: z.object({
+    enabled: z.boolean(),
+    remaining: z.number().int().min(0),
+  }),
+  word: z.object({
+    enabled: z.boolean(),
+    remaining: z.number().int().min(0),
+  }),
+});
+
+const generationPowerUpsInputSchema = z.object({
+  letter: z.object({
+    enabled: z.boolean(),
+    remaining: z.number().int().min(0),
+  }),
+  word: z.object({
+    enabled: z.boolean(),
+    remaining: z.number().int().min(0),
+  }),
+});
+
+export const crosswordGenerationResponseSchema = z.object({
+  sessionId: z.string(),
+  gridMask: z.array(z.string()),
+  annotations: z.array(crosswordPublicAnnotationSchema),
   puzzleDensity: z.number().nullable().optional(),
   placementStats: placementStatsSchema.optional(),
+  powerUpsState: crosswordPowerUpsStateSchema,
+});
+
+const crosswordWordRefSchema = z.object({
+  index: z.number().int().positive(),
+  vertical: z.boolean(),
+});
+
+const crosswordProgressSchema = z.object({
+  solvedWordKeys: z.array(z.string()),
+  lockedCellKeys: z.array(z.string()),
+  allSolved: z.boolean(),
+});
+
+const crosswordScoreSnapshotSchema = z.object({
+  correctWords: z.number().int().min(0),
+  totalWords: z.number().int().min(0),
+  points: z.number().int(),
+  result: z.string(),
+  medal: z.enum(["star", "gold", "silver", "bronze"]).nullable(),
+  powerUpsUsed: z.number().int().min(0),
 });
 
 const unauthorizedErrorSchema = z.object({
   message: z.string(),
 });
+
+const notFoundErrorSchema = z.object({
+  message: z.string(),
+});
+
+const conflictErrorSchema = z.object({
+  message: z.string(),
+});
+
+const tooManyRequestsErrorSchema = z.object({
+  message: z.string(),
+});
+
+const protectedErrors = {
+  UNAUTHORIZED: {
+    data: unauthorizedErrorSchema,
+  },
+  NOT_FOUND: {
+    data: notFoundErrorSchema,
+  },
+  CONFLICT: {
+    data: conflictErrorSchema,
+  },
+  TOO_MANY_REQUESTS: {
+    data: tooManyRequestsErrorSchema,
+  },
+};
 
 export const apiContract = {
   dailyTrivia: oc
@@ -87,14 +162,11 @@ export const apiContract = {
       z.object({
         locale: localeSchema,
         isMobile: z.boolean(),
+        powerUps: generationPowerUpsInputSchema,
       })
     )
-    .output(crosswordResponseSchema)
-    .errors({
-      UNAUTHORIZED: {
-        data: unauthorizedErrorSchema,
-      },
-    }),
+    .output(crosswordGenerationResponseSchema)
+    .errors(protectedErrors),
   themedCrossword: oc
     .route({
       method: "POST",
@@ -107,14 +179,128 @@ export const apiContract = {
         difficulty: z.nativeEnum(Difficulty),
         locale: localeSchema,
         isMobile: z.boolean(),
+        powerUps: generationPowerUpsInputSchema,
       })
     )
-    .output(crosswordResponseSchema)
-    .errors({
-      UNAUTHORIZED: {
-        data: unauthorizedErrorSchema,
-      },
-    }),
+    .output(crosswordGenerationResponseSchema)
+    .errors(protectedErrors),
+  crosswordCheckWord: oc
+    .route({
+      method: "POST",
+      path: "/crossword_check_word",
+      tags: ["crossword"],
+    })
+    .input(
+      z.object({
+        sessionId: z.string().min(1),
+        word: crosswordWordRefSchema.extend({
+          value: z.string().min(1),
+        }),
+      })
+    )
+    .output(
+      crosswordProgressSchema.extend({
+        checkedWordKey: z.string(),
+        isCorrect: z.boolean(),
+        scoreSnapshot: crosswordScoreSnapshotSchema,
+      })
+    )
+    .errors(protectedErrors),
+  crosswordCheckManual: oc
+    .route({
+      method: "POST",
+      path: "/crossword_check_manual",
+      tags: ["crossword"],
+    })
+    .input(
+      z.object({
+        sessionId: z.string().min(1),
+        words: z.array(
+          crosswordWordRefSchema.extend({
+            value: z.string().min(1),
+          })
+        ),
+      })
+    )
+    .output(
+      crosswordProgressSchema.extend({
+        scoreSnapshot: crosswordScoreSnapshotSchema,
+      })
+    )
+    .errors(protectedErrors),
+  crosswordPowerupLetter: oc
+    .route({
+      method: "POST",
+      path: "/crossword_powerup_letter",
+      tags: ["crossword"],
+    })
+    .input(
+      z.object({
+        sessionId: z.string().min(1),
+        row: z.number().int().min(0),
+        col: z.number().int().min(0),
+      })
+    )
+    .output(
+      crosswordProgressSchema.extend({
+        row: z.number(),
+        col: z.number(),
+        letter: z.string().min(1).max(1),
+        powerUpsState: crosswordPowerUpsStateSchema,
+        powerUpLetterCells: z.array(z.string()),
+        powerUpWordIndexes: z.array(z.number().int()),
+        scoreSnapshot: crosswordScoreSnapshotSchema,
+      })
+    )
+    .errors(protectedErrors),
+  crosswordPowerupWord: oc
+    .route({
+      method: "POST",
+      path: "/crossword_powerup_word",
+      tags: ["crossword"],
+    })
+    .input(
+      z.object({
+        sessionId: z.string().min(1),
+        index: z.number().int().positive(),
+        vertical: z.boolean(),
+      })
+    )
+    .output(
+      crosswordProgressSchema.extend({
+        cells: z.array(
+          z.object({
+            row: z.number(),
+            col: z.number(),
+            letter: z.string().min(1).max(1),
+          })
+        ),
+        powerUpsState: crosswordPowerUpsStateSchema,
+        powerUpLetterCells: z.array(z.string()),
+        powerUpWordIndexes: z.array(z.number().int()),
+        scoreSnapshot: crosswordScoreSnapshotSchema,
+      })
+    )
+    .errors(protectedErrors),
+  crosswordGiveUp: oc
+    .route({
+      method: "POST",
+      path: "/crossword_give_up",
+      tags: ["crossword"],
+    })
+    .input(
+      z.object({
+        sessionId: z.string().min(1),
+      })
+    )
+    .output(
+      z.object({
+        solutionGrid: z.array(z.string()),
+        annotationsWithAnswer: z.array(crosswordAnswerAnnotationSchema),
+        scoreSnapshot: crosswordScoreSnapshotSchema,
+      })
+    )
+    .errors(protectedErrors),
   topics: oc
     .route({
       method: "GET",

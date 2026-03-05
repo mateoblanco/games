@@ -21,6 +21,7 @@
     "@orpc/zod": "^1.13.6",
     "@react-pdf/renderer": "^4.3.2",
     "@tanstack/react-query": "^5.90.18",
+    "@upstash/redis": "^1.36.3",
     "@vercel/analytics": "^1.6.1",
     "ai": "^6.0.6",
     "classnames": "^2.5.1",
