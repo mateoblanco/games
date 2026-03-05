@@ -1,71 +1,53 @@
-import { createContext, useContext } from 'react';
+'use client'
 
-type UserContextType = {
+import { useUser as useClerkUser } from '@clerk/nextjs';
+import { createContext, useContext, useMemo } from 'react';
+import { MOCK_USER_STATS, type UserStats } from '@/lib/auth/mockUser';
+
+export type UserContextType = UserStats & {
+    id: string;
     name: string;
     email: string;
     joinedDateISOString: string;
-    // xpAmount: number;
-    country: string;
-    countryName: string;
-    streak: number;
-    ranking: {
-        country: number;
-        worldwide: number;
-    }
-    medals: {
-        star: number;
-        gold: number;
-        silver: number;
-        bronze: number;
-    };
-    crosswordStats: {
-        daily: number;
-        themed: number;
-    };
-    triviaStats: {
-        daily: number;
-        themed: number;
-    };
 };
 
-const UserContext = createContext<UserContextType>({} as UserContextType);
+const ANONYMOUS_USER: UserContextType = {
+    id: "",
+    name: "Guest",
+    email: "",
+    joinedDateISOString: new Date().toISOString(),
+    ...MOCK_USER_STATS,
+};
+
+const UserContext = createContext<UserContextType>(ANONYMOUS_USER);
 
 export const UserProvider = ({ children }: { children: React.ReactNode }) => {
+    const { user } = useClerkUser();
+    const value = useMemo<UserContextType>(() => {
+        if (!user) {
+            return ANONYMOUS_USER;
+        }
+
+        const fullName = user.fullName?.trim()
+            || [user.firstName, user.lastName].filter(Boolean).join(" ").trim()
+            || "Guest";
+
+        return {
+            ...MOCK_USER_STATS,
+            id: user.id,
+            name: fullName,
+            email: user.primaryEmailAddress?.emailAddress ?? "",
+            joinedDateISOString: user.createdAt
+                ? new Date(user.createdAt).toISOString()
+                : ANONYMOUS_USER.joinedDateISOString,
+        };
+    }, [user]);
 
     return (
-        <UserContext.Provider
-            value={{
-
-                name: "Mateo Blanco",
-                email: "mateoblanco34@gmail.com",
-                joinedDateISOString: new Date("2026-02-17").toISOString(),
-                // xpAmount: 0,
-                country: "UY",
-                countryName: "Uruguay",
-                streak: 0,
-                ranking: {
-                    country: 0,
-                    worldwide: 0,
-                },
-                medals: {
-                    star: 0,
-                    gold: 0,
-                    silver: 0,
-                    bronze: 0,
-                },
-                crosswordStats: {
-                    daily: 0,
-                    themed: 0,
-                },
-                triviaStats: {
-                    daily: 0,
-                    themed: 0,
-                },
-            }}
-        >
+        <UserContext.Provider value={value}>
             {children}
         </UserContext.Provider>
     );
 };
 
-export const useUser = () => useContext(UserContext); 
+export const useUser = () => useContext(UserContext);

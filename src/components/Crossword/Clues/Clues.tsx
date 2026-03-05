@@ -155,8 +155,23 @@ const Clues = (props: Props) => {
 
 
 
+    const getRevealedWordLetters = useCallback((annotation: Annotation) => {
+        const letters: string[] = [];
+
+        for (let i = 0; i < annotation.length; i++) {
+            const row = annotation.vertical ? annotation.start.y + i : annotation.start.y;
+            const col = annotation.vertical ? annotation.start.x : annotation.start.x + i;
+            const fromSolution = crosswordData.game.solutionGrid?.[row]?.[col];
+            const fromUserInput = crosswordData.game.userInput?.[row]?.[col];
+            const value = (fromSolution && fromSolution !== "#") ? fromSolution : (fromUserInput || "");
+            letters.push(value);
+        }
+
+        return letters;
+    }, [crosswordData.game.solutionGrid, crosswordData.game.userInput]);
+
     const renderRevealedClue = (clue: Annotation) => {
-        const letters = clue.word.split("");
+        const letters = getRevealedWordLetters(clue);
         const clueItemClassName = classNames(styles.revealed_letter, {
             [styles.completed]: isWordCompleteAndCorrect(clue),
         });

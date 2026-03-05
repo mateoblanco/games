@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ClerkProvider } from "@clerk/nextjs";
 import { Bricolage_Grotesque } from "next/font/google";
 import { Noto_Sans } from "next/font/google";
 
@@ -14,6 +15,8 @@ import { Analytics } from "@vercel/analytics/next";
 import GameAtomHydrator from "@/components/pages/GameAtomHydrator";
 import { getInitialTopics } from "./topicsData";
 import Layout from "@/components/pages/common/Layout/Layout";
+import AccessGateOverlay from "@/components/common/AccessGateOverlay/AccessGateOverlay";
+import { isAccessGateEnabled } from "@/lib/auth/accessGate";
 
 const bricolageGrotesque = Bricolage_Grotesque({
   variable: "--font-bricolage-grotesque",
@@ -52,22 +55,26 @@ export default async function RootLayout({
 
   const messages = (await import(`../../../messages/${locale}.json`)).default;
   const { loaded, exploreCrosswordTopics, exploreTriviaTopics } = await getInitialTopics(locale);
+  const accessGateEnabled = isAccessGateEnabled();
 
   return (
     <html lang={locale}>
       <body className={`${bricolageGrotesque.variable} ${notoSans.variable} ${styles.theme_light} root`}>
-        <Providers locale={locale} messages={messages}>
-          <GameAtomHydrator
-            initialLoaded={loaded}
-            initialExploreCrosswordTopics={exploreCrosswordTopics}
-            initialExploreTriviaTopics={exploreTriviaTopics}
-          >
-            <Layout>
-              {children}
-            </Layout>
-            <Analytics />
-          </GameAtomHydrator>
-        </Providers>
+        <ClerkProvider>
+          <Providers locale={locale} messages={messages}>
+            <GameAtomHydrator
+              initialLoaded={loaded}
+              initialExploreCrosswordTopics={exploreCrosswordTopics}
+              initialExploreTriviaTopics={exploreTriviaTopics}
+            >
+              <AccessGateOverlay enabled={accessGateEnabled} />
+              <Layout>
+                {children}
+              </Layout>
+              <Analytics />
+            </GameAtomHydrator>
+          </Providers>
+        </ClerkProvider>
       </body>
     </html>
   );

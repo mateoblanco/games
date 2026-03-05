@@ -63,6 +63,8 @@ DOMAIN DISTRIBUTION (MANDATORY):
   11) Food & Drink
   12) Psychology & Society
 
+- Do NOT include the domain in the question text. (BAD example: Geography: What is the capital of France? or in Football: Who is the best player in the world?)
+
 - Do NOT repeat a domain.
 - You must internally assign exactly one domain to each question (do not output the domain).
 

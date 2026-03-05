@@ -3,20 +3,19 @@ import CrosswordGrid from "./CrosswordGrid/CrosswordGrid";
 import Clues from "./Clues/Clues";
 import styles from "./Crossword.module.scss";
 import GameHeader from "../common/GameHeader/GameHeader";
-import { CrosswordFinishedGame } from "@/store/atoms/crosswordAtom";
 import { useAtom } from "jotai";
-import useCellHandlers from "./CrosswordGrid/Cell/useCellHandlers";
 import { MEDIA_QUERY_CLUES_BREAKPOINT } from "./constants";
 import { useTranslations } from "next-intl";
 import { CheckMode, GameType, PowerUp, TimerMode } from "@/store/atoms/common";
 import CrosswordEndGameModal from "./CrosswordEndGameModal";
 import { usePowerUps } from "./usePowerUps";
 import PowerUpButton from "../common/PowerUpButton/PowerUpButton";
-import { getCorrectWordCellKeys, getWordCellKeys } from "./CrosswordGrid/Cell/helpers";
+import { getCompletedWordsFromUserInput, getWordCellKeys } from "./CrosswordGrid/Cell/helpers";
 import { MenuItemSection } from "../base/Menu/Menu";
 import Select from "../base/Select/Select";
 import Switch from "../base/Switch/Switch";
 import { useScopedCrosswordAtom, useScopedCrosswordMode } from "./CrosswordModeProvider";
+import { useCrosswordQueries } from "@/hooks/GameQueries/useCrosswordQueries";
 
 
 type Props = {
@@ -30,92 +29,17 @@ const Crossword = (props: Props) => {
   const mode = useScopedCrosswordMode();
   const [crosswordData, setCrosswordData] = useAtom(crosswordAtom);
   const [openFinishedGameModal, setOpenFinishedGameModal] = useState(false);
-  const [prevFinishedGame, setPrevFinishedGame] = useState(crosswordData.finishedGame);
-  const { isWordCompleteAndCorrect } = useCellHandlers();
   const t = useTranslations('Games.Crossword');
   const tStartGame = useTranslations('Games.Common.StartGame');
 
   const { handleLetterPowerUp, handleWordPowerUp } = usePowerUps();
-
-  const mergeLockedCellKeys = useCallback((existingKeys: string[], newKeys: string[]) => {
-    if (!newKeys.length) return existingKeys;
-    const merged = Array.from(new Set([...existingKeys, ...newKeys]));
-    return merged.length === existingKeys.length ? existingKeys : merged;
-  }, []);
-
-  if (crosswordData.finishedGame !== prevFinishedGame) {
-    setPrevFinishedGame(crosswordData.finishedGame);
-    if (crosswordData.finishedGame) {
-      setOpenFinishedGameModal(true);
-    }
-  }
-
-  // Check if the game is won
-  useEffect(() => {
-    if (crosswordData.finishedGame) return;
-    if (!crosswordData.game.annotations.length) return;
-    if (crosswordData.gameConfig.checkMode === 'manual' && !crosswordData.game.manualCheckActive) return;
-
-    const allComplete = crosswordData.game.annotations.every((annotation) =>
-      isWordCompleteAndCorrect(annotation)
-    );
-
-    if (allComplete) {
-      setCrosswordData((prev) => ({
-        ...prev,
-        finishedGame: CrosswordFinishedGame.WON,
-        game: {
-          ...prev.game,
-          activeCell: null,
-          activeWord: null,
-        },
-      }));
-    }
-  }, [
-    crosswordData.game.annotations,
-    crosswordData.finishedGame,
-    crosswordData.game.userInput,
-    crosswordData.gameConfig.checkMode,
-    crosswordData.game.manualCheckActive,
-    isWordCompleteAndCorrect,
-    setCrosswordData,
-  ]);
+  const { crosswordActions } = useCrosswordQueries();
 
   useEffect(() => {
-    if (crosswordData.gameConfig.checkMode === 'auto') return;
-    if (!crosswordData.game.annotations.length || !crosswordData.game.grid) return;
-
-    const nextLockedCellKeys = getCorrectWordCellKeys(
-      crosswordData.game.annotations,
-      crosswordData.game.userInput || [],
-      crosswordData.game.grid
-    );
-
-    if (!nextLockedCellKeys.length) return;
-
-    setCrosswordData((prev) => {
-      const mergedLockedCellKeys = mergeLockedCellKeys(prev.game.lockedCellKeys, nextLockedCellKeys);
-      if (mergedLockedCellKeys === prev.game.lockedCellKeys) {
-        return prev;
-      }
-
-      return {
-        ...prev,
-        game: {
-          ...prev.game,
-          lockedCellKeys: mergedLockedCellKeys,
-        },
-      };
-    });
-  }, [
-    crosswordData.game.annotations,
-    crosswordData.gameConfig.checkMode,
-    crosswordData.game.grid,
-    crosswordData.game.userInput,
-    mergeLockedCellKeys,
-    setCrosswordData,
-  ]);
-
+    if (!crosswordData.finishedGame) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setOpenFinishedGameModal(true);
+  }, [crosswordData.finishedGame]);
 
   const handleClear = () => {
     setCrosswordData(prev => {
@@ -155,52 +79,38 @@ const Crossword = (props: Props) => {
   }
 
   const handleGiveUp = () => {
-    setCrosswordData(prev => ({
-      ...prev,
-      finishedGame: CrosswordFinishedGame.GIVE_UP,
-      game: {
-        ...prev.game,
-        lockedCellKeys: [],
-      },
-    }));
-  }
+    const sessionId = crosswordData.game.sessionId;
+    if (!sessionId || crosswordData.finishedGame) return;
 
-  const handleCheckResults = () => {
-    setCrosswordData((prev) => {
-      if (!prev.game.grid) {
-        return {
-          ...prev,
-          game: {
-            ...prev.game,
-            manualCheckActive: true,
-          },
-        };
-      }
-
-      const nextLockedCellKeys = getCorrectWordCellKeys(prev.game.annotations, prev.game.userInput || [], prev.game.grid);
-      return {
-        ...prev,
-        game: {
-          ...prev.game,
-          manualCheckActive: true,
-          lockedCellKeys: mergeLockedCellKeys(prev.game.lockedCellKeys, nextLockedCellKeys),
-        },
-      };
+    void crosswordActions.giveUp({
+      mode,
+      sessionId,
     });
   }
 
-  // const handlePrint = async () => {
-  //   const [{ pdf }, { default: MiniCrosswordPdfDocument }] = await Promise.all([
-  //     import("@react-pdf/renderer"),
-  //     import("./Pdf/MiniCrosswordPdfDocument"),
-  //   ]);
+  const handleCheckResults = () => {
+    const sessionId = crosswordData.game.sessionId;
+    if (!sessionId || crosswordData.finishedGame) return;
 
-  //   const blob = await pdf(<MiniCrosswordPdfDocument />).toBlob();
-  //   const pdfUrl = URL.createObjectURL(blob);
+    const completedWords = getCompletedWordsFromUserInput(
+      crosswordData.game.annotations,
+      crosswordData.game.userInput || []
+    );
 
-  //   window.open(pdfUrl, "_blank", "noopener,noreferrer");
-  //   setTimeout(() => URL.revokeObjectURL(pdfUrl), 60_000);
-  // }
+    setCrosswordData((prev) => ({
+      ...prev,
+      game: {
+        ...prev.game,
+        manualCheckActive: true,
+      },
+    }));
+
+    void crosswordActions.checkManual({
+      mode,
+      sessionId,
+      words: completedWords,
+    });
+  }
 
   const handleCheckModeConfigChange = (checkMode: CheckMode) => {
 
@@ -243,7 +153,7 @@ const Crossword = (props: Props) => {
       ],
     },
     {
-      sectionTitle: "Game preferences",
+      sectionTitle: t('Header.Menu.game_preferences_label'),
       items: [{
         type: "menu-render",
         label: tStartGame('check_mode_label'),
@@ -300,7 +210,9 @@ const Crossword = (props: Props) => {
           <PowerUpButton
             key="letter-power-up"
             type="letter"
-            onClick={handleLetterPowerUp}
+            onClick={() => {
+              void handleLetterPowerUp();
+            }}
             usesLeft={powerUp.uses}
             disabled={
               powerUp.uses <= 0 ||
@@ -316,7 +228,9 @@ const Crossword = (props: Props) => {
           <PowerUpButton
             key="word-power-up"
             type="word"
-            onClick={handleWordPowerUp}
+            onClick={() => {
+              void handleWordPowerUp();
+            }}
             usesLeft={powerUp.uses}
             disabled={
               powerUp.uses <= 0 ||

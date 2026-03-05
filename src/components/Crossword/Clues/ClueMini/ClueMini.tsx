@@ -52,7 +52,7 @@ const ClueMini = (props: Props) => {
 
             {props.isFinishedGame
                 && <>
-                    <Button type="button" variant="secondary" label={t('view_clues_label')} onClick={() => handleViewClues()} />
+                    <Button type="button" variant="secondary" label={t('view_clues_label')} onClick={() => handleViewClues()} fullWidth={true}/>
                     <Modal open={openViewCluesModal} onOpenChange={setOpenViewCluesModal} scrollable>
                         <div className={styles.modal_container}>
 
