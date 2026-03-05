@@ -15,6 +15,8 @@ import { Analytics } from "@vercel/analytics/next";
 import GameAtomHydrator from "@/components/pages/GameAtomHydrator";
 import { getInitialTopics } from "./topicsData";
 import Layout from "@/components/pages/common/Layout/Layout";
+import AccessGateOverlay from "@/components/common/AccessGateOverlay/AccessGateOverlay";
+import { isAccessGateEnabled } from "@/lib/auth/accessGate";
 
 const bricolageGrotesque = Bricolage_Grotesque({
   variable: "--font-bricolage-grotesque",
@@ -53,6 +55,7 @@ export default async function RootLayout({
 
   const messages = (await import(`../../../messages/${locale}.json`)).default;
   const { loaded, exploreCrosswordTopics, exploreTriviaTopics } = await getInitialTopics(locale);
+  const accessGateEnabled = isAccessGateEnabled();
 
   return (
     <html lang={locale}>
@@ -64,6 +67,7 @@ export default async function RootLayout({
               initialExploreCrosswordTopics={exploreCrosswordTopics}
               initialExploreTriviaTopics={exploreTriviaTopics}
             >
+              <AccessGateOverlay enabled={accessGateEnabled} />
               <Layout>
                 {children}
               </Layout>

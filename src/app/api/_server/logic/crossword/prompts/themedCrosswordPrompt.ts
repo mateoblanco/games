@@ -551,6 +551,38 @@ If you produce:
 You MUST regenerate internally before returning.
 
 -----------------------------------
+SPANISH CHARACTER NORMALIZATION (CRITICAL)
+-----------------------------------
+
+If LANGUAGE is Spanish or Latin Spanish:
+
+Answers must use ONLY the letters A–Z.
+
+When a Spanish word normally contains accents or the letter Ñ,
+you must convert it using standard crossword normalization:
+
+á → A
+é → E
+í → I
+ó → O
+ú → U
+ü → U
+ñ → N
+
+Examples:
+AÑO → ANO
+CAÑON → CANON
+NIÑO → NINO
+ESPAÑA → ESPANA
+
+CRITICAL:
+- Do NOT invent letters or duplicate vowels.
+- Never replace Ñ with "NN".
+- Never replace Ñ with "AA".
+- Never alter the spelling beyond the normalization above.
+- If you are unsure how to normalize the word correctly, discard it.
+
+-----------------------------------
 OUTPUT FORMAT (MANDATORY)
 -----------------------------------
 
@@ -723,6 +755,40 @@ Do NOT include:
 - Emotional words
 
 Unless uniquely documented and historically tied to THIS topic.
+
+
+-----------------------------------
+SPANISH CHARACTER NORMALIZATION (CRITICAL)
+-----------------------------------
+
+If LANGUAGE is Spanish or Latin Spanish:
+
+Answers must use ONLY the letters A–Z.
+
+When a Spanish word normally contains accents or the letter Ñ,
+you must convert it using standard crossword normalization:
+
+á → A
+é → E
+í → I
+ó → O
+ú → U
+ü → U
+ñ → N
+
+Examples:
+AÑO → ANO
+CAÑON → CANON
+NIÑO → NINO
+ESPAÑA → ESPANA
+
+CRITICAL:
+- Do NOT invent letters or duplicate vowels.
+- Never replace Ñ with "NN".
+- Never replace Ñ with "AA".
+- Never alter the spelling beyond the normalization above.
+- If you are unsure how to normalize the word correctly, discard it.
+
 
 -----------------------------------
 STOP RULE
