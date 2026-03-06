@@ -30,7 +30,8 @@ export const UserProvider = ({ children }: { children: React.ReactNode }) => {
 
         const fullName = user.fullName?.trim()
             || [user.firstName, user.lastName].filter(Boolean).join(" ").trim()
-            || "Guest";
+            || user.primaryEmailAddress?.emailAddress
+            || "";
 
         return {
             ...MOCK_USER_STATS,

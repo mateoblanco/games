@@ -73,11 +73,6 @@
     align-items: center;
     justify-content: center;
     border-radius: 16px 16px 0 0;
-
-    @include tablet {
-        padding: 40px 24px;
-
-    }
 }
 
 .medal_container {

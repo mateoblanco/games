@@ -1,25 +1,60 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
-import { ACCESS_GATE_COOKIE_NAME } from "@/lib/auth/accessGate";
+import { FormEvent, useEffect, useMemo, useState } from "react";
 import styles from "./AccessGateOverlay.module.scss";
 
 type Props = {
   enabled: boolean;
 };
 
-const getHasAccessCookie = () => {
-  if (typeof document === "undefined") return false;
-  return document.cookie.split("; ").some((cookie) => cookie.startsWith(`${ACCESS_GATE_COOKIE_NAME}=1`));
-};
-
 const AccessGateOverlay = ({ enabled }: Props) => {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [isCheckingStatus, setIsCheckingStatus] = useState(enabled);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isUnlocked, setIsUnlocked] = useState(() => getHasAccessCookie());
+  const [isUnlocked, setIsUnlocked] = useState(false);
 
-  const shouldShow = useMemo(() => enabled && !isUnlocked, [enabled, isUnlocked]);
+  useEffect(() => {
+    if (!enabled) {
+      setIsCheckingStatus(false);
+      setIsUnlocked(true);
+      return;
+    }
+
+    let ignore = false;
+
+    const loadStatus = async () => {
+      try {
+        const response = await fetch("/api/access_unlock", {
+          method: "GET",
+          cache: "no-store",
+          credentials: "include",
+        });
+
+        if (!response.ok) return;
+        const data = (await response.json()) as { unlocked?: boolean };
+        if (!ignore) {
+          setIsUnlocked(Boolean(data.unlocked));
+        }
+      } catch {
+        if (!ignore) {
+          setIsUnlocked(false);
+        }
+      } finally {
+        if (!ignore) {
+          setIsCheckingStatus(false);
+        }
+      }
+    };
+
+    void loadStatus();
+
+    return () => {
+      ignore = true;
+    };
+  }, [enabled]);
+
+  const shouldShow = useMemo(() => enabled && (isCheckingStatus || !isUnlocked), [enabled, isCheckingStatus, isUnlocked]);
 
   if (!shouldShow) {
     return null;
@@ -27,6 +62,7 @@ const AccessGateOverlay = ({ enabled }: Props) => {
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (isCheckingStatus) return;
     setError("");
     setIsSubmitting(true);
 
@@ -34,6 +70,7 @@ const AccessGateOverlay = ({ enabled }: Props) => {
       const response = await fetch("/api/access_unlock", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify({ password }),
       });
 
@@ -62,8 +99,8 @@ const AccessGateOverlay = ({ enabled }: Props) => {
           autoFocus
           required
         />
-        <button type="submit" className={styles.button} disabled={isSubmitting}>
-          {isSubmitting ? "Checking..." : "Enter"}
+        <button type="submit" className={styles.button} disabled={isSubmitting || isCheckingStatus}>
+          {isSubmitting || isCheckingStatus ? "Checking..." : "Enter"}
         </button>
         <p className={styles.error}>{error}</p>
       </form>
