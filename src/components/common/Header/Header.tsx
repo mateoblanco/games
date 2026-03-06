@@ -6,7 +6,12 @@ import { Show, SignInButton, SignUpButton } from "@clerk/nextjs";
 import LogoText from "@/assets/icons/logo_text.svg";
 import classNames from "classnames";
 import { GameType } from "@/store/atoms/common";
-
+import Button from "@/components/base/Button/Button";
+import Menu from "@/components/base/Menu/Menu";
+import MenuIcon from "@/assets/icons/menu.svg";
+import CloseIcon from "@/assets/icons/close.svg";
+import { useMemo, useState } from "react";
+import { useRouter } from "@/i18n/navigation";
 
 type Props = {
     showNav?: boolean;
@@ -17,53 +22,104 @@ const Header = (props: Props) => {
     const locale = useLocale();
     const t = useTranslations('Games.Common');
     const tMenu = useTranslations("UserMenu");
-
+    const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const router = useRouter();
     const logoTextClassName = classNames(styles.logo_icon, {
         [styles.trivia]: props.gameType === GameType.TRIVIA,
         [styles.crossword]: props.gameType === GameType.CROSSWORD,
     });
 
+
+
+    const navItems = useMemo(() => [
+        {
+            label: t('game_name_crossword'),
+            href: `/${locale}/crossword`,
+            gameType: GameType.CROSSWORD,
+            onClick: () => {
+                router.push(`/crossword`);
+            }
+        },
+        {
+            label: t('game_name_trivia'),
+            href: `/${locale}/trivia`,
+            gameType: GameType.TRIVIA,
+            onClick: () => {
+                router.push(`/trivia`);
+            }
+        },
+        {
+            label: t('game_name_mini_crossword'),
+            href: `/${locale}/mini`,
+            gameType: GameType.MINI_CROSSWORD,
+            onClick: () => {
+                router.push(`/mini`);
+            }
+        }
+    ], [locale, router, t]);
+
     return (
         <header className={styles.header}>
             <div className={styles.left_column}>
+                <div className={styles.mobile_nav}>
+                    <Menu
+                        onOpenChange={setIsMenuOpen}
+                        trigger={isMenuOpen
+                            ? <CloseIcon width={15} height={12} />
+                            : <MenuIcon width={15} height={12} />}
+                        itemsSections={[
+                            {
+                                items: navItems.map((item) => ({
+                                    type: "menu-item",
+                                    label: item.label,
+                                    onClick: item.onClick,
+                                })),
+                            }
+                        ]}
+                    />
+                </div>
                 <Link href={`/${locale}`} className={styles.logo_container}>
                     <LogoText width={52.62} className={logoTextClassName} />
                 </Link>
 
-                {props.showNav && <nav className={styles.nav}>
+                {props.showNav && <nav className={styles.desktop_nav}>
                     <ul className={styles.nav_list}>
-                        <li className={classNames(styles.nav_item, {
-                            [styles.active]: props.gameType === GameType.CROSSWORD,
-                        })}
-                        >
-                            <Link href={`/${locale}/crossword`} className={styles.nav_link}>{t('game_name_crossword')}</Link>
-                        </li>
-                        <li className={classNames(styles.nav_item, {
-                            [styles.active]: props.gameType === GameType.TRIVIA,
-                        })}
-                        >
-                            <Link href={`/${locale}/trivia`} className={styles.nav_link}>{t('game_name_trivia')}</Link>
-                        </li>
-                        <li className={classNames(styles.nav_item, {
-                            [styles.active]: props.gameType === GameType.MINI_CROSSWORD,
-                        })}
-                        >
-                            <Link href={`/${locale}/mini`} className={styles.nav_link}>{t('game_name_mini_crossword')}</Link>
-                        </li>
+
+
+                        {navItems.map((item) => (
+                            <li key={item.href} className={classNames(styles.nav_item, {
+                                [styles.active]: props.gameType === item.gameType,
+                                [styles.crossword]: item.gameType === GameType.CROSSWORD,
+                                [styles.trivia]: item.gameType === GameType.TRIVIA,
+                                [styles.mini_crossword]: item.gameType === GameType.MINI_CROSSWORD,
+                            })}
+                            >
+                                <Link href={item.href} className={styles.nav_link}>{item.label}</Link>
+                            </li>
+                        ))}
+
                     </ul>
                 </nav>}
             </div>
             <Show when="signed-out">
                 <div className={styles.auth_actions}>
                     <SignInButton mode="modal">
-                        <button className={styles.auth_button} type="button">
-                            {tMenu("sign_in")}
-                        </button>
+                        <Button
+                            type="button"
+                            variant="secondary"
+                            label={tMenu("sign_in")}
+                            onClick={() => { }}
+                        />
+
+
                     </SignInButton>
                     <SignUpButton mode="modal">
-                        <button className={classNames(styles.auth_button, styles.auth_button_primary)} type="button">
-                            {tMenu("sign_up")}
-                        </button>
+                        <Button
+                            type="button"
+                            variant="primary"
+                            label={tMenu("sign_up")}
+                            onClick={() => { }}
+                        />
                     </SignUpButton>
                 </div>
             </Show>

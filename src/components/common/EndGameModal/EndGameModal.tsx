@@ -63,13 +63,13 @@ const EndGameModal = (props: Props) => {
     const MedalIcon = useMemo(() => {
         switch (props.medal) {
             case 'star':
-                return <StarMedalIcon width={62} height={80} />;
+                return <StarMedalIcon width={102} height={120} />;
             case 'gold':
-                return <GoldMedalIcon width={62} height={80} />;
+                return <GoldMedalIcon width={102} height={120} />;
             case 'silver':
-                return <SilverMedalIcon width={62} height={80} />;
+                return <SilverMedalIcon width={102} height={120} />;
             case 'bronze':
-                return <BronzeMedalIcon width={62} height={80} />;
+                return <BronzeMedalIcon width={102} height={120} />;
             default:
                 return null;
         }

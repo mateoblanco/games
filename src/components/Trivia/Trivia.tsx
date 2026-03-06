@@ -23,11 +23,13 @@ const Trivia = (props: Props) => {
   const [openFinishedGameModal, setOpenFinishedGameModal] = useState(false);
   const [timerResetKey, setTimerResetKey] = useState(0);
   const [pendingOptimisticPowerUp, setPendingOptimisticPowerUp] = useState<"bomb" | "repeat" | null>(null);
+  const [isApplyingPowerUp, setIsApplyingPowerUp] = useState(false);
   const [pendingAnswerSelection, setPendingAnswerSelection] = useState<{
     questionId: string;
     answerId: string;
   } | null>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isApplyingPowerUpRef = useRef(false);
 
   const t = useTranslations("Games.Trivia");
   const { triviaActions } = useTriviaQueries();
@@ -48,12 +50,10 @@ const Trivia = (props: Props) => {
     };
   }, [clearPendingAdvance]);
 
-  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     if (!triviaData.finishedGame) return;
     setOpenFinishedGameModal(true);
   }, [triviaData.finishedGame]);
-  /* eslint-enable react-hooks/set-state-in-effect */
 
   const applyProgressWithOptionalDelay = useCallback(
     (payload: {
@@ -127,7 +127,16 @@ const Trivia = (props: Props) => {
 
   const handleSelectAnswer = useCallback(
     async (answerId: string) => {
-      if (!sessionId || !currentQuestion || triviaData.finishedGame || triviaData.isSubmitting || pendingOptimisticPowerUp) return;
+      if (
+        !sessionId ||
+        !currentQuestion ||
+        triviaData.finishedGame ||
+        triviaData.isSubmitting ||
+        pendingOptimisticPowerUp ||
+        isApplyingPowerUpRef.current
+      ) {
+        return;
+      }
 
       setPendingAnswerSelection({
         questionId: currentQuestion.id,
@@ -153,43 +162,55 @@ const Trivia = (props: Props) => {
 
   const handleApplyPowerUp = useCallback(
     async (powerUp: "bomb" | "repeat" | "skip") => {
-      if (!sessionId || !currentQuestion || triviaData.finishedGame || triviaData.isSubmitting || pendingOptimisticPowerUp) return;
+      if (
+        !sessionId ||
+        !currentQuestion ||
+        triviaData.finishedGame ||
+        triviaData.isSubmitting ||
+        pendingOptimisticPowerUp ||
+        isApplyingPowerUpRef.current
+      ) {
+        return;
+      }
+
+      isApplyingPowerUpRef.current = true;
+      setIsApplyingPowerUp(true);
 
       setPendingAnswerSelection(null);
 
-      if (powerUp === "bomb" || powerUp === "repeat") {
-        setPendingOptimisticPowerUp(powerUp);
-        const rollbackToken = triviaActions.startOptimisticPowerUp({
-          mode,
-          questionId: currentQuestion.id,
-          powerUp,
-        });
-
-        try {
-          const response = await triviaActions.applyPowerUp({
-            sessionId,
+      try {
+        if (powerUp === "bomb" || powerUp === "repeat") {
+          setPendingOptimisticPowerUp(powerUp);
+          const rollbackToken = triviaActions.startOptimisticPowerUp({
+            mode,
             questionId: currentQuestion.id,
             powerUp,
           });
 
-          applyProgressWithOptionalDelay(response);
-        } catch {
-          if (rollbackToken) {
-            triviaActions.rollbackOptimisticPowerUp({
-              mode,
-              token: rollbackToken,
+          try {
+            const response = await triviaActions.applyPowerUp({
+              sessionId,
+              questionId: currentQuestion.id,
+              powerUp,
             });
+
+            applyProgressWithOptionalDelay(response);
+          } catch {
+            if (rollbackToken) {
+              triviaActions.rollbackOptimisticPowerUp({
+                mode,
+                token: rollbackToken,
+              });
+            }
+          } finally {
+            setPendingOptimisticPowerUp(null);
           }
-        } finally {
-          setPendingOptimisticPowerUp(null);
+
+          return;
         }
 
-        return;
-      }
+        triviaActions.setTriviaSubmitting(mode, true);
 
-      triviaActions.setTriviaSubmitting(mode, true);
-
-      try {
         const response = await triviaActions.applyPowerUp({
           sessionId,
           questionId: currentQuestion.id,
@@ -199,6 +220,9 @@ const Trivia = (props: Props) => {
         applyProgressWithOptionalDelay(response);
       } catch {
         triviaActions.setTriviaSubmitting(mode, false);
+      } finally {
+        isApplyingPowerUpRef.current = false;
+        setIsApplyingPowerUp(false);
       }
     },
     [applyProgressWithOptionalDelay, currentQuestion, mode, pendingOptimisticPowerUp, sessionId, triviaActions, triviaData.finishedGame, triviaData.isSubmitting]
@@ -248,7 +272,8 @@ const Trivia = (props: Props) => {
       Boolean(currentQuestion.powerUp) ||
       Boolean(triviaData.finishedGame) ||
       triviaData.isSubmitting ||
-      Boolean(pendingOptimisticPowerUp);
+      Boolean(pendingOptimisticPowerUp) ||
+      isApplyingPowerUp;
 
     switch (powerUp.type) {
       case "bomb":
@@ -336,7 +361,7 @@ const Trivia = (props: Props) => {
         currentQuestionIndex={triviaData.currentQuestionIndex}
         totalQuestions={triviaData.questions.length}
         onSelectAnswer={handleSelectAnswer}
-        disabled={triviaData.isSubmitting || Boolean(pendingOptimisticPowerUp)}
+        disabled={triviaData.isSubmitting || Boolean(pendingOptimisticPowerUp) || isApplyingPowerUp}
         pendingAnswerId={
           pendingAnswerSelection?.questionId === currentQuestion?.id
             ? pendingAnswerSelection.answerId

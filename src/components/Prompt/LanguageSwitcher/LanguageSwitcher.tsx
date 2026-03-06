@@ -5,7 +5,7 @@ import { useTransition } from "react";
 import Select from "@/components/base/Select/Select";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
-import WorldIcon from "@/assets/icons/world.svg";
+// import WorldIcon from "@/assets/icons/world.svg";
 
 const languageLabels: Record<string, string> = {
     en: "English",
