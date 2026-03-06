@@ -164,9 +164,11 @@
     --color-header-border: var(--color-token-neutral-20);
     --color-header-nav-item-border-hover: var(--color-token-neutral-20);
     --color-header-nav-item-border-active: var(--color-token-neutral-30);
-    --color-header-nav-item-text-active: var(--color-token-neutral-90);
-    --color-header-nav-item-text: var(--color-token-neutral-70);
     --color-header-nav-item-background-active: var(--color-token-neutral-10);
+    --color-header-nav-item-text: var(--color-token-neutral-50);
+    --color-header-nav-item-text-active-crossword: var(--color-token-yellow-90);
+    --color-header-nav-item-text-active-trivia: var(--color-token-purple-90);
+    --color-header-nav-item-text-active-mini-crossword: var(--color-token-blue-90);
 
     //User Menu
     --color-user-menu-avatar-background: var(--color-token-neutral-10);
@@ -196,15 +198,15 @@
     --color-start-game-config-background: var(--color-token-neutral-5);
     --color-start-game-config-border: var(--color-token-neutral-20);
 
-    --color-start-game-border-crossword-base: var(--color-token-yellow-10);
-    --color-start-game-border-crossword-gradient_1: var(--color-token-yellow-20);
-    --color-start-game-border-crossword-gradient_2: var(--color-token-yellow-60);
-    --color-start-game-border-crossword-gradient_3: var(--color-token-yellow-40);
+    --color-start-game-border-crossword-base: var(--color-token-yellow-30);
+    --color-start-game-border-crossword-gradient_1: var(--color-token-yellow-10);
+    --color-start-game-border-crossword-gradient_2: var(--color-token-yellow-50);
+    --color-start-game-border-crossword-gradient_3: var(--color-token-yellow-30);
 
-    --color-start-game-border-trivia-base: var(--color-token-purple-10);
-    --color-start-game-border-trivia-gradient_1: var(--color-token-purple-20);
-    --color-start-game-border-trivia-gradient_2: var(--color-token-purple-60);
-    --color-start-game-border-trivia-gradient_3: var(--color-token-purple-40);
+    --color-start-game-border-trivia-base: var(--color-token-purple-30);
+    --color-start-game-border-trivia-gradient_1: var(--color-token-purple-10);
+    --color-start-game-border-trivia-gradient_2: var(--color-token-purple-50);
+    --color-start-game-border-trivia-gradient_3: var(--color-token-purple-30);
 
 
     //User Modal
@@ -294,6 +296,11 @@
     --color-crossword-grid-active-cell-background: var(--color-token-yellow-40);
     --color-crossword-grid-active-cell-border: var(--color-token-yellow-60);
 
+    --color-crossword-grid-cell-pending-validation-background_gradient_1: var(--color-token-yellow-10);
+    --color-crossword-grid-cell-pending-validation-background_gradient_2: var(--color-token-yellow-20);
+    --color-crossword-grid-cell-pending-validation-background_gradient_3: var(--color-token-yellow-40);
+
+
     // Crossword Clues
     --color-crossword-clues-background: var(--color-token-neutral-0);
     --color-crossword-clues-border: var(--color-token-neutral-40);
@@ -319,6 +326,9 @@
     --color-trivia-answer-incorrect-background: var(--color-token-red-10);
     --color-trivia-answer-incorrect-border: var(--color-token-red-60);
     --color-trivia-answer-incorrect-text: var(--color-token-red-90);
+
+    --color-trivia-answer-pending-validation-background_gradient_1: var(--color-token-purple-0);
+    --color-trivia-answer-pending-validation-background_gradient_2: var(--color-token-purple-10);
 
     // Timer
     --color-timer-hurryUp: var(--color-token-red-70);

@@ -5,9 +5,18 @@ import {
   isAccessGateEnabled,
 } from "@/lib/auth/accessGate";
 
+export async function GET(request: NextRequest) {
+  if (!isAccessGateEnabled()) {
+    return NextResponse.json({ ok: true, unlocked: true });
+  }
+
+  const unlocked = request.cookies.get(ACCESS_GATE_COOKIE_NAME)?.value === "1";
+  return NextResponse.json({ ok: true, unlocked });
+}
+
 export async function POST(request: NextRequest) {
   if (!isAccessGateEnabled()) {
-    return NextResponse.json({ ok: true });
+    return NextResponse.json({ ok: true, unlocked: true });
   }
 
   const body = (await request.json().catch(() => null)) as { password?: string } | null;
@@ -16,13 +25,13 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: false, message: "Invalid password" }, { status: 401 });
   }
 
-  const response = NextResponse.json({ ok: true });
+  const response = NextResponse.json({ ok: true, unlocked: true });
 
   response.cookies.set({
     name: ACCESS_GATE_COOKIE_NAME,
     value: "1",
     path: "/",
-    httpOnly: false,
+    httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
     maxAge: 60 * 60 * 24 * 30,

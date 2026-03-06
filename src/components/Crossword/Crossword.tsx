@@ -32,7 +32,7 @@ const Crossword = (props: Props) => {
   const t = useTranslations('Games.Crossword');
   const tStartGame = useTranslations('Games.Common.StartGame');
 
-  const { handleLetterPowerUp, handleWordPowerUp } = usePowerUps();
+  const { handleLetterPowerUp, handleWordPowerUp, isApplyingPowerUp } = usePowerUps();
   const { crosswordActions } = useCrosswordQueries();
 
   useEffect(() => {
@@ -216,6 +216,7 @@ const Crossword = (props: Props) => {
             usesLeft={powerUp.uses}
             disabled={
               powerUp.uses <= 0 ||
+              isApplyingPowerUp ||
               !crosswordData.game.activeCell ||
               !crosswordData.game.grid ||
               crosswordData.game.grid[crosswordData.game.activeCell.row]?.[crosswordData.game.activeCell.col] === '#'
@@ -234,6 +235,7 @@ const Crossword = (props: Props) => {
             usesLeft={powerUp.uses}
             disabled={
               powerUp.uses <= 0 ||
+              isApplyingPowerUp ||
               !crosswordData.game.activeWord ||
               !crosswordData.game.grid
             }

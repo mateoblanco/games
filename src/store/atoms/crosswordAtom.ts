@@ -65,7 +65,7 @@ const createEmptyCrosswordData = (gameMode: GameMode): CrosswordData => ({
     },
     difficulty: Difficulty.MEDIUM,
     gameConfig: {
-        checkMode: 'auto',
+        checkMode: 'manual',
         timer: {
             active: false,
             mode: TimerMode.STOPWATCH,

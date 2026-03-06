@@ -3,6 +3,7 @@ import TextArea from "./TextArea/TextArea";
 import Explore from "./Explore/Explore";
 import { GameType } from "@/store/atoms/common";
 import { Difficulty } from "@/app/api/_server/logic/types";
+import Background from "./Background/Background";
 
 
 type Props = {
@@ -29,7 +30,6 @@ const Prompt = (props: Props) => {
     return (
         <div className={styles.container}>
             <div className={styles.heading_container}>
-               
                 <h1 className={styles.heading}>{props.heading}</h1>
             </div>
             <div className={styles.prompt_container}>

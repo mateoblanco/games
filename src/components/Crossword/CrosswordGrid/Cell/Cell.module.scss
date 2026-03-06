@@ -72,8 +72,10 @@
     }
 
     &.pending_validation {
-        border-style: dashed;
-        animation: borderColorChange 2s infinite;
+        border-color: var(--color-crossword-grid-active-cell-border);
+        background: linear-gradient(135deg, var(--color-crossword-grid-cell-pending-validation-background_gradient_1),  var(--color-crossword-grid-cell-pending-validation-background_gradient_2), var(--color-crossword-grid-cell-pending-validation-background_gradient_3),var(--color-crossword-grid-cell-pending-validation-background_gradient_2),var(--color-crossword-grid-cell-pending-validation-background_gradient_1));
+        background-size: 200% 100%;
+        animation: shimmer 2s linear infinite;
 
     }
 
@@ -141,23 +143,12 @@
 }
 
 
-@keyframes borderColorChange {
+
+@keyframes shimmer {
     0% {
-        border-color: var(  --color-token-neutral-50);
-    }
-    25% {
-        border-color: var(  --color-token-neutral-40);
-    }
-    50% {
-        border-color: var(  --color-token-neutral-30);
-    }
-    50% {
-        border-color: var(--color-token-neutral-20);
-    }
-    75% {
-        border-color: var(--color-token-neutral-30);
+        background-position: 0 0;
     }
     100% {
-        border-color: var(--color-token-neutral-50);
+        background-position: 200% 0;
     }
 }

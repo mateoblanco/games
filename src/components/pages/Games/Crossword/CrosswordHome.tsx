@@ -19,6 +19,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import styles from './CrosswordHome.module.scss';
 import { uiAtom } from "@/store/atoms/uiAtom";
+import Background from "./Background/Background";
 
 const CrosswordHome = () => {
   const [uiData, setUiData] = useAtom(uiAtom);
