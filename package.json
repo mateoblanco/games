@@ -6,7 +6,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "prisma:generate": "prisma generate",
+    "prisma:validate": "prisma validate",
+    "prisma:migrate:dev": "prisma migrate dev",
+    "prisma:migrate:deploy": "prisma migrate deploy",
+    "prisma:studio": "prisma studio"
   },
   "dependencies": {
     "@ai-sdk/react": "^3.0.6",
@@ -19,6 +24,8 @@
     "@orpc/server": "^1.13.6",
     "@orpc/tanstack-query": "^1.13.6",
     "@orpc/zod": "^1.13.6",
+    "@prisma/adapter-pg": "^7.4.2",
+    "@prisma/client": "^7.4.2",
     "@react-pdf/renderer": "^4.3.2",
     "@tanstack/react-query": "^5.90.18",
     "@upstash/redis": "^1.36.3",
@@ -30,6 +37,7 @@
     "motion": "^12.34.3",
     "next": "16.1.1",
     "next-intl": "^4.7.0",
+    "pg": "^8.20.0",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "zod": "^4.3.5"
@@ -42,6 +50,7 @@
     "babel-plugin-react-compiler": "1.0.0",
     "eslint": "^9",
     "eslint-config-next": "16.1.1",
+    "prisma": "^7.4.2",
     "sass": "^1.97.1",
     "typescript": "^5"
   },

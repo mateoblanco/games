@@ -1,0 +1,121 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum GameType {
+  TRIVIA
+  CROSSWORD
+}
+
+enum GameMode {
+  DAILY
+  THEMED
+}
+
+enum SessionStatus {
+  ACTIVE
+  FINISHED
+  GAVE_UP
+}
+
+enum DailyStatus {
+  PUBLISHED
+  FAILED
+}
+
+enum EventType {
+  ANSWER_SUBMITTED
+  POWERUP_USED
+  QUESTION_TIMEOUT
+  WORD_CHECKED
+  GIVE_UP
+  FINISH
+}
+
+model User {
+  id              String        @id @default(uuid())
+  clerkUserId     String        @unique
+  email           String?
+  name            String?
+  preferredLocale String?
+  timezone        String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  gameSessions    GameSession[]
+  userStats       UserStats?
+}
+
+model DailyGame {
+  id           String        @id @default(uuid())
+  gameType     GameType
+  mode         GameMode      @default(DAILY)
+  locale       String
+  dailyDate    DateTime      @db.Date
+  payloadJson  Json
+  metadataJson Json
+  status       DailyStatus
+  createdAt    DateTime      @default(now())
+  gameSessions GameSession[]
+
+  @@unique([gameType, locale, dailyDate])
+  @@index([dailyDate])
+}
+
+model GameSession {
+  id                String        @id @default(uuid())
+  userId            String
+  gameType          GameType
+  mode              GameMode
+  locale            String
+  dailyGameId       String?
+  topic             String?
+  status            SessionStatus
+  scoreJson         Json
+  startedAt         DateTime      @default(now())
+  endedAt           DateTime?
+  expiresAt         DateTime
+  durationSec       Int?
+  powerUpsUsedCount Int           @default(0)
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  dailyGame         DailyGame?    @relation(fields: [dailyGameId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  user              User          @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  gameEvents        GameEvent[]
+
+  @@index([userId, startedAt(sort: Desc)])
+  @@index([dailyGameId])
+  @@index([gameType, mode, startedAt(sort: Desc)])
+  @@unique([userId, dailyGameId])
+}
+
+model GameEvent {
+  id         String      @id @default(uuid())
+  sessionId  String
+  eventType  EventType
+  eventAt    DateTime    @default(now())
+  payloadJson Json
+  createdAt  DateTime    @default(now())
+  session    GameSession @relation(fields: [sessionId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([sessionId, eventAt])
+}
+
+model UserStats {
+  userId             String   @id
+  streakCurrent      Int      @default(0)
+  streakBest         Int      @default(0)
+  medalStar          Int      @default(0)
+  medalGold          Int      @default(0)
+  medalSilver        Int      @default(0)
+  medalBronze        Int      @default(0)
+  crosswordDailyCount Int     @default(0)
+  crosswordThemedCount Int    @default(0)
+  triviaDailyCount   Int      @default(0)
+  triviaThemedCount  Int      @default(0)
+  updatedAt          DateTime @updatedAt
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+}
