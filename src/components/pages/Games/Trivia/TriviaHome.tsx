@@ -10,12 +10,13 @@ import StartDailyGame from "@/components/common/StartGame/StartDailyGame/StartDa
 import { useSetEmptyData } from "@/store/atoms/setters";
 import Trivia from "@/components/Trivia/Trivia";
 import { triviaDailyAtom, triviaThemedAtom } from "@/store/atoms/triviaAtom";
-import { Difficulty } from "@/app/api/_server/logic/types";
+import { Difficulty } from "@/server/logic/types";
 import ToggleGroup from "@/components/base/ToggleGroup/ToggleGroup";
 import styles from './TriviaHome.module.scss';
 import { useTriviaQueries } from "@/hooks/GameQueries/useTriviaQueries";
 import { TriviaModeProvider } from "@/components/Trivia/TriviaModeProvider";
 import { uiAtom } from "@/store/atoms/uiAtom";
+import { useUser } from "@/providers/UserProvider";
 
 const TriviaHome = () => {
   const [uiData, setUiData] = useAtom(uiAtom);
@@ -28,11 +29,13 @@ const TriviaHome = () => {
 
   const { themed, daily } = useTriviaQueries();
   const dailyIsLoading = daily.isLoading;
-  const onGenerateDaily = daily.onGenerate;
+  const onGetDaily = daily.onGetDaily;
 
   const triviaData = mode === "daily" ? dailyTriviaData : themedTriviaData;
   const setTriviaData = mode === "daily" ? setDailyTriviaData : setThemedTriviaData;
   const activeQuery = mode === "daily" ? daily : themed;
+  const { dailyStatusLoaded } = useUser();
+  const dailyAlreadyPlayed = dailyTriviaData.dailyAlreadyPlayed;
 
   useEffect(() => {
     setUiData(prev => ({ ...prev, gameActive: GameType.TRIVIA, isPlaying: false }));
@@ -44,12 +47,20 @@ const TriviaHome = () => {
       return;
     }
 
+    if (!dailyStatusLoaded) {
+      return;
+    }
+
+    if (dailyAlreadyPlayed) {
+      return;
+    }
+
     if (dailyTriviaData.questions.length > 0 || dailyIsLoading) {
       return;
     }
 
-    void onGenerateDaily();
-  }, [mode, dailyTriviaData.questions.length, dailyIsLoading, onGenerateDaily]);
+    onGetDaily();
+  }, [mode, dailyStatusLoaded, dailyAlreadyPlayed, dailyTriviaData.questions.length, dailyIsLoading, onGetDaily]);
 
   const handleStartGameChange = (start: boolean) => {
     setUiData(prev => ({ ...prev, isPlaying: start }));
@@ -135,6 +146,8 @@ const TriviaHome = () => {
         gameConfig={dailyTriviaData.gameConfig}
         onConfigChange={handleConfigChange}
         difficulty={dailyTriviaData.difficulty}
+        alreadyPlayedToday={dailyAlreadyPlayed}
+        dailyStatusLoaded={dailyStatusLoaded}
       />
     );
   };

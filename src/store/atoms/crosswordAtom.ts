@@ -1,4 +1,4 @@
-import { Difficulty } from "@/app/api/_server/logic/types";
+import { Difficulty } from "@/server/logic/types";
 import { atom } from "jotai";
 import { Annotation } from "../types";
 import { CrosswordGameConfig, CrosswordPowerUp, GameData, GameMode, TimerMode } from "./common";
@@ -28,8 +28,16 @@ export type CrosswordScoreSnapshot = {
     powerUpsUsed: number;
 }
 
+export type CrosswordBufferedEvent = {
+    eventType: "ANSWER_SUBMITTED" | "POWERUP_USED" | "QUESTION_TIMEOUT" | "WORD_CHECKED";
+    eventAt: string;
+    payload: unknown;
+}
+
 export type CrosswordData = {
     gameConfig: CrosswordGameConfig,
+    dailyAlreadyPlayed: boolean,
+    localEvents: CrosswordBufferedEvent[],
     finishedGame?: CrosswordFinishedGame | null,
     gameTime: { minutes: number, seconds: number },
     game: {
@@ -80,6 +88,8 @@ const createEmptyCrosswordData = (gameMode: GameMode): CrosswordData => ({
             uses: 3,
         }],
     },
+    dailyAlreadyPlayed: false,
+    localEvents: [],
     finishedGame: null,
     gameTime: { minutes: 0, seconds: 0 },
     game: {

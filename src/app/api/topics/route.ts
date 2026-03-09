@@ -1,4 +1,4 @@
-import { handleORPCRequest } from '@/lib/orpc/handler';
+import { handleORPCRequest } from '@/server/orpc/handler';
 
 const getRequestIp = (req: Request): string | null => {
   const forwardedFor = req.headers.get('x-forwarded-for');

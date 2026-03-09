@@ -1,0 +1,433 @@
+import "server-only";
+
+import {
+  DailyStatus,
+  EventType,
+  GameMode,
+  Prisma,
+  SessionStatus,
+  type GameEvent,
+  type GameSession,
+  type User,
+  type UserStats,
+} from "@prisma/client";
+import { db } from "@/server/db";
+import { getCrosswordSession } from "@/server/game-sessions/crossword-session/session";
+import { getTriviaSession } from "@/server/game-sessions/trivia-session/session";
+import { computeUserStatsFromSessions, isSessionExpired } from "@/server/persistence/userStats";
+
+export const DEFAULT_SESSION_EXPIRES_IN_SECONDS = 60 * 60 * 24;
+
+export type UpsertUserFromClerkInput = {
+  clerkUserId: string;
+  email?: string | null;
+  name?: string | null;
+  preferredLocale?: string | null;
+  timezone?: string | null;
+};
+
+export type CreateDailyGameIfMissingInput = {
+  gameType: "TRIVIA" | "CROSSWORD";
+  locale: string;
+  dailyDate: Date;
+  payloadJson: Prisma.InputJsonValue;
+  metadataJson?: Prisma.InputJsonValue;
+  status?: DailyStatus;
+};
+
+export type GetDailyGameByKeyInput = {
+  gameType: "TRIVIA" | "CROSSWORD";
+  locale: string;
+  dailyDate: Date;
+};
+
+export type CreateGameSessionInput = {
+  sessionId?: string;
+  userId: string;
+  gameType: "TRIVIA" | "CROSSWORD";
+  mode: GameMode;
+  locale: string;
+  dailyGameId?: string | null;
+  topic?: string | null;
+  startedAt?: Date;
+  expiresInSeconds?: number;
+  scoreJson?: Prisma.InputJsonValue;
+};
+
+export type AppendGameEventInput = {
+  sessionId: string;
+  eventType: EventType;
+  payloadJson: Prisma.InputJsonValue;
+  eventAt?: Date;
+};
+
+export type FinishGameSessionInput = {
+  sessionId: string;
+  status: Exclude<SessionStatus, "ACTIVE">;
+  scoreJson: Prisma.InputJsonValue;
+  endedAt?: Date;
+  powerUpsUsedCount?: number;
+  events?: Array<{
+    eventType: EventType;
+    payloadJson: Prisma.InputJsonValue;
+    eventAt?: Date;
+  }>;
+};
+
+export type SessionWithDerivedExpiration = GameSession & {
+  isExpired: boolean;
+};
+
+export class DailyGameAlreadyPlayedError extends Error {
+  constructor() {
+    super("Daily game already played by this user");
+    this.name = "DailyGameAlreadyPlayedError";
+  }
+}
+
+const toUtcDateOnly = (value: Date): Date => {
+  return new Date(Date.UTC(value.getUTCFullYear(), value.getUTCMonth(), value.getUTCDate()));
+};
+
+const assertDailySessionShape = (input: CreateGameSessionInput): void => {
+  if (input.mode === "DAILY" && !input.dailyGameId) {
+    throw new Error("DAILY sessions require a dailyGameId");
+  }
+
+  if (input.mode === "THEMED" && input.dailyGameId) {
+    throw new Error("THEMED sessions must not include dailyGameId");
+  }
+};
+
+export const upsertUserFromClerk = async (input: UpsertUserFromClerkInput): Promise<User> => {
+  return db.user.upsert({
+    where: {
+      clerkUserId: input.clerkUserId,
+    },
+    create: {
+      clerkUserId: input.clerkUserId,
+      email: input.email ?? null,
+      name: input.name ?? null,
+      preferredLocale: input.preferredLocale ?? null,
+      timezone: input.timezone ?? null,
+    },
+    update: {
+      email: input.email ?? null,
+      name: input.name ?? null,
+      preferredLocale: input.preferredLocale ?? null,
+      timezone: input.timezone ?? null,
+    },
+  });
+};
+
+export const createDailyGameIfMissing = async (input: CreateDailyGameIfMissingInput) => {
+  const normalizedDate = toUtcDateOnly(input.dailyDate);
+
+  return db.dailyGame.upsert({
+    where: {
+      gameType_locale_dailyDate: {
+        gameType: input.gameType,
+        locale: input.locale,
+        dailyDate: normalizedDate,
+      },
+    },
+    create: {
+      gameType: input.gameType,
+      mode: "DAILY",
+      locale: input.locale,
+      dailyDate: normalizedDate,
+      payloadJson: input.payloadJson,
+      metadataJson: input.metadataJson ?? {},
+      status: input.status ?? DailyStatus.PUBLISHED,
+    },
+    update: {},
+  });
+};
+
+export const getDailyGameByKey = async (input: GetDailyGameByKeyInput) => {
+  const normalizedDate = toUtcDateOnly(input.dailyDate);
+
+  return db.dailyGame.findUnique({
+    where: {
+      gameType_locale_dailyDate: {
+        gameType: input.gameType,
+        locale: input.locale,
+        dailyDate: normalizedDate,
+      },
+    },
+  });
+};
+
+export const createGameSession = async (input: CreateGameSessionInput): Promise<GameSession> => {
+  assertDailySessionShape(input);
+
+  const startedAt = input.startedAt ?? new Date();
+  const expiresInSeconds = input.expiresInSeconds ?? DEFAULT_SESSION_EXPIRES_IN_SECONDS;
+  const expiresAt = new Date(startedAt.getTime() + expiresInSeconds * 1000);
+
+  try {
+    return await db.gameSession.create({
+      data: {
+        userId: input.userId,
+        ...(input.sessionId ? { id: input.sessionId } : {}),
+        gameType: input.gameType,
+        mode: input.mode,
+        locale: input.locale,
+        dailyGameId: input.dailyGameId ?? null,
+        topic: input.topic ?? null,
+        status: SessionStatus.ACTIVE,
+        scoreJson: input.scoreJson ?? {},
+        startedAt,
+        expiresAt,
+      },
+    });
+  } catch (error) {
+    if (
+      input.mode === "DAILY" &&
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
+      throw new DailyGameAlreadyPlayedError();
+    }
+
+    throw error;
+  }
+};
+
+export const appendGameEvent = async (input: AppendGameEventInput): Promise<GameEvent> => {
+  return db.gameEvent.create({
+    data: {
+      sessionId: input.sessionId,
+      eventType: input.eventType,
+      payloadJson: input.payloadJson,
+      eventAt: input.eventAt ?? new Date(),
+    },
+  });
+};
+
+const getCompletedSessionsForStats = async (tx: Prisma.TransactionClient, userId: string) => {
+  return tx.gameSession.findMany({
+    where: {
+      userId,
+      status: {
+        in: [SessionStatus.FINISHED, SessionStatus.GAVE_UP],
+      },
+      endedAt: {
+        not: null,
+      },
+    },
+    select: {
+      gameType: true,
+      mode: true,
+      scoreJson: true,
+      dailyGame: {
+        select: {
+          dailyDate: true,
+        },
+      },
+    },
+  });
+};
+
+export const finishGameSessionAndUpdateStats = async (
+  input: FinishGameSessionInput
+): Promise<{ session: GameSession; userStats: UserStats }> => {
+  return db.$transaction(async (tx) => {
+    const session = await tx.gameSession.findUnique({
+      where: {
+        id: input.sessionId,
+      },
+    });
+
+    if (!session) {
+      throw new Error("Game session not found");
+    }
+
+    let persistedSession = session;
+    if (session.status === SessionStatus.ACTIVE) {
+      const endedAt = input.endedAt ?? new Date();
+      const durationSec = Math.max(0, Math.floor((endedAt.getTime() - session.startedAt.getTime()) / 1000));
+
+      persistedSession = await tx.gameSession.update({
+        where: {
+          id: session.id,
+        },
+        data: {
+          status: input.status,
+          endedAt,
+          durationSec,
+          scoreJson: input.scoreJson,
+          powerUpsUsedCount: Math.max(0, input.powerUpsUsedCount ?? session.powerUpsUsedCount),
+        },
+      });
+
+      const events = (input.events ?? []).slice(0, 500);
+      if (events.length > 0) {
+        await tx.gameEvent.createMany({
+          data: events.map((event) => ({
+            sessionId: session.id,
+            eventType: event.eventType,
+            payloadJson: event.payloadJson,
+            eventAt: event.eventAt ?? endedAt,
+          })),
+        });
+      }
+    }
+
+    const completedSessions = await getCompletedSessionsForStats(tx, session.userId);
+    const computedStats = computeUserStatsFromSessions(completedSessions);
+
+    const userStats = await tx.userStats.upsert({
+      where: { userId: session.userId },
+      create: {
+        userId: session.userId,
+        ...computedStats,
+      },
+      update: computedStats,
+    });
+
+    return {
+      session: persistedSession,
+      userStats,
+    };
+  });
+};
+
+export const getGameSessionWithDerivedExpiration = async (
+  sessionId: string,
+  now = new Date()
+): Promise<SessionWithDerivedExpiration | null> => {
+  const session = await db.gameSession.findUnique({
+    where: {
+      id: sessionId,
+    },
+  });
+
+  if (!session) {
+    return null;
+  }
+
+  return {
+    ...session,
+    isExpired: isSessionExpired({
+      status: session.status,
+      expiresAt: session.expiresAt,
+      now,
+    }),
+  };
+};
+
+export const hasUserPlayedDailyGame = async (params: {
+  userId: string;
+  dailyGameId: string;
+}): Promise<boolean> => {
+  const completedSession = await db.gameSession.findFirst({
+    where: {
+      userId: params.userId,
+      dailyGameId: params.dailyGameId,
+      status: {
+        in: [SessionStatus.FINISHED, SessionStatus.GAVE_UP],
+      },
+    },
+    select: {
+      id: true,
+    },
+  });
+
+  if (completedSession) {
+    return true;
+  }
+
+  const activeSession = await db.gameSession.findFirst({
+    where: {
+      userId: params.userId,
+      dailyGameId: params.dailyGameId,
+      status: SessionStatus.ACTIVE,
+    },
+    select: {
+      id: true,
+      gameType: true,
+      scoreJson: true,
+      powerUpsUsedCount: true,
+    },
+  });
+
+  if (!activeSession) {
+    return false;
+  }
+
+  const hasProgress = await (async () => {
+    if (activeSession.gameType === "TRIVIA") {
+      const session = await getTriviaSession(activeSession.id);
+      if (!session) {
+        return true;
+      }
+
+      if (session.powerUpsUsedCount > 0) {
+        return true;
+      }
+
+      return session.questions.some(
+        (question) =>
+          question.userAnswerId !== null ||
+          question.userRepeatAnswerId !== null ||
+          question.revealedCorrectAnswerId !== null ||
+          question.hiddenAnswerIds.length > 0 ||
+          question.timeUp ||
+          question.resolved ||
+          question.status !== "idle" ||
+          question.powerUp !== null
+      );
+    }
+
+    const session = await getCrosswordSession(activeSession.id);
+    if (!session) {
+      return true;
+    }
+
+    return (
+      session.powerUpsUsedCount > 0 ||
+      session.solvedWordKeys.length > 0 ||
+      (session.attemptedWordKeys?.length ?? 0) > 0 ||
+      session.lockedCellKeys.length > 0 ||
+      session.powerUpLetterCells.length > 0 ||
+      session.powerUpWordIndexes.length > 0 ||
+      session.status !== "active"
+    );
+  })();
+
+  if (!hasProgress) {
+    await db.gameSession.delete({
+      where: {
+        id: activeSession.id,
+      },
+    });
+    return false;
+  }
+
+  // Daily sessions with real progress are one-shot: leaving the run forfeits it.
+  await finishGameSessionAndUpdateStats({
+    sessionId: activeSession.id,
+    status: SessionStatus.GAVE_UP,
+    scoreJson: activeSession.scoreJson ?? {},
+    powerUpsUsedCount: Math.max(0, activeSession.powerUpsUsedCount),
+  });
+
+  return true;
+};
+
+export const getOrCreateUserStats = async (userId: string): Promise<UserStats> => {
+  const existing = await db.userStats.findUnique({
+    where: { userId },
+  });
+
+  if (existing) {
+    return existing;
+  }
+
+  return db.userStats.create({
+    data: {
+      userId,
+    },
+  });
+};

@@ -1,7 +1,7 @@
 import styles from './GameTypeBadge.module.scss';
 import { GameType } from "@/store/atoms/common";
 import classNames from 'classnames';
-import { Difficulty } from '@/app/api/_server/logic/types';
+import { Difficulty } from '@/server/logic/types';
 import { useTranslations } from 'next-intl';
 
 const difficultyKeyMap = {

@@ -3,11 +3,7 @@ import GoldMedalIcon from "@/assets/icons/gold_medal.svg";
 import SilverMedalIcon from "@/assets/icons/silver_medal.svg";
 import BronzeMedalIcon from "@/assets/icons/bronze_medal.svg";
 import StarMedalIcon from "@/assets/icons/star_medal.svg";
-import EarthIcon from "@/assets/icons/earth.svg";
 import StreakIcon from "@/assets/icons/streak.svg";
-
-import { UY } from 'country-flag-icons/react/3x2'
-import PointsIcon from "@/assets/icons/points_insight.svg";
 import { useUser } from '@/providers/UserProvider';
 import { useLocale, useTranslations } from 'next-intl';
 
@@ -68,28 +64,28 @@ const ProfileTab = () => {
                 <div className={styles.quadruple_stats_container}>
 
                     <div className={styles.stats_container}>
-                        <StarMedalIcon width={24} />
+                        <StarMedalIcon width={24} height={30}/>
                         <div className={styles.stats_value}>
                             {userData.medals.star}
                             <p className={styles.stats_subtitle}>{t('medal_star')}</p>
                         </div>
                     </div>
                     <div className={styles.stats_container}>
-                        <GoldMedalIcon width={24} />
+                        <GoldMedalIcon width={24} height={30}/>
                         <div className={styles.stats_value}>
                             {userData.medals.gold}
                             <p className={styles.stats_subtitle}>{t('medal_gold')}</p>
                         </div>
                     </div>
                     <div className={styles.stats_container}>
-                        <SilverMedalIcon width={24} />
+                        <SilverMedalIcon width={24} height={30}/>
                         <div className={styles.stats_value}>
                             {userData.medals.silver}
                             <p className={styles.stats_subtitle}>{t('medal_silver')}</p>
                         </div>
                     </div>
                     <div className={styles.stats_container}>
-                        <BronzeMedalIcon width={24} />
+                        <BronzeMedalIcon width={24} height={30}/>
                         <div className={styles.stats_value}>
                             {userData.medals.bronze}
                             <p className={styles.stats_subtitle}>{t('medal_bronze')}</p>

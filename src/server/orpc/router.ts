@@ -1,0 +1,204 @@
+import { CrosswordLogic } from '@/server/logic/crossword/crosswordLogic';
+import { TriviaLogic } from '@/server/logic/trivia/triviaLogic';
+import { TopicsLogic } from '@/server/logic/topics/topicLogic';
+import { assertAuthenticated, os, withDomainErrorMapping, getRateLimitIdentifier } from './helpers';
+
+export const apiRouter = {
+  dailyTrivia: os.dailyTrivia.handler(async ({ input, context }) => {
+    const userId = assertAuthenticated(context);
+
+    return withDomainErrorMapping(() =>
+      TriviaLogic.getDailyTrivia({
+        userId,
+        locale: input.locale,
+        powerUps: input.powerUps,
+      })
+    );
+  }),
+  themedTrivia: os.themedTrivia.handler(async ({ input, context }) => {
+    const userId = assertAuthenticated(context);
+
+    return withDomainErrorMapping(() =>
+      TriviaLogic.getThemedTrivia({
+        userId,
+        topic: input.topic,
+        difficulty: input.difficulty,
+        locale: input.locale,
+        powerUps: input.powerUps,
+      })
+    );
+  }),
+  triviaSubmitAnswer: os.triviaSubmitAnswer.handler(async ({ input, context }) => {
+    const userId = assertAuthenticated(context);
+
+    return withDomainErrorMapping(() =>
+      TriviaLogic.submitAnswer({
+        userId,
+        rateLimitIdentifier: getRateLimitIdentifier(context),
+        sessionId: input.sessionId,
+        questionId: input.questionId,
+        answerId: input.answerId,
+      })
+    );
+  }),
+  triviaApplyPowerup: os.triviaApplyPowerup.handler(async ({ input, context }) => {
+    const userId = assertAuthenticated(context);
+
+    return withDomainErrorMapping(() =>
+      TriviaLogic.applyPowerup({
+        userId,
+        rateLimitIdentifier: getRateLimitIdentifier(context),
+        sessionId: input.sessionId,
+        questionId: input.questionId,
+        powerUp: input.powerUp,
+      })
+    );
+  }),
+  triviaTimeoutQuestion: os.triviaTimeoutQuestion.handler(async ({ input, context }) => {
+    const userId = assertAuthenticated(context);
+
+    return withDomainErrorMapping(() =>
+      TriviaLogic.timeoutQuestion({
+        userId,
+        rateLimitIdentifier: getRateLimitIdentifier(context),
+        sessionId: input.sessionId,
+        questionId: input.questionId,
+      })
+    );
+  }),
+  triviaGiveUp: os.triviaGiveUp.handler(async ({ input, context }) => {
+    const userId = assertAuthenticated(context);
+
+    return withDomainErrorMapping(() =>
+      TriviaLogic.giveUp({
+        userId,
+        rateLimitIdentifier: getRateLimitIdentifier(context),
+        sessionId: input.sessionId,
+        events: input.events,
+      })
+    );
+  }),
+  triviaFinalize: os.triviaFinalize.handler(async ({ input, context }) => {
+    const userId = assertAuthenticated(context);
+
+    return withDomainErrorMapping(() =>
+      TriviaLogic.finalize({
+        userId,
+        sessionId: input.sessionId,
+        events: input.events,
+      })
+    );
+  }),
+  triviaSessionState: os.triviaSessionState.handler(async ({ input, context }) => {
+    const userId = assertAuthenticated(context);
+
+    return withDomainErrorMapping(() =>
+      TriviaLogic.getSessionState({
+        userId,
+        sessionId: input.sessionId,
+      })
+    );
+  }),
+  dailyCrossword: os.dailyCrossword.handler(async ({ input, context }) => {
+    const userId = assertAuthenticated(context);
+
+    return withDomainErrorMapping(() =>
+      CrosswordLogic.getDailyCrossword({
+        userId,
+        locale: input.locale,
+        isMobile: input.isMobile,
+        powerUps: input.powerUps,
+      })
+    );
+  }),
+  themedCrossword: os.themedCrossword.handler(async ({ input, context }) => {
+    const userId = assertAuthenticated(context);
+
+    return withDomainErrorMapping(() =>
+      CrosswordLogic.getThemedCrossword({
+        userId,
+        topic: input.topic,
+        difficulty: input.difficulty,
+        locale: input.locale,
+        isMobile: input.isMobile,
+        powerUps: input.powerUps,
+      })
+    );
+  }),
+  crosswordCheckWord: os.crosswordCheckWord.handler(async ({ input, context }) => {
+    const userId = assertAuthenticated(context);
+
+    return withDomainErrorMapping(() =>
+      CrosswordLogic.checkWord({
+        userId,
+        rateLimitIdentifier: getRateLimitIdentifier(context),
+        sessionId: input.sessionId,
+        word: input.word,
+      })
+    );
+  }),
+  crosswordCheckManual: os.crosswordCheckManual.handler(async ({ input, context }) => {
+    const userId = assertAuthenticated(context);
+
+    return withDomainErrorMapping(() =>
+      CrosswordLogic.checkManual({
+        userId,
+        rateLimitIdentifier: getRateLimitIdentifier(context),
+        sessionId: input.sessionId,
+        words: input.words,
+      })
+    );
+  }),
+  crosswordPowerupLetter: os.crosswordPowerupLetter.handler(async ({ input, context }) => {
+    const userId = assertAuthenticated(context);
+
+    return withDomainErrorMapping(() =>
+      CrosswordLogic.powerupLetter({
+        userId,
+        rateLimitIdentifier: getRateLimitIdentifier(context),
+        sessionId: input.sessionId,
+        row: input.row,
+        col: input.col,
+      })
+    );
+  }),
+  crosswordPowerupWord: os.crosswordPowerupWord.handler(async ({ input, context }) => {
+    const userId = assertAuthenticated(context);
+
+    return withDomainErrorMapping(() =>
+      CrosswordLogic.powerupWord({
+        userId,
+        rateLimitIdentifier: getRateLimitIdentifier(context),
+        sessionId: input.sessionId,
+        index: input.index,
+        vertical: input.vertical,
+      })
+    );
+  }),
+  crosswordFinalize: os.crosswordFinalize.handler(async ({ input, context }) => {
+    const userId = assertAuthenticated(context);
+
+    return withDomainErrorMapping(() =>
+      CrosswordLogic.finalize({
+        userId,
+        sessionId: input.sessionId,
+        events: input.events,
+      })
+    );
+  }),
+  crosswordGiveUp: os.crosswordGiveUp.handler(async ({ input, context }) => {
+    const userId = assertAuthenticated(context);
+
+    return withDomainErrorMapping(() =>
+      CrosswordLogic.giveUp({
+        userId,
+        rateLimitIdentifier: getRateLimitIdentifier(context),
+        sessionId: input.sessionId,
+        events: input.events,
+      })
+    );
+  }),
+  topics: os.topics.handler(async ({ input }) => {
+    return TopicsLogic.getTopics(input.locale);
+  }),
+};

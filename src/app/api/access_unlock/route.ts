@@ -3,7 +3,7 @@ import {
   ACCESS_GATE_COOKIE_NAME,
   getAccessGatePassword,
   isAccessGateEnabled,
-} from "@/lib/auth/accessGate";
+} from "@/server/auth/accessGate";
 
 export async function GET(request: NextRequest) {
   if (!isAccessGateEnabled()) {

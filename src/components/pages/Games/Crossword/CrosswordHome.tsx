@@ -5,9 +5,10 @@ import { CrosswordModeProvider } from "@/components/Crossword/CrosswordModeProvi
 import Prompt from "@/components/Prompt/Prompt";
 import StartDailyGame from "@/components/common/StartGame/StartDailyGame/StartDailyGame";
 import StartThemedGame from "@/components/common/StartGame/StartThemedGame/StartThemedGame";
-import { Difficulty } from "@/app/api/_server/logic/types";
+import { Difficulty } from "@/server/logic/types";
 import ToggleGroup from "@/components/base/ToggleGroup/ToggleGroup";
 import { useCrosswordQueries } from "@/hooks/GameQueries/useCrosswordQueries";
+import { useUser } from "@/providers/UserProvider";
 import { GameConfig, GameMode, GameType, CrosswordGameConfig } from "@/store/atoms/common";
 import {
   crosswordDailyAtom,
@@ -19,10 +20,10 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import styles from './CrosswordHome.module.scss';
 import { uiAtom } from "@/store/atoms/uiAtom";
-import Background from "./Background/Background";
 
 const CrosswordHome = () => {
   const [uiData, setUiData] = useAtom(uiAtom);
+  const { dailyStatusLoaded } = useUser();
 
   const [themedCrosswordData, setThemedCrosswordData] = useAtom(crosswordThemedAtom);
   const [dailyCrosswordData, setDailyCrosswordData] = useAtom(crosswordDailyAtom);
@@ -32,11 +33,12 @@ const CrosswordHome = () => {
 
   const { themed, daily } = useCrosswordQueries();
   const dailyIsLoading = daily.isLoading;
-  const onGenerateDaily = daily.onGenerate;
+  const onGetDaily = daily.onGetDaily;
 
   const crosswordData = mode === "daily" ? dailyCrosswordData : themedCrosswordData;
   const setCrosswordData = mode === "daily" ? setDailyCrosswordData : setThemedCrosswordData;
   const activeQuery = mode === "daily" ? daily : themed;
+  const dailyAlreadyPlayed = dailyCrosswordData.dailyAlreadyPlayed;
 
 
   useEffect(() => {
@@ -48,6 +50,14 @@ const CrosswordHome = () => {
       return;
     }
 
+    if (!dailyStatusLoaded) {
+      return;
+    }
+
+    if (dailyAlreadyPlayed) {
+      return;
+    }
+
     const hasGeneratedDailyCrossword =
       Boolean(dailyCrosswordData.game.grid?.length) && dailyCrosswordData.game.annotations.length > 0;
 
@@ -55,13 +65,15 @@ const CrosswordHome = () => {
       return;
     }
 
-    void onGenerateDaily();
+    onGetDaily();
   }, [
     mode,
+    dailyStatusLoaded,
+    dailyAlreadyPlayed,
     dailyCrosswordData.game.grid,
     dailyCrosswordData.game.annotations.length,
     dailyIsLoading,
-    onGenerateDaily,
+    onGetDaily,
   ]);
 
   const handleStartGameChange = (start: boolean) => {
@@ -155,6 +167,8 @@ const CrosswordHome = () => {
         gameConfig={dailyCrosswordData.gameConfig}
         onConfigChange={handleConfigChange}
         difficulty={dailyCrosswordData.difficulty}
+        alreadyPlayedToday={dailyAlreadyPlayed}
+        dailyStatusLoaded={dailyStatusLoaded}
       />
     );
   };

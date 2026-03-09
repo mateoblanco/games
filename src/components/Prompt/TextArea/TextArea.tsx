@@ -7,8 +7,9 @@ import { useTranslations } from 'next-intl';
 import ArrowRightIcon from '@/assets/icons/arrow_right.svg';
 import { FormEvent, useEffect, useRef, useState, } from 'react';
 import ToggleGroup from '@/components/base/ToggleGroup/ToggleGroup';
-import { Difficulty } from '@/app/api/_server/logic/types';
+import { Difficulty } from '@/server/logic/types';
 import classNames from 'classnames';
+import useAnimatedPlaceholder from './useAnimatedPlaceholder';
 
 
 type Props = {
@@ -18,6 +19,7 @@ type Props = {
     difficulty: Difficulty,
     onSetTopic: (topic: string) => void,
     onSetDifficulty: (difficulty: Difficulty) => void,
+    exploreTopics: string[],
 }
 
 const MIN_HEIGHT_TEXTAREA = 57;
@@ -29,7 +31,7 @@ const TextArea = (props: Props) => {
     const tGames = useTranslations('Games.Common');
     const [isFocused, setIsFocused] = useState(false);
     const textareaRef = useRef<HTMLTextAreaElement | null>(null);
-
+    const placeholder = useAnimatedPlaceholder({ topics: props.exploreTopics });
 
     const resizeTextarea = (element: HTMLTextAreaElement | null) => {
         if (!element) return;
@@ -87,7 +89,8 @@ const TextArea = (props: Props) => {
                     autoComplete="off"
                     autoCorrect="off"
                     autoCapitalize="off"
-                    placeholder={t('placeholder')}
+                    // placeholder={t('placeholder')}
+                    placeholder={placeholder}
                     className={styles.textarea}
                     value={props.topic}
                     onInput={(e) => resizeTextarea(e.currentTarget)}

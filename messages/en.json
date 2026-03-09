@@ -4,7 +4,7 @@
         "heading_trivia": "What’s your trivia topic?",
         "placeholder": "Choose one or more topics",
         "trigger_label": "Create game",
-        "explore_heading": "Explore today's topics",
+        "explore_heading": "Explore topics",
         "daily_crossword": "Daily Crossword",
         "daily_trivia": "Daily Trivia",
         "daily_topic": "Today's topic: {topic}",
@@ -75,6 +75,8 @@
                 "cancel_label": "Cancel",
                 "play_label": "Play",
                 "disclaimer": "This game is generated with AI and may contain occasional errors",
+                "daily_already_played_1": "You already played today",
+                "daily_already_played_2": "Come back tomorrow",
                 "countdown": "Countdown",
                 "seconds": "Seconds",
                 "timer": "Show timer",
@@ -89,7 +91,8 @@
                 "building_grid": "Building the grid",
                 "almost_ready": "Almost ready",
                 "writing_questions": "Writing questions",
-                "checking_answers": "Checking answers"
+                "checking_answers": "Checking answers",
+                "daily_game_loading": "Getting daily game"
             },
             "EndGameModal": {
                 "result": "Result",
