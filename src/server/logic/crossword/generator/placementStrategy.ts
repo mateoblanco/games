@@ -1,0 +1,57 @@
+import { getCrossword } from './crosswordGenerator';
+
+export const LAYOUT_ATTEMPTS_CORE = 6;
+export const LAYOUT_ATTEMPTS_DENSITY = 7;
+export const LAYOUT_ATTEMPTS_MICRO = 8;
+export const BASE_LAYOUT_ITERATIONS = 300;
+const LAYOUT_ITERATION_STEP = 150;
+
+type PlacementRunResult = {
+  crossword: Awaited<ReturnType<typeof getCrossword>>;
+  attemptsUsed: number;
+};
+
+export const getBestCrosswordPlacement = async (params: {
+  words: string[];
+  gridSize: number;
+  attempts: number;
+  baseIterations: number;
+  deadlineAt: number;
+}): Promise<PlacementRunResult> => {
+  if (params.words.length === 0) {
+    throw new Error('No candidate words available for crossword placement.');
+  }
+
+  let best: Awaited<ReturnType<typeof getCrossword>> | null = null;
+  let bestPlacedCount = -1;
+  let attemptsUsed = 0;
+
+  // Always run at least one layout attempt, even if deadline is already reached.
+  // We increase max iterations per attempt to spend search budget progressively.
+  for (let i = 0; i < Math.max(1, params.attempts); i += 1) {
+    if (i > 0 && Date.now() >= params.deadlineAt) break;
+
+    attemptsUsed += 1;
+    const candidate = await getCrossword(
+      {
+        words: { entries: params.words },
+        gridSize: params.gridSize,
+      },
+      { maxIterations: params.baseIterations + i * LAYOUT_ITERATION_STEP }
+    );
+
+    const placedCount = candidate.puzzle ? candidate.puzzle.words.size : 0;
+    if (placedCount > bestPlacedCount) {
+      best = candidate;
+      bestPlacedCount = placedCount;
+    }
+  }
+
+  if (!best || !best.puzzle) {
+    throw new Error(
+      `Failed to generate themed crossword puzzle from candidate words. attemptsUsed=${attemptsUsed}`
+    );
+  }
+
+  return { crossword: best, attemptsUsed };
+};

@@ -13,7 +13,7 @@ import BronzeMedalIcon from "@/assets/icons/bronze_medal_large.svg";
 import GameTypeBadge from "../GameType/GameTypeBadge";
 import { useMemo } from "react";
 import { useTranslations } from "next-intl";
-import { Difficulty } from "@/app/api/_server/logic/types";
+import { Difficulty } from "@/server/logic/types";
 import useDailyGameLabel from "../helpers/useDailyGameLabel";
 
 

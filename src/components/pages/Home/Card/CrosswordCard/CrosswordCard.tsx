@@ -14,7 +14,6 @@ const CrosswordCard = () => {
             label={t('Common.game_name_crossword')}
             description={t('Common.game_name_crossword_description')}
         >
-
             <CrosswordIcon />
         </CardBase>
     )

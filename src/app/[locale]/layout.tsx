@@ -16,7 +16,7 @@ import GameAtomHydrator from "@/components/pages/GameAtomHydrator";
 import { getInitialTopics } from "./topicsData";
 import Layout from "@/components/pages/common/Layout/Layout";
 import AccessGateOverlay from "@/components/common/AccessGateOverlay/AccessGateOverlay";
-import { isAccessGateEnabled } from "@/lib/auth/accessGate";
+import { isAccessGateEnabled } from "@/server/auth/accessGate";
 
 const bricolageGrotesque = Bricolage_Grotesque({
   variable: "--font-bricolage-grotesque",

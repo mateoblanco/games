@@ -1,9 +1,8 @@
 import styles from "./Prompt.module.scss";
 import TextArea from "./TextArea/TextArea";
-import Explore from "./Explore/Explore";
+// import Explore from "./Explore/Explore";
 import { GameType } from "@/store/atoms/common";
-import { Difficulty } from "@/app/api/_server/logic/types";
-import Background from "./Background/Background";
+import { Difficulty } from "@/server/logic/types";
 
 
 type Props = {
@@ -22,10 +21,9 @@ type Props = {
 
 const Prompt = (props: Props) => {
 
-
-    const handleTopicClick = (topic: string) => {
-        props.onSetTopic(topic);
-    }
+    // const handleTopicClick = (topic: string) => {
+    //     props.onSetTopic(topic);
+    // }
 
     return (
         <div className={styles.container}>
@@ -40,10 +38,11 @@ const Prompt = (props: Props) => {
                     difficulty={props.difficulty}
                     onSetTopic={props.onSetTopic}
                     onSetDifficulty={props.onSetDifficulty}
+                    exploreTopics={props.exploreTopics ?? []}
                 />
             </div>
 
-            <Explore exploreTopics={props.exploreTopics} loadedTopics={props.exploreTopicsLoaded} onTopicClick={handleTopicClick} />
+            {/* <Explore exploreTopics={props.exploreTopics} loadedTopics={props.exploreTopicsLoaded} onTopicClick={handleTopicClick} /> */}
 
         </div>
     )

@@ -7,6 +7,7 @@ import classNames from "classnames";
 
 type Props = {
     gameType: GameType;
+    dailyGame?: boolean;
 }
 
 type LoadingMessage = {
@@ -65,7 +66,7 @@ const Loading = (props: Props) => {
     return (
         <div className={styles.text}>
             <LogoIcon width={16} className={loadingIconClassName} />
-            {t(messages[messageIndex]?.key)}
+            { props.dailyGame ? t('daily_game_loading') : t(messages[messageIndex]?.key)}
         </div>
     )
 }

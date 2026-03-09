@@ -1,4 +1,4 @@
-import { Difficulty } from "@/app/api/_server/logic/types";
+import { Difficulty, Language } from "@/server/logic/types";
 
 export enum TimerMode {
     COUNTDOWN = "countdown",
@@ -52,11 +52,11 @@ export type GameMode = 'themed' | 'daily';
 export type GameData = {
     gameMode: GameMode,
     topic: string,
+    difficulty: Difficulty
     exploreTopics: {
         loaded: boolean,
         topics: string[] | null,
     }
-    difficulty: Difficulty
 }
 
 

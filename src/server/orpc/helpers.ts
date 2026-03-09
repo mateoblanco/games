@@ -1,0 +1,38 @@
+import { DomainError } from '@/server/domain/errors';
+import { apiContract } from './contract';
+import { ORPCError, implement } from '@orpc/server';
+
+
+
+type ORPCContext = {
+    userId: string | null;
+    ip: string | null;
+};
+
+export const os = implement(apiContract).$context<ORPCContext>();
+
+export const assertAuthenticated = (context: ORPCContext): string => {
+    if (!context.userId) {
+        throw new ORPCError('UNAUTHORIZED', {
+            data: { message: 'You must be logged in to perform this action' },
+        });
+    }
+
+    return context.userId;
+};
+
+export const getRateLimitIdentifier = (context: ORPCContext): string =>
+    context.userId ?? context.ip ?? 'anonymous';
+
+export const throwMappedDomainError = (error: unknown): never => {
+    if (error instanceof DomainError) {
+        throw new ORPCError(error.code, {
+            data: { message: error.message },
+        });
+    }
+
+    throw error;
+};
+
+export const withDomainErrorMapping = <T>(handler: () => Promise<T>): Promise<T> =>
+    handler().catch((error) => throwMappedDomainError(error));

@@ -1,0 +1,215 @@
+import { generateText, Output } from 'ai';
+import { Difficulty, Language } from "../types";
+import { createGenerateTextConfig } from '../helpers';
+import { logUsage } from '../costs';
+import { Config } from './config';
+import { DAILY_TRIVIA_SYSTEM_PROMPT } from './prompts/dailyTriviaPrompt';
+import { TRIVIA_SYSTEM_PROMPT } from './prompts/themedTriviaPrompt';
+import { TRIVIA_BRIEF_PROMPT } from './prompts/briefPrompt';
+import { GeneratedTriviaQuestionsSchema, GeneratedTriviaQuestionsType, TriviaBrief, TriviaBriefSchema, TriviaQuestionsSchema, TriviaQuestionsType } from './types';
+import { createTriviaGameLogic } from './triviaGameLogic';
+import { SharedGameRepository, TriviaSessionRepository } from '@/server/dataRepository';
+import { DailyAlreadyPlayedDomainError, InternalDomainError } from '@/server/domain/errors';
+import { toTriviaSnapshot } from './utils';
+
+
+const getTopicBrief = async (topic: string): Promise<TriviaBrief> => {
+    const { output } = await generateText({
+        model: 'openai/gpt-4o-mini',
+        system: TRIVIA_BRIEF_PROMPT,
+        prompt: `Topic: ${topic}`,
+        temperature: 0,
+        output: Output.object({
+            schema: TriviaBriefSchema,
+        }),
+    });
+    return output;
+};
+
+const withTriviaIds = (trivia: GeneratedTriviaQuestionsType): TriviaQuestionsType => ({
+    questions: trivia.questions.map((question) => ({
+        ...question,
+        id: crypto.randomUUID(),
+        answers: question.answers.map((answer) => ({
+            ...answer,
+            id: crypto.randomUUID(),
+        })),
+    })),
+});
+
+const getDailyTriviaQuestions = async (params: {
+    difficulty: Difficulty,
+    language: Language,
+}): Promise<TriviaQuestionsType> => {
+
+    const prompt = `Difficulty: ${params.difficulty}\nLanguage: ${params.language}`
+
+    try {
+        const triviaResponse = await generateText(createGenerateTextConfig({
+            systemPrompt: DAILY_TRIVIA_SYSTEM_PROMPT,
+            prompt: prompt,
+            schema: GeneratedTriviaQuestionsSchema,
+            options: Config.aiConfig,
+        }))
+
+        logUsage("DailyTrivia", Config.aiConfig.model, triviaResponse.usage);
+
+        return withTriviaIds(triviaResponse.output)
+
+    } catch (error) {
+        console.error(error)
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+        throw new Error(`Failed to generate daily trivia questions: ${errorMessage}`);
+    }
+};
+
+const getTriviaQuestions = async (params: {
+    topic: string,
+    difficulty: Difficulty,
+    language: Language,
+    brief: TriviaBrief,
+}): Promise<TriviaQuestionsType> => {
+
+    const prompt = `Topic: ${params.topic}\nDifficulty: ${params.difficulty}\nLanguage: ${params.language}\nTopic Brief: ${JSON.stringify(params.brief)}`
+
+    try {
+        const triviaResponse = await generateText(createGenerateTextConfig({
+            systemPrompt: TRIVIA_SYSTEM_PROMPT({ brief: params.brief }),
+            prompt: prompt,
+            schema: GeneratedTriviaQuestionsSchema,
+            options: Config.aiConfig,
+        }))
+
+        logUsage("Trivia", Config.aiConfig.model, triviaResponse.usage);
+
+        return withTriviaIds(triviaResponse.output)
+
+    } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+        console.error(error)
+        throw new Error(`Failed to generate trivia questions: ${errorMessage}`);
+    }
+};
+
+const getThemedTrivia = async (params: {
+    userId: string;
+    topic: string;
+    difficulty: Difficulty;
+    locale: string;
+    powerUps: TriviaSessionRepository.TriviaSessionPowerUpsState;
+  }) => {
+    const language = params.locale === 'es' ? Language.Spanish : Language.English;
+    const brief = await getTopicBrief(params.topic);
+
+    const trivia = await getTriviaQuestions({
+        topic: params.topic,
+        difficulty: params.difficulty,
+        language: language,
+        brief: brief,
+    });
+
+    const { sessionId, session } = await TriviaSessionRepository.createSession({
+      userId: params.userId,
+      locale: params.locale,
+      mode: 'themed',
+      questions: trivia.questions,
+      powerUps: params.powerUps,
+    });
+
+    const persistentUser = await SharedGameRepository.upsertUser({
+      clerkUserId: params.userId,
+      preferredLocale: params.locale,
+    });
+
+    await SharedGameRepository.createPersistentSession({
+      sessionId,
+      userId: persistentUser.id,
+      gameType: 'TRIVIA',
+      mode: 'THEMED',
+      locale: params.locale,
+      topic: params.topic,
+    });
+
+    return toTriviaSnapshot(sessionId, session);
+  };
+
+
+
+const getDailyTrivia = async (params: {
+    userId: string;
+    locale: string;
+    powerUps: TriviaSessionRepository.TriviaSessionPowerUpsState;
+}) => {
+    const language = params.locale === 'es' ? Language.Spanish : Language.English;
+
+    const persistentUser = await SharedGameRepository.upsertUser({
+        clerkUserId: params.userId,
+        preferredLocale: params.locale,
+    });
+    const dailyDate = SharedGameRepository.getTodayUtcDate();
+
+    let dailyGame = await SharedGameRepository.findDailyGameByKey({
+        gameType: 'TRIVIA',
+        locale: params.locale,
+        dailyDate,
+    });
+
+    if (!dailyGame) {
+        const trivia = await getDailyTriviaQuestions({
+            difficulty: Config.defaultDifficulty,
+            language: language,
+        });
+        dailyGame = await SharedGameRepository.createDailyGame({
+            gameType: 'TRIVIA',
+            locale: params.locale,
+            dailyDate,
+            payloadJson: trivia,
+            metadataJson: {
+                source: 'daily_trivia',
+                locale: params.locale,
+                generatedAt: new Date().toISOString(),
+            },
+        });
+    }
+
+    const alreadyPlayed = await SharedGameRepository.hasUserPlayedDaily({
+        userId: persistentUser.id,
+        dailyGameId: dailyGame.id,
+    });
+
+    if (alreadyPlayed) {
+        throw new DailyAlreadyPlayedDomainError();
+    }
+
+    const parsedTrivia = TriviaQuestionsSchema.safeParse(dailyGame.payloadJson);
+    if (!parsedTrivia.success) {
+        throw new InternalDomainError('Invalid persisted daily trivia payload');
+    }
+
+    const { sessionId, session } = await TriviaSessionRepository.createSession({
+        userId: params.userId,
+        locale: params.locale,
+        mode: 'daily',
+        questions: parsedTrivia.data.questions,
+        powerUps: params.powerUps,
+    });
+
+    await SharedGameRepository.createPersistentSession({
+        sessionId,
+        userId: persistentUser.id,
+        gameType: 'TRIVIA',
+        mode: 'DAILY',
+        locale: params.locale,
+        dailyGameId: dailyGame.id,
+    });
+
+    return toTriviaSnapshot(sessionId, session);
+};
+
+const TriviaGameLogic = createTriviaGameLogic();
+
+export const TriviaLogic = {
+    getDailyTrivia,
+    getThemedTrivia,
+    ...TriviaGameLogic,
+}

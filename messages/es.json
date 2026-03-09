@@ -4,7 +4,7 @@
         "heading_trivia": "Elegí el tema de tu trivia",
         "placeholder": "Escribí uno o más temas",
         "trigger_label": "Crear juego",
-        "explore_heading": "Explorar los temas de hoy",
+        "explore_heading": "Explorar temas",
         "daily_crossword": "Crucigrama diario",
         "daily_trivia": "Trivia diaria",
         "daily_topic": "Tema del día: {topic}",
@@ -75,6 +75,8 @@
                 "cancel_label": "Cancelar",
                 "play_label": "Jugar",
                 "disclaimer": "Este juego está generado con IA y puede contener errores ocasionales",
+                "daily_already_played_1": "Ya jugaste hoy",
+                "daily_already_played_2": "Volvé mañana",
                 "countdown": "Cuenta regresiva",
                 "seconds": "Segundos",
                 "timer": "Mostrar tiempo",
@@ -89,7 +91,8 @@
                 "building_grid": "Armando la grilla",
                 "almost_ready": "Casi listo",
                 "writing_questions": "Escribiendo preguntas",
-                "checking_answers": "Verificando respuestas"
+                "checking_answers": "Verificando respuestas",
+                "daily_game_loading": "Obteniendo juego diario"
             },
             "EndGameModal": {
                 "result": "Resultado",

@@ -8,6 +8,8 @@ import classNames from "classnames";
 import { GameType } from "@/store/atoms/common";
 import { uiAtom } from "@/store/atoms/uiAtom";
 import { useAtom } from "jotai";
+import { usePathname } from "next/navigation";
+import { useLocale } from "next-intl";
 
 type Props = {
     children: React.ReactNode,
@@ -15,6 +17,9 @@ type Props = {
 
 const Layout = (props: Props) => {
     const [uiData, setUiData] = useAtom(uiAtom);
+    const pathname = usePathname();
+    const locale = useLocale();
+    const isHome = pathname === `/${locale}`;
 
     const wrapperClasses = classNames(styles.wrapper, {
         [styles.crossword_active]: uiData.gameActive === GameType.CROSSWORD,
@@ -26,10 +31,11 @@ const Layout = (props: Props) => {
         [styles.trivia_active]: uiData.gameActive === GameType.TRIVIA,
     });
 
+
     return (
         <section className={wrapperClasses} >
             <div className={containerClasses}>
-                {!uiData.isPlaying && <Header showNav={uiData.gameActive !== null} gameType={uiData.gameActive || undefined} />}
+                {!uiData.isPlaying && <Header showNav={!isHome} gameType={uiData.gameActive || undefined} />}
                 {props.children}
             </div>
             <Toast />

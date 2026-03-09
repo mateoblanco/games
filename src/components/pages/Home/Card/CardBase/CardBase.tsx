@@ -2,6 +2,8 @@ import Link from "next/link";
 import styles from "./CardBase.module.scss";
 import { GameType } from "@/store/atoms/common";
 import classNames from "classnames";
+import { useSetAtom } from "jotai";
+import { uiAtom } from "@/store/atoms/uiAtom";
 
 type Props = {
     children: React.ReactNode;
@@ -12,6 +14,16 @@ type Props = {
 }
 
 const CardBase = (props: Props) => {
+    const setUiData= useSetAtom(uiAtom);
+
+
+    const handleMouseEnter = () => {
+        setUiData(prev => ({ ...prev, gameActive: props.gameType }));
+        
+    }
+    const handleMouseLeave = () => {
+        setUiData(prev => ({ ...prev, gameActive: null }));
+    }
 
     const cardClassName = classNames(styles.card, {
         [styles.crossword]: props.gameType === GameType.CROSSWORD,
@@ -32,7 +44,7 @@ const CardBase = (props: Props) => {
     });
 
     return (
-        <Link href={props.href} className={cardClassName}>
+        <Link href={props.href} className={cardClassName} onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}>
             <div className={styles.container}>
                 <div className={gameIconClassName}>
                     {props.children}

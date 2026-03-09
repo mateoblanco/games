@@ -8,8 +8,9 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    font-family: var(--font-bricolage-grotesque);
     font-size: 16px;
-    font-weight: 600;
+    font-weight: 700;
     color: var(--color-user-menu-avatar-text);
     transition: all 0.2s ease-in-out;
 
@@ -21,7 +22,7 @@
     }
 
     &.trivia {
-            background-color: var(--color-user-menu-avatar-background-trivia);
+        background-color: var(--color-user-menu-avatar-background-trivia);
         color: var(--color-user-menu-avatar-text-trivia);
         border-color: var(--color-user-menu-avatar-border-trivia);
     }

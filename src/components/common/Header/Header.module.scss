@@ -35,10 +35,11 @@
     transform: translateY(0px);
 
     @include tablet {
-        transform: translateY(-2px);
+        transform: translateY(-1px);
     }
 
     path {
+        transition: fill 0.1s linear;
         fill: var(--color-logo-default);
     }
 
