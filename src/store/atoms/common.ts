@@ -52,7 +52,6 @@ export type GameMode = 'themed' | 'daily';
 export type GameData = {
     gameMode: GameMode,
     topic: string,
-    language: Language,
     difficulty: Difficulty
     exploreTopics: {
         loaded: boolean,
