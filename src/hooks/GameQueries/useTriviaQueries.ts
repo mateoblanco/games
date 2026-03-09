@@ -1,9 +1,11 @@
-import { getORPCErrorStatus, isUnauthorizedORPCError } from "@/lib/orpc/client";
+import { getORPCErrorMessage, getORPCErrorStatus, isConflictORPCError, isUnauthorizedORPCError } from "@/lib/orpc/client";
 import { useOrpc } from "@/providers/OrpcProvider";
+import { useUser } from "@/providers/UserProvider";
 import { GameMode, PowerUp } from "@/store/atoms/common";
 import {
   triviaDailyAtom,
   triviaThemedAtom,
+  type TriviaBufferedEvent,
   TriviaFinishedGame,
   TriviaQuestion,
   TriviaScoreSnapshot,
@@ -46,6 +48,8 @@ type OptimisticPowerUpToken = {
   previousQuestion: TriviaQuestion;
   previousPowerUps: PowerUp[];
 };
+
+const MAX_BUFFERED_GAME_EVENTS = 500;
 
 const toFinishedGame = (value: "finished" | "gave_up" | null): TriviaFinishedGame | null => {
   if (value === "finished") return TriviaFinishedGame.FINISHED;
@@ -109,6 +113,7 @@ const mapServerQuestion = (question: TriviaSnapshotPayload["questions"][number])
 export const useTriviaQueries = () => {
   const [themedTriviaData, setThemedTriviaData] = useAtom(triviaThemedAtom);
   const [dailyTriviaData, setDailyTriviaData] = useAtom(triviaDailyAtom);
+  const { refreshStats } = useUser();
   const { queryUtils, client } = useOrpc();
   const queryClient = useQueryClient();
   const locale = useLocale();
@@ -117,6 +122,14 @@ export const useTriviaQueries = () => {
   const getSetTriviaData = useCallback((mode: GameMode) => {
     return mode === "daily" ? setDailyTriviaData : setThemedTriviaData;
   }, [setDailyTriviaData, setThemedTriviaData]);
+
+  const getTriviaData = useCallback((mode: GameMode) => {
+    return mode === "daily" ? dailyTriviaData : themedTriviaData;
+  }, [dailyTriviaData, themedTriviaData]);
+
+  const resolveModeBySessionId = useCallback((sessionId: string): GameMode => {
+    return dailyTriviaData.sessionId === sessionId ? "daily" : "themed";
+  }, [dailyTriviaData.sessionId]);
 
   const applyServerSnapshot = useCallback((params: {
     mode: GameMode;
@@ -146,6 +159,39 @@ export const useTriviaQueries = () => {
     setTriviaData((prev) => ({
       ...prev,
       isSubmitting,
+    }));
+  }, [getSetTriviaData]);
+
+  const appendLocalEvent = useCallback((mode: GameMode, event: TriviaBufferedEvent): TriviaBufferedEvent[] => {
+    const setTriviaData = getSetTriviaData(mode);
+    let nextEvents: TriviaBufferedEvent[] = [];
+
+    setTriviaData((prev) => {
+      nextEvents = [...prev.localEvents, event].slice(-MAX_BUFFERED_GAME_EVENTS);
+      return {
+        ...prev,
+        localEvents: nextEvents,
+      };
+    });
+
+    return nextEvents;
+  }, [getSetTriviaData]);
+
+  const clearLocalEvents = useCallback((mode: GameMode) => {
+    const setTriviaData = getSetTriviaData(mode);
+    setTriviaData((prev) => ({
+      ...prev,
+      localEvents: [],
+    }));
+  }, [getSetTriviaData]);
+
+  const markDailyAsPlayed = useCallback((mode: GameMode) => {
+    if (mode !== "daily") return;
+
+    const setTriviaData = getSetTriviaData(mode);
+    setTriviaData((prev) => ({
+      ...prev,
+      dailyAlreadyPlayed: true,
     }));
   }, [getSetTriviaData]);
 
@@ -255,6 +301,7 @@ export const useTriviaQueries = () => {
         ...prev,
         topic: prev.topic,
         sessionId: data.sessionId,
+        localEvents: [],
         questions: data.questions.map(mapServerQuestion),
         currentQuestionIndex: data.currentQuestionIndex,
         isSubmitting: false,
@@ -287,7 +334,9 @@ export const useTriviaQueries = () => {
     onSuccess: (data) => {
       setDailyTriviaData((prev) => ({
         ...prev,
+        dailyAlreadyPlayed: false,
         sessionId: data.sessionId,
+        localEvents: [],
         questions: data.questions.map(mapServerQuestion),
         currentQuestionIndex: data.currentQuestionIndex,
         isSubmitting: false,
@@ -301,6 +350,14 @@ export const useTriviaQueries = () => {
       queryClient.invalidateQueries({ queryKey: ["fetchDailyTrivia"] });
     },
     onError: (error) => {
+      if (isConflictORPCError(error) && getORPCErrorMessage(error) === "DAILY_ALREADY_PLAYED") {
+        setDailyTriviaData((prev) => ({
+          ...prev,
+          dailyAlreadyPlayed: true,
+        }));
+        return;
+      }
+
       if (isUnauthorizedORPCError(error)) {
         console.error("Unauthorized request when trying to generate daily trivia.");
       } else {
@@ -349,11 +406,20 @@ export const useTriviaQueries = () => {
   });
 
   const { mutateAsync: mutateGiveUpAsync, isPending: giveUpIsPending } = useMutation({
-    mutationFn: async (variables: { sessionId: string }) => {
+    mutationFn: async (variables: { sessionId: string; events: TriviaBufferedEvent[] }) => {
       return client.triviaGiveUp(variables);
     },
     onError: (error) => {
       handleError(error, "Trivia give up");
+    },
+  });
+
+  const { mutateAsync: mutateFinalizeAsync, isPending: finalizeIsPending } = useMutation({
+    mutationFn: async (variables: { sessionId: string; events: TriviaBufferedEvent[] }) => {
+      return client.triviaFinalize(variables);
+    },
+    onError: (error) => {
+      handleError(error, "Trivia finalize");
     },
   });
 
@@ -379,7 +445,7 @@ export const useTriviaQueries = () => {
     });
   }, [locale, mutateThemedAsync, themedTriviaData.difficulty, themedTriviaData.gameConfig.powerUps, themedTriviaData.topic]);
 
-  const onGenerateDailyTrivia = useCallback(async () => {
+  const onGetDailyTrivia = useCallback(async () => {
     await mutateDailyAsync({
       locale,
       powerUps: {
@@ -404,29 +470,104 @@ export const useTriviaQueries = () => {
     questionId: string;
     answerId: string;
   }) => {
-    return mutateSubmitAnswerAsync(params);
-  }, [mutateSubmitAnswerAsync]);
+    const mode = resolveModeBySessionId(params.sessionId);
+    const response = await mutateSubmitAnswerAsync(params);
+
+    const nextEvents = appendLocalEvent(mode, {
+      eventType: "ANSWER_SUBMITTED",
+      eventAt: new Date().toISOString(),
+      payload: {
+        questionId: params.questionId,
+        answerId: params.answerId,
+        isCorrect: response.isCorrect,
+      },
+    });
+
+    if (response.finishedGame === "finished") {
+      await mutateFinalizeAsync({
+        sessionId: params.sessionId,
+        events: nextEvents,
+      });
+      markDailyAsPlayed(mode);
+      clearLocalEvents(mode);
+      await refreshStats();
+    }
+
+    return response;
+  }, [appendLocalEvent, clearLocalEvents, markDailyAsPlayed, mutateFinalizeAsync, mutateSubmitAnswerAsync, refreshStats, resolveModeBySessionId]);
 
   const applyPowerUp = useCallback(async (params: {
     sessionId: string;
     questionId: string;
     powerUp: "bomb" | "repeat" | "skip";
   }) => {
-    return mutateApplyPowerUpAsync(params);
-  }, [mutateApplyPowerUpAsync]);
+    const mode = resolveModeBySessionId(params.sessionId);
+    const response = await mutateApplyPowerUpAsync(params);
+
+    const nextEvents = appendLocalEvent(mode, {
+      eventType: "POWERUP_USED",
+      eventAt: new Date().toISOString(),
+      payload: {
+        questionId: params.questionId,
+        powerUp: params.powerUp,
+      },
+    });
+
+    if (response.finishedGame === "finished") {
+      await mutateFinalizeAsync({
+        sessionId: params.sessionId,
+        events: nextEvents,
+      });
+      markDailyAsPlayed(mode);
+      clearLocalEvents(mode);
+      await refreshStats();
+    }
+
+    return response;
+  }, [appendLocalEvent, clearLocalEvents, markDailyAsPlayed, mutateApplyPowerUpAsync, mutateFinalizeAsync, refreshStats, resolveModeBySessionId]);
 
   const timeoutQuestion = useCallback(async (params: {
     sessionId: string;
     questionId: string;
   }) => {
-    return mutateTimeoutQuestionAsync(params);
-  }, [mutateTimeoutQuestionAsync]);
+    const mode = resolveModeBySessionId(params.sessionId);
+    const response = await mutateTimeoutQuestionAsync(params);
+
+    const nextEvents = appendLocalEvent(mode, {
+      eventType: "QUESTION_TIMEOUT",
+      eventAt: new Date().toISOString(),
+      payload: {
+        questionId: params.questionId,
+      },
+    });
+
+    if (response.finishedGame === "finished") {
+      await mutateFinalizeAsync({
+        sessionId: params.sessionId,
+        events: nextEvents,
+      });
+      markDailyAsPlayed(mode);
+      clearLocalEvents(mode);
+      await refreshStats();
+    }
+
+    return response;
+  }, [appendLocalEvent, clearLocalEvents, markDailyAsPlayed, mutateFinalizeAsync, mutateTimeoutQuestionAsync, refreshStats, resolveModeBySessionId]);
 
   const giveUp = useCallback(async (params: { sessionId: string }) => {
-    return mutateGiveUpAsync(params);
-  }, [mutateGiveUpAsync]);
+    const mode = resolveModeBySessionId(params.sessionId);
+    const response = await mutateGiveUpAsync({
+      sessionId: params.sessionId,
+      events: getTriviaData(mode).localEvents,
+    });
+    markDailyAsPlayed(mode);
+    clearLocalEvents(mode);
+    await refreshStats();
+    return response;
+  }, [clearLocalEvents, getTriviaData, markDailyAsPlayed, mutateGiveUpAsync, refreshStats, resolveModeBySessionId]);
 
-  const isActionPending = submitAnswerIsPending || applyPowerUpIsPending || timeoutQuestionIsPending || giveUpIsPending;
+  const isActionPending =
+    submitAnswerIsPending || applyPowerUpIsPending || timeoutQuestionIsPending || giveUpIsPending || finalizeIsPending;
 
   return {
     themed: {
@@ -436,7 +577,7 @@ export const useTriviaQueries = () => {
     },
     daily: {
       isLoading: dailyIsPending,
-      onGenerate: onGenerateDailyTrivia,
+      onGetDaily: onGetDailyTrivia,
       error: dailyError,
     },
     triviaActions: {

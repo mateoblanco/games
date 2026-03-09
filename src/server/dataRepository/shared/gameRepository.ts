@@ -1,0 +1,105 @@
+import type { Prisma } from '@prisma/client';
+import {
+  createDailyGameIfMissing,
+  createGameSession,
+  DailyGameAlreadyPlayedError as PersistenceDailyGameAlreadyPlayedError,
+  finishGameSessionAndUpdateStats,
+  getDailyGameByKey,
+  hasUserPlayedDailyGame,
+  upsertUserFromClerk,
+  type CreateDailyGameIfMissingInput,
+  type CreateGameSessionInput,
+  type GetDailyGameByKeyInput,
+  type UpsertUserFromClerkInput,
+} from '@/server/persistence';
+import { DailyAlreadyPlayedDomainError } from '@/server/domain/errors';
+
+export type BufferedClientGameEvent = {
+  eventType: 'ANSWER_SUBMITTED' | 'POWERUP_USED' | 'QUESTION_TIMEOUT' | 'WORD_CHECKED';
+  payload: unknown;
+  eventAt?: string;
+};
+
+const toDateOrNow = (value?: string): Date => {
+  if (!value) return new Date();
+
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) {
+    return new Date();
+  }
+
+  return parsed;
+};
+
+const toUtcDateOnly = (value: Date): Date =>
+  new Date(Date.UTC(value.getUTCFullYear(), value.getUTCMonth(), value.getUTCDate()));
+
+export const getTodayUtcDate = (): Date => toUtcDateOnly(new Date());
+
+export const upsertUser = (input: UpsertUserFromClerkInput) => upsertUserFromClerk(input);
+
+export const findDailyGameByKey = (input: GetDailyGameByKeyInput) => getDailyGameByKey(input);
+
+export const createDailyGame = (input: CreateDailyGameIfMissingInput) => createDailyGameIfMissing(input);
+
+export const hasUserPlayedDaily = (params: { userId: string; dailyGameId: string }) => hasUserPlayedDailyGame(params);
+
+export const createPersistentSession = async (input: CreateGameSessionInput) => {
+  try {
+    return await createGameSession(input);
+  } catch (error) {
+    if (error instanceof PersistenceDailyGameAlreadyPlayedError) {
+      throw new DailyAlreadyPlayedDomainError();
+    }
+
+    throw error;
+  }
+};
+
+export const persistFinishedSession = async (params: {
+  sessionId: string;
+  status: 'FINISHED' | 'GAVE_UP';
+  scoreSnapshot: Prisma.InputJsonValue;
+  powerUpsUsedCount: number;
+  events?: BufferedClientGameEvent[];
+}): Promise<void> => {
+  try {
+    const events: Array<{
+      eventType:
+        | 'ANSWER_SUBMITTED'
+        | 'POWERUP_USED'
+        | 'QUESTION_TIMEOUT'
+        | 'WORD_CHECKED'
+        | 'GIVE_UP'
+        | 'FINISH';
+      payloadJson: Prisma.InputJsonValue;
+      eventAt: Date;
+    }> = (params.events ?? []).map((event) => ({
+      eventType: event.eventType,
+      payloadJson: event.payload as Prisma.InputJsonValue,
+      eventAt: toDateOrNow(event.eventAt),
+    }));
+
+    events.push({
+      eventType: params.status === 'GAVE_UP' ? 'GIVE_UP' : 'FINISH',
+      payloadJson: {
+        scoreSnapshot: params.scoreSnapshot,
+      } as Prisma.InputJsonValue,
+      eventAt: new Date(),
+    });
+
+    await finishGameSessionAndUpdateStats({
+      sessionId: params.sessionId,
+      status: params.status,
+      scoreJson: params.scoreSnapshot as Prisma.InputJsonValue,
+      powerUpsUsedCount: params.powerUpsUsedCount,
+      events,
+    });
+  } catch (error) {
+    console.error('Failed to persist finished session', {
+      sessionId: params.sessionId,
+      status: params.status,
+      error,
+    });
+  }
+};

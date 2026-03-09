@@ -32,7 +32,6 @@
     "@vercel/analytics": "^1.6.1",
     "ai": "^6.0.6",
     "classnames": "^2.5.1",
-    "country-flag-icons": "^1.6.13",
     "jotai": "^2.16.1",
     "motion": "^12.34.3",
     "next": "16.1.1",

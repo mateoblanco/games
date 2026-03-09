@@ -7,19 +7,26 @@ import { useEffect, useState } from "react";
 import classNames from "classnames";
 import Loading from "./Loading/Loading";
 import GameTypeBadge from "../../GameType/GameTypeBadge";
-import { Difficulty } from "@/app/api/_server/logic/types";
-import StartGameConfig from "../StartGameConfig/StartGameConfig";
+import { Difficulty } from "@/server/logic/types";
+import StartGameConfig from "./StartGameConfig/StartGameConfig";
+import DailyGameMessage from "./DailyGameMessage/DailyGameMessage";
 
 type Props = {
     gameType: GameType;
     isLoading: boolean;
     gameConfig: GameConfig;
-    difficulty: Difficulty;
+    difficulty?: Difficulty;
     title: string;
     onStart: () => void;
     onCancel: () => void;
     onConfigChange: (config: GameConfig) => void;
-};
+} & ({
+    dailyGame: true,
+    dailyStatusLoaded: boolean;
+    alreadyPlayedToday?: boolean;
+} | {
+    dailyGame: false,
+});
 
 const StartGameLayout = (props: Props) => {
     const t = useTranslations('Games.Common.StartGame');
@@ -50,6 +57,8 @@ const StartGameLayout = (props: Props) => {
         [styles.trivia]: props.gameType === GameType.TRIVIA,
     });
 
+    const showGameConfig = props.dailyGame ? props.dailyStatusLoaded && !props.alreadyPlayedToday : true;
+
     return (
         <div className={styles.wrapper}>
             <div
@@ -61,27 +70,37 @@ const StartGameLayout = (props: Props) => {
                         <GameTypeBadge gameType={props.gameType} difficulty={props.difficulty} />
                         <h2 className={titleClassName}>{props.title}</h2>
                     </div>
-                    <StartGameConfig
+
+                    {showGameConfig && <StartGameConfig
                         gameType={props.gameType}
                         gameConfig={props.gameConfig}
                         onConfigChange={props.onConfigChange}
-                    />
+                    />}
                 </div>
 
 
+                {props.isLoading && !props.dailyGame && <div className={styles.actions_section}>
+                    <Loading key={props.gameType} gameType={props.gameType} />
+                </div>}
 
-                <div className={styles.actions_section}>
-                    {props.isLoading && <Loading key={props.gameType} gameType={props.gameType} />}
-                    {!props.isLoading && <>
+                {props.dailyGame && (props.isLoading || !props.dailyStatusLoaded) && <div className={styles.actions_section}>
+                    <Loading key={props.gameType} gameType={props.gameType} dailyGame={true} />
+                </div>}
+
+
+
+                {showGameConfig && !props.isLoading && <div className={styles.actions_section}>
+                    <>
                         <Button type="button" label={t('play_label')} onClick={props.onStart} variant={buttonVariant} disabled={props.isLoading} fullWidth={true} />
                         <Button type="button" label={t('cancel_label')} onClick={props.onCancel} variant="secondary" disabled={props.isLoading} fullWidth={true} />
-                    </>}
-                </div>
+                    </>
+                </div>}
+
+                {props.dailyGame && props.alreadyPlayedToday && <div className={styles.daily_game_message_container}><DailyGameMessage /></div>}
+
             </div>
-            <p className={styles.disclaimer}>{t('disclaimer')}</p>
+            {showGameConfig && <p className={styles.disclaimer}>{t('disclaimer')}</p>}
         </div>
     );
-
 }
-
 export default StartGameLayout

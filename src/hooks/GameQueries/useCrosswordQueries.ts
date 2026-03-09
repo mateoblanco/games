@@ -1,8 +1,10 @@
 import { useDeviceType } from "@/hooks/useDeviceType";
-import { getORPCErrorStatus } from "@/lib/orpc/client";
+import { getORPCErrorMessage, getORPCErrorStatus, isConflictORPCError } from "@/lib/orpc/client";
 import { useOrpc } from "@/providers/OrpcProvider";
+import { useUser } from "@/providers/UserProvider";
 import { GameMode, PowerUp } from "@/store/atoms/common";
 import {
+    type CrosswordBufferedEvent,
     CrosswordFinishedGame,
     crosswordDailyAtom,
     crosswordThemedAtom,
@@ -12,6 +14,8 @@ import { useAtom } from "jotai";
 import { useLocale } from "next-intl";
 import { useCallback } from "react";
 import { useAddErrorToast } from "./useAddErrorToast";
+
+const MAX_BUFFERED_GAME_EVENTS = 500;
 
 const syncCrosswordPowerUps = (
     powerUps: PowerUp[],
@@ -60,6 +64,7 @@ const getWordCellKeys = (annotation: { start: { x: number; y: number }; length: 
 export const useCrosswordQueries = () => {
     const [themedCrosswordData, setThemedCrosswordData] = useAtom(crosswordThemedAtom);
     const [dailyCrosswordData, setDailyCrosswordData] = useAtom(crosswordDailyAtom);
+    const { refreshStats } = useUser();
     const { queryUtils, client } = useOrpc();
     const queryClient = useQueryClient();
     const locale = useLocale();
@@ -73,6 +78,39 @@ export const useCrosswordQueries = () => {
     const getCrosswordData = useCallback((mode: GameMode) => {
         return mode === "daily" ? dailyCrosswordData : themedCrosswordData;
     }, [dailyCrosswordData, themedCrosswordData]);
+
+    const appendLocalEvent = useCallback((mode: GameMode, event: CrosswordBufferedEvent): CrosswordBufferedEvent[] => {
+        const setCrosswordData = getSetCrosswordData(mode);
+        let nextEvents: CrosswordBufferedEvent[] = [];
+
+        setCrosswordData((prev) => {
+            nextEvents = [...prev.localEvents, event].slice(-MAX_BUFFERED_GAME_EVENTS);
+            return {
+                ...prev,
+                localEvents: nextEvents,
+            };
+        });
+
+        return nextEvents;
+    }, [getSetCrosswordData]);
+
+    const clearLocalEvents = useCallback((mode: GameMode) => {
+        const setCrosswordData = getSetCrosswordData(mode);
+        setCrosswordData((prev) => ({
+            ...prev,
+            localEvents: [],
+        }));
+    }, [getSetCrosswordData]);
+
+    const markDailyAsPlayed = useCallback((mode: GameMode) => {
+        if (mode !== "daily") return;
+
+        const setCrosswordData = getSetCrosswordData(mode);
+        setCrosswordData((prev) => ({
+            ...prev,
+            dailyAlreadyPlayed: true,
+        }));
+    }, [getSetCrosswordData]);
 
     const applyProgress = useCallback((mode: GameMode, payload: {
         solvedWordKeys: string[];
@@ -221,6 +259,7 @@ export const useCrosswordQueries = () => {
         onSuccess: (data) => {
             setThemedCrosswordData(prev => ({
                 ...prev,
+                localEvents: [],
                 finishedGame: null,
                 gameTime: { minutes: 0, seconds: 0 },
                 gameConfig: {
@@ -273,6 +312,8 @@ export const useCrosswordQueries = () => {
         onSuccess: (data) => {
             setDailyCrosswordData(prev => ({
                 ...prev,
+                dailyAlreadyPlayed: false,
+                localEvents: [],
                 finishedGame: null,
                 gameTime: { minutes: 0, seconds: 0 },
                 gameConfig: {
@@ -311,6 +352,13 @@ export const useCrosswordQueries = () => {
             queryClient.invalidateQueries({ queryKey: ["fetchDailyCrossword"] });
         },
         onError: (error) => {
+            if (isConflictORPCError(error) && getORPCErrorMessage(error) === "DAILY_ALREADY_PLAYED") {
+                setDailyCrosswordData(prev => ({
+                    ...prev,
+                    dailyAlreadyPlayed: true,
+                }));
+                return;
+            }
             handleError(error, "Generate daily crossword");
         },
     });
@@ -485,9 +533,11 @@ export const useCrosswordQueries = () => {
         mutationFn: async (variables: {
             mode: GameMode;
             sessionId: string;
+            events: CrosswordBufferedEvent[];
         }) => {
             return client.crosswordGiveUp({
                 sessionId: variables.sessionId,
+                events: variables.events,
             });
         },
         onSuccess: (data, variables) => {
@@ -516,6 +566,18 @@ export const useCrosswordQueries = () => {
         },
     });
 
+    const { mutateAsync: mutateFinalizeAsync } = useMutation({
+        mutationFn: async (variables: {
+            sessionId: string;
+            events: CrosswordBufferedEvent[];
+        }) => {
+            return client.crosswordFinalize(variables);
+        },
+        onError: (error) => {
+            handleError(error, "Crossword finalize");
+        },
+    });
+
     const onGenerateThemedCrossword = useCallback(async () => {
         await mutateThemedAsync({
             topic: themedCrosswordData.topic,
@@ -535,7 +597,7 @@ export const useCrosswordQueries = () => {
         });
     }, [isMobile, locale, mutateThemedAsync, themedCrosswordData.topic, themedCrosswordData.difficulty, themedCrosswordData.gameConfig.powerUps]);
 
-    const onGenerateDailyCrossword = useCallback(async () => {
+    const onGetDailyCrossword = useCallback(async () => {
         await mutateDailyAsync({
             locale,
             isMobile,
@@ -557,16 +619,51 @@ export const useCrosswordQueries = () => {
         sessionId: string;
         word: { index: number; vertical: boolean; value: string };
     }) => {
-        await mutateCheckWordAsync(params);
-    }, [mutateCheckWordAsync]);
+        const response = await mutateCheckWordAsync(params);
+        const nextEvents = appendLocalEvent(params.mode, {
+            eventType: "WORD_CHECKED",
+            eventAt: new Date().toISOString(),
+            payload: {
+                wordRef: params.word,
+                isCorrect: response.isCorrect,
+            },
+        });
+
+        if (response.allSolved) {
+            await mutateFinalizeAsync({
+                sessionId: params.sessionId,
+                events: nextEvents,
+            });
+            markDailyAsPlayed(params.mode);
+            clearLocalEvents(params.mode);
+            await refreshStats();
+        }
+    }, [appendLocalEvent, clearLocalEvents, markDailyAsPlayed, mutateCheckWordAsync, mutateFinalizeAsync, refreshStats]);
 
     const checkManual = useCallback(async (params: {
         mode: GameMode;
         sessionId: string;
         words: Array<{ index: number; vertical: boolean; value: string }>;
     }) => {
-        await mutateCheckManualAsync(params);
-    }, [mutateCheckManualAsync]);
+        const response = await mutateCheckManualAsync(params);
+        const nextEvents = appendLocalEvent(params.mode, {
+            eventType: "WORD_CHECKED",
+            eventAt: new Date().toISOString(),
+            payload: {
+                words: params.words,
+            },
+        });
+
+        if (response.allSolved) {
+            await mutateFinalizeAsync({
+                sessionId: params.sessionId,
+                events: nextEvents,
+            });
+            markDailyAsPlayed(params.mode);
+            clearLocalEvents(params.mode);
+            await refreshStats();
+        }
+    }, [appendLocalEvent, clearLocalEvents, markDailyAsPlayed, mutateCheckManualAsync, mutateFinalizeAsync, refreshStats]);
 
     const applyLetterPowerUp = useCallback(async (params: {
         mode: GameMode;
@@ -575,7 +672,16 @@ export const useCrosswordQueries = () => {
         col: number;
     }) => {
         await mutatePowerUpLetterAsync(params);
-    }, [mutatePowerUpLetterAsync]);
+        appendLocalEvent(params.mode, {
+            eventType: "POWERUP_USED",
+            eventAt: new Date().toISOString(),
+            payload: {
+                powerUp: "letter",
+                row: params.row,
+                col: params.col,
+            },
+        });
+    }, [appendLocalEvent, mutatePowerUpLetterAsync]);
 
     const applyWordPowerUp = useCallback(async (params: {
         mode: GameMode;
@@ -583,15 +689,40 @@ export const useCrosswordQueries = () => {
         index: number;
         vertical: boolean;
     }) => {
-        await mutatePowerUpWordAsync(params);
-    }, [mutatePowerUpWordAsync]);
+        const response = await mutatePowerUpWordAsync(params);
+        const nextEvents = appendLocalEvent(params.mode, {
+            eventType: "POWERUP_USED",
+            eventAt: new Date().toISOString(),
+            payload: {
+                powerUp: "word",
+                index: params.index,
+                vertical: params.vertical,
+            },
+        });
+
+        if (response.allSolved) {
+            await mutateFinalizeAsync({
+                sessionId: params.sessionId,
+                events: nextEvents,
+            });
+            markDailyAsPlayed(params.mode);
+            clearLocalEvents(params.mode);
+            await refreshStats();
+        }
+    }, [appendLocalEvent, clearLocalEvents, markDailyAsPlayed, mutateFinalizeAsync, mutatePowerUpWordAsync, refreshStats]);
 
     const giveUp = useCallback(async (params: {
         mode: GameMode;
         sessionId: string;
     }) => {
-        await mutateGiveUpAsync(params);
-    }, [mutateGiveUpAsync]);
+        await mutateGiveUpAsync({
+            ...params,
+            events: getCrosswordData(params.mode).localEvents,
+        });
+        markDailyAsPlayed(params.mode);
+        clearLocalEvents(params.mode);
+        await refreshStats();
+    }, [clearLocalEvents, getCrosswordData, markDailyAsPlayed, mutateGiveUpAsync, refreshStats]);
 
     return {
         themed: {
@@ -601,7 +732,7 @@ export const useCrosswordQueries = () => {
         },
         daily: {
             isLoading: dailyIsPending,
-            onGenerate: onGenerateDailyCrossword,
+            onGetDaily: onGetDailyCrossword,
             error: dailyError,
         },
         crosswordActions: {

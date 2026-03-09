@@ -48,6 +48,15 @@ export const getORPCErrorStatus = (error: unknown): number | null => {
   return null;
 };
 
+export const getORPCErrorMessage = (error: unknown): string | null => {
+  if (!(error instanceof ORPCError)) {
+    return null;
+  }
+
+  const data = error.data as { message?: unknown } | undefined;
+  return typeof data?.message === "string" ? data.message : null;
+};
+
 export const isUnauthorizedORPCError = (error: unknown): boolean => {
   return getORPCErrorStatus(error) === 401;
 };

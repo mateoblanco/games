@@ -1,5 +1,5 @@
 import { GameConfig, GameType } from "@/store/atoms/common";
-import { Difficulty } from "@/app/api/_server/logic/types";
+import { Difficulty } from "@/server/logic/types";
 import StartGameLayout from "../StartGameLayout/StartGameLayout";
 
 type Props = {
@@ -24,6 +24,7 @@ const StartThemedGame = (props: Props) => {
             difficulty={props.difficulty}
             title={props.topic}
             onConfigChange={props.onConfigChange}
+            dailyGame={false}
         />
     )
 

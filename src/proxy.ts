@@ -12,6 +12,7 @@ const isProtectedGameApiRoute = createRouteMatcher([
   "/api/trivia_apply_powerup(.*)",
   "/api/trivia_timeout_question(.*)",
   "/api/trivia_give_up(.*)",
+  "/api/trivia_finalize(.*)",
   "/api/trivia_session_state(.*)",
   "/api/daily_crossword(.*)",
   "/api/themed_crossword(.*)",
@@ -20,6 +21,7 @@ const isProtectedGameApiRoute = createRouteMatcher([
   "/api/crossword_powerup_letter(.*)",
   "/api/crossword_powerup_word(.*)",
   "/api/crossword_give_up(.*)",
+  "/api/crossword_finalize(.*)",
 ]);
 
 const isApiOrTrpcRoute = createRouteMatcher(["/(api|trpc)(.*)"]);

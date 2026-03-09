@@ -23,18 +23,18 @@ export const Providers = ({ children, locale, messages }: ProvidersProps) => {
 
 
   return (
-    <UserProvider>
-      <OrpcProvider value={orpc}>
-        <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
-          <QueryClientProvider client={queryClient}>
-            <JotaiProvider>
+    <OrpcProvider value={orpc}>
+      <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
+        <QueryClientProvider client={queryClient}>
+          <JotaiProvider>
+            <UserProvider locale={locale}>
               <Toast.Provider toastManager={toastManager}>
                   {children}
               </Toast.Provider>
-            </JotaiProvider>
-          </QueryClientProvider>
-        </NextIntlClientProvider>
-      </OrpcProvider>
-    </UserProvider>
+            </UserProvider>
+          </JotaiProvider>
+        </QueryClientProvider>
+      </NextIntlClientProvider>
+    </OrpcProvider>
   )
 }

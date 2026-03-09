@@ -1,5 +1,5 @@
 import { unstable_cache } from "next/cache";
-import { TopicsLogic } from "../api/_server/logic/topics/topicLogic";
+import { TopicsLogic } from "@/server/logic/topics/topicLogic";
 
 type InitialTopics = {
   loaded: boolean;
@@ -7,8 +7,7 @@ type InitialTopics = {
   exploreTriviaTopics: string[] | null;
 };
 
-// const TOPICS_REVALIDATE_SECONDS = 43200;
-const TOPICS_REVALIDATE_SECONDS = 10;
+const TOPICS_REVALIDATE_SECONDS = 28800;
 
 export const getInitialTopics = async (locale: string): Promise<InitialTopics> => {
   const getCachedTopics = unstable_cache(
@@ -24,8 +23,8 @@ export const getInitialTopics = async (locale: string): Promise<InitialTopics> =
         ?.map((t) => t.topic)
         .filter((topic): topic is string => typeof topic === "string" && topic.length > 0) ?? [];
 
-        const exploreTriviaTopicsRaw =
-        data.exploreCrosswordTopics
+    const exploreTriviaTopicsRaw =
+      data.exploreTriviaTopics
           ?.map((t) => t.topic)
           .filter((topic): topic is string => typeof topic === "string" && topic.length > 0) ?? [];
   

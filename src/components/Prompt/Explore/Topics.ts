@@ -1,6 +1,6 @@
 // topics.ts
 
-import { TopicCategory } from "@/app/api/_server/logic/types"
+import { TopicCategory } from "@/server/logic/types"
 
 
 
