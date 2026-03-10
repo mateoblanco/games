@@ -9,7 +9,7 @@ import { GameConfig, GameType, CrosswordGameConfig } from "@/store/atoms/common"
 
 import { useSetEmptyData } from "@/store/atoms/setters";
 import { useAtom } from "jotai";
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import styles from './MiniCrosswordHome.module.scss';
 import { uiAtom } from "@/store/atoms/uiAtom";
 import { miniCrosswordDailyAtom } from "@/store/atoms/miniCrosswordAtom";
@@ -29,7 +29,6 @@ const MiniCrosswordHome = () => {
   const crosswordData = dailyCrosswordData;
   const setCrosswordData = setDailyCrosswordData;
   const dailyAlreadyPlayed = dailyCrosswordData.dailyAlreadyPlayed;
-  const hasRequestedDailyRef = useRef(false);
 
 
   useEffect(() => {
@@ -53,11 +52,6 @@ const MiniCrosswordHome = () => {
       return;
     }
 
-    if (hasRequestedDailyRef.current) {
-      return;
-    }
-
-    hasRequestedDailyRef.current = true;
     void onGetDaily();
   }, [
     dailyStatusLoaded,
@@ -121,12 +115,6 @@ const MiniCrosswordHome = () => {
     );
   };
 
-  const hasGeneratedCrossword = Boolean(crosswordData.game.grid?.length) && crosswordData.game.annotations.length > 0;
-  const gameShouldBeShown =
-    dailyStatusLoaded ||
-    dailyIsLoading ||
-    hasGeneratedCrossword ||
-    dailyAlreadyPlayed;
 
   return (
     <>

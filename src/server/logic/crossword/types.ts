@@ -6,11 +6,21 @@ const WordSchema = z
     .string()
     .regex(/^[A-Z]+$/, "WORD must be A–Z only");
 
+const WordSchemaWithLength = (minLength: number, maxLength: number) =>
+    WordSchema.min(minLength).max(maxLength);
+
 const EntrySchema = z.object({
     word: WordSchema,
     clue: z.string().min(3).max(80),
     clueType: z.enum(["STANDARD", "BLANK"]),
 });
+
+const EntrySchemaWithWordLength = (minWordLength: number, maxWordLength: number) =>
+    z.object({
+        word: WordSchemaWithLength(minWordLength, maxWordLength),
+        clue: z.string().min(3).max(80),
+        clueType: z.enum(["STANDARD", "BLANK"]),
+    });
 
 export const ClueEntriesSchema = (length: number) => z
     .object({
@@ -20,6 +30,16 @@ export const ClueEntriesSchema = (length: number) => z
 export const ClueEntriesRangeSchema = (minCount: number, maxCount: number) => z
     .object({
         entries: z.array(EntrySchema).min(minCount).max(maxCount),
+    })
+
+export const ClueEntriesRangeSchemaWithWordLength = (
+    minCount: number,
+    maxCount: number,
+    maxWordLength: number,
+    minWordLength = 3,
+) => z
+    .object({
+        entries: z.array(EntrySchemaWithWordLength(minWordLength, maxWordLength)).min(minCount).max(maxCount),
     })
 
 

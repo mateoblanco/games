@@ -1,6 +1,7 @@
 import { generateText } from 'ai';
 import {
   ClueEntriesRangeSchema,
+  ClueEntriesRangeSchemaWithWordLength,
 } from '@/server/logic/crossword/types';
 import { annotatePuzzle } from '@/server/logic/crossword/generator/crosswordGenerator';
 import {
@@ -52,6 +53,101 @@ const MINI_INITIAL_CANDIDATE_MIN = 18;
 const MINI_INITIAL_CANDIDATE_MAX = 52;
 const MINI_MAX_CANDIDATES = 320;
 const MINI_RESCUE_ROUNDS = 4;
+const MINI_RECOVERY_CANDIDATE_MIN = 10;
+const MINI_RECOVERY_CANDIDATE_MAX = 28;
+
+const MINI_EMERGENCY_ENTRIES: Partial<Record<Language, ClueEntry[]>> = {
+  [Language.English]: [
+    { word: 'AREA', clue: 'A region or section', source: 'fill' },
+    { word: 'NOTE', clue: 'A brief written message', source: 'fill' },
+    { word: 'STAR', clue: 'A bright object in the night sky', source: 'fill' },
+    { word: 'ROSE', clue: 'A common flower', source: 'fill' },
+    { word: 'LINE', clue: 'A long narrow mark', source: 'fill' },
+    { word: 'MUSIC', clue: 'Organized sound', source: 'fill' },
+    { word: 'RIVER', clue: 'A natural flowing watercourse', source: 'fill' },
+    { word: 'CLOUD', clue: 'A visible mass in the sky', source: 'fill' },
+    { word: 'OCEAN', clue: 'A vast body of salt water', source: 'fill' },
+    { word: 'SOLAR', clue: 'Related to the sun', source: 'fill' },
+    { word: 'TABLE', clue: 'Furniture with a flat top', source: 'fill' },
+    { word: 'PLANT', clue: 'A living organism that grows in soil', source: 'fill' },
+    { word: 'COLOR', clue: 'Visual property like red or blue', source: 'fill' },
+    { word: 'TRAIL', clue: 'A path through nature', source: 'fill' },
+  ],
+  [Language.Spanish]: [
+    { word: 'AREA', clue: 'Region o zona', source: 'fill' },
+    { word: 'NOTA', clue: 'Apunte breve', source: 'fill' },
+    { word: 'ROSA', clue: 'Flor comun', source: 'fill' },
+    { word: 'LINEA', clue: 'Trazo largo y fino', source: 'fill' },
+    { word: 'RITMO', clue: 'Patron de una melodia', source: 'fill' },
+    { word: 'NUBE', clue: 'Masa visible en el cielo', source: 'fill' },
+    { word: 'MAR', clue: 'Gran masa de agua salada', source: 'fill' },
+    { word: 'SOLAR', clue: 'Relativo al sol', source: 'fill' },
+    { word: 'ARBOL', clue: 'Planta grande con tronco', source: 'fill' },
+    { word: 'COLOR', clue: 'Propiedad visual', source: 'fill' },
+    { word: 'RUTA', clue: 'Camino para llegar a un lugar', source: 'fill' },
+    { word: 'NIVEL', clue: 'Grado o altura', source: 'fill' },
+    { word: 'TRAMA', clue: 'Estructura de una historia', source: 'fill' },
+    { word: 'CAMPO', clue: 'Terreno abierto', source: 'fill' },
+  ],
+};
+
+const recoverMiniCandidatesForPlacement = async (params: {
+  candidateEntries: ClueEntry[];
+  language: Language;
+  profile: DailyGenerationProfile;
+  gridSize: number;
+  deadlineAt: number;
+}): Promise<ClueEntry[]> => {
+  if (params.candidateEntries.length > 0) {
+    return params.candidateEntries;
+  }
+
+  if (Date.now() < params.deadlineAt) {
+    const fillTopUp = await getFillAssistEntries({
+      topic: 'Daily General Crossword',
+      difficulty: Difficulty.HARD,
+      language: params.language,
+      minCount: MINI_RECOVERY_CANDIDATE_MIN,
+      maxCount: MINI_RECOVERY_CANDIDATE_MAX,
+      targetCount: params.profile.target,
+      gridSize: params.gridSize,
+      excludedWords: [],
+      maxFillLength: MINI_MAX_WORD_LENGTH,
+    });
+
+    const recoveredFromFill = rebalanceMiniEntriesForCoverage(
+      normalizeEntries(fillTopUp.entries),
+      params.gridSize
+    );
+
+    if (recoveredFromFill.length > 0) {
+      console.warn({
+        event: 'mini_candidates_recovered_with_fill_topup',
+        count: recoveredFromFill.length,
+      });
+      return recoveredFromFill;
+    }
+  }
+
+  const emergencyPool =
+    MINI_EMERGENCY_ENTRIES[params.language] ??
+    MINI_EMERGENCY_ENTRIES[Language.SpanishLatam] ??
+    MINI_EMERGENCY_ENTRIES[Language.English] ??
+    [];
+  const recoveredFromEmergencyPool = rebalanceMiniEntriesForCoverage(
+    normalizeEntries(emergencyPool),
+    params.gridSize
+  );
+
+  if (recoveredFromEmergencyPool.length > 0) {
+    console.warn({
+      event: 'mini_candidates_recovered_with_emergency_pool',
+      count: recoveredFromEmergencyPool.length,
+    });
+  }
+
+  return recoveredFromEmergencyPool;
+};
 
 const getPlacedWordsCount = (crossword: CrosswordPlacementCandidate): number =>
   crossword.puzzle ? crossword.puzzle.words.size : 0;
@@ -213,7 +309,9 @@ const getDailyWordCandidates = async (params: {
                 maxCount: requestMax,
               }),
               prompt,
-              schema: ClueEntriesRangeSchema(requestMin, requestMax),
+              schema: params.maxWordLengthHint
+                ? ClueEntriesRangeSchemaWithWordLength(requestMin, requestMax, params.maxWordLengthHint)
+                : ClueEntriesRangeSchema(requestMin, requestMax),
               options: Config.aiConfig,
             })
           );
@@ -277,7 +375,9 @@ const getDailyWordCandidates = async (params: {
                 maxCount: topUpMax,
               }),
               prompt: topUpPrompt,
-              schema: ClueEntriesRangeSchema(1, topUpMax),
+              schema: params.maxWordLengthHint
+                ? ClueEntriesRangeSchemaWithWordLength(1, topUpMax, params.maxWordLengthHint)
+                : ClueEntriesRangeSchema(1, topUpMax),
               options: Config.aiConfig,
             })
           );
@@ -369,6 +469,20 @@ export const generateDailyCrossword = async (params: {
   let candidateEntries = isMini
     ? rebalanceMiniEntriesForCoverage(initialEntries, gridSize)
     : rebalanceEntriesForPacking(initialEntries, gridSize);
+
+  if (isMini) {
+    candidateEntries = await recoverMiniCandidatesForPlacement({
+      candidateEntries,
+      language,
+      profile,
+      gridSize,
+      deadlineAt,
+    });
+  }
+
+  if (candidateEntries.length === 0) {
+    throw new Error('Failed to prepare candidate words for daily crossword placement.');
+  }
   
     const coreRun = await getBestCrosswordPlacement({
       words: candidateEntries.map((entry) => entry.word),

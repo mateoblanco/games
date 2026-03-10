@@ -18,7 +18,7 @@ import {
 
 type TriviaScope = "daily" | "themed";
 type CrosswordScope = "crossword-daily" | "crossword-themed" | "mini-crossword-daily";
-type ResetScope = TriviaScope | CrosswordScope | "all";
+export type ResetScope = TriviaScope | CrosswordScope | "all";
 
 const resetCrosswordDaily = (prev: typeof emptyCrosswordDailyData) => ({
     ...emptyCrosswordDailyData,

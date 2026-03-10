@@ -5,9 +5,10 @@
   "scripts": {
     "dev": "next dev",
     "postinstall": "prisma generate",
-    "build": "prisma generate && next build",
+    "build": "yarn i18n:validate && prisma generate && next build",
     "start": "next start",
-    "lint": "eslint",
+    "lint": "yarn i18n:validate && eslint",
+    "i18n:validate": "node scripts/validateI18nKeys.js",
     "prisma:generate": "prisma generate",
     "prisma:validate": "prisma validate",
     "prisma:migrate:dev": "prisma migrate dev",
