@@ -22,6 +22,8 @@ type AnnotatedWord = {
     clue?: string;
 };
 
+export type CrosswordObjective = "word-count" | "mini-coverage";
+
 const createEmptyPuzzle = (config: PuzzleConfig): PuzzleState => ({
     chars: Array(config.width * config.height).fill(' '),
     config,
@@ -168,11 +170,48 @@ const puzzleDensity = (puzzle: PuzzleState) => {
     return letters / puzzle.chars.length;
 };
 
-const puzzleScore = (puzzle: PuzzleState) => {
+const getFilledCells = (puzzle: PuzzleState) =>
+    puzzle.chars.reduce((count, char) => count + (char === ' ' ? 0 : 1), 0);
+
+const getBlockedCells = (puzzle: PuzzleState) => puzzle.chars.length - getFilledCells(puzzle);
+
+const puzzleScore = (puzzle: PuzzleState, objective: CrosswordObjective) => {
     const density = puzzleDensity(puzzle);
     const wordCount = puzzle.words.size;
-    // Prioritize number of placed words first; density is a tiebreaker.
+    if (objective === "mini-coverage") {
+        const filledCells = getFilledCells(puzzle);
+        // Mini objective: prioritize maximal cell coverage first, then word count and density.
+        return filledCells * 10000 + wordCount * 120 + density * 50;
+    }
+    // Default objective: prioritize number of placed words first; density is a tiebreaker.
     return wordCount * 100 + density * 50;
+};
+
+const isPuzzleBetter = (
+    candidate: PuzzleState,
+    best: PuzzleState | null,
+    objective: CrosswordObjective
+): boolean => {
+    if (!best) return true;
+
+    if (objective === "word-count") {
+        // Preserve classic behavior: only treat it as improvement if we place more words.
+        return candidate.words.size > best.words.size;
+    }
+
+    const candidateScore = puzzleScore(candidate, objective);
+    const bestScore = puzzleScore(best, objective);
+    if (candidateScore !== bestScore) return candidateScore > bestScore;
+
+    const candidateBlocked = getBlockedCells(candidate);
+    const bestBlocked = getBlockedCells(best);
+    if (candidateBlocked !== bestBlocked) return candidateBlocked < bestBlocked;
+
+    const candidateWords = candidate.words.size;
+    const bestWords = best.words.size;
+    if (candidateWords !== bestWords) return candidateWords > bestWords;
+
+    return puzzleDensity(candidate) > puzzleDensity(best);
 };
 
 const computeLetterFrequency = (words: string[]): Map<string, number> => {
@@ -232,13 +271,18 @@ const generatePuzzle = (
 
 const MAX_DRY_RUNS = 4;
 
-const generateAndFinalize = (puzzle: PuzzleState, words: string[]) => {
+const generateAndFinalize = (
+    puzzle: PuzzleState,
+    words: string[],
+    objective: CrosswordObjective
+) => {
     let base = puzzle;
     let dryRuns = 0;
+    const maxDryRuns = objective === "mini-coverage" ? MAX_DRY_RUNS + 3 : MAX_DRY_RUNS;
     // Continue until no improvement across several consecutive dry runs.
-    while (dryRuns < MAX_DRY_RUNS) {
+    while (dryRuns < maxDryRuns) {
         const result = generatePuzzle(base, shuffle(words), []);
-        if (result.words.size > base.words.size) {
+        if (isPuzzleBetter(result, base, objective)) {
             base = result;
             dryRuns = 0;
         } else {
@@ -287,13 +331,18 @@ const initialPuzzle = (
     );
 };
 
-const generateFromInitialWord = (initialWord: string, list: string[], config: PuzzleConfig) => {
+const generateFromInitialWord = (
+    initialWord: string,
+    list: string[],
+    config: PuzzleConfig,
+    objective: CrosswordObjective
+) => {
     const emptyPuzzle = createEmptyPuzzle(config);
     const startingPuzzles = [
         initialPuzzle(emptyPuzzle, initialWord, false, false),
         initialPuzzle(emptyPuzzle, initialWord, true, false),
     ];
-    return startingPuzzles.map((p) => generateAndFinalize(p, list));
+    return startingPuzzles.map((p) => generateAndFinalize(p, list, objective));
 };
 
 export const annotatePuzzle = (puzzle: PuzzleState, clueMap: Map<string, string>): AnnotatedWord[] => {
@@ -377,6 +426,7 @@ const selectSeedWords = (words: string[], seedCount: number): string[] => {
 
 type GetCrosswordOptions = {
     maxIterations?: number;
+    objective?: CrosswordObjective;
 };
 
 export const getCrossword = async (
@@ -399,6 +449,7 @@ export const getCrossword = async (
     const seedWords = selectSeedWords(words, Math.min(SEED_COUNT, words.length));
 
     const maxIterations = options.maxIterations ?? 100;
+    const objective = options.objective ?? "word-count";
 
     let bestPuzzle: PuzzleState | null = null;
     let bestScore = 0;
@@ -412,10 +463,10 @@ export const getCrossword = async (
         // Rotate through seed words to explore different starting topologies.
         const seed = seedWords[i % seedWords.length];
         const rest = words.filter(w => w !== seed);
-        const generated = generateFromInitialWord(seed, rest, config);
+        const generated = generateFromInitialWord(seed, rest, config, objective);
 
         for (const p of generated) {
-            const score = puzzleScore(p);
+            const score = puzzleScore(p, objective);
             if (!bestPuzzle || score > bestScore) {
                 bestPuzzle = p;
                 bestScore = score;
@@ -437,17 +488,17 @@ export const getCrossword = async (
 
     const shortRoundOne = shortUnplaced.slice(0, 70);
     if (shortRoundOne.length > 0) {
-        bestPuzzle = generateAndFinalize(bestPuzzle, shortRoundOne);
+        bestPuzzle = generateAndFinalize(bestPuzzle, shortRoundOne, objective);
     }
 
     const shortRoundTwo = shortUnplaced.slice(70, 140).filter(w => !bestPuzzle!.words.has(w));
     if (shortRoundTwo.length > 0) {
-        bestPuzzle = generateAndFinalize(bestPuzzle, shortRoundTwo);
+        bestPuzzle = generateAndFinalize(bestPuzzle, shortRoundTwo, objective);
     }
 
     const shortRoundThree = shortUnplaced.slice(140, 200).filter(w => !bestPuzzle!.words.has(w));
     if (shortRoundThree.length > 0) {
-        bestPuzzle = generateAndFinalize(bestPuzzle, shortRoundThree);
+        bestPuzzle = generateAndFinalize(bestPuzzle, shortRoundThree, objective);
     }
 
     // if (params.fillClues) {

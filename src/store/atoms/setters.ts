@@ -6,6 +6,10 @@ import {
     emptyCrosswordThemedData,
 } from "./crosswordAtom";
 import {
+    emptyMiniCrosswordDailyData,
+    miniCrosswordDailyAtom,
+} from "./miniCrosswordAtom";
+import {
     emptyTriviaDailyData,
     emptyTriviaThemedData,
     triviaDailyAtom,
@@ -13,7 +17,7 @@ import {
 } from "./triviaAtom";
 
 type TriviaScope = "daily" | "themed";
-type CrosswordScope = "crossword-daily" | "crossword-themed";
+type CrosswordScope = "crossword-daily" | "crossword-themed" | "mini-crossword-daily";
 type ResetScope = TriviaScope | CrosswordScope | "all";
 
 const resetCrosswordDaily = (prev: typeof emptyCrosswordDailyData) => ({
@@ -25,6 +29,12 @@ const resetCrosswordDaily = (prev: typeof emptyCrosswordDailyData) => ({
 const resetCrosswordThemed = (prev: typeof emptyCrosswordThemedData) => ({
     ...emptyCrosswordThemedData,
     exploreTopics: prev.exploreTopics,
+});
+
+const resetMiniCrosswordDaily = (prev: typeof emptyMiniCrosswordDailyData) => ({
+    ...emptyMiniCrosswordDailyData,
+    exploreTopics: prev.exploreTopics,
+    dailyAlreadyPlayed: prev.dailyAlreadyPlayed,
 });
 
 const resetTriviaDaily = (prev: typeof emptyTriviaDailyData) => ({
@@ -41,6 +51,7 @@ const resetTriviaThemed = (prev: typeof emptyTriviaThemedData) => ({
 export const useSetEmptyData = () => {
     const setCrosswordDailyData = useSetAtom(crosswordDailyAtom);
     const setCrosswordThemedData = useSetAtom(crosswordThemedAtom);
+    const setMiniCrosswordDailyData = useSetAtom(miniCrosswordDailyAtom);
     const setTriviaDailyData = useSetAtom(triviaDailyAtom);
     const setTriviaThemedData = useSetAtom(triviaThemedAtom);
 
@@ -48,6 +59,7 @@ export const useSetEmptyData = () => {
         if (scope === "all") {
             setCrosswordDailyData(resetCrosswordDaily);
             setCrosswordThemedData(resetCrosswordThemed);
+            setMiniCrosswordDailyData(resetMiniCrosswordDaily);
             setTriviaDailyData(resetTriviaDaily);
             setTriviaThemedData(resetTriviaThemed);
             return;
@@ -65,6 +77,11 @@ export const useSetEmptyData = () => {
 
         if (scope === "crossword-daily") {
             setCrosswordDailyData(resetCrosswordDaily);
+            return;
+        }
+
+        if (scope === "mini-crossword-daily") {
+            setMiniCrosswordDailyData(resetMiniCrosswordDaily);
             return;
         }
 

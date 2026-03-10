@@ -28,7 +28,6 @@ const MiniCrosswordHome = () => {
 
   const crosswordData = dailyCrosswordData;
   const setCrosswordData = setDailyCrosswordData;
-  const activeQuery = daily;
   const dailyAlreadyPlayed = dailyCrosswordData.dailyAlreadyPlayed;
   const hasRequestedDailyRef = useRef(false);
 
@@ -85,7 +84,7 @@ const MiniCrosswordHome = () => {
   };
 
   const handleCancel = () => {
-    setEmptyData("crossword-daily");
+    setEmptyData("mini-crossword-daily");
     handleStartGameChange(false);
   };
 
@@ -123,12 +122,16 @@ const MiniCrosswordHome = () => {
   };
 
   const hasGeneratedCrossword = Boolean(crosswordData.game.grid?.length) && crosswordData.game.annotations.length > 0;
-  const gameShouldBeShown = activeQuery.isLoading || hasGeneratedCrossword;
+  const gameShouldBeShown =
+    dailyStatusLoaded ||
+    dailyIsLoading ||
+    hasGeneratedCrossword ||
+    dailyAlreadyPlayed;
 
   return (
     <>
       <div className={styles.container}>
-        {gameShouldBeShown && renderDailyGame()}
+        {renderDailyGame()}
       </div>
     </ >
   );

@@ -15,6 +15,7 @@ import { useAddErrorToast } from "./useAddErrorToast";
 import { miniCrosswordDailyAtom } from "@/store/atoms/miniCrosswordAtom";
 
 const MAX_BUFFERED_GAME_EVENTS = 500;
+const DAILY_ALREADY_PLAYED_ERROR = "DAILY_ALREADY_PLAYED";
 
 const syncCrosswordPowerUps = (
     powerUps: PowerUp[],
@@ -145,6 +146,16 @@ export const useMiniCrosswordQueries = () => {
         console.error(`${source} failed`, { status, error });
         addErrorToast();
     }, [addErrorToast]);
+
+    const isDailyAlreadyPlayedError = useCallback((error: unknown) => {
+        if (!isConflictORPCError(error)) return false;
+
+        const errorMessage = getORPCErrorMessage(error);
+        return (
+            errorMessage === DAILY_ALREADY_PLAYED_ERROR ||
+            Boolean(errorMessage && errorMessage.includes(DAILY_ALREADY_PLAYED_ERROR))
+        );
+    }, []);
 
     const markPendingWords = useCallback((mode: GameMode, words: Array<{ index: number; vertical: boolean }>) => {
         if (!words.length) return;
@@ -297,7 +308,7 @@ export const useMiniCrosswordQueries = () => {
             queryClient.invalidateQueries({ queryKey: ["fetchDailyMiniCrossword"] });
         },
         onError: (error) => {
-            if (isConflictORPCError(error) && getORPCErrorMessage(error) === "DAILY_ALREADY_PLAYED") {
+            if (isDailyAlreadyPlayedError(error)) {
                 setDailyCrosswordData(prev => ({
                     ...prev,
                     dailyAlreadyPlayed: true,
@@ -524,21 +535,30 @@ export const useMiniCrosswordQueries = () => {
     });
 
     const onGetDailyCrossword = useCallback(async () => {
-        await mutateDailyAsync({
-            locale,
-            isMobile,
-            powerUps: {
-                letter: {
-                    enabled: dailyCrosswordData.gameConfig.powerUps.some((powerUp) => powerUp.type === "letter" && powerUp.active),
-                    remaining: dailyCrosswordData.gameConfig.powerUps.find((powerUp) => powerUp.type === "letter")?.uses ?? 0,
+        try {
+            await mutateDailyAsync({
+                locale,
+                isMobile,
+                powerUps: {
+                    letter: {
+                        enabled: dailyCrosswordData.gameConfig.powerUps.some((powerUp) => powerUp.type === "letter" && powerUp.active),
+                        remaining: dailyCrosswordData.gameConfig.powerUps.find((powerUp) => powerUp.type === "letter")?.uses ?? 0,
+                    },
+                    word: {
+                        enabled: dailyCrosswordData.gameConfig.powerUps.some((powerUp) => powerUp.type === "word" && powerUp.active),
+                        remaining: dailyCrosswordData.gameConfig.powerUps.find((powerUp) => powerUp.type === "word")?.uses ?? 0,
+                    },
                 },
-                word: {
-                    enabled: dailyCrosswordData.gameConfig.powerUps.some((powerUp) => powerUp.type === "word" && powerUp.active),
-                    remaining: dailyCrosswordData.gameConfig.powerUps.find((powerUp) => powerUp.type === "word")?.uses ?? 0,
-                },
-            },
-        });
-    }, [dailyCrosswordData.gameConfig.powerUps, isMobile, locale, mutateDailyAsync]);
+            });
+        } catch (error) {
+            if (isDailyAlreadyPlayedError(error)) {
+                setDailyCrosswordData(prev => ({
+                    ...prev,
+                    dailyAlreadyPlayed: true,
+                }));
+            }
+        }
+    }, [dailyCrosswordData.gameConfig.powerUps, isDailyAlreadyPlayedError, isMobile, locale, mutateDailyAsync, setDailyCrosswordData]);
 
     const checkWord = useCallback(async (params: {
         mode: GameMode;
