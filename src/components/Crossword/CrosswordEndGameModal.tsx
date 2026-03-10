@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useAtomValue } from "jotai";
 import EndGameModal from "../common/EndGameModal/EndGameModal";
-import { CrosswordFinishedGame } from "@/store/atoms/crosswordAtom";
+import { CrosswordFinishedGame } from "@/store/atoms/commonCrossword";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useSetEmptyData } from "@/store/atoms/setters";

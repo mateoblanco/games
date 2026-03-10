@@ -4,8 +4,6 @@ import { useOrpc } from "@/providers/OrpcProvider";
 import { useUser } from "@/providers/UserProvider";
 import { GameMode, PowerUp } from "@/store/atoms/common";
 import {
-    type CrosswordBufferedEvent,
-    CrosswordFinishedGame,
     crosswordDailyAtom,
     crosswordThemedAtom,
 } from "@/store/atoms/crosswordAtom";
@@ -14,6 +12,7 @@ import { useAtom } from "jotai";
 import { useLocale } from "next-intl";
 import { useCallback } from "react";
 import { useAddErrorToast } from "./useAddErrorToast";
+import { CrosswordBufferedEvent, CrosswordFinishedGame } from "@/store/atoms/commonCrossword";
 
 const MAX_BUFFERED_GAME_EVENTS = 500;
 

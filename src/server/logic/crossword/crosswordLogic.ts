@@ -1,18 +1,25 @@
 import { CrosswordSessionRepository, SharedGameRepository } from "@/server/dataRepository";
-import { generateDailyCrossword } from "./generator/generateDailyCrossword";
 import { DailyAlreadyPlayedDomainError, InternalDomainError } from "@/server/domain/errors";
+import { Difficulty } from "../types";
+import { generateDailyCrossword, type DailyCrosswordVariant } from "./generator/generateDailyCrossword";
+import { generateThemedCrossword } from "./generator/generateThemedCrossword";
 import { createCrosswordGameLogic } from "./crosswordGameLogic";
 import { dailyCrosswordPayloadSchema, toPowerUpsState, toSessionAnnotations } from "./utils";
-import { Difficulty } from "../types";
-import { generateThemedCrossword } from "./generator/generateThemedCrossword";
 
-
-const getDailyCrossword = async (params: {
+type DailyCrosswordSessionParams = {
   userId: string;
   locale: string;
   isMobile: boolean;
   powerUps: CrosswordSessionRepository.CrosswordPowerUpsState;
-}) => {
+};
+
+const getDailyCrosswordByType = async (
+  params: DailyCrosswordSessionParams & {
+    gameType: "CROSSWORD" | "MINI_CROSSWORD";
+    variant: DailyCrosswordVariant;
+    source: "daily_crossword" | "daily_mini_crossword";
+  }
+) => {
   const persistentUser = await SharedGameRepository.upsertUser({
     clerkUserId: params.userId,
     preferredLocale: params.locale,
@@ -20,23 +27,29 @@ const getDailyCrossword = async (params: {
   const dailyDate = SharedGameRepository.getTodayUtcDate();
 
   let dailyGame = await SharedGameRepository.findDailyGameByKey({
-    gameType: 'CROSSWORD',
+    gameType: params.gameType,
     locale: params.locale,
     dailyDate,
   });
 
   if (!dailyGame) {
-    const generatedCrossword = await generateDailyCrossword(params.locale, params.isMobile);
+    const generatedCrossword = await generateDailyCrossword({
+      locale: params.locale,
+      isMobile: params.isMobile,
+      variant: params.variant,
+    });
+
     dailyGame = await SharedGameRepository.createDailyGame({
-      gameType: 'CROSSWORD',
+      gameType: params.gameType,
       locale: params.locale,
       dailyDate,
       payloadJson: generatedCrossword,
       metadataJson: {
-        source: 'daily_crossword',
+        source: params.source,
         locale: params.locale,
         generatedAt: new Date().toISOString(),
         isMobile: params.isMobile,
+        variant: params.variant,
       },
     });
   }
@@ -52,7 +65,7 @@ const getDailyCrossword = async (params: {
 
   const parsedCrossword = dailyCrosswordPayloadSchema.safeParse(dailyGame.payloadJson);
   if (!parsedCrossword.success) {
-    throw new InternalDomainError('Invalid persisted daily crossword payload');
+    throw new InternalDomainError("Invalid persisted daily crossword payload");
   }
 
   const annotations = toSessionAnnotations(parsedCrossword.data.annotations ?? []);
@@ -60,7 +73,7 @@ const getDailyCrossword = async (params: {
   const { sessionId, session } = await CrosswordSessionRepository.createSession({
     userId: params.userId,
     locale: params.locale,
-    mode: 'daily',
+    mode: "daily",
     gridSolution: parsedCrossword.data.grid ?? [],
     annotations,
     powerUps: params.powerUps,
@@ -69,8 +82,8 @@ const getDailyCrossword = async (params: {
   await SharedGameRepository.createPersistentSession({
     sessionId,
     userId: persistentUser.id,
-    gameType: 'CROSSWORD',
-    mode: 'DAILY',
+    gameType: params.gameType,
+    mode: "DAILY",
     locale: params.locale,
     dailyGameId: dailyGame.id,
   });
@@ -85,6 +98,23 @@ const getDailyCrossword = async (params: {
   };
 };
 
+const getDailyCrossword = async (params: DailyCrosswordSessionParams) => {
+  return getDailyCrosswordByType({
+    ...params,
+    gameType: "CROSSWORD",
+    variant: "classic",
+    source: "daily_crossword",
+  });
+};
+
+const getDailyMiniCrossword = async (params: DailyCrosswordSessionParams) => {
+  return getDailyCrosswordByType({
+    ...params,
+    gameType: "MINI_CROSSWORD",
+    variant: "mini",
+    source: "daily_mini_crossword",
+  });
+};
 
 const getThemedCrossword = async (params: {
   userId: string;
@@ -105,7 +135,7 @@ const getThemedCrossword = async (params: {
   const { sessionId, session } = await CrosswordSessionRepository.createSession({
     userId: params.userId,
     locale: params.locale,
-    mode: 'themed',
+    mode: "themed",
     gridSolution: crossword.grid ?? [],
     annotations,
     powerUps: params.powerUps,
@@ -119,8 +149,8 @@ const getThemedCrossword = async (params: {
   await SharedGameRepository.createPersistentSession({
     sessionId,
     userId: persistentUser.id,
-    gameType: 'CROSSWORD',
-    mode: 'THEMED',
+    gameType: "CROSSWORD",
+    mode: "THEMED",
     locale: params.locale,
     topic: params.topic,
   });
@@ -135,10 +165,11 @@ const getThemedCrossword = async (params: {
   };
 };
 
-const TriviaGameLogic = createCrosswordGameLogic();
+const CrosswordGameLogic = createCrosswordGameLogic();
 
 export const CrosswordLogic = {
   getDailyCrossword,
+  getDailyMiniCrossword,
   getThemedCrossword,
-  ...TriviaGameLogic,
+  ...CrosswordGameLogic,
 };

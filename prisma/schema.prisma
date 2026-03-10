@@ -9,6 +9,7 @@ datasource db {
 enum GameType {
   TRIVIA
   CROSSWORD
+  MINI_CROSSWORD
 }
 
 enum GameMode {
@@ -113,6 +114,7 @@ model UserStats {
   medalSilver        Int      @default(0)
   medalBronze        Int      @default(0)
   crosswordDailyCount Int     @default(0)
+  miniCrosswordDailyCount Int @default(0)
   crosswordThemedCount Int    @default(0)
   triviaDailyCount   Int      @default(0)
   triviaThemedCount  Int      @default(0)

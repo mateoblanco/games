@@ -27,7 +27,7 @@ export type UpsertUserFromClerkInput = {
 };
 
 export type CreateDailyGameIfMissingInput = {
-  gameType: "TRIVIA" | "CROSSWORD";
+  gameType: "TRIVIA" | "CROSSWORD" | "MINI_CROSSWORD";
   locale: string;
   dailyDate: Date;
   payloadJson: Prisma.InputJsonValue;
@@ -36,7 +36,7 @@ export type CreateDailyGameIfMissingInput = {
 };
 
 export type GetDailyGameByKeyInput = {
-  gameType: "TRIVIA" | "CROSSWORD";
+  gameType: "TRIVIA" | "CROSSWORD" | "MINI_CROSSWORD";
   locale: string;
   dailyDate: Date;
 };
@@ -44,7 +44,7 @@ export type GetDailyGameByKeyInput = {
 export type CreateGameSessionInput = {
   sessionId?: string;
   userId: string;
-  gameType: "TRIVIA" | "CROSSWORD";
+  gameType: "TRIVIA" | "CROSSWORD" | "MINI_CROSSWORD";
   mode: GameMode;
   locale: string;
   dailyGameId?: string | null;

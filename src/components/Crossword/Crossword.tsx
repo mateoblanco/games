@@ -20,6 +20,7 @@ import { useCrosswordQueries } from "@/hooks/GameQueries/useCrosswordQueries";
 
 type Props = {
   setStartGame: (start: boolean) => void;
+  gameType: GameType.CROSSWORD | GameType.MINI_CROSSWORD;
 }
 
 const Crossword = (props: Props) => {
@@ -253,7 +254,7 @@ const Crossword = (props: Props) => {
       <GameHeader
         topic={crosswordData.topic}
         gameMode={mode}
-        gameType={GameType.CROSSWORD}
+        gameType={props.gameType}
         isGameFinished={Boolean(crosswordData.finishedGame)}
         setStartGame={setStartGame}
         mode={TimerMode.STOPWATCH}

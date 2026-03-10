@@ -24,22 +24,31 @@ import { createGenerateTextConfig } from '@/server/logic/helpers';
 import { logUsage } from '@/server/logic/costs';
 import { Config } from '../config';
 import { DAILY_CROSSWORD_PROMPT } from '../prompts/dailyCrosswordPrompt';
-import { dailyProfile, DensityPhase, MIN_PLACED_THEMED_ENTRIES, PlacementStats, TARGET_MAX_PLACED_ENTRIES, TOTAL_DENSITY_BUDGET_MS } from '../utils';
+import {
+  DAILY_GENERATION_PROFILE,
+  DensityPhase,
+  type DailyGenerationProfile,
+  MINI_DAILY_GENERATION_PROFILE,
+  PlacementStats,
+  TOTAL_DENSITY_BUDGET_MS,
+} from '../utils';
 import { getFillAssistEntries } from './generateFillWords';
 
 
+export type DailyCrosswordVariant = 'classic' | 'mini';
 
 const getDailyWordCandidates = async (params: {
     difficulty: Difficulty;
     language: Language;
+    profile: DailyGenerationProfile;
     minCount?: number;
     maxCount?: number;
     coreEntries?: string[];
     phase?: DensityPhase;
   }): Promise<{ entries: ClueEntry[] }> => {
     try {
-      const minCount = params.minCount ?? dailyProfile.min;
-      const maxCount = params.maxCount ?? dailyProfile.max;
+      const minCount = params.minCount ?? params.profile.min;
+      const maxCount = params.maxCount ?? params.profile.max;
       const coreEntries = normalizeWords(params.coreEntries ?? []);
   
       const prompt = [
@@ -48,7 +57,7 @@ const getDailyWordCandidates = async (params: {
         `Language: ${params.language}`,
         `Answer Language: ${params.language}`,
         `Generation Phase: ${params.phase ?? 'core'}`,
-        `Target Entries: ${dailyProfile.target}`,
+        `Target Entries: ${params.profile.target}`,
         `Minimum Entries: ${minCount}`,
         `Soft Maximum Entries: ${maxCount}`,
         coreEntries.length > 0 ? `CoreEntries: ${JSON.stringify(coreEntries)}` : undefined,
@@ -61,7 +70,7 @@ const getDailyWordCandidates = async (params: {
           const response = await generateText(
             createGenerateTextConfig({
               systemPrompt: DAILY_CROSSWORD_PROMPT({
-                targetCount: dailyProfile.target,
+                targetCount: params.profile.target,
                 minCount: requestMin,
                 maxCount: requestMax,
               }),
@@ -123,7 +132,7 @@ const getDailyWordCandidates = async (params: {
           const topUpResponse = await generateText(
             createGenerateTextConfig({
               systemPrompt: DAILY_CROSSWORD_PROMPT({
-                targetCount: dailyProfile.target,
+                targetCount: params.profile.target,
                 minCount: topUpMin,
                 maxCount: topUpMax,
               }),
@@ -169,12 +178,19 @@ const getDailyWordCandidates = async (params: {
     }
   };
 
-export const generateDailyCrossword = async (locale: string, isMobile: boolean) => {
+export const generateDailyCrossword = async (params: {
+  locale: string;
+  isMobile: boolean;
+  variant?: DailyCrosswordVariant;
+}) => {
     const startedAt = Date.now();
     const deadlineAt = startedAt + TOTAL_DENSITY_BUDGET_MS;
+    const variant = params.variant ?? 'classic';
+    const profile = variant === 'mini' ? MINI_DAILY_GENERATION_PROFILE : DAILY_GENERATION_PROFILE;
+    const isMini = variant === 'mini';
   
-    const language = locale === 'es' ? Language.Spanish : Language.English;
-    const gridSize = isMobile ? Config.mobileMaxWordLength : Config.desktopMaxWordLength;
+    const language = params.locale === 'es' ? Language.Spanish : Language.English;
+    const gridSize = isMini ? 5 : (params.isMobile ? Config.mobileMaxWordLength : Config.desktopMaxWordLength);
   
     let phaseReached: DensityPhase = 'core';
     let layoutAttemptsTotal = 0;
@@ -182,6 +198,7 @@ export const generateDailyCrossword = async (locale: string, isMobile: boolean) 
     const initialCandidates = await getDailyWordCandidates({
       difficulty: Difficulty.HARD,
       language,
+      profile,
       phase: 'core',
     });
   
@@ -207,33 +224,49 @@ export const generateDailyCrossword = async (locale: string, isMobile: boolean) 
       attempts: number;
       minCountFn: (needed: number) => number;
       maxCountFn: (minCount: number) => number;
-    }> = [
-        {
-          phase: 'density',
-          attempts: LAYOUT_ATTEMPTS_DENSITY,
-          minCountFn: (needed) => Math.max(needed + 8, 14),
-          maxCountFn: (minCount) => Math.min(minCount + 24, 50),
-        },
-        {
-          phase: 'micro-fill',
-          attempts: LAYOUT_ATTEMPTS_MICRO,
-          minCountFn: (needed) => Math.max(needed + 6, 12),
-          maxCountFn: (minCount) => Math.min(minCount + 20, 40),
-        },
-      ];
+    }> = isMini
+      ? [
+          {
+            phase: 'density',
+            attempts: LAYOUT_ATTEMPTS_DENSITY,
+            minCountFn: (needed) => Math.max(needed + 4, 8),
+            maxCountFn: (minCount) => Math.min(minCount + 10, profile.max),
+          },
+          {
+            phase: 'micro-fill',
+            attempts: LAYOUT_ATTEMPTS_MICRO,
+            minCountFn: (needed) => Math.max(needed + 3, 6),
+            maxCountFn: (minCount) => Math.min(minCount + 8, profile.max),
+          },
+        ]
+      : [
+          {
+            phase: 'density',
+            attempts: LAYOUT_ATTEMPTS_DENSITY,
+            minCountFn: (needed) => Math.max(needed + 8, 14),
+            maxCountFn: (minCount) => Math.min(minCount + 24, 50),
+          },
+          {
+            phase: 'micro-fill',
+            attempts: LAYOUT_ATTEMPTS_MICRO,
+            minCountFn: (needed) => Math.max(needed + 6, 12),
+            maxCountFn: (minCount) => Math.min(minCount + 20, 40),
+          },
+        ];
   
     for (const phaseConfig of phases) {
       if (Date.now() >= deadlineAt) break;
-      if (bestPlacedWords.length >= TARGET_MAX_PLACED_ENTRIES) break;
+      if (bestPlacedWords.length >= profile.targetMaxPlacedEntries) break;
   
       const previousBestCount = bestPlacedWords.length;
-      const needed = Math.max(MIN_PLACED_THEMED_ENTRIES - previousBestCount, 0);
+      const needed = Math.max(profile.minPlacedEntries - previousBestCount, 0);
       const minCount = phaseConfig.minCountFn(needed);
       const maxCount = phaseConfig.maxCountFn(minCount);
   
       const phaseCandidates = await getDailyWordCandidates({
         difficulty: Difficulty.HARD,
         language,
+        profile,
         coreEntries: candidateEntries.map((entry) => entry.word),
         minCount,
         maxCount,
@@ -268,15 +301,15 @@ export const generateDailyCrossword = async (locale: string, isMobile: boolean) 
         phaseReached = phaseConfig.phase;
       }
   
-      if (bestPlacedWords.length >= TARGET_MAX_PLACED_ENTRIES) break;
-      if (bestPlacedWords.length >= MIN_PLACED_THEMED_ENTRIES && improvement < 2) break;
+      if (bestPlacedWords.length >= profile.targetMaxPlacedEntries) break;
+      if (bestPlacedWords.length >= profile.minPlacedEntries && improvement < 2) break;
     }
   
-    if (bestPlacedWords.length < MIN_PLACED_THEMED_ENTRIES && Date.now() < deadlineAt) {
-      const maxFillPlaced = Math.floor(TARGET_MAX_PLACED_ENTRIES * 0.3);
-      const needed = MIN_PLACED_THEMED_ENTRIES - bestPlacedWords.length;
-      const fillMin = Math.max(needed + 6, 10);
-      const fillMax = Math.min(fillMin + 18, 50);
+    if (bestPlacedWords.length < profile.minPlacedEntries && Date.now() < deadlineAt) {
+      const maxFillPlaced = Math.floor(profile.targetMaxPlacedEntries * 0.3);
+      const needed = profile.minPlacedEntries - bestPlacedWords.length;
+      const fillMin = isMini ? Math.max(needed + 2, 4) : Math.max(needed + 6, 10);
+      const fillMax = isMini ? Math.min(fillMin + 8, profile.max) : Math.min(fillMin + 18, 50);
   
       const fillCandidates = await getFillAssistEntries({
         topic: 'Daily General Crossword',
@@ -284,6 +317,7 @@ export const generateDailyCrossword = async (locale: string, isMobile: boolean) 
         language,
         minCount: fillMin,
         maxCount: fillMax,
+        targetCount: profile.target,
         gridSize,
         excludedWords: candidateEntries.map((entry) => entry.word),
         maxFillLength: gridSize,
@@ -323,11 +357,11 @@ export const generateDailyCrossword = async (locale: string, isMobile: boolean) 
     const themeRatio = placedEntries.length > 0 ? placedThemeCount / placedEntries.length : 1;
     const deadlineHit = Date.now() >= deadlineAt;
   
-    if (placedWords.length < MIN_PLACED_THEMED_ENTRIES) {
+    if (placedWords.length < profile.minPlacedEntries) {
       console.warn({
         event: 'daily_minimum_not_reached',
         placedCount: placedWords.length,
-        minimumRequired: MIN_PLACED_THEMED_ENTRIES,
+        minimumRequired: profile.minPlacedEntries,
         phaseReached,
         elapsedMs: Date.now() - startedAt,
         gridSize,
@@ -350,7 +384,7 @@ export const generateDailyCrossword = async (locale: string, isMobile: boolean) 
       placedThemeCount,
       placedFillCount,
       themeRatio,
-      targetReached: placedWords.length >= MIN_PLACED_THEMED_ENTRIES,
+      targetReached: placedWords.length >= profile.minPlacedEntries,
       phaseReached,
       attempts: layoutAttemptsTotal,
       elapsedMs: Date.now() - startedAt,

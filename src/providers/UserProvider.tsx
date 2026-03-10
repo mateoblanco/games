@@ -36,6 +36,7 @@ type BackendStats = {
     medalSilver: number;
     medalBronze: number;
     crosswordDailyCount: number;
+    miniCrosswordDailyCount: number;
     crosswordThemedCount: number;
     triviaDailyCount: number;
     triviaThemedCount: number;
@@ -44,6 +45,7 @@ type BackendStats = {
 type BackendDailyStatus = {
     triviaPlayed: boolean;
     crosswordPlayed: boolean;
+    miniPlayed: boolean;
 };
 
 export const UserProvider = ({ children, locale }: { children: React.ReactNode; locale: string }) => {

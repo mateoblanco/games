@@ -1,7 +1,7 @@
 import { useAddErrorToast } from "@/hooks/GameQueries/useAddErrorToast";
 import { getORPCErrorStatus } from "@/lib/orpc/client";
 import { useOrpc } from "@/providers/OrpcProvider";
-import { Direction, CrosswordFinishedGame } from "@/store/atoms/crosswordAtom";
+import { Direction, CrosswordFinishedGame } from "@/store/atoms/commonCrossword";
 import { Annotation } from "@/store/types";
 import classNames from "classnames";
 import { useAtom } from "jotai";

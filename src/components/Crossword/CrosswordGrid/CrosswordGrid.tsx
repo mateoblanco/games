@@ -1,4 +1,4 @@
-import { CluesViewMode } from "@/store/atoms/crosswordAtom";
+import { CluesViewMode } from "@/store/atoms/commonCrossword";
 import { useAtom } from "jotai";
 import { CSSProperties, useEffect, useRef } from "react";
 import Cell from "./Cell/Cell";

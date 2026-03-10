@@ -16,7 +16,7 @@ import { createGenerateTextConfig } from '@/server/logic/helpers';
 import { logUsage } from '@/server/logic/costs';
 import { Config } from '../config';
 import { DAILY_CROSSWORD_PROMPT } from '../prompts/dailyCrosswordPrompt';
-import { dailyProfile } from '../utils';
+import { DAILY_GENERATION_PROFILE } from '../utils';
 import { THEME_WORDS_FILL_PROMPT } from '../prompts/themedCrosswordPrompt';
 
 
@@ -31,9 +31,11 @@ export const getFillAssistEntries = async (params: {
     excludedWords: string[];
     brief?: TopicBrief;
     maxFillLength?: number;
+    targetCount?: number;
   }): Promise<{ entries: ClueEntry[] }> => {
     const excludedWords = normalizeWords(params.excludedWords);
     const maxFillLength = Math.min(params.maxFillLength ?? 6, params.gridSize);
+    const targetCount = params.targetCount ?? DAILY_GENERATION_PROFILE.target;
   
     const prompt = [
       `Topic: ${params.topic}`,
@@ -54,7 +56,7 @@ export const getFillAssistEntries = async (params: {
               systemPrompt: params.brief
                 ? THEME_WORDS_FILL_PROMPT({ minCount: min, maxCount: max, brief: params.brief })
                 : DAILY_CROSSWORD_PROMPT({
-                  targetCount: dailyProfile.target,
+                  targetCount,
                   minCount: min,
                   maxCount: max,
                 }),

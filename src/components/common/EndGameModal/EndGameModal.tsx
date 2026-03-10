@@ -54,10 +54,12 @@ const EndGameModal = (props: Props) => {
     const headingClasses = classNames(styles.modal_heading, {
         [styles.crossword]: props.gameType === GameType.CROSSWORD,
         [styles.trivia]: props.gameType === GameType.TRIVIA,
+        [styles.mini_crossword]: props.gameType === GameType.MINI_CROSSWORD,
     });
     const topicClasses = classNames(styles.topic, {
         [styles.crossword]: props.gameType === GameType.CROSSWORD,
         [styles.trivia]: props.gameType === GameType.TRIVIA,
+        [styles.mini_crossword]: props.gameType === GameType.MINI_CROSSWORD,
     });
 
     const MedalIcon = useMemo(() => {

@@ -1,4 +1,4 @@
-import { Difficulty, Language } from "@/server/logic/types";
+import { Difficulty } from "@/server/logic/types";
 
 export enum TimerMode {
     COUNTDOWN = "countdown",

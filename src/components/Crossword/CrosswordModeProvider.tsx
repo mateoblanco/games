@@ -1,7 +1,7 @@
 'use client';
 
-import { GameMode } from "@/store/atoms/common";
-import { CrosswordData, getCrosswordAtomByMode } from "@/store/atoms/crosswordAtom";
+import { GameMode, GameType } from "@/store/atoms/common";
+import { CrosswordData, getCrosswordAtomByMode } from "@/store/atoms/commonCrossword";
 import { PrimitiveAtom } from "jotai";
 import { createContext, useContext, useMemo } from "react";
 
@@ -13,12 +13,13 @@ type CrosswordModeContextValue = {
 const CrosswordModeContext = createContext<CrosswordModeContextValue | null>(null);
 
 type CrosswordModeProviderProps = {
+    gameType: GameType.CROSSWORD | GameType.MINI_CROSSWORD;
     mode: GameMode;
     children: React.ReactNode;
 };
 
-export const CrosswordModeProvider = ({ mode, children }: CrosswordModeProviderProps) => {
-    const atom = useMemo(() => getCrosswordAtomByMode(mode), [mode]);
+export const CrosswordModeProvider = ({ gameType, mode, children }: CrosswordModeProviderProps) => {
+    const atom = useMemo(() => getCrosswordAtomByMode(gameType, mode), [gameType, mode]);
 
     return (
         <CrosswordModeContext.Provider value={{ mode, atom }}>

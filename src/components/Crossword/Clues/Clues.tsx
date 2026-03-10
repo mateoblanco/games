@@ -1,4 +1,4 @@
-import { CluesViewMode, Direction, CrosswordFinishedGame } from "@/store/atoms/crosswordAtom";
+import { CluesViewMode, Direction, CrosswordFinishedGame } from "@/store/atoms/commonCrossword";
 import { Annotation } from "@/store/types";
 import classNames from "classnames";
 import { useAtom } from "jotai";

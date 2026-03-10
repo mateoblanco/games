@@ -22,7 +22,7 @@ const StartGameConfig = (props: Props) => {
 
 
     const getPowerUpLabel = (powerUpType: PowerUpType) => {
-        if (props.gameType === GameType.CROSSWORD) {
+        if (props.gameType === GameType.CROSSWORD || props.gameType === GameType.MINI_CROSSWORD) {
             switch (powerUpType) {
                 case 'letter':
                     return tCrosswordPowerUps('letter_label');
