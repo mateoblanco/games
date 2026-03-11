@@ -15,6 +15,7 @@ const isProtectedGameApiRoute = createRouteMatcher([
   "/api/trivia_finalize(.*)",
   "/api/trivia_session_state(.*)",
   "/api/daily_crossword(.*)",
+  "/api/daily_mini_crossword(.*)",
   "/api/themed_crossword(.*)",
   "/api/crossword_check_word(.*)",
   "/api/crossword_check_manual(.*)",

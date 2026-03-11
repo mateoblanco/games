@@ -35,6 +35,21 @@
         }
     }
 
+    &.mini_crossword {
+        border: 5px solid transparent;
+        background:
+            linear-gradient(var(--color-start-game-background), var(--color-start-game-background)) padding-box,
+            linear-gradient(var(--gradient-angle, 135deg), var(--color-start-game-border-mini-crossword-base)) border-box;
+        background-origin: border-box;
+        background-clip: padding-box, border-box;
+
+        &.loading {
+            background:
+            linear-gradient(var(--color-start-game-background), var(--color-start-game-background)) padding-box,
+            linear-gradient(var(--gradient-angle, 135deg), var(--color-start-game-border-mini-crossword-gradient_1), var(--color-start-game-border-mini-crossword-gradient_2), var(--color-start-game-border-mini-crossword-gradient_3)) border-box;
+        }
+    }
+
     &.trivia {
         border: 5px solid transparent;
         background:

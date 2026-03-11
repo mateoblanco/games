@@ -7,6 +7,7 @@
         "explore_heading": "Explorar temas",
         "daily_crossword": "Crucigrama diario",
         "daily_trivia": "Trivia diaria",
+        "daily_mini_crossword": "Mini diario",
         "daily_topic": "Tema del día: {topic}",
         "game_mode_themed": "Tematico",
         "game_mode_daily": "Diario"

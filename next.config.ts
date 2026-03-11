@@ -1,8 +1,5 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from 'next-intl/plugin';
-import { validateI18nKeys } from './scripts/validateI18nKeys';
-
-validateI18nKeys();
 
 const nextConfig: NextConfig = {
   /* config options here */

@@ -6,7 +6,7 @@ import MenuIcon from "@/assets/icons/menu.svg";
 import CloseIcon from "@/assets/icons/close.svg";
 import QuitModal from "@/components/common/GameHeader/QuitModal/QuitModal";
 import Timer, { TimerProps } from "./Timer/Timer";
-import { useSetEmptyData } from "@/store/atoms/setters";
+import { ResetScope, useSetEmptyData } from "@/store/atoms/setters";
 import { GameMode, GameType } from "@/store/atoms/common";
 import useDailyGameLabel from "../helpers/useDailyGameLabel";
 
@@ -45,9 +45,22 @@ const GameHeader = (props: Props) => {
 
     }
 
+    const getResetScope = (): ResetScope => {
+        if (props.gameType === GameType.CROSSWORD) {
+            return props.gameMode === "daily" ? "crossword-daily" : "crossword-themed";
+        }
+
+        if (props.gameType === GameType.MINI_CROSSWORD) {
+            return "mini-crossword-daily";
+        }
+
+        return props.gameMode;
+    };
+
     const handleQuit = () => {
         props.setStartGame(false);
-        setEmptyData(props.gameMode);
+        setEmptyData(getResetScope());
+        setOpenQuitModal(false);
     }
 
 

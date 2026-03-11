@@ -7,6 +7,7 @@
         "explore_heading": "Explore topics",
         "daily_crossword": "Daily Crossword",
         "daily_trivia": "Daily Trivia",
+        "daily_mini_crossword": "Daily Mini",
         "daily_topic": "Today's topic: {topic}",
         "game_mode_themed": "Themed",
         "game_mode_daily": "Daily"

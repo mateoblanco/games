@@ -21,6 +21,10 @@
     &.crossword {
         background-color: var(--color-end-game-modal-header-crossword);
     }
+
+    &.mini_crossword {
+        background-color: var(--color-end-game-modal-header-mini-crossword);
+    }
 }
 
 .modal_heading {
@@ -44,6 +48,10 @@
     &.crossword {
         background-color: var(--color-end-game-modal-header-crossword);
     }
+
+    &.mini_crossword {
+        background-color: var(--color-end-game-modal-header-mini-crossword);
+    }
 }
 
 .topic {
@@ -57,6 +65,10 @@
     &.trivia {
         color: var(--color-end-game-modal-topic-trivia);
 
+    }
+
+    &.mini_crossword {
+        color: var(--color-end-game-modal-topic-mini-crossword);
     }
 }
 

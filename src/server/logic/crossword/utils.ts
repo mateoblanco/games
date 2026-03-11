@@ -20,7 +20,29 @@ export type PlacementStats = {
   deadlineHit: boolean;
 };
 
-export const dailyProfile = { target: 70, min: 30, max: 100 };
+export type DailyGenerationProfile = {
+  target: number;
+  min: number;
+  max: number;
+  minPlacedEntries: number;
+  targetMaxPlacedEntries: number;
+};
+
+export const DAILY_GENERATION_PROFILE: DailyGenerationProfile = {
+  target: 70,
+  min: 30,
+  max: 100,
+  minPlacedEntries: MIN_PLACED_THEMED_ENTRIES,
+  targetMaxPlacedEntries: TARGET_MAX_PLACED_ENTRIES,
+};
+
+export const MINI_DAILY_GENERATION_PROFILE: DailyGenerationProfile = {
+  target: 24,
+  min: 12,
+  max: 36,
+  minPlacedEntries: 7,
+  targetMaxPlacedEntries: 10,
+};
 
 
 export const dailyCrosswordPayloadSchema = z.object({

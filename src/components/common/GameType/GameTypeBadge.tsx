@@ -21,6 +21,7 @@ const GameTypeBadge = (props: Props) => {
     const gameNameClasses = classNames(styles.game_name, {
         [styles.crossword]: props.gameType === GameType.CROSSWORD,
         [styles.trivia]: props.gameType === GameType.TRIVIA,
+        [styles.mini_crossword]: props.gameType === GameType.MINI_CROSSWORD,
         [styles.without_difficulty]: !props.difficulty,
     });
 
@@ -32,7 +33,9 @@ const GameTypeBadge = (props: Props) => {
 
     const gameName = props.gameType === GameType.CROSSWORD
         ? t('game_name_crossword')
-        : t('game_name_trivia');
+        : props.gameType === GameType.TRIVIA
+            ? t('game_name_trivia')
+            : t('game_name_mini_crossword');
 
     return (
         <div className={styles.game_type_container}>

@@ -1,13 +1,15 @@
-import { CluesViewMode } from "@/store/atoms/crosswordAtom";
+import { CluesViewMode } from "@/store/atoms/commonCrossword";
 import { useAtom } from "jotai";
 import { CSSProperties, useEffect, useRef } from "react";
 import Cell from "./Cell/Cell";
 import styles from "./CrosswordGrid.module.scss";
 import { useScopedCrosswordAtom } from "../CrosswordModeProvider";
+import { GameType } from "@/store/atoms/common";
 
 
 type Props ={
     setCrosswordHeight: (height: number) => void;
+    gameType: GameType.CROSSWORD | GameType.MINI_CROSSWORD;
 }
 
 const CrosswordGrid = (props:Props) => {
@@ -87,6 +89,7 @@ const CrosswordGrid = (props:Props) => {
                             row={r} col={c}
                             inputRefs={inputRefs}
                             isBlockedCell={cell === '#'}
+                            gameType={props.gameType}
                         />
                     );
                 }),

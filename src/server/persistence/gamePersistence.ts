@@ -27,7 +27,7 @@ export type UpsertUserFromClerkInput = {
 };
 
 export type CreateDailyGameIfMissingInput = {
-  gameType: "TRIVIA" | "CROSSWORD";
+  gameType: "TRIVIA" | "CROSSWORD" | "MINI_CROSSWORD";
   locale: string;
   dailyDate: Date;
   payloadJson: Prisma.InputJsonValue;
@@ -36,7 +36,7 @@ export type CreateDailyGameIfMissingInput = {
 };
 
 export type GetDailyGameByKeyInput = {
-  gameType: "TRIVIA" | "CROSSWORD";
+  gameType: "TRIVIA" | "CROSSWORD" | "MINI_CROSSWORD";
   locale: string;
   dailyDate: Date;
 };
@@ -44,7 +44,7 @@ export type GetDailyGameByKeyInput = {
 export type CreateGameSessionInput = {
   sessionId?: string;
   userId: string;
-  gameType: "TRIVIA" | "CROSSWORD";
+  gameType: "TRIVIA" | "CROSSWORD" | "MINI_CROSSWORD";
   mode: GameMode;
   locale: string;
   dailyGameId?: string | null;
@@ -397,7 +397,8 @@ export const hasUserPlayedDailyGame = async (params: {
   })();
 
   if (!hasProgress) {
-    await db.gameSession.delete({
+    // Idempotent cleanup: another request may have deleted it already.
+    await db.gameSession.deleteMany({
       where: {
         id: activeSession.id,
       },
@@ -414,6 +415,82 @@ export const hasUserPlayedDailyGame = async (params: {
   });
 
   return true;
+};
+
+export const hasUserPlayedDailyGameReadOnly = async (params: {
+  userId: string;
+  dailyGameId: string;
+}): Promise<boolean> => {
+  const completedSession = await db.gameSession.findFirst({
+    where: {
+      userId: params.userId,
+      dailyGameId: params.dailyGameId,
+      status: {
+        in: [SessionStatus.FINISHED, SessionStatus.GAVE_UP],
+      },
+    },
+    select: {
+      id: true,
+    },
+  });
+
+  if (completedSession) {
+    return true;
+  }
+
+  const activeSession = await db.gameSession.findFirst({
+    where: {
+      userId: params.userId,
+      dailyGameId: params.dailyGameId,
+      status: SessionStatus.ACTIVE,
+    },
+    select: {
+      id: true,
+      gameType: true,
+    },
+  });
+
+  if (!activeSession) {
+    return false;
+  }
+
+  if (activeSession.gameType === "TRIVIA") {
+    const session = await getTriviaSession(activeSession.id);
+    if (!session) {
+      return true;
+    }
+
+    if (session.powerUpsUsedCount > 0) {
+      return true;
+    }
+
+    return session.questions.some(
+      (question) =>
+        question.userAnswerId !== null ||
+        question.userRepeatAnswerId !== null ||
+        question.revealedCorrectAnswerId !== null ||
+        question.hiddenAnswerIds.length > 0 ||
+        question.timeUp ||
+        question.resolved ||
+        question.status !== "idle" ||
+        question.powerUp !== null
+    );
+  }
+
+  const session = await getCrosswordSession(activeSession.id);
+  if (!session) {
+    return true;
+  }
+
+  return (
+    session.powerUpsUsedCount > 0 ||
+    session.solvedWordKeys.length > 0 ||
+    (session.attemptedWordKeys?.length ?? 0) > 0 ||
+    session.lockedCellKeys.length > 0 ||
+    session.powerUpLetterCells.length > 0 ||
+    session.powerUpWordIndexes.length > 0 ||
+    session.status !== "active"
+  );
 };
 
 export const getOrCreateUserStats = async (userId: string): Promise<UserStats> => {

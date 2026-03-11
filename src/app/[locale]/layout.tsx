@@ -13,7 +13,6 @@ import { routing } from "@/i18n/routing";
 import { setRequestLocale } from "next-intl/server";
 import { Analytics } from "@vercel/analytics/next";
 import GameAtomHydrator from "@/components/pages/GameAtomHydrator";
-import { getInitialTopics } from "./topicsData";
 import Layout from "@/components/pages/common/Layout/Layout";
 import AccessGateOverlay from "@/components/common/AccessGateOverlay/AccessGateOverlay";
 import { isAccessGateEnabled } from "@/server/auth/accessGate";
@@ -54,7 +53,6 @@ export default async function RootLayout({
   setRequestLocale(locale);
 
   const messages = (await import(`../../../messages/${locale}.json`)).default;
-  const { loaded, exploreCrosswordTopics, exploreTriviaTopics } = await getInitialTopics(locale);
   const accessGateEnabled = isAccessGateEnabled();
 
   return (
@@ -62,11 +60,7 @@ export default async function RootLayout({
       <body className={`${bricolageGrotesque.variable} ${notoSans.variable} ${styles.theme_light} root`}>
         <ClerkProvider>
           <Providers locale={locale} messages={messages}>
-            <GameAtomHydrator
-              initialLoaded={loaded}
-              initialExploreCrosswordTopics={exploreCrosswordTopics}
-              initialExploreTriviaTopics={exploreTriviaTopics}
-            >
+            <GameAtomHydrator>
               <AccessGateOverlay enabled={accessGateEnabled} />
               <Layout>
                 {children}

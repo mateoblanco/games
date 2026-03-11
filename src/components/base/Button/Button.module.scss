@@ -110,6 +110,30 @@
 
   }
 
+  &.mini_crossword {
+    color: var(--color-mini-crossword-button-text);
+    border: 1px solid var(--color-mini-crossword-button-border);
+    background-color: var(--color-mini-crossword-button-background);
+    box-shadow:
+      inset 0 2px 4px rgba(255, 255, 255, 0.40),
+      inset 0 -2px 4px color-mix(in srgb, var(--color-mini-crossword-button-background) 80%, black 20%),
+      0 2px 2px rgba(0, 0, 0, 0.2);
+
+      @media (hover: hover) {
+        &:hover:not([data-disabled]) {
+          background-color: var(--color-mini-crossword-button-background-hover);
+        }
+      }
+  
+      &:active:not([data-disabled]) {
+        box-shadow:
+          inset 0 2px 4px rgba(255, 255, 255, 0.40),
+          inset 0 -2px 4px color-mix(in srgb, var(--color-mini-crossword-button-background) 80%, black 20%),
+          0 0px 0px rgba(0, 0, 0, 0.2);
+        transform: scale(0.99) translateY(1px);
+      }
+  }
+
 
   &.trivia {
     color: var(--color-trivia-button-text);

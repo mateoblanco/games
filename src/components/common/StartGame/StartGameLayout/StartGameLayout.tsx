@@ -44,18 +44,15 @@ const StartGameLayout = (props: Props) => {
         return () => controls.stop();
     }, [props.isLoading]);
 
-    const buttonVariant = props.gameType === GameType.CROSSWORD ? GameType.CROSSWORD : GameType.TRIVIA;
 
 
     const containerClassName = classNames(styles.container, {
         [styles.crossword]: props.gameType === GameType.CROSSWORD,
         [styles.trivia]: props.gameType === GameType.TRIVIA,
+        [styles.mini_crossword]: props.gameType === GameType.MINI_CROSSWORD,
         [styles.loading]: props.isLoading,
     });
-    const titleClassName = classNames(styles.title, {
-        [styles.crossword]: props.gameType === GameType.CROSSWORD,
-        [styles.trivia]: props.gameType === GameType.TRIVIA,
-    });
+ 
 
     const showGameConfig = props.dailyGame ? props.dailyStatusLoaded && !props.alreadyPlayedToday : true;
 
@@ -68,7 +65,7 @@ const StartGameLayout = (props: Props) => {
                 <div className={styles.game_container}>
                     <div className={styles.game_header}>
                         <GameTypeBadge gameType={props.gameType} difficulty={props.difficulty} />
-                        <h2 className={titleClassName}>{props.title}</h2>
+                        <h2 className={styles.title}>{props.title}</h2>
                     </div>
 
                     {showGameConfig && <StartGameConfig
@@ -83,15 +80,13 @@ const StartGameLayout = (props: Props) => {
                     <Loading key={props.gameType} gameType={props.gameType} />
                 </div>}
 
-                {props.dailyGame && (props.isLoading || !props.dailyStatusLoaded) && <div className={styles.actions_section}>
+                {props.dailyGame && !props.alreadyPlayedToday &&(props.isLoading || !props.dailyStatusLoaded) && <div className={styles.actions_section}>
                     <Loading key={props.gameType} gameType={props.gameType} dailyGame={true} />
                 </div>}
 
-
-
                 {showGameConfig && !props.isLoading && <div className={styles.actions_section}>
                     <>
-                        <Button type="button" label={t('play_label')} onClick={props.onStart} variant={buttonVariant} disabled={props.isLoading} fullWidth={true} />
+                        <Button type="button" label={t('play_label')} onClick={props.onStart} variant={props.gameType} disabled={props.isLoading} fullWidth={true} />
                         <Button type="button" label={t('cancel_label')} onClick={props.onCancel} variant="secondary" disabled={props.isLoading} fullWidth={true} />
                     </>
                 </div>}

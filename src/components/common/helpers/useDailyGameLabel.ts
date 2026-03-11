@@ -6,13 +6,26 @@ const useDailyGameLabel = (params: { gameType: GameType }) => {
     const format = useFormatter();
     const dateTime = new Date();
 
-    const dailyGameLabel = params.gameType === GameType.CROSSWORD
-    ? tPrompt("daily_crossword")
-    : tPrompt("daily_trivia");
+    const getLabel = () => {
+        switch (params.gameType) {
+            case GameType.CROSSWORD:
+                return tPrompt("daily_crossword");
+                break;
+            case GameType.TRIVIA:
+                return tPrompt("daily_trivia");
+                break;
+            case GameType.MINI_CROSSWORD:
+                return tPrompt("daily_mini_crossword");
+                break;
+            default:
+                return "Daily Game";
+        }
+    }
+
 
     return {
         label:
-            `${dailyGameLabel} - ${format.dateTime(dateTime, { year: 'numeric', month: 'short', day: 'numeric' })}`,
+            `${getLabel()} - ${format.dateTime(dateTime, { year: 'numeric', month: 'short', day: 'numeric' })}`,
     }
 }
 

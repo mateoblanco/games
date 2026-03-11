@@ -47,6 +47,7 @@ export async function GET() {
       medalSilver: stats.medalSilver,
       medalBronze: stats.medalBronze,
       crosswordDailyCount: stats.crosswordDailyCount,
+      miniCrosswordDailyCount: stats.miniCrosswordDailyCount,
       crosswordThemedCount: stats.crosswordThemedCount,
       triviaDailyCount: stats.triviaDailyCount,
       triviaThemedCount: stats.triviaThemedCount,

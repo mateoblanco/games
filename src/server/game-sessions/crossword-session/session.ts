@@ -205,6 +205,14 @@ export const saveCrosswordSession = async (sessionId: string, session: Crossword
 };
 
 export const assertRateLimit = async (action: RateLimitAction, identifier: string): Promise<void> => {
+  // In local/dev environments, remote rate-limit checks can dominate request latency.
+  // Keep strict enforcement in production unless explicitly disabled.
+  const enforceRateLimit =
+    process.env.NODE_ENV === "production" && process.env.DISABLE_GAME_RATE_LIMIT !== "true";
+  if (!enforceRateLimit) {
+    return;
+  }
+
   const redis = getRedis();
   const minuteBucket = Math.floor(Date.now() / 1000 / RATE_LIMIT_WINDOW_SECONDS);
   const key = `cw:rate:${action}:${identifier}:${minuteBucket}`;

@@ -1,15 +1,14 @@
 'use client';
 
+import { TOPICS } from '@/components/Prompt/Explore/Topics';
 import { triviaDailyAtom, triviaThemedAtom } from '@/store/atoms/triviaAtom';
 import { crosswordDailyAtom, crosswordThemedAtom } from '@/store/atoms/crosswordAtom';
 import { useSetAtom } from 'jotai';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
+import { useLocale } from 'next-intl';
 
 type GameAtomHydratorProps = {
   children: React.ReactNode;
-  initialLoaded: boolean;
-  initialExploreCrosswordTopics: string[] | null;
-  initialExploreTriviaTopics: string[] | null;
 };
 
 const areStringArraysEqual = (a: string[] | null, b: string[] | null) => {
@@ -24,29 +23,45 @@ const areStringArraysEqual = (a: string[] | null, b: string[] | null) => {
   return a.every((value, index) => value === b[index]);
 };
 
-const GameAtomHydrator = ({
-  children,
-  initialLoaded,
-  initialExploreCrosswordTopics,
-  initialExploreTriviaTopics,
-}: GameAtomHydratorProps) => {
+const TOPICS_PER_GAME = 10;
+const getRandomTopics = (topicNames: string[], count: number): string[] => {
+  const shuffledTopics = [...topicNames];
+
+  for (let i = shuffledTopics.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffledTopics[i], shuffledTopics[j]] = [shuffledTopics[j], shuffledTopics[i]];
+  }
+
+  return shuffledTopics.slice(0, count);
+};
+
+const GameAtomHydrator = ({ children }: GameAtomHydratorProps) => {
   const setThemedCrosswordData = useSetAtom(crosswordThemedAtom);
   const setDailyCrosswordData = useSetAtom(crosswordDailyAtom);
   const setThemedTriviaData = useSetAtom(triviaThemedAtom);
   const setDailyTriviaData = useSetAtom(triviaDailyAtom);
-
+  const locale = useLocale();
+  const topicNames = useMemo(
+    () =>
+      Array.from(
+        new Set(
+          TOPICS.map((topic) => (locale.startsWith('es') ? topic.es : topic.en)).filter(
+            (name) => name.length > 0
+          )
+        )
+      ),
+    [locale]
+  );
+  const crosswordTopics = useMemo(() => getRandomTopics(topicNames, TOPICS_PER_GAME), [topicNames]);
+  const triviaTopics = useMemo(() => getRandomTopics(topicNames, TOPICS_PER_GAME), [topicNames]);
+  
   useEffect(() => {
-      const cleanedExploreCrosswordTopics =
-        initialExploreCrosswordTopics?.filter(
-          (topic) => typeof topic === 'string' && topic.length > 0
-        ) ?? null;
-
     const updateCrosswordTopics = (setCrosswordState: typeof setThemedCrosswordData) => {
       setCrosswordState((prev) => {
-        const loadedChanged = prev.exploreTopics.loaded !== initialLoaded;
+        const loadedChanged = prev.exploreTopics.loaded !== true;
         const exploreCrosswordTopicsChanged = !areStringArraysEqual(
           prev.exploreTopics.topics,
-          cleanedExploreCrosswordTopics
+          crosswordTopics
         );
 
         if (!loadedChanged && !exploreCrosswordTopicsChanged) {
@@ -56,8 +71,8 @@ const GameAtomHydrator = ({
         return {
           ...prev,
           exploreTopics: {
-            loaded: initialLoaded,
-            topics: cleanedExploreCrosswordTopics,
+            loaded: true,
+            topics: crosswordTopics,
           },
         };
       });
@@ -66,17 +81,12 @@ const GameAtomHydrator = ({
     updateCrosswordTopics(setThemedCrosswordData);
     updateCrosswordTopics(setDailyCrosswordData);
 
-    const cleanedExploreTriviaTopics =
-        initialExploreTriviaTopics?.filter(
-          (topic) => typeof topic === 'string' && topic.length > 0
-        ) ?? null;
-
     const updateTriviaTopics = (setTriviaData: typeof setThemedTriviaData) => {
       setTriviaData((prev) => {
-        const loadedChanged = prev.exploreTopics.loaded !== initialLoaded;
+        const loadedChanged = prev.exploreTopics.loaded !== true;
         const exploreTriviaTopicsChanged = !areStringArraysEqual(
           prev.exploreTopics.topics,
-          cleanedExploreTriviaTopics
+          triviaTopics
         );
 
         if (!loadedChanged && !exploreTriviaTopicsChanged) {
@@ -86,8 +96,8 @@ const GameAtomHydrator = ({
         return {
           ...prev,
           exploreTopics: {
-            loaded: initialLoaded,
-            topics: cleanedExploreTriviaTopics,
+            loaded: true,
+            topics: triviaTopics,
           },
         };
       });
@@ -96,13 +106,13 @@ const GameAtomHydrator = ({
     updateTriviaTopics(setThemedTriviaData);
     updateTriviaTopics(setDailyTriviaData);
   }, [
-    initialLoaded,
-    initialExploreCrosswordTopics,
-    initialExploreTriviaTopics,
+    crosswordTopics,
+    triviaTopics,
     setDailyCrosswordData,
     setDailyTriviaData,
     setThemedCrosswordData,
     setThemedTriviaData,
+    locale,
   ]);
 
   return children;

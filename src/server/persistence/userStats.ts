@@ -24,6 +24,7 @@ export type ComputedUserStats = {
   medalSilver: number;
   medalBronze: number;
   crosswordDailyCount: number;
+  miniCrosswordDailyCount: number;
   crosswordThemedCount: number;
   triviaDailyCount: number;
   triviaThemedCount: number;
@@ -109,6 +110,7 @@ export const computeUserStatsFromSessions = (
   let medalSilver = 0;
   let medalBronze = 0;
   let crosswordDailyCount = 0;
+  let miniCrosswordDailyCount = 0;
   let crosswordThemedCount = 0;
   let triviaDailyCount = 0;
   let triviaThemedCount = 0;
@@ -120,6 +122,10 @@ export const computeUserStatsFromSessions = (
         crosswordDailyCount += 1;
       } else {
         crosswordThemedCount += 1;
+      }
+    } else if (session.gameType === GameType.MINI_CROSSWORD) {
+      if (session.mode === GameMode.DAILY) {
+        miniCrosswordDailyCount += 1;
       }
     } else if (session.mode === GameMode.DAILY) {
       triviaDailyCount += 1;
@@ -150,6 +156,7 @@ export const computeUserStatsFromSessions = (
     medalSilver,
     medalBronze,
     crosswordDailyCount,
+    miniCrosswordDailyCount,
     crosswordThemedCount,
     triviaDailyCount,
     triviaThemedCount,

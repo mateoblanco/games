@@ -1,13 +1,27 @@
-import { useCrosswordQueries } from "@/hooks/GameQueries/useCrosswordQueries";
 import { useAtomValue } from "jotai";
 import { useRef, useState } from "react";
 import { useScopedCrosswordAtom, useScopedCrosswordMode } from "./CrosswordModeProvider";
+import { GameMode } from "@/store/atoms/common";
 
-export const usePowerUps = () => {
+type CrosswordPowerUpActions = {
+    applyLetterPowerUp: (params: {
+        mode: GameMode;
+        sessionId: string;
+        row: number;
+        col: number;
+    }) => Promise<void>;
+    applyWordPowerUp: (params: {
+        mode: GameMode;
+        sessionId: string;
+        index: number;
+        vertical: boolean;
+    }) => Promise<void>;
+};
+
+export const usePowerUps = (crosswordActions: CrosswordPowerUpActions) => {
     const mode = useScopedCrosswordMode();
     const crosswordAtom = useScopedCrosswordAtom();
     const crosswordData = useAtomValue(crosswordAtom);
-    const { crosswordActions } = useCrosswordQueries();
     const [isApplyingPowerUp, setIsApplyingPowerUp] = useState(false);
     const isApplyingPowerUpRef = useRef(false);
 

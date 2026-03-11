@@ -49,15 +49,18 @@ const EndGameModal = (props: Props) => {
     const wrapperClasses = classNames(styles.wrapper, {
         [styles.crossword]: props.gameType === GameType.CROSSWORD,
         [styles.trivia]: props.gameType === GameType.TRIVIA,
+        [styles.mini_crossword]: props.gameType === GameType.MINI_CROSSWORD,
     });
 
     const headingClasses = classNames(styles.modal_heading, {
         [styles.crossword]: props.gameType === GameType.CROSSWORD,
         [styles.trivia]: props.gameType === GameType.TRIVIA,
+        [styles.mini_crossword]: props.gameType === GameType.MINI_CROSSWORD,
     });
     const topicClasses = classNames(styles.topic, {
         [styles.crossword]: props.gameType === GameType.CROSSWORD,
         [styles.trivia]: props.gameType === GameType.TRIVIA,
+        [styles.mini_crossword]: props.gameType === GameType.MINI_CROSSWORD,
     });
 
     const MedalIcon = useMemo(() => {
@@ -80,7 +83,7 @@ const EndGameModal = (props: Props) => {
         <Modal open={props.openModal} onOpenChange={props.onOpenChange} withoutBorder={true}>
             <div className={wrapperClasses}>
                 <div className={headingClasses}>
-                    <GameTypeBadge gameType={props.gameType} difficulty={props.difficulty} />
+                    <GameTypeBadge gameType={props.gameType} difficulty={props.gameMode === "daily" ? undefined : props.difficulty} />
                     <p className={topicClasses}>
                         {props.gameMode === "daily" ? dailyGameLabel.label : props.topic}
                     </p>

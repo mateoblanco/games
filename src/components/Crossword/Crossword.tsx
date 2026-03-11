@@ -16,10 +16,12 @@ import Select from "../base/Select/Select";
 import Switch from "../base/Switch/Switch";
 import { useScopedCrosswordAtom, useScopedCrosswordMode } from "./CrosswordModeProvider";
 import { useCrosswordQueries } from "@/hooks/GameQueries/useCrosswordQueries";
+import { useMiniCrosswordQueries } from "@/hooks/GameQueries/useMiniCrosswordQueries";
 
 
 type Props = {
   setStartGame: (start: boolean) => void;
+  gameType: GameType.CROSSWORD | GameType.MINI_CROSSWORD;
 }
 
 const Crossword = (props: Props) => {
@@ -32,8 +34,12 @@ const Crossword = (props: Props) => {
   const t = useTranslations('Games.Crossword');
   const tStartGame = useTranslations('Games.Common.StartGame');
 
-  const { handleLetterPowerUp, handleWordPowerUp, isApplyingPowerUp } = usePowerUps();
-  const { crosswordActions } = useCrosswordQueries();
+  const { crosswordActions: classicCrosswordActions } = useCrosswordQueries();
+  const { crosswordActions: miniCrosswordActions } = useMiniCrosswordQueries();
+  const crosswordActions =
+    props.gameType === GameType.MINI_CROSSWORD ? miniCrosswordActions : classicCrosswordActions;
+
+  const { handleLetterPowerUp, handleWordPowerUp, isApplyingPowerUp } = usePowerUps(crosswordActions);
 
   useEffect(() => {
     if (!crosswordData.finishedGame) return;
@@ -253,7 +259,7 @@ const Crossword = (props: Props) => {
       <GameHeader
         topic={crosswordData.topic}
         gameMode={mode}
-        gameType={GameType.CROSSWORD}
+        gameType={props.gameType}
         isGameFinished={Boolean(crosswordData.finishedGame)}
         setStartGame={setStartGame}
         mode={TimerMode.STOPWATCH}
@@ -278,10 +284,10 @@ const Crossword = (props: Props) => {
         } as React.CSSProperties}
       >
         <div className={styles.gridItem}>
-          <CrosswordGrid setCrosswordHeight={setCrosswordHeight} />
+          <CrosswordGrid setCrosswordHeight={setCrosswordHeight} gameType={props.gameType} />
         </div>
         <div className={styles.cluesItem}>
-          <Clues crosswordHeight={crosswordHeight} />
+          <Clues crosswordHeight={crosswordHeight} gameType={props.gameType} />
         </div>
 
         <CrosswordEndGameModal
@@ -289,6 +295,7 @@ const Crossword = (props: Props) => {
           setStartGame={setStartGame}
           setOpenFinishedGameModal={setOpenFinishedGameModal}
           gameMode={mode}
+          gameType={props.gameType}
 
         />
 

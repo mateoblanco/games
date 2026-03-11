@@ -27,6 +27,7 @@ const Header = (props: Props) => {
     const logoTextClassName = classNames(styles.logo_icon, {
         [styles.trivia]: props.gameType === GameType.TRIVIA,
         [styles.crossword]: props.gameType === GameType.CROSSWORD,
+        [styles.mini_crossword]: props.gameType === GameType.MINI_CROSSWORD,
     });
 
 
@@ -50,10 +51,10 @@ const Header = (props: Props) => {
         },
         {
             label: t('game_name_mini_crossword'),
-            href: `/${locale}/mini`,
+            href: `/${locale}/mini-crossword`,
             gameType: GameType.MINI_CROSSWORD,
             onClick: () => {
-                router.push(`/mini`);
+                router.push(`/mini-crossword`);
             }
         }
     ], [locale, router, t]);

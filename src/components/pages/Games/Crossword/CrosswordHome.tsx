@@ -127,8 +127,8 @@ const CrosswordHome = () => {
 
     if (uiData.isPlaying || gameAlreadyStarted) {
       return (
-        <CrosswordModeProvider mode="themed">
-          <Crossword setStartGame={handleStartGameChange} />
+        <CrosswordModeProvider mode="themed" gameType={GameType.CROSSWORD}>
+          <Crossword setStartGame={handleStartGameChange} gameType={GameType.CROSSWORD} />
         </CrosswordModeProvider>
       );
     }
@@ -152,8 +152,8 @@ const CrosswordHome = () => {
 
     if (uiData.isPlaying || gameAlreadyStarted) {
       return (
-        <CrosswordModeProvider mode="daily">
-          <Crossword setStartGame={handleStartGameChange} />
+        <CrosswordModeProvider mode="daily" gameType={GameType.CROSSWORD}>
+          <Crossword setStartGame={handleStartGameChange} gameType={GameType.CROSSWORD} />
         </CrosswordModeProvider>
       );
     }
