@@ -348,6 +348,26 @@ export const apiContract = {
         data: conflictErrorSchema,
       },
     }),
+  dailyMiniCrossword: oc
+    .route({
+      method: "POST",
+      path: "/daily_mini_crossword",
+      tags: ["mini_crossword"],
+    })
+    .input(
+      z.object({
+        locale: localeSchema,
+        isMobile: z.boolean(),
+        powerUps: generationPowerUpsInputSchema,
+      })
+    )
+    .output(crosswordGenerationResponseSchema)
+    .errors({
+      ...protectedErrors,
+      CONFLICT: {
+        data: conflictErrorSchema,
+      },
+    }),
   themedCrossword: oc
     .route({
       method: "POST",

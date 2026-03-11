@@ -27,6 +27,7 @@ const Button = (props: Props) => {
         [styles.secondary]: props.variant === "secondary",
         [styles.crossword]: props.variant === GameType.CROSSWORD,
         [styles.trivia]: props.variant === GameType.TRIVIA,
+        [styles.mini_crossword]: props.variant === GameType.MINI_CROSSWORD,
         [styles.only_icon]: props.icon && !props.label,
         [styles.full_width]: props.fullWidth,
     });

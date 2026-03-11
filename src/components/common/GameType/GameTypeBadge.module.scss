@@ -22,6 +22,11 @@
         color: var(--color-game-type-badge-text-trivia);
     }
 
+    &.mini_crossword {
+        background-color: var(--color-game-type-badge-background-mini-crossword);
+        color: var(--color-game-type-badge-text-mini-crossword);
+    }
+
     &.without_difficulty {
         border-radius: 30px;
 

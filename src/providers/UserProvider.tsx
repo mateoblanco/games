@@ -5,6 +5,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { useSetAtom } from 'jotai';
 import { MOCK_USER_STATS, type UserStats } from '@/lib/auth/mockUser';
 import { crosswordDailyAtom } from '@/store/atoms/crosswordAtom';
+import { miniCrosswordDailyAtom } from '@/store/atoms/miniCrosswordAtom';
 import { triviaDailyAtom } from '@/store/atoms/triviaAtom';
 
 export type UserContextType = UserStats & {
@@ -36,6 +37,7 @@ type BackendStats = {
     medalSilver: number;
     medalBronze: number;
     crosswordDailyCount: number;
+    miniCrosswordDailyCount: number;
     crosswordThemedCount: number;
     triviaDailyCount: number;
     triviaThemedCount: number;
@@ -44,6 +46,7 @@ type BackendStats = {
 type BackendDailyStatus = {
     triviaPlayed: boolean;
     crosswordPlayed: boolean;
+    miniPlayed: boolean;
 };
 
 export const UserProvider = ({ children, locale }: { children: React.ReactNode; locale: string }) => {
@@ -52,6 +55,7 @@ export const UserProvider = ({ children, locale }: { children: React.ReactNode; 
     const [dailyStatusLoaded, setDailyStatusLoaded] = useState<boolean>(false);
     const setTriviaDailyData = useSetAtom(triviaDailyAtom);
     const setCrosswordDailyData = useSetAtom(crosswordDailyAtom);
+    const setMiniCrosswordDailyData = useSetAtom(miniCrosswordDailyAtom);
     const userId = user?.id ?? null;
 
     const hydrateDailyAlreadyPlayed = useCallback((status: BackendDailyStatus | null) => {
@@ -63,7 +67,11 @@ export const UserProvider = ({ children, locale }: { children: React.ReactNode; 
             ...prev,
             dailyAlreadyPlayed: status?.crosswordPlayed ?? false,
         }));
-    }, [setCrosswordDailyData, setTriviaDailyData]);
+        setMiniCrosswordDailyData((prev) => ({
+            ...prev,
+            dailyAlreadyPlayed: status?.miniPlayed ?? false,
+        }));
+    }, [setCrosswordDailyData, setMiniCrosswordDailyData, setTriviaDailyData]);
 
     const fetchUserProfile = useCallback(async () => {
         if (!userId) {

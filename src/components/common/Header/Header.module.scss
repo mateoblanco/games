@@ -54,6 +54,11 @@
             fill: var(--color-logo-crossword);
         }
     }
+    &.mini_crossword {
+        path {
+            fill: var(--color-logo-mini-crossword);
+        }
+    }
 }
 
 .logo_container {

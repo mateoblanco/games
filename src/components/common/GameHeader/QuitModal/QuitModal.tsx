@@ -19,8 +19,8 @@ const QuitModal = (props: Props) => {
                 <h3 className={styles.heading}>{t('title')}</h3>
                 <p className={styles.message}>{t('message')}</p>
                 <div className={styles.actions}>
-                    <Button label={t('continue_label')} type="button" variant="primary" onClick={props.onKeepPlaying} />
-                    <Button label={t('quit_label')} type="button" variant="secondary" onClick={props.onQuit} />
+                    <Button label={t('quit_label')} type="button" variant="primary" onClick={props.onQuit} />
+                    <Button label={t('continue_label')} type="button" variant="secondary" onClick={props.onKeepPlaying} />
                 </div>
             </div>
         </Modal>

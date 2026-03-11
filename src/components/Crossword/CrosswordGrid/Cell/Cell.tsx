@@ -1,7 +1,7 @@
 import { useAddErrorToast } from "@/hooks/GameQueries/useAddErrorToast";
 import { getORPCErrorStatus } from "@/lib/orpc/client";
 import { useOrpc } from "@/providers/OrpcProvider";
-import { Direction, CrosswordFinishedGame } from "@/store/atoms/crosswordAtom";
+import { Direction, CrosswordFinishedGame } from "@/store/atoms/commonCrossword";
 import { Annotation } from "@/store/types";
 import classNames from "classnames";
 import { useAtom } from "jotai";
@@ -15,12 +15,15 @@ import {
 } from "./helpers";
 import styles from "./Cell.module.scss";
 import useCellHandlers from "./useCellHandlers";
+import { GameType } from "@/store/atoms/common";
 
 type Props = {
     isBlockedCell: boolean;
     row: number;
     col: number;
     inputRefs: React.RefObject<{ [key: string]: HTMLInputElement | null }>;
+    gameType: GameType.CROSSWORD | GameType.MINI_CROSSWORD;
+
 }
 
 const AUTO_CHECK_DEBOUNCE_MS = 120;
@@ -676,6 +679,8 @@ const Cell = (props: Props) => {
 
 
     const cellClasses = classNames(styles.cell, {
+        [styles.crossword_cell]: props.gameType === GameType.CROSSWORD,
+        [styles.mini_crossword_cell]: props.gameType === GameType.MINI_CROSSWORD,
         [styles.blocked]: props.isBlockedCell,
         [styles.active_word]: inActiveWord && !inCompleteCorrectWord && !lockedCell,
         [styles.active_cell]: isActive && !inCompleteCorrectWord && !lockedCell,

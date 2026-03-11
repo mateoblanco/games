@@ -111,6 +111,18 @@ export const apiRouter = {
       })
     );
   }),
+  dailyMiniCrossword: os.dailyMiniCrossword.handler(async ({ input, context }) => {
+    const userId = assertAuthenticated(context);
+
+    return withDomainErrorMapping(() =>
+      CrosswordLogic.getDailyMiniCrossword({
+        userId,
+        locale: input.locale,
+        isMobile: input.isMobile,
+        powerUps: input.powerUps,
+      })
+    );
+  }),
   themedCrossword: os.themedCrossword.handler(async ({ input, context }) => {
     const userId = assertAuthenticated(context);
 

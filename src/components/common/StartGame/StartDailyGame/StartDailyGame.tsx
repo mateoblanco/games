@@ -18,7 +18,6 @@ type Props = {
 
 const StartDailyGame = (props: Props) => {
     const { label: title } = useDailyGameLabel({ gameType: props.gameType });
-    console.log("props", props);
     return (
         <div className={styles.container}>
             <StartGameLayout

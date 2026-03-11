@@ -1,4 +1,4 @@
-import { CrosswordFinishedGame } from "@/store/atoms/crosswordAtom";
+import { CrosswordFinishedGame } from "@/store/atoms/commonCrossword";
 import { Annotation } from "@/store/types";
 import { useAtomValue } from "jotai";
 import { useCallback, useMemo } from "react";

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useAtomValue } from "jotai";
 import EndGameModal from "../common/EndGameModal/EndGameModal";
-import { CrosswordFinishedGame } from "@/store/atoms/crosswordAtom";
+import { CrosswordFinishedGame } from "@/store/atoms/commonCrossword";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useSetEmptyData } from "@/store/atoms/setters";
@@ -13,6 +13,7 @@ type Props = {
     setStartGame: (start: boolean) => void;
     setOpenFinishedGameModal: (open: boolean) => void;
     gameMode: GameMode;
+    gameType: GameType.CROSSWORD | GameType.MINI_CROSSWORD;
 }
 
 const CrosswordEndGameModal = (props: Props) => {
@@ -49,7 +50,12 @@ const CrosswordEndGameModal = (props: Props) => {
 
 
     const handleTryAnotherTopic = () => {
-        setEmptyData(mode === "daily" ? "crossword-daily" : "crossword-themed");
+        const resetScope =
+            props.gameType === GameType.MINI_CROSSWORD
+                ? "mini-crossword-daily"
+                : (mode === "daily" ? "crossword-daily" : "crossword-themed");
+
+        setEmptyData(resetScope);
         setStartGame(false);
         setOpenFinishedGameModal(false);
     }
@@ -69,7 +75,7 @@ const CrosswordEndGameModal = (props: Props) => {
             result={scoreSnapshot.result}
             openModal={openFinishedGameModal}
             onOpenChange={setOpenFinishedGameModal}
-            gameType={GameType.CROSSWORD}
+            gameType={props.gameType}
             gameMode={props.gameMode}
             onCloseButton={{
                 label: t('review_clues_label'),

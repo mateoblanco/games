@@ -1,4 +1,4 @@
-import { getCrossword } from './crosswordGenerator';
+import { getCrossword, type CrosswordObjective } from './crosswordGenerator';
 
 export const LAYOUT_ATTEMPTS_CORE = 6;
 export const LAYOUT_ATTEMPTS_DENSITY = 7;
@@ -17,6 +17,12 @@ export const getBestCrosswordPlacement = async (params: {
   attempts: number;
   baseIterations: number;
   deadlineAt: number;
+  crosswordObjective?: CrosswordObjective;
+  isBetterCandidate?: (
+    candidate: Awaited<ReturnType<typeof getCrossword>>,
+    best: Awaited<ReturnType<typeof getCrossword>> | null
+  ) => boolean;
+  shouldStopEarly?: (candidate: Awaited<ReturnType<typeof getCrossword>>) => boolean;
 }): Promise<PlacementRunResult> => {
   if (params.words.length === 0) {
     throw new Error('No candidate words available for crossword placement.');
@@ -37,13 +43,30 @@ export const getBestCrosswordPlacement = async (params: {
         words: { entries: params.words },
         gridSize: params.gridSize,
       },
-      { maxIterations: params.baseIterations + i * LAYOUT_ITERATION_STEP }
+      {
+        maxIterations: params.baseIterations + i * LAYOUT_ITERATION_STEP,
+        objective: params.crosswordObjective,
+      }
     );
 
-    const placedCount = candidate.puzzle ? candidate.puzzle.words.size : 0;
-    if (placedCount > bestPlacedCount) {
-      best = candidate;
-      bestPlacedCount = placedCount;
+    if (params.isBetterCandidate) {
+      if (params.isBetterCandidate(candidate, best)) {
+        best = candidate;
+      }
+    } else {
+      // Default behavior for classic/themed flows: maximize placed words only.
+      const placedCount = candidate.puzzle ? candidate.puzzle.words.size : 0;
+      if (placedCount > bestPlacedCount) {
+        best = candidate;
+        bestPlacedCount = placedCount;
+      }
+    }
+
+    if (params.shouldStopEarly?.(candidate)) {
+      if (params.isBetterCandidate && params.isBetterCandidate(candidate, best)) {
+        best = candidate;
+      }
+      break;
     }
   }
 

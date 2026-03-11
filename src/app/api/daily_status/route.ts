@@ -1,7 +1,7 @@
 import { auth } from "@clerk/nextjs/server";
 import {
   getDailyGameByKey,
-  hasUserPlayedDailyGame,
+  hasUserPlayedDailyGameReadOnly,
   upsertUserFromClerk,
 } from "@/server/persistence";
 
@@ -29,17 +29,21 @@ export async function GET(request: Request) {
   });
   const dailyDate = toUtcDateOnly(new Date());
 
-  const [dailyTrivia, dailyCrossword] = await Promise.all([
+  const [dailyTrivia, dailyCrossword, dailyMiniCrossword] = await Promise.all([
     getDailyGameByKey({ gameType: "TRIVIA", locale, dailyDate }),
     getDailyGameByKey({ gameType: "CROSSWORD", locale, dailyDate }),
+    getDailyGameByKey({ gameType: "MINI_CROSSWORD", locale, dailyDate }),
   ]);
 
-  const [triviaPlayed, crosswordPlayed] = await Promise.all([
+  const [triviaPlayed, crosswordPlayed, miniPlayed] = await Promise.all([
     dailyTrivia
-      ? hasUserPlayedDailyGame({ userId: persistentUser.id, dailyGameId: dailyTrivia.id })
+      ? hasUserPlayedDailyGameReadOnly({ userId: persistentUser.id, dailyGameId: dailyTrivia.id })
       : Promise.resolve(false),
     dailyCrossword
-      ? hasUserPlayedDailyGame({ userId: persistentUser.id, dailyGameId: dailyCrossword.id })
+      ? hasUserPlayedDailyGameReadOnly({ userId: persistentUser.id, dailyGameId: dailyCrossword.id })
+      : Promise.resolve(false),
+    dailyMiniCrossword
+      ? hasUserPlayedDailyGameReadOnly({ userId: persistentUser.id, dailyGameId: dailyMiniCrossword.id })
       : Promise.resolve(false),
   ]);
 
@@ -49,6 +53,7 @@ export async function GET(request: Request) {
       dailyDate: dailyDate.toISOString().slice(0, 10),
       triviaPlayed,
       crosswordPlayed,
+      miniPlayed,
     },
   });
 }

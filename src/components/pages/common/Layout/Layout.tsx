@@ -24,11 +24,13 @@ const Layout = (props: Props) => {
     const wrapperClasses = classNames(styles.wrapper, {
         [styles.crossword_active]: uiData.gameActive === GameType.CROSSWORD,
         [styles.trivia_active]: uiData.gameActive === GameType.TRIVIA,
+        [styles.mini_crossword_active]: uiData.gameActive === GameType.MINI_CROSSWORD,
     });
 
     const containerClasses = classNames(styles.container, {
         [styles.crossword_active]: uiData.gameActive === GameType.CROSSWORD,
         [styles.trivia_active]: uiData.gameActive === GameType.TRIVIA,
+        [styles.mini_crossword_active]: uiData.gameActive === GameType.MINI_CROSSWORD,
     });
 
 

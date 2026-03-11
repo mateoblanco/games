@@ -1,0 +1,63 @@
+import { Annotation } from "../types";
+import { CrosswordGameConfig, CrosswordPowerUp, GameData } from "./common";
+
+export enum Direction {
+    ACROSS = 'across',
+    DOWN = 'down',
+}
+
+export enum CrosswordFinishedGame {
+    GIVE_UP = "Give Up",
+    WON = "Won",
+    LOST = "Lost",
+}
+
+export enum CluesViewMode {
+    LIST = "list",
+    MINI = "mini",
+}
+
+export type CrosswordScoreSnapshot = {
+    correctWords: number;
+    totalWords: number;
+    points: number;
+    result: string;
+    medal: "star" | "gold" | "silver" | "bronze" | null;
+    powerUpsUsed: number;
+}
+
+export type CrosswordBufferedEvent = {
+    eventType: "ANSWER_SUBMITTED" | "POWERUP_USED" | "QUESTION_TIMEOUT" | "WORD_CHECKED";
+    eventAt: string;
+    payload: unknown;
+}
+
+export type CrosswordData = {
+    gameConfig: CrosswordGameConfig,
+    dailyAlreadyPlayed: boolean,
+    localEvents: CrosswordBufferedEvent[],
+    finishedGame?: CrosswordFinishedGame | null,
+    gameTime: { minutes: number, seconds: number },
+    game: {
+        sessionId: string | null,
+        grid: string[] | null,
+        solutionGrid: string[] | null,
+        annotations: Annotation[],
+        puzzleDensity: number | null,
+        userInput?: string[][],
+        currentDirection?: Direction,
+        activeCell?: { row: number, col: number } | null,
+        activeWord?: Annotation | null,
+        usedPowerUps?: CrosswordPowerUp[],
+        powerUpLetterCells: string[],
+        powerUpWordIndexes: number[],
+        lockedCellKeys: string[],
+        solvedWordKeys: string[],
+        pendingCellKeys: string[],
+        pendingWordKeys: string[],
+        scoreSnapshot: CrosswordScoreSnapshot,
+        clickFromClues?: boolean,
+        cluesViewMode: CluesViewMode,
+        manualCheckActive: boolean,
+    },
+} & GameData

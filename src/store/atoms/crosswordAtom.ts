@@ -1,68 +1,8 @@
 import { Difficulty } from "@/server/logic/types";
 import { atom } from "jotai";
-import { Annotation } from "../types";
-import { CrosswordGameConfig, CrosswordPowerUp, GameData, GameMode, TimerMode } from "./common";
+import { GameMode, TimerMode } from "./common";
+import { CluesViewMode, CrosswordData } from "./commonCrosswordTypes";
 
-export enum Direction {
-    ACROSS = 'across',
-    DOWN = 'down',
-}
-
-export enum CrosswordFinishedGame {
-    GIVE_UP = "Give Up",
-    WON = "Won",
-    LOST = "Lost",
-}
-
-export enum CluesViewMode {
-    LIST = "list",
-    MINI = "mini",
-}
-
-export type CrosswordScoreSnapshot = {
-    correctWords: number;
-    totalWords: number;
-    points: number;
-    result: string;
-    medal: "star" | "gold" | "silver" | "bronze" | null;
-    powerUpsUsed: number;
-}
-
-export type CrosswordBufferedEvent = {
-    eventType: "ANSWER_SUBMITTED" | "POWERUP_USED" | "QUESTION_TIMEOUT" | "WORD_CHECKED";
-    eventAt: string;
-    payload: unknown;
-}
-
-export type CrosswordData = {
-    gameConfig: CrosswordGameConfig,
-    dailyAlreadyPlayed: boolean,
-    localEvents: CrosswordBufferedEvent[],
-    finishedGame?: CrosswordFinishedGame | null,
-    gameTime: { minutes: number, seconds: number },
-    game: {
-        sessionId: string | null,
-        grid: string[] | null,
-        solutionGrid: string[] | null,
-        annotations: Annotation[],
-        puzzleDensity: number | null,
-        userInput?: string[][],
-        currentDirection?: Direction,
-        activeCell?: { row: number, col: number } | null,
-        activeWord?: Annotation | null,
-        usedPowerUps?: CrosswordPowerUp[],
-        powerUpLetterCells: string[],
-        powerUpWordIndexes: number[],
-        lockedCellKeys: string[],
-        solvedWordKeys: string[],
-        pendingCellKeys: string[],
-        pendingWordKeys: string[],
-        scoreSnapshot: CrosswordScoreSnapshot,
-        clickFromClues?: boolean,
-        cluesViewMode: CluesViewMode,
-        manualCheckActive: boolean,
-    },
-} & GameData
 
 const createEmptyCrosswordData = (gameMode: GameMode): CrosswordData => ({
     topic: '',
@@ -128,5 +68,3 @@ export const emptyCrosswordData: CrosswordData = emptyCrosswordThemedData;
 export const crosswordThemedAtom = atom<CrosswordData>(emptyCrosswordThemedData);
 export const crosswordDailyAtom = atom<CrosswordData>(emptyCrosswordDailyData);
 
-export const getCrosswordAtomByMode = (mode: GameMode) =>
-    mode === 'daily' ? crosswordDailyAtom : crosswordThemedAtom;
