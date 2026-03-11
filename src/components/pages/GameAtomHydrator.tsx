@@ -5,6 +5,7 @@ import { triviaDailyAtom, triviaThemedAtom } from '@/store/atoms/triviaAtom';
 import { crosswordDailyAtom, crosswordThemedAtom } from '@/store/atoms/crosswordAtom';
 import { useSetAtom } from 'jotai';
 import { useEffect, useMemo } from 'react';
+import { useLocale } from 'next-intl';
 
 type GameAtomHydratorProps = {
   children: React.ReactNode;
@@ -23,10 +24,8 @@ const areStringArraysEqual = (a: string[] | null, b: string[] | null) => {
 };
 
 const TOPICS_PER_GAME = 10;
-const TOPIC_NAMES = Array.from(new Set(TOPICS.map((topic) => topic.name).filter((name) => name.length > 0)));
-
-const getRandomTopics = (count: number): string[] => {
-  const shuffledTopics = [...TOPIC_NAMES];
+const getRandomTopics = (topicNames: string[], count: number): string[] => {
+  const shuffledTopics = [...topicNames];
 
   for (let i = shuffledTopics.length - 1; i > 0; i -= 1) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -41,9 +40,21 @@ const GameAtomHydrator = ({ children }: GameAtomHydratorProps) => {
   const setDailyCrosswordData = useSetAtom(crosswordDailyAtom);
   const setThemedTriviaData = useSetAtom(triviaThemedAtom);
   const setDailyTriviaData = useSetAtom(triviaDailyAtom);
-  const crosswordTopics = useMemo(() => getRandomTopics(TOPICS_PER_GAME), []);
-  const triviaTopics = useMemo(() => getRandomTopics(TOPICS_PER_GAME), []);
-
+  const locale = useLocale();
+  const topicNames = useMemo(
+    () =>
+      Array.from(
+        new Set(
+          TOPICS.map((topic) => (locale.startsWith('es') ? topic.es : topic.en)).filter(
+            (name) => name.length > 0
+          )
+        )
+      ),
+    [locale]
+  );
+  const crosswordTopics = useMemo(() => getRandomTopics(topicNames, TOPICS_PER_GAME), [topicNames]);
+  const triviaTopics = useMemo(() => getRandomTopics(topicNames, TOPICS_PER_GAME), [topicNames]);
+  
   useEffect(() => {
     const updateCrosswordTopics = (setCrosswordState: typeof setThemedCrosswordData) => {
       setCrosswordState((prev) => {
@@ -101,6 +112,7 @@ const GameAtomHydrator = ({ children }: GameAtomHydratorProps) => {
     setDailyTriviaData,
     setThemedCrosswordData,
     setThemedTriviaData,
+    locale,
   ]);
 
   return children;
