@@ -17,7 +17,7 @@ export const MOVIES_TV_TOPICS: Topic[] = [
     { es: "Better Call Saul", en: "Better Call Saul", category: TopicCategory.MOVIES_TV },
     { es: "Friends", en: "Friends", category: TopicCategory.MOVIES_TV },
     { es: "The Office", en: "The Office", category: TopicCategory.MOVIES_TV },
-    { es: "How I Met Your Mother", en: "How I Met Your Mother", category: TopicCategory.MOVIES_TV },
+    { es: "Juego de Tronos", en: "Game of Thrones", category: TopicCategory.MOVIES_TV },
   
     { es: "Series de los 90", en: "90s TV Shows", category: TopicCategory.MOVIES_TV },
     { es: "Series de los 2000", en: "2000s TV Shows", category: TopicCategory.MOVIES_TV },
@@ -51,7 +51,6 @@ export const POP_CULTURE_TOPICS: Topic[] = [
     { es: "DC Comics", en: "DC Comics", category: TopicCategory.POP_CULTURE },
     { es: "Harry Potter", en: "Harry Potter", category: TopicCategory.POP_CULTURE },
     { es: "El Señor de los Anillos", en: "Lord of the Rings", category: TopicCategory.POP_CULTURE },
-    { es: "Game of Thrones", en: "Game of Thrones", category: TopicCategory.POP_CULTURE },
   
     { es: "Batman", en: "Batman", category: TopicCategory.POP_CULTURE },
     { es: "Spider-Man", en: "Spider-Man", category: TopicCategory.POP_CULTURE },
@@ -71,7 +70,6 @@ export const POP_CULTURE_TOPICS: Topic[] = [
     { es: "James Bond", en: "James Bond", category: TopicCategory.POP_CULTURE },
     { es: "Misión Imposible", en: "Mission Impossible", category: TopicCategory.POP_CULTURE },
   
-    { es: "Memes de internet", en: "Internet Memes", category: TopicCategory.POP_CULTURE },
     { es: "Influencers", en: "Internet Influencers", category: TopicCategory.POP_CULTURE },
   
     { es: "Villanos famosos", en: "Famous Villains", category: TopicCategory.POP_CULTURE },
@@ -157,7 +155,6 @@ export const HISTORY_TOPICS: Topic[] = [
   
     { es: "Edad Media", en: "Middle Ages", category: TopicCategory.HISTORY },
     { es: "Vikingos", en: "Vikings", category: TopicCategory.HISTORY },
-    { es: "Cruzadas", en: "Crusades", category: TopicCategory.HISTORY },
   
     { es: "Imperios antiguos", en: "Ancient Empires", category: TopicCategory.HISTORY },
     { es: "Imperio británico", en: "British Empire", category: TopicCategory.HISTORY },

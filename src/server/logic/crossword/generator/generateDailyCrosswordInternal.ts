@@ -50,7 +50,7 @@ const MINI_COVERAGE_FALLBACK_BLOCKED_CELLS = 3;
 const MINI_HARD_MIN_PLAYABLE_WORDS = 6;
 const MINI_MIN_PLACED_WORDS = 7;
 const MINI_TARGET_PLACED_WORDS = 8;
-const MINI_TOTAL_BUDGET_MS = 25000;
+const MINI_TOTAL_BUDGET_MS = 22000;
 const MINI_MAX_GENERATION_RETRIES = 1;
 const MINI_MAX_WORD_LENGTH = 5;
 const MINI_INITIAL_CANDIDATE_MIN = 18;
@@ -180,8 +180,8 @@ const getMiniLengthCompositionScore = (crossword: CrosswordPlacementCandidate): 
     else if (word.length === 4) len4 += 1;
     else if (word.length === 3) len3 += 1;
   });
-  // Strongly reward 5-letter dominance, then 4-letter support, while keeping 3-letter words as last resort.
-  return len5 * 12 + len4 * 5 + len3;
+  // For 5x5 mini grids, shorter words have more valid crossing positions — reward them accordingly.
+  return len5 * 4 + len4 * 8 + len3 * 6;
 };
 
 const rebalanceMiniEntriesForCoverage = (
@@ -210,9 +210,9 @@ const rebalanceMiniEntriesForCoverage = (
   const len4 = all.filter((entry) => entry.word.length === 4).sort(byScore);
   const len5 = all.filter((entry) => entry.word.length === 5).sort(byScore);
 
-  const minLen5 = Math.floor(target * 0.42);
-  const minLen4 = Math.floor(target * 0.4);
-  const maxLen3 = Math.max(6, Math.floor(target * 0.18));
+  const minLen5 = Math.floor(target * 0.25);
+  const minLen4 = Math.floor(target * 0.45);
+  const maxLen3 = Math.max(8, Math.floor(target * 0.30));
 
   const selected: ClueEntry[] = [];
   const seen = new Set<string>();
