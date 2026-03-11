@@ -29,6 +29,9 @@ const MiniCrosswordHome = () => {
   const crosswordData = dailyCrosswordData;
   const setCrosswordData = setDailyCrosswordData;
   const dailyAlreadyPlayed = dailyCrosswordData.dailyAlreadyPlayed;
+  const hasGeneratedDailyCrossword =
+    Boolean(dailyCrosswordData.game.grid?.length) && dailyCrosswordData.game.annotations.length > 0;
+  const shouldShowDailyLoading = dailyIsLoading && !hasGeneratedDailyCrossword;
 
 
   useEffect(() => {
@@ -45,9 +48,6 @@ const MiniCrosswordHome = () => {
       return;
     }
 
-    const hasGeneratedDailyCrossword =
-      Boolean(dailyCrosswordData.game.grid?.length) && dailyCrosswordData.game.annotations.length > 0;
-
     if (hasGeneratedDailyCrossword || dailyIsLoading) {
       return;
     }
@@ -56,8 +56,7 @@ const MiniCrosswordHome = () => {
   }, [
     dailyStatusLoaded,
     dailyAlreadyPlayed,
-    dailyCrosswordData.game.grid,
-    dailyCrosswordData.game.annotations.length,
+    hasGeneratedDailyCrossword,
     dailyIsLoading,
     onGetDaily,
   ]);
@@ -102,7 +101,7 @@ const MiniCrosswordHome = () => {
 
     return (
       <StartDailyGame
-        isLoading={daily.isLoading}
+        isLoading={shouldShowDailyLoading}
         onStart={handleStart}
         onCancel={handleCancel}
         gameType={GameType.MINI_CROSSWORD}

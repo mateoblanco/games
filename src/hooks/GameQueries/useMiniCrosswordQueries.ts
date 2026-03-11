@@ -16,6 +16,7 @@ import { miniCrosswordDailyAtom } from "@/store/atoms/miniCrosswordAtom";
 
 const MAX_BUFFERED_GAME_EVENTS = 500;
 const DAILY_ALREADY_PLAYED_ERROR = "DAILY_ALREADY_PLAYED";
+const inFlightDailyMiniRequests = new Map<string, Promise<void>>();
 
 const syncCrosswordPowerUps = (
     powerUps: PowerUp[],
@@ -535,28 +536,47 @@ export const useMiniCrosswordQueries = () => {
     });
 
     const onGetDailyCrossword = useCallback(async () => {
-        try {
-            await mutateDailyAsync({
-                locale,
-                isMobile,
-                powerUps: {
-                    letter: {
-                        enabled: dailyCrosswordData.gameConfig.powerUps.some((powerUp) => powerUp.type === "letter" && powerUp.active),
-                        remaining: dailyCrosswordData.gameConfig.powerUps.find((powerUp) => powerUp.type === "letter")?.uses ?? 0,
+        const requestKey = `${locale}:${isMobile ? "mobile" : "desktop"}`;
+        const existingRequest = inFlightDailyMiniRequests.get(requestKey);
+        if (existingRequest) {
+            await existingRequest;
+            return;
+        }
+
+        const requestPromise = (async () => {
+            try {
+                await mutateDailyAsync({
+                    locale,
+                    isMobile,
+                    powerUps: {
+                        letter: {
+                            enabled: dailyCrosswordData.gameConfig.powerUps.some((powerUp) => powerUp.type === "letter" && powerUp.active),
+                            remaining: dailyCrosswordData.gameConfig.powerUps.find((powerUp) => powerUp.type === "letter")?.uses ?? 0,
+                        },
+                        word: {
+                            enabled: dailyCrosswordData.gameConfig.powerUps.some((powerUp) => powerUp.type === "word" && powerUp.active),
+                            remaining: dailyCrosswordData.gameConfig.powerUps.find((powerUp) => powerUp.type === "word")?.uses ?? 0,
+                        },
                     },
-                    word: {
-                        enabled: dailyCrosswordData.gameConfig.powerUps.some((powerUp) => powerUp.type === "word" && powerUp.active),
-                        remaining: dailyCrosswordData.gameConfig.powerUps.find((powerUp) => powerUp.type === "word")?.uses ?? 0,
-                    },
-                },
-            });
-        } catch (error) {
-            if (isDailyAlreadyPlayedError(error)) {
-                setDailyCrosswordData(prev => ({
-                    ...prev,
-                    dailyAlreadyPlayed: true,
-                }));
+                });
+            } catch (error) {
+                if (isDailyAlreadyPlayedError(error)) {
+                    setDailyCrosswordData(prev => ({
+                        ...prev,
+                        dailyAlreadyPlayed: true,
+                    }));
+                }
+            } finally {
+                inFlightDailyMiniRequests.delete(requestKey);
             }
+        })();
+
+        inFlightDailyMiniRequests.set(requestKey, requestPromise);
+
+        try {
+            await requestPromise;
+        } catch {
+            // Handled in mutation onError or guarded branch above.
         }
     }, [dailyCrosswordData.gameConfig.powerUps, isDailyAlreadyPlayedError, isMobile, locale, mutateDailyAsync, setDailyCrosswordData]);
 

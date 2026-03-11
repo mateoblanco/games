@@ -2,6 +2,7 @@ export const DAILY_CROSSWORD_PROMPT = (params: {
   targetCount: number,
   minCount: number,
   maxCount: number,
+  mini5x5?: boolean,
 }) => `
 You are a professional American-style crossword constructor and clue writer.
 
@@ -30,8 +31,8 @@ You are curating a professional, grid-friendly set:
 - strong packability (crossable, varied lengths)
 - no repetitive patterning
 - no filler spam to reach the ceiling
-
-If quality declines, STOP EARLY.
+${params.mini5x5 ? '- For 5x5 MINI, maximize total fill first: prefer 4-letter entries to close the grid, then 5-letter entries, and use 3-letter entries only as last-resort glue.' : ''}
+${params.mini5x5 ? '- For MINI, continue searching for additional placeable entries after an acceptable set is found.' : 'If quality declines, STOP EARLY.'}
 
 -----------------------------------
 GLOBAL ANSWER RULES (STRICT)
@@ -81,6 +82,8 @@ PACKABILITY RULES (CRITICAL)
 - Prefer answers containing common crossing letters: E, A, R, S, N, T, O, I, L.
 - Avoid rare letter clusters and ugly fill (too many J/Q/X/Z unless very common).
 - Avoid overusing plurals ending in S. Keep plural rate modest.
+${params.mini5x5 ? '- MINI 5x5 length mix target: 4-letter entries 35-45%, 5-letter entries 40-50%, 3-letter entries 10-20%.' : ''}
+${params.mini5x5 ? '- MINI soft rule: keep most entries at length 4 or 5; use 3-letter words only to unlock crossings.' : ''}
 
 -----------------------------------
 ENTRY TYPE BALANCE (CRITICAL)
@@ -199,6 +202,7 @@ Before returning, verify internally:
 - Answers match the target language (except rare fixed proper nouns)
 - At least 25% BLANK clues, each with exactly one "____"
 - No clue contains its own answer (case-insensitive)
+${params.mini5x5 ? '- Most answers should be length 4 or 5 unless extra 3-letter glue is required for packability' : ''}
 
 If any check fails, regenerate the entire output.
 `;

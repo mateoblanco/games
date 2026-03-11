@@ -44,7 +44,6 @@ const StartGameLayout = (props: Props) => {
         return () => controls.stop();
     }, [props.isLoading]);
 
-    // const buttonVariant = props.gameType === GameType.CROSSWORD ? GameType.CROSSWORD : GameType.TRIVIA;
 
 
     const containerClassName = classNames(styles.container, {
@@ -81,7 +80,7 @@ const StartGameLayout = (props: Props) => {
                     <Loading key={props.gameType} gameType={props.gameType} />
                 </div>}
 
-                {props.dailyGame && (props.isLoading || !props.dailyStatusLoaded) && <div className={styles.actions_section}>
+                {props.dailyGame && !props.alreadyPlayedToday &&(props.isLoading || !props.dailyStatusLoaded) && <div className={styles.actions_section}>
                     <Loading key={props.gameType} gameType={props.gameType} dailyGame={true} />
                 </div>}
 

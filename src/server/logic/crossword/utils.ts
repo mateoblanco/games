@@ -40,7 +40,7 @@ export const MINI_DAILY_GENERATION_PROFILE: DailyGenerationProfile = {
   target: 24,
   min: 12,
   max: 36,
-  minPlacedEntries: 6,
+  minPlacedEntries: 7,
   targetMaxPlacedEntries: 10,
 };
 

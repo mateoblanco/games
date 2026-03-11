@@ -1,7 +1,9 @@
 import { CrosswordSessionRepository, SharedGameRepository } from "@/server/dataRepository";
 import { DailyAlreadyPlayedDomainError, InternalDomainError } from "@/server/domain/errors";
 import { Difficulty } from "../types";
-import { generateDailyCrossword, type DailyCrosswordVariant } from "./generator/generateDailyCrossword";
+import { type DailyCrosswordVariant } from "./generator/generateDailyCrossword";
+import { generateDailyClassicCrossword } from "./generator/generateDailyClassicCrossword";
+import { generateDailyMiniCrossword } from "./generator/generateDailyMiniCrossword";
 import { generateThemedCrossword } from "./generator/generateThemedCrossword";
 import { createCrosswordGameLogic } from "./crosswordGameLogic";
 import { dailyCrosswordPayloadSchema, toPowerUpsState, toSessionAnnotations } from "./utils";
@@ -33,11 +35,15 @@ const getDailyCrosswordByType = async (
   });
 
   if (!dailyGame) {
-    const generatedCrossword = await generateDailyCrossword({
-      locale: params.locale,
-      isMobile: params.isMobile,
-      variant: params.variant,
-    });
+    const generatedCrossword = params.variant === "mini"
+      ? await generateDailyMiniCrossword({
+          locale: params.locale,
+          isMobile: params.isMobile,
+        })
+      : await generateDailyClassicCrossword({
+          locale: params.locale,
+          isMobile: params.isMobile,
+        });
 
     dailyGame = await SharedGameRepository.createDailyGame({
       gameType: params.gameType,

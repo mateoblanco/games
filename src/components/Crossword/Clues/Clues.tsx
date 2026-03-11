@@ -175,6 +175,8 @@ const Clues = (props: Props) => {
     const renderRevealedClue = (clue: Annotation) => {
         const letters = getRevealedWordLetters(clue);
         const clueItemClassName = classNames(styles.revealed_letter, {
+            [styles.crossword]: props.gameType === GameType.CROSSWORD,
+            [styles.mini_crossword]: props.gameType === GameType.MINI_CROSSWORD,
             [styles.completed]: isWordCompleteAndCorrect(clue),
         });
         return (

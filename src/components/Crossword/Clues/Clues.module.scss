@@ -93,6 +93,16 @@
     align-items: center;
     justify-content: center;
 
+    &.crossword {
+        background-color: var(--color-crossword-clues-active-background);
+        border: 1px solid var(--color-crossword-clues-active-border);
+    }
+
+    &.mini_crossword {
+        background-color: var(--color-mini-crossword-clues-active-background);
+        border: 1px solid var(--color-mini-crossword-clues-active-border);
+    }
+
     &.completed {
         background-color: var(--color-crossword-grid-correct-word-background);
         border-color: var(--color-crossword-grid-correct-word-border);

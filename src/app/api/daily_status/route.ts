@@ -1,7 +1,7 @@
 import { auth } from "@clerk/nextjs/server";
 import {
   getDailyGameByKey,
-  hasUserPlayedDailyGame,
+  hasUserPlayedDailyGameReadOnly,
   upsertUserFromClerk,
 } from "@/server/persistence";
 
@@ -37,13 +37,13 @@ export async function GET(request: Request) {
 
   const [triviaPlayed, crosswordPlayed, miniPlayed] = await Promise.all([
     dailyTrivia
-      ? hasUserPlayedDailyGame({ userId: persistentUser.id, dailyGameId: dailyTrivia.id })
+      ? hasUserPlayedDailyGameReadOnly({ userId: persistentUser.id, dailyGameId: dailyTrivia.id })
       : Promise.resolve(false),
     dailyCrossword
-      ? hasUserPlayedDailyGame({ userId: persistentUser.id, dailyGameId: dailyCrossword.id })
+      ? hasUserPlayedDailyGameReadOnly({ userId: persistentUser.id, dailyGameId: dailyCrossword.id })
       : Promise.resolve(false),
     dailyMiniCrossword
-      ? hasUserPlayedDailyGame({ userId: persistentUser.id, dailyGameId: dailyMiniCrossword.id })
+      ? hasUserPlayedDailyGameReadOnly({ userId: persistentUser.id, dailyGameId: dailyMiniCrossword.id })
       : Promise.resolve(false),
   ]);
 
