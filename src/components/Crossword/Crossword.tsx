@@ -38,6 +38,7 @@ const Crossword = (props: Props) => {
   const { crosswordActions: miniCrosswordActions } = useMiniCrosswordQueries();
   const crosswordActions =
     props.gameType === GameType.MINI_CROSSWORD ? miniCrosswordActions : classicCrosswordActions;
+
   const { handleLetterPowerUp, handleWordPowerUp, isApplyingPowerUp } = usePowerUps(crosswordActions);
 
   useEffect(() => {
@@ -283,10 +284,10 @@ const Crossword = (props: Props) => {
         } as React.CSSProperties}
       >
         <div className={styles.gridItem}>
-          <CrosswordGrid setCrosswordHeight={setCrosswordHeight} />
+          <CrosswordGrid setCrosswordHeight={setCrosswordHeight} gameType={props.gameType} />
         </div>
         <div className={styles.cluesItem}>
-          <Clues crosswordHeight={crosswordHeight} />
+          <Clues crosswordHeight={crosswordHeight} gameType={props.gameType} />
         </div>
 
         <CrosswordEndGameModal

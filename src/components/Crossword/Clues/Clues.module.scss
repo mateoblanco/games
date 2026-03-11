@@ -32,10 +32,7 @@
         background-color: var(--color-crossword-clues-background-hover);
     }
 
-    &.active {
-        background-color: var(--color-crossword-clues-active-background);
-        border-color: var(--color-crossword-clues-active-border);
-    }
+    
 
     &.disabled {
         cursor: default;
@@ -48,6 +45,20 @@
         border-color: transparent;
         cursor: default;
 
+    }
+}
+
+.clue_item_crossword{
+    &.active {
+        background-color: var(--color-crossword-clues-active-background);
+        border-color: var(--color-crossword-clues-active-border);
+    }
+}
+
+.clue_item_mini_crossword{
+    &.active {
+        background-color: var(--color-mini-crossword-clues-active-background);
+        border-color: var(--color-mini-crossword-clues-active-border);
     }
 }
 

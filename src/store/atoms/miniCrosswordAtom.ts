@@ -21,11 +21,11 @@ const createEmptyMiniCrosswordData = (gameMode: GameMode): CrosswordData => ({
         powerUps: [{
             type: 'letter',
             active: true,
-            uses: 5,
+            uses: 2,
         }, {
             type: 'word',
             active: true,
-            uses: 3,
+            uses: 1,
         }],
     },
     dailyAlreadyPlayed: false,

@@ -7,10 +7,18 @@
     justify-content: space-between;
     width: 100%;
     padding: 12px 16px;
-    background-color: var(--color-crossword-clues-active-background);
-    border: 1px solid var(--color-crossword-clues-active-border);
     border-radius: 4px;
     gap:8px;
+
+    &.crossword {
+        background-color: var(--color-crossword-clues-active-background);
+        border: 1px solid var(--color-crossword-clues-active-border);
+    }
+
+    &.mini_crossword {
+        background-color: var(--color-mini-crossword-clues-active-background);
+        border: 1px solid var(--color-mini-crossword-clues-active-border);
+    }
     
     @include clues_switch_breakpoint {
         display: none;

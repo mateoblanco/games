@@ -9,9 +9,11 @@ import ClueList from "./ClueList/ClueList";
 import ClueMini from "./ClueMini/ClueMini";
 import { MEDIA_QUERY_CLUES_BREAKPOINT } from "../constants";
 import { useScopedCrosswordAtom } from "../CrosswordModeProvider";
+import { GameType } from "@/store/atoms/common";
 
 type Props = {
     crosswordHeight: number;
+    gameType: GameType.CROSSWORD | GameType.MINI_CROSSWORD;
 }
 
 const Clues = (props: Props) => {
@@ -190,6 +192,8 @@ const Clues = (props: Props) => {
             <ul className={styles.clue_list}>
                 {clues.map((entry, index) => {
                     const clueItemClassName = classNames(styles.clue_item, {
+                        [styles.clue_item_crossword]: props.gameType === GameType.CROSSWORD,
+                        [styles.clue_item_mini_crossword]: props.gameType === GameType.MINI_CROSSWORD,
                         [styles.active]: activeWord?.index === entry.index && activeWord?.vertical === entry.vertical && !isFinishedGame,
                         [styles.completed]: isWordCompleteAndCorrect(entry) && !isFinishedGame,
                         [styles.disabled]: isFinishedGame
@@ -233,6 +237,7 @@ const Clues = (props: Props) => {
                     onClickClue={handleClueClick}
                     isFinishedGame={isFinishedGame}
                     onMoveToAdjacentAvailableWord={moveToAdjacentAvailableWord}
+                    gameType={props.gameType}
                 />}
         </>
     );

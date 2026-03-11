@@ -9,6 +9,8 @@ import { Annotation } from "@/store/types";
 import { MEDIA_QUERY_CLUES_BREAKPOINT } from "../../constants";
 import { useTranslations } from "next-intl";
 import { useScopedCrosswordAtom } from "../../CrosswordModeProvider";
+import { GameType } from "@/store/atoms/common";
+import classNames from "classnames";
 
 type Props = {
     isFinishedGame: boolean;
@@ -16,6 +18,7 @@ type Props = {
     downClues: React.ReactNode;
     onClickClue: (annotation: Annotation) => void;
     onMoveToAdjacentAvailableWord: (direction: "prev" | "next") => void;
+    gameType: GameType.CROSSWORD | GameType.MINI_CROSSWORD;
 }
 
 const ClueMini = (props: Props) => {
@@ -29,10 +32,15 @@ const ClueMini = (props: Props) => {
         setOpenViewCluesModal(true);
     }
 
+    const cluesSmallContainerListClassName = classNames(styles.clues_small_container_list, {
+        [styles.crossword]: props.gameType === GameType.CROSSWORD,
+        [styles.mini_crossword]: props.gameType === GameType.MINI_CROSSWORD,
+    });
+
     return (
         <>
             {!props.isFinishedGame
-                && <div className={styles.clues_small_container_list}
+                && <div className={cluesSmallContainerListClassName}
                     style={{
                         '--media-query-clues-breakpoint': `${MEDIA_QUERY_CLUES_BREAKPOINT}px`
                     } as React.CSSProperties}>
