@@ -91,7 +91,7 @@ const StartGameLayout = (props: Props) => {
                     </>
                 </div>}
 
-                {props.dailyGame && props.alreadyPlayedToday && <div className={styles.daily_game_message_container}><DailyGameMessage /></div>}
+                {props.dailyGame && props.alreadyPlayedToday && <DailyGameMessage gameType={props.gameType} />}
 
             </div>
             {showGameConfig && <p className={styles.disclaimer}>{t('disclaimer')}</p>}

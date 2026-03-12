@@ -9,6 +9,10 @@ import Timer, { TimerProps } from "./Timer/Timer";
 import { ResetScope, useSetEmptyData } from "@/store/atoms/setters";
 import { GameMode, GameType } from "@/store/atoms/common";
 import useDailyGameLabel from "../helpers/useDailyGameLabel";
+import { useSetAtom } from "jotai";
+import { triviaDailyAtom } from "@/store/atoms/triviaAtom";
+import { crosswordDailyAtom } from "@/store/atoms/crosswordAtom";
+import { miniCrosswordDailyAtom } from "@/store/atoms/miniCrosswordAtom";
 
 type Props = {
     menu?: {
@@ -29,8 +33,39 @@ const GameHeader = (props: Props) => {
     const [openQuitModal, setOpenQuitModal] = useState(false);
     const setEmptyData = useSetEmptyData();
     const { label: dailyGameLabel } = useDailyGameLabel({ gameType: props.gameType });
-
+    const setTriviaDailyData = useSetAtom(triviaDailyAtom);
+    const setCrosswordDailyData = useSetAtom(crosswordDailyAtom);
+    const setMiniCrosswordDailyData = useSetAtom(miniCrosswordDailyAtom);
    
+    const markDailyAsPlayed = () => {
+        if (props.gameMode !== "daily") {
+            return;
+        }
+
+        if (props.gameType === GameType.TRIVIA) {
+            setTriviaDailyData((prev) => ({
+                ...prev,
+                dailyAlreadyPlayed: true,
+            }));
+            return;
+        }
+
+        if (props.gameType === GameType.CROSSWORD) {
+            setCrosswordDailyData((prev) => ({
+                ...prev,
+                dailyAlreadyPlayed: true,
+            }));
+            return;
+        }
+
+        if (props.gameType === GameType.MINI_CROSSWORD) {
+            setMiniCrosswordDailyData((prev) => ({
+                ...prev,
+                dailyAlreadyPlayed: true,
+            }));
+            return;
+        }
+    };
 
     const handleGoBack = () => {
         if (props.isGameFinished) {
@@ -60,6 +95,7 @@ const GameHeader = (props: Props) => {
     const handleQuit = () => {
         props.setStartGame(false);
         setEmptyData(getResetScope());
+        markDailyAsPlayed();
         setOpenQuitModal(false);
     }
 
