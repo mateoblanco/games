@@ -308,7 +308,7 @@ export const SPACE_TOPICS: Topic[] = [
     { es: "Apolo 11", en: "Apollo 11", category: TopicCategory.SPACE },
     { es: "Estación Espacial Internacional", en: "International Space Station", category: TopicCategory.SPACE },
   
-    { es: "Astronautas", en: "Astronauts", category: TopicCategory.SPACE },
+    // { es: "Astronautas", en: "Astronauts", category: TopicCategory.SPACE },
     { es: "Vida en el espacio", en: "Life in Space", category: TopicCategory.SPACE },
   
     { es: "Exoplanetas", en: "Exoplanets", category: TopicCategory.SPACE },
@@ -330,7 +330,7 @@ export const TECHNOLOGY_AND_ENGINEERING_TOPICS: Topic[] =[
   { es: "Historia de internet", en: "Internet History", category: TopicCategory.TECHNOLOGY_AND_ENGINEERING },
 
   { es: "Tecnología del futuro", en: "Future Technology", category: TopicCategory.TECHNOLOGY_AND_ENGINEERING },
-  { es: "Ética tecnológica", en: "Tech Ethics", category: TopicCategory.TECHNOLOGY_AND_ENGINEERING },
+  // { es: "Ética tecnológica", en: "Tech Ethics", category: TopicCategory.TECHNOLOGY_AND_ENGINEERING },
 
   { es: "Computadoras", en: "Computers", category: TopicCategory.TECHNOLOGY_AND_ENGINEERING },
   { es: "Software", en: "Software", category: TopicCategory.TECHNOLOGY_AND_ENGINEERING },
@@ -339,8 +339,8 @@ export const TECHNOLOGY_AND_ENGINEERING_TOPICS: Topic[] =[
   { es: "Smartphones", en: "Smartphones", category: TopicCategory.TECHNOLOGY_AND_ENGINEERING },
   { es: "Videojuegos", en: "Video Games", category: TopicCategory.TECHNOLOGY_AND_ENGINEERING },
 
-  { es: "Empresas tecnológicas", en: "Tech Companies", category: TopicCategory.TECHNOLOGY_AND_ENGINEERING },
-  { es: "Startups", en: "Startups", category: TopicCategory.TECHNOLOGY_AND_ENGINEERING },
+  // { es: "Empresas tecnológicas", en: "Tech Companies", category: TopicCategory.TECHNOLOGY_AND_ENGINEERING },
+  // { es: "Startups", en: "Startups", category: TopicCategory.TECHNOLOGY_AND_ENGINEERING },
 
   { es: "Redes sociales", en: "Social Media", category: TopicCategory.TECHNOLOGY_AND_ENGINEERING },
 
@@ -350,19 +350,19 @@ export const TECHNOLOGY_AND_ENGINEERING_TOPICS: Topic[] =[
   { es: "Realidad virtual", en: "Virtual Reality", category: TopicCategory.TECHNOLOGY_AND_ENGINEERING },
   { es: "Realidad aumentada", en: "Augmented Reality", category: TopicCategory.TECHNOLOGY_AND_ENGINEERING },
 
-  { es: "Robots", en: "Robots", category: TopicCategory.TECHNOLOGY_AND_ENGINEERING },
-  { es: "Drones", en: "Drones", category: TopicCategory.TECHNOLOGY_AND_ENGINEERING },
+  // { es: "Robots", en: "Robots", category: TopicCategory.TECHNOLOGY_AND_ENGINEERING },
+  // { es: "Drones", en: "Drones", category: TopicCategory.TECHNOLOGY_AND_ENGINEERING },
 
   { es: "Inventos tecnológicos", en: "Tech Inventions", category: TopicCategory.TECHNOLOGY_AND_ENGINEERING },
   { es: "Inventores famosos", en: "Famous Inventors", category: TopicCategory.TECHNOLOGY_AND_ENGINEERING },
 
-  { es: "Big Data", en: "Big Data", category: TopicCategory.TECHNOLOGY_AND_ENGINEERING },
-  { es: "Computación en la nube", en: "Cloud Computing", category: TopicCategory.TECHNOLOGY_AND_ENGINEERING }
+  // { es: "Big Data", en: "Big Data", category: TopicCategory.TECHNOLOGY_AND_ENGINEERING },
+  // { es: "Computación en la nube", en: "Cloud Computing", category: TopicCategory.TECHNOLOGY_AND_ENGINEERING }
 ]
 
 export const NATURE_AND_ANIMALS_TOPICS: Topic[] = [
     { es: "Maravillas naturales", en: "Natural Wonders", category: TopicCategory.NATURE_AND_ANIMALS },
-    { es: "Parques nacionales", en: "National Parks", category: TopicCategory.NATURE_AND_ANIMALS },
+    // { es: "Parques nacionales", en: "National Parks", category: TopicCategory.NATURE_AND_ANIMALS },
   
     { es: "Vida salvaje", en: "Wildlife", category: TopicCategory.NATURE_AND_ANIMALS },
     { es: "Especies en peligro", en: "Endangered Species", category: TopicCategory.NATURE_AND_ANIMALS },
@@ -374,6 +374,7 @@ export const NATURE_AND_ANIMALS_TOPICS: Topic[] = [
     { es: "Aves", en: "Birds", category: TopicCategory.NATURE_AND_ANIMALS },
     { es: "Reptiles", en: "Reptiles", category: TopicCategory.NATURE_AND_ANIMALS },
     { es: "Anfibios", en: "Amphibians", category: TopicCategory.NATURE_AND_ANIMALS },
+    { es: "Dinosaurios", en: "Dinosaurs", category: TopicCategory.NATURE_AND_ANIMALS },
   
     { es: "Animales marinos", en: "Marine Animals", category: TopicCategory.NATURE_AND_ANIMALS },
     { es: "Océanos", en: "Oceans", category: TopicCategory.NATURE_AND_ANIMALS },
@@ -390,7 +391,7 @@ export const NATURE_AND_ANIMALS_TOPICS: Topic[] = [
     { es: "Depredadores", en: "Predators", category: TopicCategory.NATURE_AND_ANIMALS },
   
     { es: "Animales en peligro", en: "Endangered Animals", category: TopicCategory.NATURE_AND_ANIMALS },
-    { es: "Conservación", en: "Conservation", category: TopicCategory.NATURE_AND_ANIMALS },
+    // { es: "Conservación", en: "Conservation", category: TopicCategory.NATURE_AND_ANIMALS },
   
     { es: "Árboles", en: "Trees", category: TopicCategory.NATURE_AND_ANIMALS },
     { es: "Plantas", en: "Plants", category: TopicCategory.NATURE_AND_ANIMALS }
@@ -420,17 +421,17 @@ export const GEOGRAPHY_TOPICS: Topic[] =[
   { es: "Geografía de África", en: "Africa Geography", category: TopicCategory.GEOGRAPHY },
   { es: "Geografía de América", en: "Americas Geography", category: TopicCategory.GEOGRAPHY },
 
-  { es: "Cordilleras", en: "Mountain Ranges", category: TopicCategory.GEOGRAPHY },
-  { es: "Volcanes", en: "Volcanoes", category: TopicCategory.GEOGRAPHY },
+  // { es: "Cordilleras", en: "Mountain Ranges", category: TopicCategory.GEOGRAPHY },
+  // { es: "Volcanes", en: "Volcanoes", category: TopicCategory.GEOGRAPHY },
 
   { es: "Regiones del mundo", en: "World Regions", category: TopicCategory.GEOGRAPHY },
   { es: "Fronteras internacionales", en: "International Borders", category: TopicCategory.GEOGRAPHY },
 
-  { es: "Parques nacionales", en: "National Parks", category: TopicCategory.GEOGRAPHY },
+  // { es: "Parques nacionales", en: "National Parks", category: TopicCategory.GEOGRAPHY },
   { es: "Patrimonio mundial", en: "World Heritage Sites", category: TopicCategory.GEOGRAPHY },
 
-  { es: "Geografía física", en: "Physical Geography", category: TopicCategory.GEOGRAPHY },
-  { es: "Geografía humana", en: "Human Geography", category: TopicCategory.GEOGRAPHY }
+  // { es: "Geografía física", en: "Physical Geography", category: TopicCategory.GEOGRAPHY },
+  // { es: "Geografía humana", en: "Human Geography", category: TopicCategory.GEOGRAPHY }
 ]
 
 export const SPORTS_TOPICS: Topic[] = [
@@ -451,6 +452,10 @@ export const SPORTS_TOPICS: Topic[] = [
   
     { es: "Real Madrid", en: "Real Madrid", category: TopicCategory.SPORTS },
     { es: "FC Barcelona", en: "FC Barcelona", category: TopicCategory.SPORTS },
+    { es: "Manchester United", en: "Manchester United", category: TopicCategory.SPORTS },
+    { es: "Liverpool", en: "Liverpool", category: TopicCategory.SPORTS },
+    { es: "Boca Juniors", en: "Boca Juniors", category: TopicCategory.SPORTS },
+    { es: "River Plate", en: "River Plate", category: TopicCategory.SPORTS },
   
     { es: "Golf", en: "Golf", category: TopicCategory.SPORTS },
     { es: "Béisbol", en: "Baseball", category: TopicCategory.SPORTS },
@@ -481,31 +486,31 @@ export const FOOD_AND_DRINK_TOPICS: Topic[] = [
     { es: "Comida callejera", en: "Street Food", category: TopicCategory.FOOD_AND_DRINK },
     { es: "Postres", en: "Desserts", category: TopicCategory.FOOD_AND_DRINK },
   
-    { es: "Pasta", en: "Pasta", category: TopicCategory.FOOD_AND_DRINK },
-    { es: "Pizza", en: "Pizza", category: TopicCategory.FOOD_AND_DRINK },
-    { es: "Hamburguesas", en: "Burgers", category: TopicCategory.FOOD_AND_DRINK },
-    { es: "Sushi", en: "Sushi", category: TopicCategory.FOOD_AND_DRINK },
+    // { es: "Pasta", en: "Pasta", category: TopicCategory.FOOD_AND_DRINK },
+    // { es: "Pizza", en: "Pizza", category: TopicCategory.FOOD_AND_DRINK },
+    // { es: "Hamburguesas", en: "Burgers", category: TopicCategory.FOOD_AND_DRINK },
+    // { es: "Sushi", en: "Sushi", category: TopicCategory.FOOD_AND_DRINK },
   
-    { es: "Chocolate", en: "Chocolate", category: TopicCategory.FOOD_AND_DRINK },
-    { es: "Helado", en: "Ice Cream", category: TopicCategory.FOOD_AND_DRINK },
+    // { es: "Chocolate", en: "Chocolate", category: TopicCategory.FOOD_AND_DRINK },
+    // { es: "Helado", en: "Ice Cream", category: TopicCategory.FOOD_AND_DRINK },
   
-    { es: "Especias y hierbas", en: "Spices and Herbs", category: TopicCategory.FOOD_AND_DRINK },
+    // { es: "Especias y hierbas", en: "Spices and Herbs", category: TopicCategory.FOOD_AND_DRINK },
   
-    { es: "Bebidas", en: "Beverages", category: TopicCategory.FOOD_AND_DRINK },
-    { es: "Café", en: "Coffee", category: TopicCategory.FOOD_AND_DRINK },
-    { es: "Té", en: "Tea", category: TopicCategory.FOOD_AND_DRINK },
+    // { es: "Bebidas", en: "Beverages", category: TopicCategory.FOOD_AND_DRINK },
+    // { es: "Café", en: "Coffee", category: TopicCategory.FOOD_AND_DRINK },
+    // { es: "Té", en: "Tea", category: TopicCategory.FOOD_AND_DRINK },
   
-    { es: "Vino", en: "Wine", category: TopicCategory.FOOD_AND_DRINK },
-    { es: "Cerveza", en: "Beer", category: TopicCategory.FOOD_AND_DRINK },
+    // { es: "Vino", en: "Wine", category: TopicCategory.FOOD_AND_DRINK },
+    // { es: "Cerveza", en: "Beer", category: TopicCategory.FOOD_AND_DRINK },
   
-    { es: "Frutas", en: "Fruits", category: TopicCategory.FOOD_AND_DRINK },
-    { es: "Verduras", en: "Vegetables", category: TopicCategory.FOOD_AND_DRINK },
+    // { es: "Frutas", en: "Fruits", category: TopicCategory.FOOD_AND_DRINK },
+    // { es: "Verduras", en: "Vegetables", category: TopicCategory.FOOD_AND_DRINK },
   
-    { es: "Quesos", en: "Cheese", category: TopicCategory.FOOD_AND_DRINK },
-    { es: "Pan", en: "Bread", category: TopicCategory.FOOD_AND_DRINK },
+    // { es: "Quesos", en: "Cheese", category: TopicCategory.FOOD_AND_DRINK },
+    // { es: "Pan", en: "Bread", category: TopicCategory.FOOD_AND_DRINK },
   
-    { es: "Desayunos", en: "Breakfast Foods", category: TopicCategory.FOOD_AND_DRINK },
-    { es: "Comida rápida", en: "Fast Food", category: TopicCategory.FOOD_AND_DRINK }
+    // { es: "Desayunos", en: "Breakfast Foods", category: TopicCategory.FOOD_AND_DRINK },
+    // { es: "Comida rápida", en: "Fast Food", category: TopicCategory.FOOD_AND_DRINK }
   ]
 
 export const TOPICS: Topic[] = [

@@ -265,6 +265,27 @@ const Trivia = (props: Props) => {
     }
   }, [clearPendingAdvance, mode, sessionId, triviaActions, triviaData.finishedGame, triviaData.isSubmitting]);
 
+  const handleHeaderQuit = useCallback(async () => {
+    if (triviaData.isSubmitting) return;
+
+    clearPendingAdvance();
+
+    if (sessionId && !triviaData.finishedGame) {
+      try {
+        const response = await triviaActions.giveUp({ sessionId });
+        triviaActions.applyServerSnapshot({
+          mode,
+          snapshot: response,
+          isSubmitting: false,
+        });
+      } catch {
+        return;
+      }
+    }
+
+    setStartGame(false);
+  }, [clearPendingAdvance, mode, sessionId, setStartGame, triviaActions, triviaData.finishedGame, triviaData.isSubmitting]);
+
   const renderPowerUp = (powerUp: PowerUp) => {
     const disabled =
       powerUp.uses <= 0 ||
@@ -320,6 +341,7 @@ const Trivia = (props: Props) => {
         isGameFinished={Boolean(triviaData.finishedGame)}
         mode={TimerMode.COUNTDOWN}
         setStartGame={setStartGame}
+        onQuit={handleHeaderQuit}
         timeLimit={{
           minutes: 0,
           seconds: triviaData.gameConfig.timer.mode === TimerMode.COUNTDOWN ? triviaData.gameConfig.timer.seconds : 0,
