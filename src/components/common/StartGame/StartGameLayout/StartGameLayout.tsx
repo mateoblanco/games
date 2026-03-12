@@ -87,11 +87,11 @@ const StartGameLayout = (props: Props) => {
                 {showGameConfig && !props.isLoading && <div className={styles.actions_section}>
                     <>
                         <Button type="button" label={t('play_label')} onClick={props.onStart} variant={props.gameType} disabled={props.isLoading} fullWidth={true} />
-                        <Button type="button" label={t('cancel_label')} onClick={props.onCancel} variant="secondary" disabled={props.isLoading} fullWidth={true} />
+                        {!props.dailyGame && <Button type="button" label={t('cancel_label')} onClick={props.onCancel} variant="secondary" disabled={props.isLoading} fullWidth={true} />}
                     </>
                 </div>}
 
-                {props.dailyGame && props.alreadyPlayedToday && <div className={styles.daily_game_message_container}><DailyGameMessage /></div>}
+                {props.dailyGame && props.alreadyPlayedToday && <DailyGameMessage gameType={props.gameType} />}
 
             </div>
             {showGameConfig && <p className={styles.disclaimer}>{t('disclaimer')}</p>}

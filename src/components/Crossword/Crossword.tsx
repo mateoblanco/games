@@ -13,7 +13,6 @@ import PowerUpButton from "../common/PowerUpButton/PowerUpButton";
 import { getCompletedWordsFromUserInput, getWordCellKeys } from "./CrosswordGrid/Cell/helpers";
 import { MenuItemSection } from "../base/Menu/Menu";
 import Select from "../base/Select/Select";
-import Switch from "../base/Switch/Switch";
 import { useScopedCrosswordAtom, useScopedCrosswordMode } from "./CrosswordModeProvider";
 import { useCrosswordQueries } from "@/hooks/GameQueries/useCrosswordQueries";
 import { useMiniCrosswordQueries } from "@/hooks/GameQueries/useMiniCrosswordQueries";
@@ -94,6 +93,22 @@ const Crossword = (props: Props) => {
     });
   }
 
+  const handleHeaderQuit = useCallback(async () => {
+    const sessionId = crosswordData.game.sessionId;
+    if (sessionId && !crosswordData.finishedGame) {
+      try {
+        await crosswordActions.giveUp({
+          mode,
+          sessionId,
+        });
+      } catch {
+        return;
+      }
+    }
+
+    setStartGame(false);
+  }, [crosswordActions, crosswordData.finishedGame, crosswordData.game.sessionId, mode, setStartGame]);
+
   const handleCheckResults = () => {
     const sessionId = crosswordData.game.sessionId;
     if (!sessionId || crosswordData.finishedGame) return;
@@ -125,16 +140,6 @@ const Crossword = (props: Props) => {
       gameConfig: {
         ...prev.gameConfig,
         checkMode,
-      },
-    }));
-  }
-
-  const handleTimerConfigChange = (timerActive: boolean) => {
-    setCrosswordData(prev => ({
-      ...prev,
-      gameConfig: {
-        ...prev.gameConfig,
-        timer: { ...prev.gameConfig.timer, active: timerActive },
       },
     }));
   }
@@ -172,11 +177,12 @@ const Crossword = (props: Props) => {
           }}
         />
       },
-      {
-        type: "menu-render",
-        renderAction: <Switch label={tStartGame('timer')} checked={crosswordData.gameConfig.timer.active} labelPosition="left" onChange={handleTimerConfigChange} />
+      // {
+      //   type: "menu-render",
+      //   renderAction: <Switch label={tStartGame('timer')} checked={crosswordData.gameConfig.timer.active} labelPosition="left" onChange={handleTimerConfigChange} />
 
-      }],
+      // }
+    ],
     },
     {
       items: [
@@ -262,6 +268,7 @@ const Crossword = (props: Props) => {
         gameType={props.gameType}
         isGameFinished={Boolean(crosswordData.finishedGame)}
         setStartGame={setStartGame}
+        onQuit={handleHeaderQuit}
         mode={TimerMode.STOPWATCH}
         setTime={setTime}
         initialTime={crosswordData.gameTime!}

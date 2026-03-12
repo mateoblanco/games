@@ -1,8 +1,45 @@
-
+.container {
+    padding: 60px 16px;
+    text-align: center;
+    border-top: 1px solid var(--color-start-game-config-border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+}
 
 .message {
     font-size: 24px;
     font-weight: 500;
     line-height: 1.2;
     color: var(--color-start-game-text);
+}
+
+.countdown {
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.2;
+    font-family: monospace;
+    padding: 8px 16px;
+    border-radius: 12px;
+    margin-top:8px;
+
+    &.mini_crossword {
+        color: var(--color-token-blue-60);
+        background-color: var(--color-token-blue-10);
+    }
+
+    &.crossword {
+        color: var(--color-token-yellow-60);
+        background-color: var(--color-token-yellow-10);
+    }
+
+    &.trivia {
+        color: var(--color-token-purple-60);
+        background-color: var(--color-token-purple-10);
+    }
+
+
+
 }

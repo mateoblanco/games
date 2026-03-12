@@ -50,13 +50,13 @@ const MINI_COVERAGE_FALLBACK_BLOCKED_CELLS = 3;
 const MINI_HARD_MIN_PLAYABLE_WORDS = 6;
 const MINI_MIN_PLACED_WORDS = 7;
 const MINI_TARGET_PLACED_WORDS = 8;
-const MINI_TOTAL_BUDGET_MS = 25000;
+const MINI_TOTAL_BUDGET_MS = 18000;
 const MINI_MAX_GENERATION_RETRIES = 1;
 const MINI_MAX_WORD_LENGTH = 5;
 const MINI_INITIAL_CANDIDATE_MIN = 18;
 const MINI_INITIAL_CANDIDATE_MAX = 52;
 const MINI_MAX_CANDIDATES = 320;
-const MINI_RESCUE_ROUNDS = 2;
+const MINI_RESCUE_ROUNDS = 1;
 const MINI_RECOVERY_CANDIDATE_MIN = 10;
 const MINI_RECOVERY_CANDIDATE_MAX = 28;
 
@@ -180,8 +180,8 @@ const getMiniLengthCompositionScore = (crossword: CrosswordPlacementCandidate): 
     else if (word.length === 4) len4 += 1;
     else if (word.length === 3) len3 += 1;
   });
-  // Strongly reward 5-letter dominance, then 4-letter support, while keeping 3-letter words as last resort.
-  return len5 * 12 + len4 * 5 + len3;
+  // For 5x5 mini grids, shorter words have more valid crossing positions — reward them accordingly.
+  return len5 * 4 + len4 * 8 + len3 * 6;
 };
 
 const rebalanceMiniEntriesForCoverage = (
@@ -210,9 +210,9 @@ const rebalanceMiniEntriesForCoverage = (
   const len4 = all.filter((entry) => entry.word.length === 4).sort(byScore);
   const len5 = all.filter((entry) => entry.word.length === 5).sort(byScore);
 
-  const minLen5 = Math.floor(target * 0.42);
-  const minLen4 = Math.floor(target * 0.4);
-  const maxLen3 = Math.max(6, Math.floor(target * 0.18));
+  const minLen5 = Math.floor(target * 0.25);
+  const minLen4 = Math.floor(target * 0.45);
+  const maxLen3 = Math.max(8, Math.floor(target * 0.30));
 
   const selected: ClueEntry[] = [];
   const seen = new Set<string>();
@@ -541,11 +541,12 @@ export const generateDailyCrosswordInternal = async (params: {
   };
   const miniCoreAttempts = isMini ? Math.max(LAYOUT_ATTEMPTS_CORE, 14) : LAYOUT_ATTEMPTS_CORE;
   const miniDensityAttempts = isMini ? Math.max(LAYOUT_ATTEMPTS_DENSITY, 16) : LAYOUT_ATTEMPTS_DENSITY;
-  const miniMicroAttempts = isMini ? Math.max(LAYOUT_ATTEMPTS_MICRO, 18) : LAYOUT_ATTEMPTS_MICRO;
+  const miniMicroAttempts = isMini ? Math.max(LAYOUT_ATTEMPTS_MICRO, 14) : LAYOUT_ATTEMPTS_MICRO;
 
   let phaseReached: DensityPhase = 'core';
   let layoutAttemptsTotal = 0;
 
+  const initialCandidatesStartedAt = Date.now();
   const initialCandidates = await getDailyWordCandidates({
     difficulty: Difficulty.HARD,
     language,
@@ -558,6 +559,12 @@ export const generateDailyCrosswordInternal = async (params: {
           maxWordLengthHint: MINI_MAX_WORD_LENGTH,
         }
       : {}),
+  });
+  console.info({
+    event: 'daily_phase_timing',
+    phase: 'core-candidates',
+    variant,
+    elapsedMs: Date.now() - initialCandidatesStartedAt,
   });
 
   const initialEntries = filterEntriesForGrid(
@@ -594,6 +601,7 @@ export const generateDailyCrosswordInternal = async (params: {
     throw new Error('Failed to prepare candidate words for daily crossword placement.');
   }
   
+    const corePlacementStartedAt = Date.now();
     const coreRun = await getBestCrosswordPlacement({
       words: candidateEntries.map((entry) => entry.word),
       gridSize,
@@ -601,6 +609,14 @@ export const generateDailyCrosswordInternal = async (params: {
       baseIterations: BASE_LAYOUT_ITERATIONS,
       deadlineAt,
       ...(getMiniPlacementOptions(0) ?? {}),
+    });
+    console.info({
+      event: 'daily_phase_timing',
+      phase: 'core-placement',
+      variant,
+      elapsedMs: Date.now() - corePlacementStartedAt,
+      attemptsUsed: coreRun.attemptsUsed,
+      candidateCount: candidateEntries.length,
     });
     layoutAttemptsTotal += coreRun.attemptsUsed;
   
@@ -649,8 +665,8 @@ export const generateDailyCrosswordInternal = async (params: {
       if (
         isMini &&
         bestMiniCoverage &&
-        bestMiniCoverage.blockedCells <= MINI_COVERAGE_TARGET_BLOCKED_CELLS &&
-        bestPlacedWords.length >= miniTargetPlacedWords
+        bestMiniCoverage.blockedCells <= MINI_COVERAGE_FALLBACK_BLOCKED_CELLS &&
+        bestPlacedWords.length >= miniMinPlacedWords
       ) {
         break;
       }
@@ -661,6 +677,7 @@ export const generateDailyCrosswordInternal = async (params: {
       const minCount = phaseConfig.minCountFn(needed);
       const maxCount = phaseConfig.maxCountFn(minCount);
   
+    const phaseCandidatesStartedAt = Date.now();
     const phaseCandidates = await getDailyWordCandidates({
       difficulty: Difficulty.HARD,
       language,
@@ -670,6 +687,12 @@ export const generateDailyCrosswordInternal = async (params: {
       maxCount,
       phase: phaseConfig.phase,
       ...(isMini ? { maxWordLengthHint: MINI_MAX_WORD_LENGTH } : {}),
+    });
+    console.info({
+      event: 'daily_phase_timing',
+      phase: `${phaseConfig.phase}-candidates`,
+      variant,
+      elapsedMs: Date.now() - phaseCandidatesStartedAt,
     });
   
     const filteredNewEntries = filterEntriesForGrid(
@@ -684,6 +707,7 @@ export const generateDailyCrosswordInternal = async (params: {
     registerClues(filteredNewEntries);
     registerClues(candidateEntries);
   
+      const phasePlacementStartedAt = Date.now();
       const phaseRun = await getBestCrosswordPlacement({
         words: candidateEntries.map((entry) => entry.word),
         gridSize,
@@ -691,6 +715,14 @@ export const generateDailyCrosswordInternal = async (params: {
         baseIterations: BASE_LAYOUT_ITERATIONS + (phaseConfig.phase === 'density' ? 150 : 300),
         deadlineAt,
         ...(getMiniPlacementOptions(bestPlacedWords.length) ?? {}),
+      });
+      console.info({
+        event: 'daily_phase_timing',
+        phase: `${phaseConfig.phase}-placement`,
+        variant,
+        elapsedMs: Date.now() - phasePlacementStartedAt,
+        attemptsUsed: phaseRun.attemptsUsed,
+        candidateCount: candidateEntries.length,
       });
       layoutAttemptsTotal += phaseRun.attemptsUsed;
   
@@ -719,7 +751,7 @@ export const generateDailyCrosswordInternal = async (params: {
     const shouldRunFillAssist = isMini
       ? Boolean(
           bestPlacedWords.length < miniMinPlacedWords ||
-          (bestMiniCoverage && bestMiniCoverage.blockedCells > MINI_COVERAGE_TARGET_BLOCKED_CELLS)
+          (bestMiniCoverage && bestMiniCoverage.blockedCells > MINI_COVERAGE_FALLBACK_BLOCKED_CELLS)
         )
       : bestPlacedWords.length < profile.minPlacedEntries;
 
@@ -731,6 +763,7 @@ export const generateDailyCrosswordInternal = async (params: {
         ? Math.min(fillMin + 20, MINI_INITIAL_CANDIDATE_MAX)
         : Math.min(fillMin + 18, 50);
   
+      const fillAssistStartedAt = Date.now();
       const fillCandidates = await getFillAssistEntries({
         topic: 'Daily General Crossword',
         difficulty: Difficulty.HARD,
@@ -741,6 +774,12 @@ export const generateDailyCrosswordInternal = async (params: {
         gridSize,
         excludedWords: candidateEntries.map((entry) => entry.word),
         maxFillLength: isMini ? MINI_MAX_WORD_LENGTH : gridSize,
+      });
+      console.info({
+        event: 'daily_phase_timing',
+        phase: 'fill-assist-candidates',
+        variant,
+        elapsedMs: Date.now() - fillAssistStartedAt,
       });
   
       const fillBudget = Math.max(0, maxFillPlaced);
@@ -754,13 +793,22 @@ export const generateDailyCrosswordInternal = async (params: {
       registerClues(cappedFillEntries);
       registerClues(candidateEntries);
   
+      const fillPlacementStartedAt = Date.now();
       const fillRun = await getBestCrosswordPlacement({
         words: candidateEntries.map((entry) => entry.word),
         gridSize,
-        attempts: isMini ? Math.max(miniMicroAttempts, 20) : Math.max(LAYOUT_ATTEMPTS_MICRO, 8),
-        baseIterations: BASE_LAYOUT_ITERATIONS + 450,
+        attempts: isMini ? Math.max(miniMicroAttempts, 16) : Math.max(LAYOUT_ATTEMPTS_MICRO, 8),
+        baseIterations: BASE_LAYOUT_ITERATIONS + 300,
         deadlineAt,
         ...(getMiniPlacementOptions(bestPlacedWords.length) ?? {}),
+      });
+      console.info({
+        event: 'daily_phase_timing',
+        phase: 'fill-assist-placement',
+        variant,
+        elapsedMs: Date.now() - fillPlacementStartedAt,
+        attemptsUsed: fillRun.attemptsUsed,
+        candidateCount: candidateEntries.length,
       });
       layoutAttemptsTotal += fillRun.attemptsUsed;
   
@@ -798,7 +846,7 @@ export const generateDailyCrosswordInternal = async (params: {
       for (let round = 1; round <= MINI_RESCUE_ROUNDS; round += 1) {
         if (Date.now() >= deadlineAt) break;
         const needsCoverageRescue =
-          bestMiniCoverage.blockedCells > MINI_COVERAGE_TARGET_BLOCKED_CELLS;
+          bestMiniCoverage.blockedCells > MINI_COVERAGE_FALLBACK_BLOCKED_CELLS;
         const needsWordRescue = bestPlacedWords.length < miniMinPlacedWords;
         if (!needsCoverageRescue && !needsWordRescue) break;
 
@@ -810,6 +858,7 @@ export const generateDailyCrosswordInternal = async (params: {
         const rescueMin = Math.max(8, 10 + rescueNeeded * 2 + wordDeficit * 2);
         const rescueMax = Math.min(MINI_INITIAL_CANDIDATE_MAX, rescueMin + 16);
 
+        const rescueFillStartedAt = Date.now();
         const rescueCandidates = await getFillAssistEntries({
           topic: 'Daily General Crossword',
           difficulty: Difficulty.HARD,
@@ -820,6 +869,12 @@ export const generateDailyCrosswordInternal = async (params: {
           gridSize,
           excludedWords: candidateEntries.map((entry) => entry.word),
           maxFillLength: bestPlacedWords.length < 6 ? 4 : MINI_MAX_WORD_LENGTH,
+        });
+        console.info({
+          event: 'daily_phase_timing',
+          phase: `mini-rescue-${round}-candidates`,
+          variant,
+          elapsedMs: Date.now() - rescueFillStartedAt,
         });
 
         const rescueByLength = rescueCandidates.entries
@@ -844,13 +899,22 @@ export const generateDailyCrosswordInternal = async (params: {
         registerClues(rescueEntries);
         registerClues(candidateEntries);
 
+        const rescuePlacementStartedAt = Date.now();
         const rescueRun = await getBestCrosswordPlacement({
           words: candidateEntries.map((entry) => entry.word),
           gridSize,
-          attempts: isMini ? Math.max(miniMicroAttempts + round + 2, 22) : Math.max(LAYOUT_ATTEMPTS_MICRO + round, 10),
-          baseIterations: BASE_LAYOUT_ITERATIONS + 600 + round * 150,
+          attempts: isMini ? Math.max(miniMicroAttempts + round + 1, 16) : Math.max(LAYOUT_ATTEMPTS_MICRO + round, 10),
+          baseIterations: BASE_LAYOUT_ITERATIONS + 350 + round * 100,
           deadlineAt,
           ...(getMiniPlacementOptions(bestPlacedWords.length) ?? {}),
+        });
+        console.info({
+          event: 'daily_phase_timing',
+          phase: `mini-rescue-${round}-placement`,
+          variant,
+          elapsedMs: Date.now() - rescuePlacementStartedAt,
+          attemptsUsed: rescueRun.attemptsUsed,
+          candidateCount: candidateEntries.length,
         });
         layoutAttemptsTotal += rescueRun.attemptsUsed;
         if (isMini) {
@@ -881,6 +945,7 @@ export const generateDailyCrosswordInternal = async (params: {
 
     // Final guardrail pass for mini: if still below minimum words, run one word-count-first solve.
     if (isMini && bestPlacedWords.length < miniMinPlacedWords && Date.now() < deadlineAt) {
+      const boostFillStartedAt = Date.now();
       const boostFill = await getFillAssistEntries({
         topic: 'Daily General Crossword',
         difficulty: Difficulty.HARD,
@@ -891,6 +956,12 @@ export const generateDailyCrosswordInternal = async (params: {
         gridSize,
         excludedWords: candidateEntries.map((entry) => entry.word),
         maxFillLength: bestPlacedWords.length < 6 ? 4 : MINI_MAX_WORD_LENGTH,
+      });
+      console.info({
+        event: 'daily_phase_timing',
+        phase: 'mini-guardrail-candidates',
+        variant,
+        elapsedMs: Date.now() - boostFillStartedAt,
       });
       const boostByLength = boostFill.entries
         .filter((entry) => entry.source === 'fill')
@@ -908,12 +979,21 @@ export const generateDailyCrosswordInternal = async (params: {
         registerClues(candidateEntries);
       }
 
+      const wordCountPlacementStartedAt = Date.now();
       const wordCountRun = await getBestCrosswordPlacement({
         words: candidateEntries.map((entry) => entry.word),
         gridSize,
-        attempts: Math.max(miniMicroAttempts + 4, 24),
-        baseIterations: BASE_LAYOUT_ITERATIONS + 700,
+        attempts: Math.max(miniMicroAttempts + 2, 18),
+        baseIterations: BASE_LAYOUT_ITERATIONS + 450,
         deadlineAt,
+      });
+      console.info({
+        event: 'daily_phase_timing',
+        phase: 'mini-guardrail-placement',
+        variant,
+        elapsedMs: Date.now() - wordCountPlacementStartedAt,
+        attemptsUsed: wordCountRun.attemptsUsed,
+        candidateCount: candidateEntries.length,
       });
       layoutAttemptsTotal += wordCountRun.attemptsUsed;
       const wordCountPlaced = Array.from(wordCountRun.crossword.puzzle!.words);
@@ -931,6 +1011,7 @@ export const generateDailyCrosswordInternal = async (params: {
 
     // Hard safety fallback: avoid returning unplayable mini boards (e.g. 4 words).
     if (isMini && bestPlacedWords.length < MINI_HARD_MIN_PLAYABLE_WORDS) {
+      const emergencyFillStartedAt = Date.now();
       const emergencyFill = await getFillAssistEntries({
         topic: 'Daily General Crossword',
         difficulty: Difficulty.HARD,
@@ -941,6 +1022,12 @@ export const generateDailyCrosswordInternal = async (params: {
         gridSize,
         excludedWords: candidateEntries.map((entry) => entry.word),
         maxFillLength: 4,
+      });
+      console.info({
+        event: 'daily_phase_timing',
+        phase: 'mini-emergency-candidates',
+        variant,
+        elapsedMs: Date.now() - emergencyFillStartedAt,
       });
       const emergencyEntries = emergencyFill.entries
         .filter((entry) => entry.source === 'fill')
@@ -954,13 +1041,22 @@ export const generateDailyCrosswordInternal = async (params: {
       registerClues(emergencyEntries);
       registerClues(emergencyPool);
 
+      const emergencyPlacementStartedAt = Date.now();
       const emergencyRun = await getBestCrosswordPlacement({
         words: emergencyPool.map((entry) => entry.word),
         gridSize,
-        attempts: Math.max(miniMicroAttempts + 6, 26),
-        baseIterations: BASE_LAYOUT_ITERATIONS + 800,
+        attempts: Math.max(miniMicroAttempts + 4, 20),
+        baseIterations: BASE_LAYOUT_ITERATIONS + 550,
         // Give the emergency run a short extra budget to recover from pathological 4-word results.
-        deadlineAt: Math.max(deadlineAt, Date.now() + 6000),
+        deadlineAt: Math.max(deadlineAt, Date.now() + 3000),
+      });
+      console.info({
+        event: 'daily_phase_timing',
+        phase: 'mini-emergency-placement',
+        variant,
+        elapsedMs: Date.now() - emergencyPlacementStartedAt,
+        attemptsUsed: emergencyRun.attemptsUsed,
+        candidateCount: emergencyPool.length,
       });
       layoutAttemptsTotal += emergencyRun.attemptsUsed;
       const emergencyPlacedWords = Array.from(emergencyRun.crossword.puzzle!.words);
@@ -1074,6 +1170,17 @@ export const generateDailyCrosswordInternal = async (params: {
       elapsedMs: Date.now() - startedAt,
       deadlineHit,
     };
+
+    console.info({
+      event: 'daily_generation_timing_summary',
+      variant,
+      elapsedMs: placementStats.elapsedMs,
+      attempts: placementStats.attempts,
+      phaseReached: placementStats.phaseReached,
+      placedCount: placementStats.placedCount,
+      placedFillCount: placementStats.placedFillCount,
+      deadlineHit: placementStats.deadlineHit,
+    });
   
     return {
       grid: bestCrossword.grid,

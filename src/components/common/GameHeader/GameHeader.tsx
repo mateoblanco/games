@@ -22,15 +22,15 @@ type Props = {
     setStartGame: (start: boolean) => void;
     topic: string;
     gameType: GameType;
+    onQuit?: () => Promise<void> | void;
 } & TimerProps
 
 const GameHeader = (props: Props) => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [openQuitModal, setOpenQuitModal] = useState(false);
+    const [isQuitting, setIsQuitting] = useState(false);
     const setEmptyData = useSetEmptyData();
     const { label: dailyGameLabel } = useDailyGameLabel({ gameType: props.gameType });
-
-   
 
     const handleGoBack = () => {
         if (props.isGameFinished) {
@@ -41,9 +41,19 @@ const GameHeader = (props: Props) => {
     }
 
     const handleKeepPlaying = () => {
+        if (isQuitting) {
+            return;
+        }
         setOpenQuitModal(false);
 
     }
+
+    const handleQuitModalOpenChange = (open: boolean) => {
+        if (isQuitting && !open) {
+            return;
+        }
+        setOpenQuitModal(open);
+    };
 
     const getResetScope = (): ResetScope => {
         if (props.gameType === GameType.CROSSWORD) {
@@ -57,10 +67,26 @@ const GameHeader = (props: Props) => {
         return props.gameMode;
     };
 
-    const handleQuit = () => {
-        props.setStartGame(false);
-        setEmptyData(getResetScope());
-        setOpenQuitModal(false);
+    const handleQuit = async () => {
+        if (isQuitting) {
+            return;
+        }
+
+        setIsQuitting(true);
+
+        try {
+            if (props.onQuit) {
+                await props.onQuit();
+                setOpenQuitModal(false);
+                return;
+            }
+
+            props.setStartGame(false);
+            setEmptyData(getResetScope());
+            setOpenQuitModal(false);
+        } finally {
+            setIsQuitting(false);
+        }
     }
 
 
@@ -70,9 +96,10 @@ const GameHeader = (props: Props) => {
         <>
             <QuitModal
                 openModal={openQuitModal}
-                onOpenChange={setOpenQuitModal}
+                onOpenChange={handleQuitModalOpenChange}
                 onQuit={handleQuit}
                 onKeepPlaying={handleKeepPlaying}
+                isQuitting={isQuitting}
             />
 
             <header className={styles.header}>

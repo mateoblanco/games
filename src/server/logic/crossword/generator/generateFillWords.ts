@@ -33,6 +33,9 @@ export const getFillAssistEntries = async (params: {
     maxFillLength?: number;
     targetCount?: number;
   }): Promise<{ entries: ClueEntry[] }> => {
+    const startedAt = Date.now();
+    const fillAssistModel = Config.aiConfig.fillAssistModel ?? Config.aiConfig.model;
+    let requestsCount = 0;
     const excludedWords = normalizeWords(params.excludedWords);
     const maxFillLength = Math.min(params.maxFillLength ?? 6, params.gridSize);
     const targetCount = params.targetCount ?? DAILY_GENERATION_PROFILE.target;
@@ -54,6 +57,8 @@ export const getFillAssistEntries = async (params: {
   
     try {
       const requestFill = async (min: number, max: number, usageTag: string) => {
+        const requestStartedAt = Date.now();
+        requestsCount += 1;
         try {
           const output =  await generateText(
             createGenerateTextConfig({
@@ -67,11 +72,14 @@ export const getFillAssistEntries = async (params: {
                 }),
               prompt,
               schema: ClueEntriesRangeSchema(min, max),
-              options: Config.aiConfig,
+              options: {
+                model: fillAssistModel,
+                temperature: Config.aiConfig.temperature,
+              },
             })
           );
-          logUsage(usageTag, Config.aiConfig.model, output.usage);
-          return normalizeEntries(
+          logUsage(usageTag, fillAssistModel, output.usage);
+          const normalizedEntries = normalizeEntries(
             output.output.entries.map((entry) => ({ ...entry, source: 'fill' as EntrySource }))
           ).filter(
             (entry) =>
@@ -79,11 +87,23 @@ export const getFillAssistEntries = async (params: {
               entry.word.length <= maxFillLength &&
               !excludedWords.includes(entry.word)
           );
+          console.info({
+            event: 'fill_assist_request_timing',
+            usageTag,
+            model: fillAssistModel,
+            min,
+            max,
+            elapsedMs: Date.now() - requestStartedAt,
+            returnedCount: normalizedEntries.length,
+          });
+          return normalizedEntries;
         } catch (error) {
           console.warn({
             event: 'fill_assist_request_failed',
             min,
             max,
+            model: fillAssistModel,
+            elapsedMs: Date.now() - requestStartedAt,
             error: error instanceof Error ? error.message : String(error),
           });
           return [] as ClueEntry[];
@@ -143,6 +163,18 @@ export const getFillAssistEntries = async (params: {
   
       const bounded = prioritizeMiniEntries(normalized).slice(0, params.maxCount);
   
+      console.info({
+        event: 'fill_assist_generation_timing',
+        model: fillAssistModel,
+        requestsCount,
+        elapsedMs: Date.now() - startedAt,
+        requestedMin: params.minCount,
+        requestedMax: params.maxCount,
+        returnedCount: bounded.length,
+        topic: params.topic,
+        gridSize: params.gridSize,
+      });
+
   
       return { entries: bounded };
     } catch (error) {

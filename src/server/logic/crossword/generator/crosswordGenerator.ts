@@ -278,7 +278,7 @@ const generateAndFinalize = (
 ) => {
     let base = puzzle;
     let dryRuns = 0;
-    const maxDryRuns = objective === "mini-coverage" ? MAX_DRY_RUNS + 3 : MAX_DRY_RUNS;
+    const maxDryRuns = objective === "mini-coverage" ? MAX_DRY_RUNS + 8 : MAX_DRY_RUNS;
     // Continue until no improvement across several consecutive dry runs.
     while (dryRuns < maxDryRuns) {
         const result = generatePuzzle(base, shuffle(words), []);

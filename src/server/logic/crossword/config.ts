@@ -9,6 +9,7 @@ type ConfigType = {
     mobileMaxWordLength: number;
     aiConfig: {
         model: LanguageModel;
+        fillAssistModel: LanguageModel;
         temperature: number;
     };
 }
@@ -19,6 +20,7 @@ export const Config: ConfigType = {
     aiConfig: {
         // model:"openai/gpt-4o",
         model:"openai/gpt-5.2",
+        fillAssistModel: "openai/gpt-4o-mini",
         temperature: 0.5,
     },
-}
+};
