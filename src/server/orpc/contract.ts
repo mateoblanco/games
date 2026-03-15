@@ -204,6 +204,7 @@ export const apiContract = {
       z.object({
         locale: localeSchema,
         powerUps: triviaGenerationPowerUpsInputSchema,
+        dailyDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
       })
     )
     .output(triviaGameSnapshotSchema)
@@ -339,6 +340,7 @@ export const apiContract = {
         locale: localeSchema,
         isMobile: z.boolean(),
         powerUps: generationPowerUpsInputSchema,
+        dailyDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
       })
     )
     .output(crosswordGenerationResponseSchema)
@@ -359,6 +361,7 @@ export const apiContract = {
         locale: localeSchema,
         isMobile: z.boolean(),
         powerUps: generationPowerUpsInputSchema,
+        dailyDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
       })
     )
     .output(crosswordGenerationResponseSchema)

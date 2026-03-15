@@ -48,10 +48,11 @@ type CrosswordPlacementCandidate = Awaited<ReturnType<typeof getBestCrosswordPla
 const MINI_COVERAGE_TARGET_BLOCKED_CELLS = 2;
 const MINI_COVERAGE_FALLBACK_BLOCKED_CELLS = 3;
 const MINI_HARD_MIN_PLAYABLE_WORDS = 6;
+const MINI_FAILSAFE_MIN_PLAYABLE_WORDS = 5;
 const MINI_MIN_PLACED_WORDS = 7;
 const MINI_TARGET_PLACED_WORDS = 8;
 const MINI_TOTAL_BUDGET_MS = 18000;
-const MINI_MAX_GENERATION_RETRIES = 1;
+const MINI_MAX_GENERATION_RETRIES = 2;
 const MINI_MAX_WORD_LENGTH = 5;
 const MINI_INITIAL_CANDIDATE_MIN = 18;
 const MINI_INITIAL_CANDIDATE_MAX = 52;
@@ -1154,9 +1155,23 @@ export const generateDailyCrosswordInternal = async (params: {
           _generationAttempt: generationAttempt + 1,
         });
       }
-      throw new Error(
-        `Failed to generate a playable mini crossword after ${MINI_MAX_GENERATION_RETRIES + 1} attempts.`
-      );
+
+      const canUseFallbackMini = placedWords.length >= MINI_FAILSAFE_MIN_PLAYABLE_WORDS && clueMissingCount === 0;
+      if (canUseFallbackMini) {
+        console.warn({
+          event: 'mini_final_gate_fallback_accept',
+          generationAttempt,
+          placedWords: placedWords.length,
+          fallbackMinPlayableWords: MINI_FAILSAFE_MIN_PLAYABLE_WORDS,
+          hardMinPlayableWords: MINI_HARD_MIN_PLAYABLE_WORDS,
+          clueMissingCount,
+          clueCompleteness,
+        });
+      } else {
+        throw new Error(
+          `Failed to generate a playable mini crossword after ${MINI_MAX_GENERATION_RETRIES + 1} attempts.`
+        );
+      }
     }
   
     const placementStats: PlacementStats = {

@@ -8,7 +8,7 @@ import LogoutIcon from "@/assets/icons/logout.svg";
 import { uiAtom } from "@/store/atoms/uiAtom";
 import { useSetAtom } from "jotai";
 import { UserModalTab } from "../UserModal/UserModal";
-import LanguageSwitcher from "@/components/Prompt/LanguageSwitcher/LanguageSwitcher";
+import LanguageSwitcher from "@/components/common/LanguageSwitcher/LanguageSwitcher";
 import { GameType } from "@/store/atoms/common";
 import classNames from "classnames";
 

@@ -139,14 +139,45 @@ const getDailyTrivia = async (params: {
     userId: string;
     locale: string;
     powerUps: TriviaSessionRepository.TriviaSessionPowerUpsState;
+    dailyDate?: string;
 }) => {
+    const parseDailyDate = (value?: string): Date | null => {
+        if (!value) {
+            return null;
+        }
+
+        const [yearStr, monthStr, dayStr] = value.split("-");
+        const year = Number(yearStr);
+        const month = Number(monthStr);
+        const day = Number(dayStr);
+        if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day)) {
+            return null;
+        }
+
+        const parsed = new Date(Date.UTC(year, month - 1, day));
+        if (
+            parsed.getUTCFullYear() !== year
+            || parsed.getUTCMonth() !== month - 1
+            || parsed.getUTCDate() !== day
+        ) {
+            return null;
+        }
+
+        return parsed;
+    };
+
     const language = params.locale === 'es' ? Language.Spanish : Language.English;
 
     const persistentUser = await SharedGameRepository.upsertUser({
         clerkUserId: params.userId,
         preferredLocale: params.locale,
     });
-    const dailyDate = SharedGameRepository.getTodayUtcDate();
+    const selectedDailyDate = parseDailyDate(params.dailyDate);
+    if (params.dailyDate && !selectedDailyDate) {
+        throw new InternalDomainError("Invalid daily trivia date");
+    }
+
+    const dailyDate = selectedDailyDate ?? SharedGameRepository.getTodayUtcDate();
 
     let dailyGame = await SharedGameRepository.findDailyGameByKey({
         gameType: 'TRIVIA',

@@ -9,10 +9,13 @@ import { GameConfig, GameType, CrosswordGameConfig } from "@/store/atoms/common"
 
 import { useSetEmptyData } from "@/store/atoms/setters";
 import { useAtom } from "jotai";
-import { useEffect, useRef } from "react";
+import { useLocale } from "next-intl";
+import { useEffect, useMemo } from "react";
 import styles from './MiniCrosswordHome.module.scss';
 import { uiAtom } from "@/store/atoms/uiAtom";
 import { miniCrosswordDailyAtom } from "@/store/atoms/miniCrosswordAtom";
+import DailyGames from "@/components/common/DailyGames/DailyGames";
+import { createDailyPlayKey, toUtcDateKey } from "@/store/atoms/commonCrosswordTypes";
 
 const MiniCrosswordHome = () => {
   const [uiData, setUiData] = useAtom(uiAtom);
@@ -20,52 +23,44 @@ const MiniCrosswordHome = () => {
 
   const [dailyCrosswordData, setDailyCrosswordData] = useAtom(miniCrosswordDailyAtom);
   const setEmptyData = useSetEmptyData();
+  const locale = useLocale();
 
   const {  daily } = useMiniCrosswordQueries();
 
-  const dailyIsLoading = daily.isLoading;
-  const onGetDaily = daily.onGetDaily;
-
   const crosswordData = dailyCrosswordData;
   const setCrosswordData = setDailyCrosswordData;
-  const dailyAlreadyPlayed = dailyCrosswordData.dailyAlreadyPlayed;
+  const recentDailyDateKeys = useMemo(() => {
+    const keys: string[] = [];
+    const today = new Date();
+
+    for (let index = 0; index < 4; index += 1) {
+      const nextDate = new Date(today);
+      nextDate.setUTCDate(today.getUTCDate() - index);
+      keys.push(toUtcDateKey(nextDate));
+    }
+
+    return keys;
+  }, []);
+  const selectedDailyDate = dailyCrosswordData.selectedDailyDate ?? recentDailyDateKeys[0];
+  const selectedDailyPlayKey = createDailyPlayKey(locale, selectedDailyDate);
+  const dailyAlreadyPlayed = dailyCrosswordData.dailyPlayedByDateLocale[selectedDailyPlayKey] ?? false;
+  const dailyCards = useMemo(() => {
+    return recentDailyDateKeys.map((dateKey) => {
+      const key = createDailyPlayKey(locale, dateKey);
+      return {
+        dateKey,
+        played: dailyCrosswordData.dailyPlayedByDateLocale[key] ?? false,
+      };
+    });
+  }, [dailyCrosswordData.dailyPlayedByDateLocale, locale, recentDailyDateKeys]);
   const hasGeneratedDailyCrossword =
     Boolean(dailyCrosswordData.game.grid?.length) && dailyCrosswordData.game.annotations.length > 0;
-  const shouldShowDailyLoading = dailyIsLoading && !hasGeneratedDailyCrossword;
-  const hasAttemptedDailyFetch = useRef(false);
-
+  const gameShouldBeShown = daily.isLoading || hasGeneratedDailyCrossword;
+  const dailyGamesShouldBeShown = !gameShouldBeShown;
 
   useEffect(() => {
     setUiData(prev => ({ ...prev, gameActive: GameType.MINI_CROSSWORD, isPlaying: false }));
   }, [setUiData]);
-
-  useEffect(() => {
-
-    if (!dailyStatusLoaded) {
-      return;
-    }
-
-    if (dailyAlreadyPlayed) {
-      return;
-    }
-
-    if (hasGeneratedDailyCrossword || dailyIsLoading) {
-      return;
-    }
-
-    if (hasAttemptedDailyFetch.current) {
-      return;
-    }
-
-    hasAttemptedDailyFetch.current = true;
-    void onGetDaily();
-  }, [
-    dailyStatusLoaded,
-    dailyAlreadyPlayed,
-    hasGeneratedDailyCrossword,
-    dailyIsLoading,
-    onGetDaily,
-  ]);
 
   const handleStartGameChange = (start: boolean) => {
     setUiData(prev => ({ ...prev, isPlaying: start }));
@@ -107,7 +102,7 @@ const MiniCrosswordHome = () => {
 
     return (
       <StartDailyGame
-        isLoading={shouldShowDailyLoading}
+        isLoading={daily.isLoading}
         onStart={handleStart}
         onCancel={handleCancel}
         gameType={GameType.MINI_CROSSWORD}
@@ -124,7 +119,14 @@ const MiniCrosswordHome = () => {
   return (
     <>
       <div className={styles.container}>
-        {renderDailyGame()}
+        {dailyGamesShouldBeShown && (
+          <DailyGames
+            heading="Play a daily mini crossword"
+            dailyGames={dailyCards}
+            onSelectDate={(dateKey) => { void daily.onGetDaily(dateKey); }}
+          />
+        )}
+        {gameShouldBeShown && renderDailyGame()}
       </div>
     </ >
   );

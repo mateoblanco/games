@@ -15,6 +15,7 @@ import { useAtom } from "jotai";
 import { useLocale } from "next-intl";
 import { useCallback } from "react";
 import { useAddErrorToast } from "./useAddErrorToast";
+import { createDailyPlayKey, toUtcDateKey } from "@/store/atoms/commonCrosswordTypes";
 
 type TriviaPowerUpsState = {
   bomb: { enabled: boolean; remaining: number };
@@ -50,6 +51,7 @@ type OptimisticPowerUpToken = {
 };
 
 const MAX_BUFFERED_GAME_EVENTS = 500;
+const DAILY_DATE_KEY_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 
 const toFinishedGame = (value: "finished" | "gave_up" | null): TriviaFinishedGame | null => {
   if (value === "finished") return TriviaFinishedGame.FINISHED;
@@ -118,6 +120,14 @@ export const useTriviaQueries = () => {
   const queryClient = useQueryClient();
   const locale = useLocale();
   const addErrorToast = useAddErrorToast();
+
+  const resolveDailyDateKey = useCallback((dailyDate?: string): string => {
+    if (dailyDate && DAILY_DATE_KEY_REGEX.test(dailyDate)) {
+      return dailyDate;
+    }
+
+    return toUtcDateKey(new Date());
+  }, []);
 
   const getSetTriviaData = useCallback((mode: GameMode) => {
     return mode === "daily" ? setDailyTriviaData : setThemedTriviaData;
@@ -191,9 +201,13 @@ export const useTriviaQueries = () => {
     const setTriviaData = getSetTriviaData(mode);
     setTriviaData((prev) => ({
       ...prev,
+      dailyPlayedByDateLocale: {
+        ...prev.dailyPlayedByDateLocale,
+        [createDailyPlayKey(locale, prev.selectedDailyDate ?? toUtcDateKey(new Date()))]: true,
+      },
       dailyAlreadyPlayed: true,
     }));
-  }, [getSetTriviaData]);
+  }, [getSetTriviaData, locale]);
 
   const startOptimisticPowerUp = useCallback((params: {
     mode: GameMode;
@@ -331,10 +345,17 @@ export const useTriviaQueries = () => {
   } = useMutation({
     ...queryUtils.dailyTrivia.mutationOptions({ mutationKey: ["fetchDailyTrivia", locale] }),
     mutationKey: ["fetchDailyTrivia", locale],
-    onSuccess: (data) => {
+    onSuccess: (data, variables) => {
+      const selectedDailyDate = resolveDailyDateKey(variables.dailyDate);
+      const dailyPlayKey = createDailyPlayKey(locale, selectedDailyDate);
       setDailyTriviaData((prev) => ({
         ...prev,
         dailyAlreadyPlayed: false,
+        selectedDailyDate,
+        dailyPlayedByDateLocale: {
+          ...prev.dailyPlayedByDateLocale,
+          [dailyPlayKey]: false,
+        },
         sessionId: data.sessionId,
         localEvents: [],
         questions: data.questions.map(mapServerQuestion),
@@ -349,10 +370,17 @@ export const useTriviaQueries = () => {
       }));
       queryClient.invalidateQueries({ queryKey: ["fetchDailyTrivia"] });
     },
-    onError: (error) => {
+    onError: (error, variables) => {
       if (isConflictORPCError(error) && getORPCErrorMessage(error) === "DAILY_ALREADY_PLAYED") {
+        const selectedDailyDate = resolveDailyDateKey(variables.dailyDate);
+        const dailyPlayKey = createDailyPlayKey(locale, selectedDailyDate);
         setDailyTriviaData((prev) => ({
           ...prev,
+          selectedDailyDate,
+          dailyPlayedByDateLocale: {
+            ...prev.dailyPlayedByDateLocale,
+            [dailyPlayKey]: true,
+          },
           dailyAlreadyPlayed: true,
         }));
         return;
@@ -445,9 +473,10 @@ export const useTriviaQueries = () => {
     });
   }, [locale, mutateThemedAsync, themedTriviaData.difficulty, themedTriviaData.gameConfig.powerUps, themedTriviaData.topic]);
 
-  const onGetDailyTrivia = useCallback(async () => {
+  const onGetDailyTrivia = useCallback(async (dailyDate?: string) => {
     await mutateDailyAsync({
       locale,
+      dailyDate,
       powerUps: {
         bomb: {
           enabled: dailyTriviaData.gameConfig.powerUps.some((powerUp) => powerUp.type === "bomb" && powerUp.active),

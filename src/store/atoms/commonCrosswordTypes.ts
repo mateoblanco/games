@@ -32,9 +32,20 @@ export type CrosswordBufferedEvent = {
     payload: unknown;
 }
 
+export const toUtcDateKey = (value: Date): string => {
+    const normalized = new Date(Date.UTC(value.getUTCFullYear(), value.getUTCMonth(), value.getUTCDate()));
+    return normalized.toISOString().slice(0, 10);
+};
+
+export const createDailyPlayKey = (locale: string, dateKey: string): string => {
+    return `${locale}:${dateKey}`;
+};
+
 export type CrosswordData = {
     gameConfig: CrosswordGameConfig,
     dailyAlreadyPlayed: boolean,
+    selectedDailyDate: string | null,
+    dailyPlayedByDateLocale: Record<string, boolean>,
     localEvents: CrosswordBufferedEvent[],
     finishedGame?: CrosswordFinishedGame | null,
     gameTime: { minutes: number, seconds: number },

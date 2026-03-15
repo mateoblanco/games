@@ -11,6 +11,56 @@ const toUtcDateOnly = (value: Date): Date => {
   return new Date(Date.UTC(value.getUTCFullYear(), value.getUTCMonth(), value.getUTCDate()));
 };
 
+const toDateKey = (value: Date): string => value.toISOString().slice(0, 10);
+
+const parseDateKey = (value: string): Date | null => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return null;
+  }
+
+  const [yearStr, monthStr, dayStr] = value.split("-");
+  const year = Number(yearStr);
+  const month = Number(monthStr);
+  const day = Number(dayStr);
+  if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day)) {
+    return null;
+  }
+
+  const parsed = new Date(Date.UTC(year, month - 1, day));
+  if (
+    parsed.getUTCFullYear() !== year
+    || parsed.getUTCMonth() !== month - 1
+    || parsed.getUTCDate() !== day
+  ) {
+    return null;
+  }
+
+  return parsed;
+};
+
+const resolveDateKeys = (request: Request): string[] => {
+  const searchParams = new URL(request.url).searchParams;
+  const rawDates = searchParams.get("dates");
+  if (!rawDates) {
+    return [toDateKey(toUtcDateOnly(new Date()))];
+  }
+
+  const unique = new Set<string>();
+  for (const part of rawDates.split(",")) {
+    const trimmed = part.trim();
+    if (!trimmed) continue;
+    const parsed = parseDateKey(trimmed);
+    if (!parsed) continue;
+    unique.add(toDateKey(parsed));
+  }
+
+  if (!unique.size) {
+    return [toDateKey(toUtcDateOnly(new Date()))];
+  }
+
+  return Array.from(unique);
+};
+
 const resolveLocale = (request: Request): string => {
   const value = new URL(request.url).searchParams.get("locale")?.trim();
   return value && value.length > 0 ? value : FALLBACK_LOCALE;
@@ -27,33 +77,93 @@ export async function GET(request: Request) {
     clerkUserId: userId,
     preferredLocale: locale,
   });
-  const dailyDate = toUtcDateOnly(new Date());
+  const todayUtcDate = toUtcDateOnly(new Date());
+  const todayDateKey = toDateKey(todayUtcDate);
+  const requestedDateKeys = resolveDateKeys(request);
 
-  const [dailyTrivia, dailyCrossword, dailyMiniCrossword] = await Promise.all([
-    getDailyGameByKey({ gameType: "TRIVIA", locale, dailyDate }),
-    getDailyGameByKey({ gameType: "CROSSWORD", locale, dailyDate }),
-    getDailyGameByKey({ gameType: "MINI_CROSSWORD", locale, dailyDate }),
+  const [triviaGamesByDate, dailyCrosswordToday, miniGamesByDate, crosswordGamesByDate] = await Promise.all([
+    Promise.all(
+      requestedDateKeys.map((dateKey) =>
+        getDailyGameByKey({
+          gameType: "TRIVIA",
+          locale,
+          dailyDate: parseDateKey(dateKey) ?? todayUtcDate,
+        })
+      )
+    ),
+    getDailyGameByKey({ gameType: "CROSSWORD", locale, dailyDate: todayUtcDate }),
+    Promise.all(
+      requestedDateKeys.map((dateKey) =>
+        getDailyGameByKey({
+          gameType: "MINI_CROSSWORD",
+          locale,
+          dailyDate: parseDateKey(dateKey) ?? todayUtcDate,
+        })
+      )
+    ),
+    Promise.all(
+      requestedDateKeys.map((dateKey) =>
+        getDailyGameByKey({
+          gameType: "CROSSWORD",
+          locale,
+          dailyDate: parseDateKey(dateKey) ?? todayUtcDate,
+        })
+      )
+    ),
   ]);
 
-  const [triviaPlayed, crosswordPlayed, miniPlayed] = await Promise.all([
-    dailyTrivia
-      ? hasUserPlayedDailyGameReadOnly({ userId: persistentUser.id, dailyGameId: dailyTrivia.id })
-      : Promise.resolve(false),
-    dailyCrossword
-      ? hasUserPlayedDailyGameReadOnly({ userId: persistentUser.id, dailyGameId: dailyCrossword.id })
-      : Promise.resolve(false),
-    dailyMiniCrossword
-      ? hasUserPlayedDailyGameReadOnly({ userId: persistentUser.id, dailyGameId: dailyMiniCrossword.id })
-      : Promise.resolve(false),
+  const [triviaPlayedByDateArray, miniPlayedByDateArray, crosswordPlayedByDateArray] = await Promise.all([
+    Promise.all(
+      triviaGamesByDate.map((dailyGame) =>
+        dailyGame
+          ? hasUserPlayedDailyGameReadOnly({ userId: persistentUser.id, dailyGameId: dailyGame.id })
+          : Promise.resolve(false)
+      )
+    ),
+    Promise.all(
+      miniGamesByDate.map((dailyGame) =>
+        dailyGame
+          ? hasUserPlayedDailyGameReadOnly({ userId: persistentUser.id, dailyGameId: dailyGame.id })
+          : Promise.resolve(false)
+      )
+    ),
+    Promise.all(
+      crosswordGamesByDate.map((dailyGame) =>
+        dailyGame
+          ? hasUserPlayedDailyGameReadOnly({ userId: persistentUser.id, dailyGameId: dailyGame.id })
+          : Promise.resolve(false)
+      )
+    ),
   ]);
+
+  const triviaPlayedByDate = Object.fromEntries(
+    requestedDateKeys.map((dateKey, index) => [dateKey, triviaPlayedByDateArray[index] ?? false])
+  );
+  const triviaPlayed = triviaPlayedByDate[todayDateKey] ?? false;
+
+  const miniPlayedByDate = Object.fromEntries(
+    requestedDateKeys.map((dateKey, index) => [dateKey, miniPlayedByDateArray[index] ?? false])
+  );
+  const miniPlayed = miniPlayedByDate[todayDateKey] ?? false;
+
+  const crosswordPlayedByDate = Object.fromEntries(
+    requestedDateKeys.map((dateKey, index) => [dateKey, crosswordPlayedByDateArray[index] ?? false])
+  );
+  const crosswordPlayedToday = crosswordPlayedByDate[todayDateKey]
+    ?? (dailyCrosswordToday
+      ? await hasUserPlayedDailyGameReadOnly({ userId: persistentUser.id, dailyGameId: dailyCrosswordToday.id })
+      : false);
 
   return Response.json({
     dailyStatus: {
       locale,
-      dailyDate: dailyDate.toISOString().slice(0, 10),
+      dailyDate: todayDateKey,
       triviaPlayed,
-      crosswordPlayed,
+      triviaPlayedByDate,
+      crosswordPlayed: crosswordPlayedToday,
       miniPlayed,
+      miniPlayedByDate,
+      crosswordPlayedByDate,
     },
   });
 }

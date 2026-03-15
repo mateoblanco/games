@@ -1,6 +1,6 @@
 'use client';
 
-import { TOPICS } from '@/components/Prompt/Explore/Topics';
+import { TOPICS } from '@/components/pages/Topics';
 import { triviaDailyAtom, triviaThemedAtom } from '@/store/atoms/triviaAtom';
 import { crosswordDailyAtom, crosswordThemedAtom } from '@/store/atoms/crosswordAtom';
 import { useSetAtom } from 'jotai';

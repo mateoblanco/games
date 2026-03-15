@@ -13,9 +13,11 @@ import { useLocale } from "next-intl";
 import { useCallback } from "react";
 import { useAddErrorToast } from "./useAddErrorToast";
 import { miniCrosswordDailyAtom } from "@/store/atoms/miniCrosswordAtom";
+import { createDailyPlayKey, toUtcDateKey } from "@/store/atoms/commonCrosswordTypes";
 
 const MAX_BUFFERED_GAME_EVENTS = 500;
 const DAILY_ALREADY_PLAYED_ERROR = "DAILY_ALREADY_PLAYED";
+const DAILY_DATE_KEY_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 const inFlightDailyMiniRequests = new Map<string, Promise<void>>();
 
 const syncCrosswordPowerUps = (
@@ -71,6 +73,14 @@ export const useMiniCrosswordQueries = () => {
     const { isMobile } = useDeviceType();
     const addErrorToast = useAddErrorToast();
 
+    const resolveDailyDateKey = useCallback((dailyDate?: string): string => {
+        if (dailyDate && DAILY_DATE_KEY_REGEX.test(dailyDate)) {
+            return dailyDate;
+        }
+
+        return toUtcDateKey(new Date());
+    }, []);
+
     const getSetCrosswordData = useCallback((mode?: GameMode) => {
         void mode;
         return setDailyCrosswordData
@@ -110,9 +120,13 @@ export const useMiniCrosswordQueries = () => {
         const setCrosswordData = getSetCrosswordData(mode);
         setCrosswordData((prev) => ({
             ...prev,
+            dailyPlayedByDateLocale: {
+                ...prev.dailyPlayedByDateLocale,
+                [createDailyPlayKey(locale, prev.selectedDailyDate ?? toUtcDateKey(new Date()))]: true,
+            },
             dailyAlreadyPlayed: true,
         }));
-    }, [getSetCrosswordData]);
+    }, [getSetCrosswordData, locale]);
 
     const applyProgress = useCallback((mode: GameMode, payload: {
         solvedWordKeys: string[];
@@ -266,10 +280,17 @@ export const useMiniCrosswordQueries = () => {
     } = useMutation({
         ...queryUtils.dailyMiniCrossword.mutationOptions({ mutationKey: ["fetchDailyMiniCrossword", locale, isMobile] }),
         mutationKey: ["fetchDailyMiniCrossword", locale, isMobile],
-        onSuccess: (data) => {
+        onSuccess: (data, variables) => {
+            const selectedDailyDate = resolveDailyDateKey(variables.dailyDate);
+            const dailyPlayKey = createDailyPlayKey(locale, selectedDailyDate);
             setDailyCrosswordData(prev => ({
                 ...prev,
                 dailyAlreadyPlayed: false,
+                selectedDailyDate,
+                dailyPlayedByDateLocale: {
+                    ...prev.dailyPlayedByDateLocale,
+                    [dailyPlayKey]: false,
+                },
                 localEvents: [],
                 finishedGame: null,
                 gameTime: { minutes: 0, seconds: 0 },
@@ -308,10 +329,17 @@ export const useMiniCrosswordQueries = () => {
             }));
             queryClient.invalidateQueries({ queryKey: ["fetchDailyMiniCrossword"] });
         },
-        onError: (error) => {
+        onError: (error, variables) => {
             if (isDailyAlreadyPlayedError(error)) {
+                const selectedDailyDate = resolveDailyDateKey(variables.dailyDate);
+                const dailyPlayKey = createDailyPlayKey(locale, selectedDailyDate);
                 setDailyCrosswordData(prev => ({
                     ...prev,
+                    selectedDailyDate,
+                    dailyPlayedByDateLocale: {
+                        ...prev.dailyPlayedByDateLocale,
+                        [dailyPlayKey]: true,
+                    },
                     dailyAlreadyPlayed: true,
                 }));
                 return;
@@ -535,8 +563,9 @@ export const useMiniCrosswordQueries = () => {
         },
     });
 
-    const onGetDailyCrossword = useCallback(async () => {
-        const requestKey = `${locale}:${isMobile ? "mobile" : "desktop"}`;
+    const onGetDailyCrossword = useCallback(async (dailyDate?: string) => {
+        const resolvedDateKey = resolveDailyDateKey(dailyDate);
+        const requestKey = `${locale}:${isMobile ? "mobile" : "desktop"}:${resolvedDateKey}`;
         const existingRequest = inFlightDailyMiniRequests.get(requestKey);
         if (existingRequest) {
             await existingRequest;
@@ -548,6 +577,7 @@ export const useMiniCrosswordQueries = () => {
                 await mutateDailyAsync({
                     locale,
                     isMobile,
+                    dailyDate,
                     powerUps: {
                         letter: {
                             enabled: dailyCrosswordData.gameConfig.powerUps.some((powerUp) => powerUp.type === "letter" && powerUp.active),
@@ -563,6 +593,11 @@ export const useMiniCrosswordQueries = () => {
                 if (isDailyAlreadyPlayedError(error)) {
                     setDailyCrosswordData(prev => ({
                         ...prev,
+                        selectedDailyDate: resolvedDateKey,
+                        dailyPlayedByDateLocale: {
+                            ...prev.dailyPlayedByDateLocale,
+                            [createDailyPlayKey(locale, resolvedDateKey)]: true,
+                        },
                         dailyAlreadyPlayed: true,
                     }));
                 }
@@ -578,7 +613,7 @@ export const useMiniCrosswordQueries = () => {
         } catch {
             // Handled in mutation onError or guarded branch above.
         }
-    }, [dailyCrosswordData.gameConfig.powerUps, isDailyAlreadyPlayedError, isMobile, locale, mutateDailyAsync, setDailyCrosswordData]);
+    }, [dailyCrosswordData.gameConfig.powerUps, isDailyAlreadyPlayedError, isMobile, locale, mutateDailyAsync, resolveDailyDateKey, setDailyCrosswordData]);
 
     const checkWord = useCallback(async (params: {
         mode: GameMode;

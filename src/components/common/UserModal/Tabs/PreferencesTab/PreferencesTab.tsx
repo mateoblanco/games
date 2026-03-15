@@ -1,4 +1,4 @@
-import LanguageSwitcher from '@/components/Prompt/LanguageSwitcher/LanguageSwitcher';
+import LanguageSwitcher from '@/components/common/LanguageSwitcher/LanguageSwitcher';
 import styles from './PreferencesTab.module.scss';
 import { useTranslations } from 'next-intl';
 

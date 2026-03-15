@@ -1,6 +1,6 @@
 {
     "Prompt": {
-        "heading_crossword": "What’s your crossword topic?",
+        "heading_crossword": "Play a themed crossword, pick a topic",
         "heading_trivia": "What’s your trivia topic?",
         "placeholder": "Choose one or more topics",
         "trigger_label": "Create game",
