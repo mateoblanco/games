@@ -45,19 +45,19 @@ export type MiniCoverageMetrics = {
 
 type CrosswordPlacementCandidate = Awaited<ReturnType<typeof getBestCrosswordPlacement>>["crossword"];
 
-const MINI_COVERAGE_TARGET_BLOCKED_CELLS = 2;
-const MINI_COVERAGE_FALLBACK_BLOCKED_CELLS = 3;
+const MINI_COVERAGE_TARGET_BLOCKED_CELLS = 3;
+const MINI_COVERAGE_FALLBACK_BLOCKED_CELLS = 4;
 const MINI_HARD_MIN_PLAYABLE_WORDS = 6;
 const MINI_FAILSAFE_MIN_PLAYABLE_WORDS = 5;
-const MINI_MIN_PLACED_WORDS = 7;
-const MINI_TARGET_PLACED_WORDS = 8;
-const MINI_TOTAL_BUDGET_MS = 18000;
-const MINI_MAX_GENERATION_RETRIES = 2;
+const MINI_MIN_PLACED_WORDS = 6;
+const MINI_TARGET_PLACED_WORDS = 7;
+const MINI_TOTAL_BUDGET_MS = 25000;
+const MINI_MAX_GENERATION_RETRIES = 0;
 const MINI_MAX_WORD_LENGTH = 5;
 const MINI_INITIAL_CANDIDATE_MIN = 18;
 const MINI_INITIAL_CANDIDATE_MAX = 52;
 const MINI_MAX_CANDIDATES = 320;
-const MINI_RESCUE_ROUNDS = 1;
+const MINI_RESCUE_ROUNDS = 0;
 const MINI_RECOVERY_CANDIDATE_MIN = 10;
 const MINI_RECOVERY_CANDIDATE_MAX = 28;
 
@@ -359,7 +359,7 @@ const getDailyWordCandidates = async (params: {
         `Soft Maximum Entries: ${maxCount}`,
         params.maxWordLengthHint ? `Allowed Length Range: 3-${params.maxWordLengthHint}` : undefined,
         params.maxWordLengthHint === MINI_MAX_WORD_LENGTH
-          ? 'Priority: Prefer 5-letter entries first, then 4-letter entries. Use 3-letter entries only as fallback.'
+          ? 'Length mix target: 4-letter entries 40-50%, 5-letter entries 35-45%, 3-letter entries 10-20%. Include 2-5 three-letter crossing words as glue, but keep the grid dominated by 4 and 5-letter entries.'
           : (params.maxWordLengthHint ? 'Priority: Prefer shorter high-crossing entries.' : undefined),
         coreEntries.length > 0 ? `CoreEntries: ${JSON.stringify(coreEntries)}` : undefined,
       ]
@@ -540,9 +540,9 @@ export const generateDailyCrosswordInternal = async (params: {
     }
     return miniPlacementOptions;
   };
-  const miniCoreAttempts = isMini ? Math.max(LAYOUT_ATTEMPTS_CORE, 14) : LAYOUT_ATTEMPTS_CORE;
-  const miniDensityAttempts = isMini ? Math.max(LAYOUT_ATTEMPTS_DENSITY, 16) : LAYOUT_ATTEMPTS_DENSITY;
-  const miniMicroAttempts = isMini ? Math.max(LAYOUT_ATTEMPTS_MICRO, 14) : LAYOUT_ATTEMPTS_MICRO;
+  const miniCoreAttempts = isMini ? Math.max(LAYOUT_ATTEMPTS_CORE, 8) : LAYOUT_ATTEMPTS_CORE;
+  const miniDensityAttempts = isMini ? Math.max(LAYOUT_ATTEMPTS_DENSITY, 10) : LAYOUT_ATTEMPTS_DENSITY;
+  const miniMicroAttempts = isMini ? Math.max(LAYOUT_ATTEMPTS_MICRO, 10) : LAYOUT_ATTEMPTS_MICRO;
 
   let phaseReached: DensityPhase = 'core';
   let layoutAttemptsTotal = 0;

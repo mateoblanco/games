@@ -100,35 +100,22 @@ const fits = (
 };
 
 const computePositions = (puzzle: PuzzleState): Map<string, CharPoint[]> => {
-    const { width, height } = puzzle.config;
     const points: CharPoint[] = [];
     for (let index = 0; index < puzzle.chars.length; index += 1) {
         const char = puzzle.chars[index];
         if (char === ' ') continue;
-        const x = index % width;
-        const y = Math.floor(index / width);
-        // Candidate crossing points are cells with room for a perpendicular word.
-        const horizontal =
-            isEmpty(puzzle, x + 1, y) &&
-            isEmpty(puzzle, x - 1, y) &&
-            ((isEmpty(puzzle, x + 1, y + 1) &&
-                isEmpty(puzzle, x + 1, y - 1) &&
-                x < width - 1) ||
-                (isEmpty(puzzle, x - 1, y + 1) &&
-                    isEmpty(puzzle, x - 1, y - 1) &&
-                    x > 0));
-        const vertical =
-            isEmpty(puzzle, x, y + 1) &&
-            isEmpty(puzzle, x, y - 1) &&
-            ((isEmpty(puzzle, x + 1, y + 1) &&
-                isEmpty(puzzle, x - 1, y + 1) &&
-                y < height - 1) ||
-                (isEmpty(puzzle, x + 1, y - 1) &&
-                    isEmpty(puzzle, x - 1, y - 1) &&
-                    y > 0));
+        const x = index % puzzle.config.width;
+        const y = Math.floor(index / puzzle.config.width);
+        // A cell is a candidate crossing point for a new horizontal word if it is isolated
+        // horizontally (i.e. part of a vertical existing word). Full adjacency validation
+        // is deferred to `fits`, which correctly handles all crossword structural rules.
+        const canCrossHorizontally = isEmpty(puzzle, x + 1, y) && isEmpty(puzzle, x - 1, y);
+        // A cell is a candidate crossing point for a new vertical word if it is isolated
+        // vertically (i.e. part of a horizontal existing word).
+        const canCrossVertically = isEmpty(puzzle, x, y + 1) && isEmpty(puzzle, x, y - 1);
 
-        if (horizontal) points.push({ char, x, y, vertical: false });
-        if (vertical) points.push({ char, x, y, vertical: true });
+        if (canCrossHorizontally) points.push({ char, x, y, vertical: false });
+        if (canCrossVertically) points.push({ char, x, y, vertical: true });
     }
     return points.reduce<Map<string, CharPoint[]>>((map, point) => {
         const list = map.get(point.char) ?? [];
@@ -180,8 +167,9 @@ const puzzleScore = (puzzle: PuzzleState, objective: CrosswordObjective) => {
     const wordCount = puzzle.words.size;
     if (objective === "mini-coverage") {
         const filledCells = getFilledCells(puzzle);
-        // Mini objective: prioritize maximal cell coverage first, then word count and density.
-        return filledCells * 10000 + wordCount * 120 + density * 50;
+        // Mini objective: prioritize word count first, then coverage as tiebreaker.
+        // A 6-word grid with slightly less coverage beats a dense 5-word grid.
+        return wordCount * 2000 + filledCells * 200 + density * 50;
     }
     // Default objective: prioritize number of placed words first; density is a tiebreaker.
     return wordCount * 100 + density * 50;
@@ -249,24 +237,47 @@ const shuffle = <T>(arr: T[]): T[] => {
     return a;
 };
 
+const countCrossingPoints = (puzzle: PuzzleState): number => {
+    let total = 0;
+    for (const points of computePositions(puzzle).values()) {
+        total += points.length;
+    }
+    return total;
+};
+
 const generatePuzzle = (
     puzzle: PuzzleState,
     words: string[],
     tried: string[] = [],
+    objective: CrosswordObjective = "word-count",
 ): PuzzleState => {
     if (words.length === 0) return puzzle;
     const [head, ...tail] = words;
     if (puzzle.words.has(head)) {
-        return generatePuzzle(puzzle, tail, tried);
+        return generatePuzzle(puzzle, tail, tried, objective);
     }
 
     const options = addWordToPuzzle(puzzle, head);
     if (options.length === 0) {
-        return generatePuzzle(puzzle, tail, [...tried, head]);
+        return generatePuzzle(puzzle, tail, [...tried, head], objective);
     }
-    // Random option keeps each run diverse and helps avoid repeated local optima.
-    const next = options[Math.floor(Math.random() * options.length)];
-    return generatePuzzle(next, [...tried, ...tail], []);
+
+    let next: PuzzleState;
+    if (objective === "mini-coverage" && options.length > 1) {
+        // For mini: pick the placement that maximizes remaining crossing points.
+        // This greedy lookahead avoids early placements that seal off the grid,
+        // increasing the probability of fitting a 6th or 7th word.
+        // Among tied options, pick randomly to preserve run diversity.
+        const scored = options.map((opt) => ({ opt, score: countCrossingPoints(opt) }));
+        const maxScore = Math.max(...scored.map((s) => s.score));
+        const best = scored.filter((s) => s.score === maxScore);
+        next = best[Math.floor(Math.random() * best.length)].opt;
+    } else {
+        // Random option keeps each run diverse and helps avoid repeated local optima.
+        next = options[Math.floor(Math.random() * options.length)];
+    }
+
+    return generatePuzzle(next, [...tried, ...tail], [], objective);
 };
 
 const MAX_DRY_RUNS = 4;
@@ -278,10 +289,10 @@ const generateAndFinalize = (
 ) => {
     let base = puzzle;
     let dryRuns = 0;
-    const maxDryRuns = objective === "mini-coverage" ? MAX_DRY_RUNS + 8 : MAX_DRY_RUNS;
+    const maxDryRuns = objective === "mini-coverage" ? MAX_DRY_RUNS + 4 : MAX_DRY_RUNS;
     // Continue until no improvement across several consecutive dry runs.
     while (dryRuns < maxDryRuns) {
-        const result = generatePuzzle(base, shuffle(words), []);
+        const result = generatePuzzle(base, shuffle(words), [], objective);
         if (isPuzzleBetter(result, base, objective)) {
             base = result;
             dryRuns = 0;
@@ -338,9 +349,12 @@ const generateFromInitialWord = (
     objective: CrosswordObjective
 ) => {
     const emptyPuzzle = createEmptyPuzzle(config);
+    // For mini 5x5 grids, center the seed word so it has equal crossing space in all directions.
+    // Random placement risks putting the seed at an edge, cutting off half the grid for future words.
+    const isMiniGrid = config.width === 5 && config.height === 5;
     const startingPuzzles = [
-        initialPuzzle(emptyPuzzle, initialWord, false, false),
-        initialPuzzle(emptyPuzzle, initialWord, true, false),
+        initialPuzzle(emptyPuzzle, initialWord, false, isMiniGrid),
+        initialPuzzle(emptyPuzzle, initialWord, true, isMiniGrid),
     ];
     return startingPuzzles.map((p) => generateAndFinalize(p, list, objective));
 };
@@ -404,13 +418,29 @@ const selectSeedWords = (words: string[], seedCount: number): string[] => {
     const medium = words.filter((w) => w.length >= 6 && w.length <= 8);
     const long = words.filter((w) => w.length >= 9);
 
-    // Seed diversity by length band improves exploration breadth.
-    const byGroup = Math.max(1, Math.floor(seedCount / 3));
-    const seeds = [
-        ...short.slice(0, byGroup),
-        ...medium.slice(0, byGroup),
-        ...long.slice(0, byGroup),
-    ];
+    let seeds: string[];
+    if (medium.length === 0 && long.length === 0) {
+        // All words are short (e.g. mini 5x5). Sub-divide by exact length so seeds explore
+        // different grid topologies: starting with a 3-letter word leaves more open cells and
+        // often unlocks configurations that a 5-letter seed can't reach.
+        const by5 = short.filter((w) => w.length >= 5);
+        const by4 = short.filter((w) => w.length === 4);
+        const by3 = short.filter((w) => w.length === 3);
+        const byGroup = Math.max(1, Math.floor(seedCount / 3));
+        seeds = [
+            ...by5.slice(0, byGroup),
+            ...by4.slice(0, byGroup),
+            ...by3.slice(0, byGroup),
+        ];
+    } else {
+        // Seed diversity by length band improves exploration breadth.
+        const byGroup = Math.max(1, Math.floor(seedCount / 3));
+        seeds = [
+            ...short.slice(0, byGroup),
+            ...medium.slice(0, byGroup),
+            ...long.slice(0, byGroup),
+        ];
+    }
 
     const seen = new Set(seeds);
     if (seeds.length < seedCount) {

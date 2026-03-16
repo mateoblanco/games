@@ -50,7 +50,7 @@ export const getFillAssistEntries = async (params: {
       `Soft Maximum Entries: ${params.maxCount}`,
       `Allowed Length Range: ${MIN_GRID_WORD_LENGTH}-${maxFillLength}`,
       isMini
-        ? 'MINI 5x5 priority: maximize fill with 4-letter and 5-letter entries first; use 3-letter entries only as fallback.'
+        ? 'MINI 5x5 length mix target: 4-letter entries 40-50%, 5-letter entries 35-45%, 3-letter entries 10-20%. Include 2-5 three-letter crossing words as glue, but keep the grid dominated by 4 and 5-letter entries.'
         : undefined,
       `ExcludedWords: ${JSON.stringify(excludedWords)}`,
     ].filter(Boolean).join('\n');
@@ -135,11 +135,11 @@ export const getFillAssistEntries = async (params: {
         normalized = prioritizeMiniEntries(normalizeEntries(normalized));
       }
   
-      const maxTopUpRounds = isMini ? 3 : 3;
+      const maxTopUpRounds = isMini ? 1 : 3;
       for (let round = 0; round < maxTopUpRounds; round += 1) {
         const composition = getMiniComposition(normalized);
         const needsCount = normalized.length < params.minCount;
-        const needsComposition = isMini && (composition.ratio45 < 0.8 || composition.ratio4 < 0.35);
+        const needsComposition = isMini && (composition.ratio45 < 0.75 || composition.ratio4 < 0.3);
         if (!needsCount && !needsComposition) break;
 
         const deficit = params.minCount - normalized.length;
