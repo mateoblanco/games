@@ -34,6 +34,7 @@ import {
   TOTAL_DENSITY_BUDGET_MS,
 } from '../utils';
 import { getFillAssistEntries } from './generateFillWords';
+import { tryFillMiniTemplate } from './miniTemplateFiller';
 
 
 export type DailyCrosswordVariant = 'classic' | 'mini';
@@ -749,6 +750,22 @@ export const generateDailyCrosswordInternal = async (params: {
       }
     }
   
+    // Template-based CSP fill: bypass greedy ceiling for mini grids.
+    // Trigger whenever greedy result is insufficient (too few words or too many blocked cells).
+    const needsTemplateFill = isMini && (
+      bestPlacedWords.length < miniMinPlacedWords ||
+      (bestMiniCoverage && bestMiniCoverage.blockedCells > MINI_COVERAGE_FALLBACK_BLOCKED_CELLS)
+    );
+    if (needsTemplateFill) {
+      const templateResult = tryFillMiniTemplate(candidateEntries.map((e) => e.word));
+      if (templateResult) {
+        bestCrossword = templateResult as CrosswordPlacementCandidate;
+        bestPlacedWords = Array.from(templateResult.puzzle.words);
+        bestMiniCoverage = getMiniCoverageMetrics(templateResult.grid);
+        phaseReached = 'density';
+      }
+    }
+
     const shouldRunFillAssist = isMini
       ? Boolean(
           bestPlacedWords.length < miniMinPlacedWords ||
@@ -841,6 +858,17 @@ export const generateDailyCrosswordInternal = async (params: {
         phaseReached = 'fill-assist';
       }
   
+    }
+
+    // Retry template fill with the expanded pool (fill-assist added more words).
+    if (isMini && (bestPlacedWords.length < miniMinPlacedWords || (bestMiniCoverage && bestMiniCoverage.blockedCells > MINI_COVERAGE_FALLBACK_BLOCKED_CELLS))) {
+      const templateResult2 = tryFillMiniTemplate(candidateEntries.map((e) => e.word));
+      if (templateResult2) {
+        bestCrossword = templateResult2 as CrosswordPlacementCandidate;
+        bestPlacedWords = Array.from(templateResult2.puzzle.words);
+        bestMiniCoverage = getMiniCoverageMetrics(templateResult2.grid);
+        phaseReached = 'fill-assist';
+      }
     }
 
     if (isMini && bestMiniCoverage && Date.now() < deadlineAt) {
