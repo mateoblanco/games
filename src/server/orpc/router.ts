@@ -12,6 +12,7 @@ export const apiRouter = {
         userId,
         locale: input.locale,
         powerUps: input.powerUps,
+        dailyDate: input.dailyDate,
       })
     );
   }),
@@ -108,6 +109,7 @@ export const apiRouter = {
         locale: input.locale,
         isMobile: input.isMobile,
         powerUps: input.powerUps,
+        dailyDate: input.dailyDate,
       })
     );
   }),
@@ -120,6 +122,7 @@ export const apiRouter = {
         locale: input.locale,
         isMobile: input.isMobile,
         powerUps: input.powerUps,
+        dailyDate: input.dailyDate,
       })
     );
   }),

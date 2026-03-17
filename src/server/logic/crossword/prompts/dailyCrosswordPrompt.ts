@@ -31,7 +31,7 @@ You are curating a professional, grid-friendly set:
 - strong packability (crossable, varied lengths)
 - no repetitive patterning
 - no filler spam to reach the ceiling
-${params.mini5x5 ? '- For 5x5 MINI, maximize total fill first: prefer 4-letter entries to close the grid, then 5-letter entries, and use 3-letter entries only as last-resort glue.' : ''}
+${params.mini5x5 ? '- For 5x5 MINI, word length mix is CRITICAL: most entries should be 4 or 5 letters, with a minority of 3-letter crossing words (15-20%). Too many 3-letter words produce a weak grid.' : ''}
 ${params.mini5x5 ? '- For MINI, continue searching for additional placeable entries after an acceptable set is found.' : 'If quality declines, STOP EARLY.'}
 
 -----------------------------------
@@ -82,8 +82,8 @@ PACKABILITY RULES (CRITICAL)
 - Prefer answers containing common crossing letters: E, A, R, S, N, T, O, I, L.
 - Avoid rare letter clusters and ugly fill (too many J/Q/X/Z unless very common).
 - Avoid overusing plurals ending in S. Keep plural rate modest.
-${params.mini5x5 ? '- MINI 5x5 length mix target: 4-letter entries 35-45%, 5-letter entries 40-50%, 3-letter entries 10-20%.' : ''}
-${params.mini5x5 ? '- MINI soft rule: keep most entries at length 4 or 5; use 3-letter words only to unlock crossings.' : ''}
+${params.mini5x5 ? '- MINI 5x5 length mix target: 4-letter entries 40-50%, 5-letter entries 35-45%, 3-letter entries 10-20%.' : ''}
+${params.mini5x5 ? '- MINI rule: include a few 3-letter crossing words (2-5 entries) as structural glue, but keep the grid dominated by 4 and 5-letter words for a satisfying solve.' : ''}
 
 -----------------------------------
 ENTRY TYPE BALANCE (CRITICAL)

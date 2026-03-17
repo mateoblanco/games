@@ -1,10 +1,10 @@
 'use client';
 
-import Prompt from "@/components/Prompt/Prompt";
+import Prompt from "@/components/common/Prompt/Prompt";
 import { GameConfig, GameMode, GameType, TriviaGameConfig } from "@/store/atoms/common";
 import { useAtom } from "jotai";
-import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { useEffect, useMemo, useState } from "react";
 import StartThemedGame from "@/components/common/StartGame/StartThemedGame/StartThemedGame";
 import StartDailyGame from "@/components/common/StartGame/StartDailyGame/StartDailyGame";
 import { useSetEmptyData } from "@/store/atoms/setters";
@@ -17,6 +17,8 @@ import { useTriviaQueries } from "@/hooks/GameQueries/useTriviaQueries";
 import { TriviaModeProvider } from "@/components/Trivia/TriviaModeProvider";
 import { uiAtom } from "@/store/atoms/uiAtom";
 import { useUser } from "@/providers/UserProvider";
+import DailyGames from "@/components/common/DailyGames/DailyGames";
+import { createDailyPlayKey, toUtcDateKey } from "@/store/atoms/commonCrosswordTypes";
 
 const TriviaHome = () => {
   const [uiData, setUiData] = useAtom(uiAtom);
@@ -25,42 +27,43 @@ const TriviaHome = () => {
   const [dailyTriviaData, setDailyTriviaData] = useAtom(triviaDailyAtom);
   const [mode, setMode] = useState<GameMode>("themed");
   const t = useTranslations("Prompt");
+  const locale = useLocale();
   const setEmptyData = useSetEmptyData();
 
   const { themed, daily } = useTriviaQueries();
-  const dailyIsLoading = daily.isLoading;
-  const onGetDaily = daily.onGetDaily;
 
   const triviaData = mode === "daily" ? dailyTriviaData : themedTriviaData;
   const setTriviaData = mode === "daily" ? setDailyTriviaData : setThemedTriviaData;
   const activeQuery = mode === "daily" ? daily : themed;
   const { dailyStatusLoaded } = useUser();
-  const dailyAlreadyPlayed = dailyTriviaData.dailyAlreadyPlayed;
+  const recentDailyDateKeys = useMemo(() => {
+    const keys: string[] = [];
+    const today = new Date();
+
+    for (let index = 0; index < 4; index += 1) {
+      const nextDate = new Date(today);
+      nextDate.setUTCDate(today.getUTCDate() - index);
+      keys.push(toUtcDateKey(nextDate));
+    }
+
+    return keys;
+  }, []);
+  const selectedDailyDate = dailyTriviaData.selectedDailyDate ?? recentDailyDateKeys[0];
+  const selectedDailyPlayKey = createDailyPlayKey(locale, selectedDailyDate);
+  const dailyAlreadyPlayed = dailyTriviaData.dailyPlayedByDateLocale[selectedDailyPlayKey] ?? false;
+  const dailyCards = useMemo(() => {
+    return recentDailyDateKeys.map((dateKey) => {
+      const key = createDailyPlayKey(locale, dateKey);
+      return {
+        dateKey,
+        played: dailyTriviaData.dailyPlayedByDateLocale[key] ?? false,
+      };
+    });
+  }, [dailyTriviaData.dailyPlayedByDateLocale, locale, recentDailyDateKeys]);
 
   useEffect(() => {
     setUiData(prev => ({ ...prev, gameActive: GameType.TRIVIA, isPlaying: false }));
-  }, []);
-
-
-  useEffect(() => {
-    if (mode !== "daily") {
-      return;
-    }
-
-    if (!dailyStatusLoaded) {
-      return;
-    }
-
-    if (dailyAlreadyPlayed) {
-      return;
-    }
-
-    if (dailyTriviaData.questions.length > 0 || dailyIsLoading) {
-      return;
-    }
-
-    onGetDaily();
-  }, [mode, dailyStatusLoaded, dailyAlreadyPlayed, dailyTriviaData.questions.length, dailyIsLoading, onGetDaily]);
+  }, [setUiData]);
 
   const handleStartGameChange = (start: boolean) => {
     setUiData(prev => ({ ...prev, isPlaying: start }));
@@ -153,13 +156,14 @@ const TriviaHome = () => {
   };
 
   const hasGeneratedTrivia = triviaData.questions.length > 0;
-  const gameShouldBeShown = mode === "daily" || activeQuery.isLoading || hasGeneratedTrivia;
+  const gameShouldBeShown = activeQuery.isLoading || hasGeneratedTrivia;
   const promptShouldBeShown = mode === "themed" && !gameShouldBeShown;
+  const dailyGamesShouldBeShown = mode === "daily" && !gameShouldBeShown;
 
   return (
     <>
       <div className={styles.container}>
-        {!uiData.isPlaying && (
+        {!uiData.isPlaying && !gameShouldBeShown && (
           <ToggleGroup
             value={mode}
             gameType={GameType.TRIVIA}
@@ -182,6 +186,14 @@ const TriviaHome = () => {
             exploreTopicsLoaded={themedTriviaData.exploreTopics.loaded}
             onSetTopic={handleTopicChange}
             onSetDifficulty={handleDifficultyChange}
+          />
+        )}
+
+        {dailyGamesShouldBeShown && (
+          <DailyGames
+            heading="Play a daily trivia"
+            dailyGames={dailyCards}
+            onSelectDate={(dateKey) => { void daily.onGetDaily(dateKey); }}
           />
         )}
 

@@ -1,5 +1,3 @@
-"use client";
-
 import { useLocale } from "next-intl";
 import { useTransition } from "react";
 import Select from "@/components/base/Select/Select";

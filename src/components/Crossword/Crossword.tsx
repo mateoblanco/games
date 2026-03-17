@@ -177,12 +177,12 @@ const Crossword = (props: Props) => {
           }}
         />
       },
-      // {
-      //   type: "menu-render",
-      //   renderAction: <Switch label={tStartGame('timer')} checked={crosswordData.gameConfig.timer.active} labelPosition="left" onChange={handleTimerConfigChange} />
+        // {
+        //   type: "menu-render",
+        //   renderAction: <Switch label={tStartGame('timer')} checked={crosswordData.gameConfig.timer.active} labelPosition="left" onChange={handleTimerConfigChange} />
 
-      // }
-    ],
+        // }
+      ],
     },
     {
       items: [

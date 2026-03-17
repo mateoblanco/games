@@ -18,7 +18,7 @@
 
     @include desktop {
         grid-template-columns: repeat(3, 1fr);
-        padding: 124px 16px 16px 16px;
+        padding: 40px 16px 16px 16px;
         gap: 24px;
 
         width: fit-content;

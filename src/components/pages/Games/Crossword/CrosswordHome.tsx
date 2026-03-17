@@ -2,7 +2,7 @@
 
 import Crossword from "@/components/Crossword/Crossword";
 import { CrosswordModeProvider } from "@/components/Crossword/CrosswordModeProvider";
-import Prompt from "@/components/Prompt/Prompt";
+import Prompt from "@/components/common/Prompt/Prompt";
 import StartDailyGame from "@/components/common/StartGame/StartDailyGame/StartDailyGame";
 import StartThemedGame from "@/components/common/StartGame/StartThemedGame/StartThemedGame";
 import { Difficulty } from "@/server/logic/types";
@@ -16,10 +16,12 @@ import {
 } from "@/store/atoms/crosswordAtom";
 import { useSetEmptyData } from "@/store/atoms/setters";
 import { useAtom } from "jotai";
-import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { useEffect, useMemo, useState } from "react";
 import styles from './CrosswordHome.module.scss';
 import { uiAtom } from "@/store/atoms/uiAtom";
+import DailyGames from "@/components/common/DailyGames/DailyGames";
+import { createDailyPlayKey, toUtcDateKey } from "@/store/atoms/commonCrosswordTypes";
 
 const CrosswordHome = () => {
   const [uiData, setUiData] = useAtom(uiAtom);
@@ -29,52 +31,44 @@ const CrosswordHome = () => {
   const [dailyCrosswordData, setDailyCrosswordData] = useAtom(crosswordDailyAtom);
   const [mode, setMode] = useState<GameMode>("themed");
   const t = useTranslations('Prompt');
+  const locale = useLocale();
   const setEmptyData = useSetEmptyData();
 
   const { themed, daily } = useCrosswordQueries();
-  const dailyIsLoading = daily.isLoading;
-  const onGetDaily = daily.onGetDaily;
+  // const onGetDaily = daily.onGetDaily;
 
   const crosswordData = mode === "daily" ? dailyCrosswordData : themedCrosswordData;
   const setCrosswordData = mode === "daily" ? setDailyCrosswordData : setThemedCrosswordData;
   const activeQuery = mode === "daily" ? daily : themed;
-  const dailyAlreadyPlayed = dailyCrosswordData.dailyAlreadyPlayed;
+  const recentDailyDateKeys = useMemo(() => {
+    const keys: string[] = [];
+    const today = new Date();
+
+    for (let index = 0; index < 4; index += 1) {
+      const nextDate = new Date(today);
+      nextDate.setUTCDate(today.getUTCDate() - index);
+      keys.push(toUtcDateKey(nextDate));
+    }
+
+    return keys;
+  }, []);
+  const selectedDailyDate = dailyCrosswordData.selectedDailyDate ?? recentDailyDateKeys[0];
+  const selectedDailyPlayKey = createDailyPlayKey(locale, selectedDailyDate);
+  const dailyAlreadyPlayed = dailyCrosswordData.dailyPlayedByDateLocale[selectedDailyPlayKey] ?? false;
+  const dailyCards = useMemo(() => {
+    return recentDailyDateKeys.map((dateKey) => {
+      const key = createDailyPlayKey(locale, dateKey);
+      return {
+        dateKey,
+        played: dailyCrosswordData.dailyPlayedByDateLocale[key] ?? false,
+      };
+    });
+  }, [dailyCrosswordData.dailyPlayedByDateLocale, locale, recentDailyDateKeys]);
 
 
   useEffect(() => {
     setUiData(prev => ({ ...prev, gameActive: GameType.CROSSWORD, isPlaying: false }));
-  }, []);
-
-  useEffect(() => {
-    if (mode !== "daily") {
-      return;
-    }
-
-    if (!dailyStatusLoaded) {
-      return;
-    }
-
-    if (dailyAlreadyPlayed) {
-      return;
-    }
-
-    const hasGeneratedDailyCrossword =
-      Boolean(dailyCrosswordData.game.grid?.length) && dailyCrosswordData.game.annotations.length > 0;
-
-    if (hasGeneratedDailyCrossword || dailyIsLoading) {
-      return;
-    }
-
-    onGetDaily();
-  }, [
-    mode,
-    dailyStatusLoaded,
-    dailyAlreadyPlayed,
-    dailyCrosswordData.game.grid,
-    dailyCrosswordData.game.annotations.length,
-    dailyIsLoading,
-    onGetDaily,
-  ]);
+  }, [setUiData]);
 
   const handleStartGameChange = (start: boolean) => {
     setUiData(prev => ({ ...prev, isPlaying: start }));
@@ -174,13 +168,16 @@ const CrosswordHome = () => {
   };
 
   const hasGeneratedCrossword = Boolean(crosswordData.game.grid?.length) && crosswordData.game.annotations.length > 0;
-  const gameShouldBeShown = mode === "daily" || activeQuery.isLoading || hasGeneratedCrossword;
+  const gameShouldBeShown = activeQuery.isLoading || hasGeneratedCrossword;
   const promptShouldBeShown = mode === "themed" && !gameShouldBeShown;
+
+  const dailyGamesShouldBeShown = mode === "daily" && !gameShouldBeShown;
+
 
   return (
     <>
       <div className={styles.container}>
-        {!uiData.isPlaying && (
+        {!uiData.isPlaying && !gameShouldBeShown && (
           <ToggleGroup
             value={mode}
             gameType={GameType.CROSSWORD}
@@ -203,6 +200,14 @@ const CrosswordHome = () => {
             exploreTopicsLoaded={themedCrosswordData.exploreTopics.loaded}
             onSetTopic={handleTopicChange}
             onSetDifficulty={handleDifficultyChange}
+          />
+        )}
+
+        {dailyGamesShouldBeShown && (
+          <DailyGames
+            heading="Play a daily crossword"
+            dailyGames={dailyCards}
+            onSelectDate={(dateKey) => { void daily.onGetDaily(dateKey); }}
           />
         )}
 

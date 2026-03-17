@@ -199,6 +199,12 @@ const StartGameConfig = (props: Props) => {
 
     return (
         <div className={styles.gameConfig_section}>
+             <div className={styles.config_item_parent}>
+                <div className={styles.config_item_with_label}>
+                    <label className={styles.label}>Difficulty</label>
+                    <p>Hard</p>
+                </div>
+            </div>
             <div className={styles.config_container}>
                 {renderTimerConfig()}
             </div>

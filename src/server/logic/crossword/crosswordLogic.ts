@@ -1,5 +1,5 @@
 import { CrosswordSessionRepository, SharedGameRepository } from "@/server/dataRepository";
-import { DailyAlreadyPlayedDomainError, InternalDomainError } from "@/server/domain/errors";
+import { ConflictDomainError, DailyAlreadyPlayedDomainError, InternalDomainError } from "@/server/domain/errors";
 import { Difficulty } from "../types";
 import { type DailyCrosswordVariant } from "./generator/generateDailyCrossword";
 import { generateDailyClassicCrossword } from "./generator/generateDailyClassicCrossword";
@@ -13,6 +13,33 @@ type DailyCrosswordSessionParams = {
   locale: string;
   isMobile: boolean;
   powerUps: CrosswordSessionRepository.CrosswordPowerUpsState;
+  dailyDate?: string;
+};
+
+const parseDailyDate = (value?: string): Date | null => {
+  if (!value) {
+    return null;
+  }
+
+  const [yearStr, monthStr, dayStr] = value.split("-");
+  const year = Number(yearStr);
+  const month = Number(monthStr);
+  const day = Number(dayStr);
+
+  if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day)) {
+    return null;
+  }
+
+  const parsed = new Date(Date.UTC(year, month - 1, day));
+  if (
+    parsed.getUTCFullYear() !== year
+    || parsed.getUTCMonth() !== month - 1
+    || parsed.getUTCDate() !== day
+  ) {
+    return null;
+  }
+
+  return parsed;
 };
 
 const getDailyCrosswordByType = async (
@@ -26,7 +53,12 @@ const getDailyCrosswordByType = async (
     clerkUserId: params.userId,
     preferredLocale: params.locale,
   });
-  const dailyDate = SharedGameRepository.getTodayUtcDate();
+  const selectedDailyDate = parseDailyDate(params.dailyDate);
+  if (params.dailyDate && !selectedDailyDate) {
+    throw new InternalDomainError("Invalid daily crossword date");
+  }
+
+  const dailyDate = selectedDailyDate ?? SharedGameRepository.getTodayUtcDate();
 
   let dailyGame = await SharedGameRepository.findDailyGameByKey({
     gameType: params.gameType,
@@ -35,15 +67,25 @@ const getDailyCrosswordByType = async (
   });
 
   if (!dailyGame) {
-    const generatedCrossword = params.variant === "mini"
-      ? await generateDailyMiniCrossword({
-          locale: params.locale,
-          isMobile: params.isMobile,
-        })
-      : await generateDailyClassicCrossword({
-          locale: params.locale,
-          isMobile: params.isMobile,
-        });
+    let generatedCrossword;
+    try {
+      generatedCrossword = params.variant === "mini"
+        ? await generateDailyMiniCrossword({
+            locale: params.locale,
+            isMobile: params.isMobile,
+          })
+        : await generateDailyClassicCrossword({
+            locale: params.locale,
+            isMobile: params.isMobile,
+          });
+    } catch (error) {
+      if (params.variant === "mini") {
+        console.error("Mini daily generation failed", { error });
+        throw new ConflictDomainError("MINI_DAILY_UNAVAILABLE");
+      }
+
+      throw error;
+    }
 
     dailyGame = await SharedGameRepository.createDailyGame({
       gameType: params.gameType,

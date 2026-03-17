@@ -76,12 +76,15 @@ const GameHeader = (props: Props) => {
 
         try {
             if (props.onQuit) {
-                await props.onQuit();
-                setOpenQuitModal(false);
-                return;
+                try {
+                    await props.onQuit();
+                } catch {
+                    return;
+                }
+            } else {
+                props.setStartGame(false);
             }
 
-            props.setStartGame(false);
             setEmptyData(getResetScope());
             setOpenQuitModal(false);
         } finally {

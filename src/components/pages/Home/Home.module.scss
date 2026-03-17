@@ -5,17 +5,25 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 64px;
+  gap: 40px;
   height: 100%;
   width: 100%;
+
+  @include desktop {
+    gap: 64px;
+  }
 }
 
 .heading {
-  font-size: 32px;
+  font-size: 28px;
   font-weight: 600;
   color: var(--color-text);
   text-align: center;
   font-family: var(--font-bricolage-grotesque);
+
+  @include tablet {
+    font-size: 32px;
+}
 
   @include desktop {
       font-size: 40px;
@@ -27,18 +35,19 @@
   display: grid;
   grid-template-columns: repeat(1, 1fr);
   width: 100%;
-  gap: 40px;
-
+  gap: 24px;
+  
   @include tablet {
     grid-template-columns: repeat(2, 1fr);
     grid-template-rows: repeat(2, 1fr);
-    
+    gap: 40px;
     width: fit-content;
+    max-width: 600px;
   }
 
   @include desktop {
     grid-template-columns: repeat(3, 1fr);
     grid-template-rows: repeat(1, 1fr);
-
+    max-width: unset;
   }
 }

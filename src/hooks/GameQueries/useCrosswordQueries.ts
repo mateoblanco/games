@@ -12,9 +12,15 @@ import { useAtom } from "jotai";
 import { useLocale } from "next-intl";
 import { useCallback } from "react";
 import { useAddErrorToast } from "./useAddErrorToast";
-import { CrosswordBufferedEvent, CrosswordFinishedGame } from "@/store/atoms/commonCrossword";
+import {
+    createDailyPlayKey,
+    CrosswordBufferedEvent,
+    CrosswordFinishedGame,
+    toUtcDateKey,
+} from "@/store/atoms/commonCrosswordTypes";
 
 const MAX_BUFFERED_GAME_EVENTS = 500;
+const DAILY_DATE_KEY_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 
 const syncCrosswordPowerUps = (
     powerUps: PowerUp[],
@@ -70,6 +76,14 @@ export const useCrosswordQueries = () => {
     const { isMobile } = useDeviceType();
     const addErrorToast = useAddErrorToast();
 
+    const resolveDailyDateKey = useCallback((dailyDate?: string): string => {
+        if (dailyDate && DAILY_DATE_KEY_REGEX.test(dailyDate)) {
+            return dailyDate;
+        }
+
+        return toUtcDateKey(new Date());
+    }, []);
+
     const getSetCrosswordData = useCallback((mode: GameMode) => {
         return mode === "daily" ? setDailyCrosswordData : setThemedCrosswordData;
     }, [setDailyCrosswordData, setThemedCrosswordData]);
@@ -107,9 +121,13 @@ export const useCrosswordQueries = () => {
         const setCrosswordData = getSetCrosswordData(mode);
         setCrosswordData((prev) => ({
             ...prev,
+            dailyPlayedByDateLocale: {
+                ...prev.dailyPlayedByDateLocale,
+                [createDailyPlayKey(locale, prev.selectedDailyDate ?? toUtcDateKey(new Date()))]: true,
+            },
             dailyAlreadyPlayed: true,
         }));
-    }, [getSetCrosswordData]);
+    }, [getSetCrosswordData, locale]);
 
     const applyProgress = useCallback((mode: GameMode, payload: {
         solvedWordKeys: string[];
@@ -308,10 +326,17 @@ export const useCrosswordQueries = () => {
     } = useMutation({
         ...queryUtils.dailyCrossword.mutationOptions({ mutationKey: ["fetchDailyCrossword", locale, isMobile] }),
         mutationKey: ["fetchDailyCrossword", locale, isMobile],
-        onSuccess: (data) => {
+        onSuccess: (data, variables) => {
+            const selectedDailyDate = resolveDailyDateKey(variables.dailyDate);
+            const dailyPlayKey = createDailyPlayKey(locale, selectedDailyDate);
             setDailyCrosswordData(prev => ({
                 ...prev,
                 dailyAlreadyPlayed: false,
+                selectedDailyDate,
+                dailyPlayedByDateLocale: {
+                    ...prev.dailyPlayedByDateLocale,
+                    [dailyPlayKey]: false,
+                },
                 localEvents: [],
                 finishedGame: null,
                 gameTime: { minutes: 0, seconds: 0 },
@@ -350,10 +375,17 @@ export const useCrosswordQueries = () => {
             }));
             queryClient.invalidateQueries({ queryKey: ["fetchDailyCrossword"] });
         },
-        onError: (error) => {
+        onError: (error, variables) => {
             if (isConflictORPCError(error) && getORPCErrorMessage(error) === "DAILY_ALREADY_PLAYED") {
+                const selectedDailyDate = resolveDailyDateKey(variables.dailyDate);
+                const dailyPlayKey = createDailyPlayKey(locale, selectedDailyDate);
                 setDailyCrosswordData(prev => ({
                     ...prev,
+                    selectedDailyDate,
+                    dailyPlayedByDateLocale: {
+                        ...prev.dailyPlayedByDateLocale,
+                        [dailyPlayKey]: true,
+                    },
                     dailyAlreadyPlayed: true,
                 }));
                 return;
@@ -596,10 +628,11 @@ export const useCrosswordQueries = () => {
         });
     }, [isMobile, locale, mutateThemedAsync, themedCrosswordData.topic, themedCrosswordData.difficulty, themedCrosswordData.gameConfig.powerUps]);
 
-    const onGetDailyCrossword = useCallback(async () => {
+    const onGetDailyCrossword = useCallback(async (dailyDate?: string) => {
         await mutateDailyAsync({
             locale,
             isMobile,
+            dailyDate,
             powerUps: {
                 letter: {
                     enabled: dailyCrosswordData.gameConfig.powerUps.some((powerUp) => powerUp.type === "letter" && powerUp.active),

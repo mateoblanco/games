@@ -1,5 +1,4 @@
-@use 'sass:color';
-@use '../../styles/utils.scss' as *;
+@use '../../../styles/utils.scss' as *;
 
 .container {
     display: flex;
@@ -9,14 +8,13 @@
     gap: 32px;
     width: 100%;
     margin: 0 auto;
-    // height: 100%;
-    padding:16px;
     max-width: 750px;
     position: relative;
+    padding: 16px 0 0 0;
 
     @include tablet {
         gap: 48px;
-        padding:16px 0 80px 0;
+        padding: 16px 0 80px 0;
 
     }
 }
