@@ -1,5 +1,5 @@
 
-import { generateText, Output } from 'ai';
+import { generateText, LanguageModel, Output } from 'ai';
 import {
   ClueEntriesRangeSchema,
   TopicBrief,
@@ -84,6 +84,7 @@ const getThemeWordCandidates = async (params: {
   preferredMaxLength?: number;
   shortWordBias?: boolean;
   phase?: DensityPhase;
+  model?: LanguageModel;
 }): Promise<{ entries: ClueEntry[] }> => {
   try {
     // Capacity profile defines soft target/range; we then top up incrementally when needed.
@@ -121,6 +122,7 @@ const getThemeWordCandidates = async (params: {
           brief: params.brief,
         });
 
+    const activeModel = params.model ?? Config.aiConfig.model;
     const requestCandidates = async (requestMin: number, requestMax: number, usageTag: string) => {
       try {
         const response = await generateText(
@@ -128,10 +130,10 @@ const getThemeWordCandidates = async (params: {
             systemPrompt,
             prompt,
             schema: ClueEntriesRangeSchema(requestMin, requestMax),
-            options: Config.aiConfig,
+            options: { ...Config.aiConfig, model: activeModel },
           })
         );
-        logUsage(usageTag, Config.aiConfig.model, response.usage);
+        logUsage(usageTag, activeModel, response.usage);
         return normalizeEntries(
           response.output.entries.map((entry) => ({ ...entry, source: 'theme' as EntrySource }))
         );
@@ -163,7 +165,7 @@ const getThemeWordCandidates = async (params: {
       );
     }
 
-    for (let round = 0; round < 3 && mergedEntries.length < minCount; round += 1) {
+    for (let round = 0; round < 2 && mergedEntries.length < minCount; round += 1) {
       // Top-up rounds ask only for the current deficit to avoid regenerating the whole list.
       const deficit = minCount - mergedEntries.length;
       const topUpMin = Math.max(1, Math.min(deficit + 2, 12));
@@ -192,10 +194,10 @@ const getThemeWordCandidates = async (params: {
             systemPrompt: THEME_WORDS_FILL_PROMPT({ minCount: topUpMin, maxCount: topUpMax, brief: params.brief }),
             prompt: topUpPrompt,
             schema: ClueEntriesRangeSchema(1, topUpMax),
-            options: Config.aiConfig,
+            options: { ...Config.aiConfig, model: activeModel },
           })
         );
-        logUsage('themeWordCandidatesTopUp', Config.aiConfig.model, topUpResponse.usage);
+        logUsage('themeWordCandidatesTopUp', activeModel, topUpResponse.usage);
         mergedEntries = normalizeEntries([
           ...mergedEntries,
           ...topUpResponse.output.entries.map((entry) => ({ ...entry, source: 'theme' as EntrySource })),
@@ -322,6 +324,7 @@ export const generateThemedCrossword = async (topic: string, difficulty: Difficu
         preferredMaxLength: phaseConfig.preferredMaxLength,
         shortWordBias: phaseConfig.shortWordBias,
         phase: phaseConfig.phase,
+        model: 'openai/gpt-4o',
       });
   
       const filteredNewEntries = filterEntriesForGrid(

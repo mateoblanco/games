@@ -5,7 +5,7 @@ import z from "zod";
 export const MIN_PLACED_THEMED_ENTRIES = 24;
 export const TARGET_MAX_PLACED_ENTRIES = 30;
 // Hard deadline for the full themed generation pipeline (all phases combined).
-export const TOTAL_DENSITY_BUDGET_MS = 30000;
+export const TOTAL_DENSITY_BUDGET_MS = 75000;
 
 export type DensityPhase = 'core' | 'density' | 'micro-fill' | 'fill-assist';
 export type PlacementStats = {

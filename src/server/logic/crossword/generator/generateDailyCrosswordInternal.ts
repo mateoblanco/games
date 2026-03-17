@@ -48,11 +48,11 @@ type CrosswordPlacementCandidate = Awaited<ReturnType<typeof getBestCrosswordPla
 
 const MINI_COVERAGE_TARGET_BLOCKED_CELLS = 3;
 const MINI_COVERAGE_FALLBACK_BLOCKED_CELLS = 4;
-const MINI_HARD_MIN_PLAYABLE_WORDS = 6;
+const MINI_HARD_MIN_PLAYABLE_WORDS = 5;
 const MINI_FAILSAFE_MIN_PLAYABLE_WORDS = 5;
 const MINI_MIN_PLACED_WORDS = 6;
 const MINI_TARGET_PLACED_WORDS = 7;
-const MINI_TOTAL_BUDGET_MS = 25000;
+const MINI_TOTAL_BUDGET_MS = 35000;
 const MINI_MAX_GENERATION_RETRIES = 0;
 const MINI_MAX_WORD_LENGTH = 5;
 const MINI_INITIAL_CANDIDATE_MIN = 18;
@@ -343,6 +343,7 @@ const getDailyWordCandidates = async (params: {
     coreEntries?: string[];
     phase?: DensityPhase;
     maxWordLengthHint?: number;
+    minWordLengthHint?: number;
   }): Promise<{ entries: ClueEntry[] }> => {
     try {
       const minCount = params.minCount ?? params.profile.min;
@@ -358,10 +359,12 @@ const getDailyWordCandidates = async (params: {
         `Target Entries: ${params.profile.target}`,
         `Minimum Entries: ${minCount}`,
         `Soft Maximum Entries: ${maxCount}`,
-        params.maxWordLengthHint ? `Allowed Length Range: 3-${params.maxWordLengthHint}` : undefined,
-        params.maxWordLengthHint === MINI_MAX_WORD_LENGTH
-          ? 'Length mix target: 4-letter entries 40-50%, 5-letter entries 35-45%, 3-letter entries 10-20%. Include 2-5 three-letter crossing words as glue, but keep the grid dominated by 4 and 5-letter entries.'
-          : (params.maxWordLengthHint ? 'Priority: Prefer shorter high-crossing entries.' : undefined),
+        params.maxWordLengthHint ? `Allowed Length Range: ${params.minWordLengthHint ?? 3}-${params.maxWordLengthHint}` : undefined,
+        params.minWordLengthHint && params.minWordLengthHint === params.maxWordLengthHint
+          ? `All entries must be exactly ${params.minWordLengthHint} letters.`
+          : params.maxWordLengthHint === MINI_MAX_WORD_LENGTH
+            ? 'Length mix target: 4-letter entries 40-50%, 5-letter entries 35-45%, 3-letter entries 10-20%. Include 2-5 three-letter crossing words as glue, but keep the grid dominated by 4 and 5-letter entries.'
+            : (params.maxWordLengthHint ? 'Priority: Prefer shorter high-crossing entries.' : undefined),
         coreEntries.length > 0 ? `CoreEntries: ${JSON.stringify(coreEntries)}` : undefined,
       ]
         .filter(Boolean)
@@ -375,11 +378,11 @@ const getDailyWordCandidates = async (params: {
                 targetCount: params.profile.target,
                 minCount: requestMin,
                 maxCount: requestMax,
-                mini5x5: params.maxWordLengthHint === MINI_MAX_WORD_LENGTH,
+                mini5x5: params.maxWordLengthHint === MINI_MAX_WORD_LENGTH && !params.minWordLengthHint,
               }),
               prompt,
               schema: params.maxWordLengthHint
-                ? ClueEntriesRangeSchemaWithWordLength(requestMin, requestMax, params.maxWordLengthHint)
+                ? ClueEntriesRangeSchemaWithWordLength(requestMin, requestMax, params.maxWordLengthHint, params.minWordLengthHint ?? 3)
                 : ClueEntriesRangeSchema(requestMin, requestMax),
               options: Config.aiConfig,
             })
@@ -414,7 +417,7 @@ const getDailyWordCandidates = async (params: {
         );
       }
   
-      for (let round = 0; round < 3 && mergedEntries.length < minCount; round += 1) {
+      for (let round = 0; round < 2 && mergedEntries.length < minCount; round += 1) {
         const deficit = minCount - mergedEntries.length;
         const topUpMin = Math.max(1, Math.min(deficit + 2, 12));
         const topUpMax = Math.max(topUpMin, Math.min(maxCount - mergedEntries.length, topUpMin + 10));
@@ -444,11 +447,11 @@ const getDailyWordCandidates = async (params: {
                 targetCount: params.profile.target,
                 minCount: topUpMin,
                 maxCount: topUpMax,
-                mini5x5: params.maxWordLengthHint === MINI_MAX_WORD_LENGTH,
+                mini5x5: params.maxWordLengthHint === MINI_MAX_WORD_LENGTH && !params.minWordLengthHint,
               }),
               prompt: topUpPrompt,
               schema: params.maxWordLengthHint
-                ? ClueEntriesRangeSchemaWithWordLength(1, topUpMax, params.maxWordLengthHint)
+                ? ClueEntriesRangeSchemaWithWordLength(1, topUpMax, params.maxWordLengthHint, params.minWordLengthHint ?? 3)
                 : ClueEntriesRangeSchema(1, topUpMax),
               options: Config.aiConfig,
             })
@@ -549,19 +552,39 @@ export const generateDailyCrosswordInternal = async (params: {
   let layoutAttemptsTotal = 0;
 
   const initialCandidatesStartedAt = Date.now();
-  const initialCandidates = await getDailyWordCandidates({
-    difficulty: Difficulty.HARD,
-    language,
-    profile,
-    phase: 'core',
-    ...(isMini
-      ? {
-          minCount: MINI_INITIAL_CANDIDATE_MIN,
-          maxCount: MINI_INITIAL_CANDIDATE_MAX,
-          maxWordLengthHint: MINI_MAX_WORD_LENGTH,
-        }
-      : {}),
-  });
+  const initialCandidates = isMini
+    ? await (async () => {
+        // Two parallel calls: one for 5-letter words only (bulk of the pool), one for 3-4 letter glue.
+        // Running in parallel keeps total time the same as a single call.
+        const [fiveLetterResult, shortResult] = await Promise.all([
+          getDailyWordCandidates({
+            difficulty: Difficulty.HARD,
+            language,
+            profile,
+            phase: 'core',
+            minCount: 30,
+            maxCount: 50,
+            maxWordLengthHint: MINI_MAX_WORD_LENGTH,
+            minWordLengthHint: MINI_MAX_WORD_LENGTH,
+          }),
+          getDailyWordCandidates({
+            difficulty: Difficulty.HARD,
+            language,
+            profile,
+            phase: 'core',
+            minCount: 8,
+            maxCount: 15,
+            maxWordLengthHint: 4,
+          }),
+        ]);
+        return { entries: normalizeEntries([...fiveLetterResult.entries, ...shortResult.entries]) };
+      })()
+    : await getDailyWordCandidates({
+        difficulty: Difficulty.HARD,
+        language,
+        profile,
+        phase: 'core',
+      });
   console.info({
     event: 'daily_phase_timing',
     phase: 'core-candidates',
@@ -673,7 +696,15 @@ export const generateDailyCrosswordInternal = async (params: {
         break;
       }
       if (!isMini && bestPlacedWords.length >= profile.targetMaxPlacedEntries) break;
-  
+
+      // For mini: skip density/micro-fill LLM calls when core already built a useful pool.
+      // These phases consistently return duplicate words, wasting ~12s each. Fill-assist
+      // (gpt-4o-mini, runs after the phases loop) handles coverage improvement more reliably.
+      if (isMini && phaseConfig.phase !== 'core' && candidateEntries.length >= 20) continue;
+      // For classic: skip density/micro-fill when core already produced enough candidates.
+      // A pool of 60+ entries is more than sufficient for 24-30 placements on a 15x15 grid.
+      if (!isMini && phaseConfig.phase !== 'core' && candidateEntries.length >= 60) continue;
+
       const previousBestCount = bestPlacedWords.length;
       const needed = Math.max(profile.minPlacedEntries - previousBestCount, 0);
       const minCount = phaseConfig.minCountFn(needed);
@@ -702,6 +733,11 @@ export const generateDailyCrosswordInternal = async (params: {
       gridSize,
       isMini ? MINI_MAX_WORD_LENGTH : gridSize
     );
+
+    // For mini: if this phase added no new unique words, skip placement and move on.
+    // Density/micro-fill LLM calls sometimes return all duplicates; running placement
+    // with the same pool wastes time without improving the result.
+    if (isMini && filteredNewEntries.length === 0) continue;
 
     candidateEntries = isMini
       ? rebalanceMiniEntriesForCoverage(normalizeEntries([...candidateEntries, ...filteredNewEntries]), gridSize)
@@ -766,11 +802,10 @@ export const generateDailyCrosswordInternal = async (params: {
       }
     }
 
+    // For mini: fill-assist consistently places 0 new words (pool already saturated,
+    // deadline leaves only 1 placement attempt). Disable entirely to save ~18s per run.
     const shouldRunFillAssist = isMini
-      ? Boolean(
-          bestPlacedWords.length < miniMinPlacedWords ||
-          (bestMiniCoverage && bestMiniCoverage.blockedCells > MINI_COVERAGE_FALLBACK_BLOCKED_CELLS)
-        )
+      ? false
       : bestPlacedWords.length < profile.minPlacedEntries;
 
     if (shouldRunFillAssist && Date.now() < deadlineAt) {
