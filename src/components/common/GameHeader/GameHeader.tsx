@@ -9,6 +9,7 @@ import Timer, { TimerProps } from "./Timer/Timer";
 import { ResetScope, useSetEmptyData } from "@/store/atoms/setters";
 import { GameMode, GameType } from "@/store/atoms/common";
 import useDailyGameLabel from "../helpers/useDailyGameLabel";
+import Button from "@/components/base/Button/Button";
 
 type Props = {
     menu?: {
@@ -23,6 +24,9 @@ type Props = {
     topic: string;
     gameType: GameType;
     onQuit?: () => Promise<void> | void;
+    disableNavigation?: boolean;
+    disableMenu?: boolean;
+    disablePowerUps?: boolean;
 } & TimerProps
 
 const GameHeader = (props: Props) => {
@@ -30,11 +34,15 @@ const GameHeader = (props: Props) => {
     const [openQuitModal, setOpenQuitModal] = useState(false);
     const [isQuitting, setIsQuitting] = useState(false);
     const setEmptyData = useSetEmptyData();
-    const { label: dailyGameLabel } = useDailyGameLabel({ gameType: props.gameType });
+    const { label: dailyGameLabel, miniDate: dailyGameMiniDate } = useDailyGameLabel({ gameType: props.gameType });
 
     const handleGoBack = () => {
+        if (props.disableNavigation) {
+            return;
+        }
+
         if (props.isGameFinished) {
-            handleQuit();
+            void handleQuit();
         } else {
             setOpenQuitModal(true);
         }
@@ -108,13 +116,17 @@ const GameHeader = (props: Props) => {
             <header className={styles.header}>
 
                 <div className={styles.topic_column}>
-                    <button onClick={handleGoBack} className={styles.go_back_button}>
-                        <ArrowLeftIcon width={14} height={14} />
-                    </button>
+                <Button
+                    icon={<ArrowLeftIcon width={14} height={14} />}
+                    onClick={handleGoBack}
+                    type="button"
+                    variant="ghost"
+                    disabled={props.disableNavigation}
+                />
 
                     <div className={styles.topic}>
                         <div className={styles.divider} />
-                        {props.gameMode === "daily" ? dailyGameLabel : props.topic}
+                        {props.gameMode === "daily" ? `${dailyGameLabel} - ${dailyGameMiniDate}` : props.topic}
                     </div>
                 </div>
 
@@ -126,7 +138,7 @@ const GameHeader = (props: Props) => {
                             {...props}
                         />}
                         {props.timerActive && props.powerUps && props.powerUps.length > 0 && <div className={styles.divider} />}
-                        {props.powerUps && props.powerUps.length > 0 && <div className={styles.power_ups_container}>
+                        {props.powerUps && props.powerUps.length > 0 && <div className={styles.power_ups_container} data-disabled={props.disablePowerUps || undefined}>
                             {props.powerUps?.map((powerUp) => (
                                 powerUp.render
                             ))}
@@ -143,6 +155,7 @@ const GameHeader = (props: Props) => {
                             ? <CloseIcon width={15} height={12} />
                             : <MenuIcon width={15} height={12} />}
                         itemsSections={props.menu!.itemsSections}
+                        disabled={props.disableMenu}
                     />
                 </div>}
 

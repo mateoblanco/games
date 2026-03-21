@@ -6,11 +6,28 @@ import { useState } from "react";
 import PowerUpButton from "../../../PowerUpButton/PowerUpButton";
 import Select from "@/components/base/Select/Select";
 import { useTranslations } from 'next-intl';
+import DifficultyBadge from '@/components/common/DifficultyBadge/DifficultyBadge';
+import { Difficulty } from '@/server/logic/types';
+import Popover from '@/components/base/Popover/Popover';
+import InfoIcon from '@/assets/icons/info.svg';
 
 type Props = {
     gameType: GameType;
     gameConfig: GameConfig;
+    difficulty?: Difficulty;
+    language: string;
     onConfigChange: (config: GameConfig) => void;
+}
+
+const LanguageOptions={
+    "en": {
+        label: "English",
+        value: "en",
+    },
+    "es": {
+        label: "Español",
+        value: "es",
+    }
 }
 
 const StartGameConfig = (props: Props) => {
@@ -130,7 +147,10 @@ const StartGameConfig = (props: Props) => {
         return (
             <div className={styles.config_item_parent}>
                 <div className={styles.config_item_with_label}>
-                    <label className={styles.label}>{t('check_mode_label')}</label>
+                    <label className={styles.label}>
+                        {t('check_mode_label')}
+                        <Popover icon={<InfoIcon width={14} height={14} />} description={t("check_mode_description")} />
+                    </label>
                     <Select
                         options={[{ label: t('auto_check_mode_label'), value: 'auto' }, { label: t('manual_check_mode_label'), value: 'manual' }]}
                         value={props.gameConfig.checkMode}
@@ -178,7 +198,7 @@ const StartGameConfig = (props: Props) => {
                 {powerUpsActive && <span className={styles.divider} />}
 
                 {powerUpsActive && <div >
-                    {props.gameConfig.powerUps.map((powerUp, index) => (
+                    {props.gameConfig.powerUps.map((powerUp) => (
                         <div className={styles.config_item_child} key={powerUp.type}>
                             <Switch
                                 key={powerUp.type}
@@ -187,9 +207,8 @@ const StartGameConfig = (props: Props) => {
                                 labelPosition="left"
                                 onChange={(active) => handlePowerUpsConfigChange(powerUp.type, active)}
                                 icon={<PowerUpButton type={powerUp.type} viewMode={true} />}
+                                tooltip={getPowerUpDescription(powerUp.type)}
                             />
-                            {/* <p className={styles.power_up_description}>{getPowerUpDescription(powerUp.type)}</p>
-                            {index < props.gameConfig.powerUps.length - 1 && <span className={styles.divider} />} */}
                         </div>
                     ))}
                 </div>}
@@ -199,11 +218,16 @@ const StartGameConfig = (props: Props) => {
 
     return (
         <div className={styles.gameConfig_section}>
-             <div className={styles.config_item_parent}>
-                <div className={styles.config_item_with_label}>
-                    <label className={styles.label}>Difficulty</label>
-                    <p>Hard</p>
+            <div className={styles.config_read_only}>
+            <div className={styles.config_read_only_item}>
+                    <label className={styles.label}>{t('language_label')}</label>
+                    <p className={styles.language_text}>{LanguageOptions[props.language as keyof typeof LanguageOptions].label}</p>
                 </div>
+                 {props.difficulty && <div className={styles.config_read_only_item}>
+                    <label className={styles.label}>{t('difficulty_label')}</label>
+                    <DifficultyBadge difficulty={props.difficulty} />
+                </div>}
+                
             </div>
             <div className={styles.config_container}>
                 {renderTimerConfig()}

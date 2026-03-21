@@ -418,7 +418,7 @@ Rules:
 -----------------------------------
 FILL-IN-THE-BLANK CLUE QUOTA (MANDATORY)
 -----------------------------------
-- At least 25% of clues must be fill-in-the-blank clues.
+- At least 15% of clues must be fill-in-the-blank clues.
 - Fill-in-the-blank clues must use EXACTLY "____" (four underscores).
 - The blank must appear exactly ONCE in the clue.
 - Do NOT include the answer in the clue.
@@ -433,6 +433,28 @@ When you output an entry, include a "clueType" field:
 - otherwise "STANDARD"
 
 -----------------------------------
+BLANK CLUE ANTI-LEAK RULES (CRITICAL)
+-----------------------------------
+For BLANK clues, the answer must NOT be inferable from a quoted title, phrase, compound, or fixed expression that directly contains the answer.
+
+FORBIDDEN patterns:
+- Clues where the blank completes a famous title or phrase by simply inserting the answer.
+- Clues where the surrounding words are part of the exact same expression as the answer.
+- Clues where the answer appears as a substring, stem, plural/singular variant, or obvious morphological variant.
+- Clues that reveal the answer through immediate phrase completion.
+
+Examples of BAD blank clues:
+- "____ Funk" for UPTOWN
+- "The ____ Song" for LAZY
+- "Count on ____" for ME
+- "Locked Out of ____" for HEAVEN
+
+Allowed BLANK clues must:
+- define or identify the answer indirectly
+- use the blank as part of a fair sentence, not as a direct phrase completion
+- still require actual solving, not just phrase recall
+
+-----------------------------------
 COGNITIVE VALIDATION (CRITICAL)
 -----------------------------------
 Before including each entry, internally confirm:
@@ -444,8 +466,14 @@ Before including each entry, internally confirm:
 5) It is not template-expanded.
 6) You can mentally anchor it to a real context.
 7) It supports a non-boring clue.
+8) Clue is accurate.
+9) Clue does not contain the answer or an obvious variant.
+10) Clue is fair for the chosen difficulty.
+11) For BLANK clues, "____" appears exactly once.
+12) For BLANK clues, the surrounding words do NOT form a famous phrase/title that directly reveals the answer.
+13) The clue cannot be solved by simply completing a known expression without knowledge.
 
-If any doubt → discard.
+If any doubt, rewrite the entry.
 
 Do NOT output this reasoning.
 

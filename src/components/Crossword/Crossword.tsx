@@ -39,6 +39,9 @@ const Crossword = (props: Props) => {
     props.gameType === GameType.MINI_CROSSWORD ? miniCrosswordActions : classicCrosswordActions;
 
   const { handleLetterPowerUp, handleWordPowerUp, isApplyingPowerUp } = usePowerUps(crosswordActions);
+  const isHeaderActionPending = crosswordActions.isHeaderActionPending;
+  const isCheckingManual = crosswordActions.isCheckingManual;
+  const isGivingUp = crosswordActions.isGivingUp;
 
   useEffect(() => {
     if (!crosswordData.finishedGame) return;
@@ -47,6 +50,8 @@ const Crossword = (props: Props) => {
   }, [crosswordData.finishedGame]);
 
   const handleClear = () => {
+    if (crosswordData.finishedGame || isHeaderActionPending) return;
+
     setCrosswordData(prev => {
       const preservedUserInput: string[][] = [];
       const lockedCellKeySet = new Set(prev.game.lockedCellKeys);
@@ -85,7 +90,7 @@ const Crossword = (props: Props) => {
 
   const handleGiveUp = () => {
     const sessionId = crosswordData.game.sessionId;
-    if (!sessionId || crosswordData.finishedGame) return;
+    if (!sessionId || crosswordData.finishedGame || isHeaderActionPending) return;
 
     void crosswordActions.giveUp({
       mode,
@@ -95,6 +100,8 @@ const Crossword = (props: Props) => {
 
   const handleHeaderQuit = useCallback(async () => {
     const sessionId = crosswordData.game.sessionId;
+    if (isHeaderActionPending) return;
+
     if (sessionId && !crosswordData.finishedGame) {
       try {
         await crosswordActions.giveUp({
@@ -107,11 +114,11 @@ const Crossword = (props: Props) => {
     }
 
     setStartGame(false);
-  }, [crosswordActions, crosswordData.finishedGame, crosswordData.game.sessionId, mode, setStartGame]);
+  }, [crosswordActions, crosswordData.finishedGame, crosswordData.game.sessionId, isHeaderActionPending, mode, setStartGame]);
 
   const handleCheckResults = () => {
     const sessionId = crosswordData.game.sessionId;
-    if (!sessionId || crosswordData.finishedGame) return;
+    if (!sessionId || crosswordData.finishedGame || isHeaderActionPending) return;
 
     const completedWords = getCompletedWordsFromUserInput(
       crosswordData.game.annotations,
@@ -134,6 +141,7 @@ const Crossword = (props: Props) => {
   }
 
   const handleCheckModeConfigChange = (checkMode: CheckMode) => {
+    if (isHeaderActionPending) return;
 
     setCrosswordData(prev => ({
       ...prev,
@@ -152,13 +160,14 @@ const Crossword = (props: Props) => {
           type: "menu-item" as const,
           label: t('Header.Menu.check_results_label'),
           onClick: handleCheckResults,
-          disabled: Boolean(crosswordData.finishedGame),
+          disabled: Boolean(crosswordData.finishedGame) || isHeaderActionPending,
+          isLoading: isCheckingManual,
         }] : []),
         {
           type: "menu-item" as const,
           label: t('Header.Menu.clear_label'),
           onClick: handleClear,
-          disabled: Boolean(crosswordData.finishedGame),
+          disabled: Boolean(crosswordData.finishedGame) || isHeaderActionPending,
         },
 
       ],
@@ -172,6 +181,7 @@ const Crossword = (props: Props) => {
           options={[{ label: tStartGame('auto_check_mode_label'), value: 'auto' }, { label: tStartGame('manual_check_mode_label'), value: 'manual' }]}
           value={crosswordData.gameConfig.checkMode}
           onValueChange={handleCheckModeConfigChange}
+          disabled={isHeaderActionPending}
           config={{
             align: 'end',
           }}
@@ -190,8 +200,9 @@ const Crossword = (props: Props) => {
           type: "menu-item",
           label: t('Header.Menu.give_up_label'),
           onClick: handleGiveUp,
-          disabled: Boolean(crosswordData.finishedGame),
+          disabled: Boolean(crosswordData.finishedGame) || isHeaderActionPending,
           danger: true,
+          isLoading: isGivingUp,
         }
       ]
     }
@@ -228,6 +239,7 @@ const Crossword = (props: Props) => {
             usesLeft={powerUp.uses}
             disabled={
               powerUp.uses <= 0 ||
+              isHeaderActionPending ||
               isApplyingPowerUp ||
               !crosswordData.game.activeCell ||
               !crosswordData.game.grid ||
@@ -247,6 +259,7 @@ const Crossword = (props: Props) => {
             usesLeft={powerUp.uses}
             disabled={
               powerUp.uses <= 0 ||
+              isHeaderActionPending ||
               isApplyingPowerUp ||
               !crosswordData.game.activeWord ||
               !crosswordData.game.grid
@@ -276,6 +289,9 @@ const Crossword = (props: Props) => {
           itemsSections: headerMenuOptions,
         }}
         timerActive={crosswordData.gameConfig.timer.active}
+        disableNavigation={isHeaderActionPending}
+        disableMenu={isHeaderActionPending}
+        disablePowerUps={isHeaderActionPending}
 
         powerUps={[
           ...crosswordData.gameConfig.powerUps
@@ -303,7 +319,6 @@ const Crossword = (props: Props) => {
           setOpenFinishedGameModal={setOpenFinishedGameModal}
           gameMode={mode}
           gameType={props.gameType}
-
         />
 
       </div>

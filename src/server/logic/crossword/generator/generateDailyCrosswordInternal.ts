@@ -55,7 +55,6 @@ const MINI_TARGET_PLACED_WORDS = 7;
 const MINI_TOTAL_BUDGET_MS = 35000;
 const MINI_MAX_GENERATION_RETRIES = 0;
 const MINI_MAX_WORD_LENGTH = 5;
-const MINI_INITIAL_CANDIDATE_MIN = 18;
 const MINI_INITIAL_CANDIDATE_MAX = 52;
 const MINI_MAX_CANDIDATES = 320;
 const MINI_RESCUE_ROUNDS = 0;
@@ -99,6 +98,7 @@ const MINI_EMERGENCY_ENTRIES: Partial<Record<Language, ClueEntry[]>> = {
 
 const recoverMiniCandidatesForPlacement = async (params: {
   candidateEntries: ClueEntry[];
+  difficulty: Difficulty;
   language: Language;
   profile: DailyGenerationProfile;
   gridSize: number;
@@ -111,7 +111,7 @@ const recoverMiniCandidatesForPlacement = async (params: {
   if (Date.now() < params.deadlineAt) {
     const fillTopUp = await getFillAssistEntries({
       topic: 'Daily General Crossword',
-      difficulty: Difficulty.HARD,
+      difficulty: params.difficulty,
       language: params.language,
       minCount: MINI_RECOVERY_CANDIDATE_MIN,
       maxCount: MINI_RECOVERY_CANDIDATE_MAX,
@@ -501,6 +501,7 @@ export type DailyCrosswordResult = {
 };
 
 export const generateDailyCrosswordInternal = async (params: {
+  difficulty: Difficulty;
   locale: string;
   isMobile: boolean;
   variant?: DailyCrosswordVariant;
@@ -511,6 +512,7 @@ export const generateDailyCrosswordInternal = async (params: {
   const variant = params.variant ?? 'classic';
   const profile = variant === 'mini' ? MINI_DAILY_GENERATION_PROFILE : DAILY_GENERATION_PROFILE;
   const isMini = variant === 'mini';
+  const dailyDifficulty = params.difficulty;
   const miniMinPlacedWords = isMini
     ? Math.max(profile.minPlacedEntries, MINI_MIN_PLACED_WORDS)
     : profile.minPlacedEntries;
@@ -558,7 +560,7 @@ export const generateDailyCrosswordInternal = async (params: {
         // Running in parallel keeps total time the same as a single call.
         const [fiveLetterResult, shortResult] = await Promise.all([
           getDailyWordCandidates({
-            difficulty: Difficulty.HARD,
+            difficulty: dailyDifficulty,
             language,
             profile,
             phase: 'core',
@@ -568,7 +570,7 @@ export const generateDailyCrosswordInternal = async (params: {
             minWordLengthHint: MINI_MAX_WORD_LENGTH,
           }),
           getDailyWordCandidates({
-            difficulty: Difficulty.HARD,
+            difficulty: dailyDifficulty,
             language,
             profile,
             phase: 'core',
@@ -580,7 +582,7 @@ export const generateDailyCrosswordInternal = async (params: {
         return { entries: normalizeEntries([...fiveLetterResult.entries, ...shortResult.entries]) };
       })()
     : await getDailyWordCandidates({
-        difficulty: Difficulty.HARD,
+        difficulty: dailyDifficulty,
         language,
         profile,
         phase: 'core',
@@ -612,11 +614,12 @@ export const generateDailyCrosswordInternal = async (params: {
   registerClues(candidateEntries);
 
   if (isMini) {
-    candidateEntries = await recoverMiniCandidatesForPlacement({
-      candidateEntries,
-      language,
-      profile,
-      gridSize,
+      candidateEntries = await recoverMiniCandidatesForPlacement({
+        candidateEntries,
+        difficulty: dailyDifficulty,
+        language,
+        profile,
+        gridSize,
       deadlineAt,
     });
     registerClues(candidateEntries);
@@ -712,7 +715,7 @@ export const generateDailyCrosswordInternal = async (params: {
   
     const phaseCandidatesStartedAt = Date.now();
     const phaseCandidates = await getDailyWordCandidates({
-      difficulty: Difficulty.HARD,
+      difficulty: dailyDifficulty,
       language,
       profile,
       coreEntries: candidateEntries.map((entry) => entry.word),
@@ -819,7 +822,7 @@ export const generateDailyCrosswordInternal = async (params: {
       const fillAssistStartedAt = Date.now();
       const fillCandidates = await getFillAssistEntries({
         topic: 'Daily General Crossword',
-        difficulty: Difficulty.HARD,
+        difficulty: dailyDifficulty,
         language,
         minCount: fillMin,
         maxCount: fillMax,
@@ -925,7 +928,7 @@ export const generateDailyCrosswordInternal = async (params: {
         const rescueFillStartedAt = Date.now();
         const rescueCandidates = await getFillAssistEntries({
           topic: 'Daily General Crossword',
-          difficulty: Difficulty.HARD,
+          difficulty: dailyDifficulty,
           language,
           minCount: rescueMin,
           maxCount: rescueMax,
@@ -1012,7 +1015,7 @@ export const generateDailyCrosswordInternal = async (params: {
       const boostFillStartedAt = Date.now();
       const boostFill = await getFillAssistEntries({
         topic: 'Daily General Crossword',
-        difficulty: Difficulty.HARD,
+        difficulty: dailyDifficulty,
         language,
         minCount: 12,
         maxCount: 28,
@@ -1078,7 +1081,7 @@ export const generateDailyCrosswordInternal = async (params: {
       const emergencyFillStartedAt = Date.now();
       const emergencyFill = await getFillAssistEntries({
         topic: 'Daily General Crossword',
-        difficulty: Difficulty.HARD,
+        difficulty: dailyDifficulty,
         language,
         minCount: 14,
         maxCount: 32,

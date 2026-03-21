@@ -28,19 +28,13 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 16px;
-    padding: 0 16px;
+    gap: 8px;
+    padding: 0 8px 0 8px;
 
-}
+    @include desktop {
+        padding: 0 16px 0 8px;
+    }
 
-.go_back_button {
-    background: none;
-    border: none;
-    cursor: pointer;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    align-items: center;
 }
 
 .actions_column {
@@ -58,6 +52,11 @@
     align-items: center;
     gap: 16px;
     padding: 8px 16px;
+
+    &[data-disabled] {
+        pointer-events: none;
+        opacity: 0.5;
+    }
 
 }
 
@@ -82,14 +81,13 @@
 
     @include desktop {
         display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 16px;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
         height: 100%;
         white-space: nowrap;
         font-size: 14px;
         font-weight: 600;
-        padding-right: 8px;
         color: var(--color-text);
     }
 }

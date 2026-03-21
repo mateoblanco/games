@@ -1,51 +1,103 @@
 @use '../../../styles/utils.scss' as *;
 
 .container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 32px;
-    width: 100%;
-    margin: 0 auto;
-    max-width: 750px;
-    position: relative;
-    padding: 16px 0 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  border-radius: 24px;
+  border: 1px solid var(--color-primary-input-border);
+  box-shadow: 0 2px 2px 0 rgba(74, 74, 74, 0.1);
+  transition: outline 0.1s ease-in-out, border 0.1s ease-in-out;
+  background-color: var(--color-input-background);
+  width: 100%;
 
-    @include tablet {
-        gap: 48px;
-        padding: 16px 0 80px 0;
+  &.crossword {
+    outline: 0px solid var(--color-primary-input-outline-focus-crossword);
+    border: 2px solid var(--color-primary-input-border-crossword);
+  }
 
+  &.trivia {
+    outline: 0px solid var(--color-primary-input-outline-focus-trivia);
+    border: 2px solid var(--color-primary-input-border-trivia);
+  }
+
+  &:has(.textarea:focus) {
+    &.crossword {
+      outline: 6px solid var(--color-primary-input-outline-focus-crossword);
+      border: 2px solid var(--color-primary-input-border-focus-crossword);
     }
-}
 
-
-
-.prompt_container {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 24px;
-    width: 100%;
-    position: relative;
-}
-
-.heading_container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 16px;
-}
-
-.heading {
-    font-size: 24px;
-    font-weight: 600;
-    color: var(--color-text);
-    text-align: center;
-    font-family: var(--font-bricolage-grotesque);
-
-    @include tablet {
-        font-size: 32px;
+    &.trivia {
+      outline: 6px solid var(--color-primary-input-outline-focus-trivia);
+      border: 2px solid var(--color-primary-input-border-focus-trivia);
     }
+  }
+
+  &:focus {
+    outline: 2px solid var(--color-focus-outline);
+    outline-offset: -1px;
+  }
+}
+
+.field_textarea {
+  width: 100%;
+}
+
+.textarea {
+  box-sizing: border-box;
+  margin: 0;
+  width: 100%;
+  flex: 1;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: normal;
+  background-color: var(--color-input-background);
+  color: var(--color-text);
+  border: none;
+  resize: none;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  outline: none;
+
+  &::placeholder {
+    color: var(--color-input-placeholder);
+  }
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+}
+
+.actions {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.mobile_button {
+  display: block;
+
+  @include tablet {
+    display: none;
+  }
+}
+
+.desktop_button {
+  display: none;
+
+  @include tablet {
+    display: block;
+  }
+}
+
+.options {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
 }

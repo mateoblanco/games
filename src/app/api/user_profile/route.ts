@@ -1,5 +1,6 @@
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { getOrCreateUserStats, upsertUserFromClerk } from "@/server/persistence";
+import { createApiErrorResponse } from "@/server/api-errors";
 
 const buildFullName = (params: {
   firstName?: string | null;
@@ -18,7 +19,7 @@ const buildFullName = (params: {
 export async function GET() {
   const { userId } = await auth();
   if (!userId) {
-    return Response.json({ message: "UNAUTHORIZED" }, { status: 401 });
+    return createApiErrorResponse("AUTH_REQUIRED", 401, "You must be logged in to perform this action");
   }
 
   const clerkUser = await currentUser();

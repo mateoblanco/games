@@ -2,28 +2,28 @@ import Button from "@/components/base/Button/Button";
 import { GameConfig, GameType } from "@/store/atoms/common";
 import styles from "./StartGameLayout.module.scss";
 import { useTranslations } from "next-intl";
-import { animate } from "motion/react";
+import { animate, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import classNames from "classnames";
 import Loading from "./Loading/Loading";
-import GameTypeBadge from "../../GameType/GameTypeBadge";
 import { Difficulty } from "@/server/logic/types";
 import StartGameConfig from "./StartGameConfig/StartGameConfig";
-import DailyGameMessage from "./DailyGameMessage/DailyGameMessage";
+import CloseIcon from "@/assets/icons/close.svg";
 
 type Props = {
     gameType: GameType;
     isLoading: boolean;
     gameConfig: GameConfig;
     difficulty?: Difficulty;
+    language: string;
     title: string;
+    subtitle?: string;
     onStart: () => void;
     onCancel: () => void;
     onConfigChange: (config: GameConfig) => void;
 } & ({
     dailyGame: true,
     dailyStatusLoaded: boolean;
-    alreadyPlayedToday?: boolean;
 } | {
     dailyGame: false,
 });
@@ -52,49 +52,38 @@ const StartGameLayout = (props: Props) => {
         [styles.mini_crossword]: props.gameType === GameType.MINI_CROSSWORD,
         [styles.loading]: props.isLoading,
     });
- 
-
-    const showGameConfig = props.dailyGame ? props.dailyStatusLoaded && !props.alreadyPlayedToday : true;
 
     return (
-        <div className={styles.wrapper}>
+        <div className={styles.wrapper} >
             <div
                 className={containerClassName}
                 style={props.isLoading ? ({ "--gradient-angle": `${gradientAngle}deg` } as React.CSSProperties) : undefined}
             >
-                <div className={styles.game_container}>
-                    <div className={styles.game_header}>
+                <div className={styles.game_header}>
+                    <div className={styles.title_container}>
                         <h2 className={styles.title}>{props.title}</h2>
-                        {/* <GameTypeBadge gameType={props.gameType} difficulty={props.difficulty} /> */}
+                        {props.subtitle && <p className={styles.subtitle}>{props.subtitle}</p>}
                     </div>
-
-                    {showGameConfig && <StartGameConfig
+                    <Button icon={<CloseIcon width={14} height={14} />} onClick={props.onCancel} type="button" variant="ghost" />
+                </div>
+                <div className={styles.game_container}>
+                    <StartGameConfig
                         gameType={props.gameType}
+                        difficulty={props.difficulty}
                         gameConfig={props.gameConfig}
                         onConfigChange={props.onConfigChange}
-                    />}
+                        language={props.language}
+                    />
                 </div>
 
 
-                {props.isLoading && !props.dailyGame && <div className={styles.actions_section}>
-                    <Loading key={props.gameType} gameType={props.gameType} />
-                </div>}
-
-                {props.dailyGame && !props.alreadyPlayedToday &&(props.isLoading || !props.dailyStatusLoaded) && <div className={styles.actions_section}>
-                    <Loading key={props.gameType} gameType={props.gameType} dailyGame={true} />
-                </div>}
-
-                {showGameConfig && !props.isLoading && <div className={styles.actions_section}>
-                    <>
-                        <Button type="button" label={t('play_label')} onClick={props.onStart} variant={props.gameType} disabled={props.isLoading} fullWidth={true} />
-                        <Button type="button" label={t('cancel_label')} onClick={props.onCancel} variant="secondary" disabled={props.isLoading} fullWidth={true} />
-                    </>
-                </div>}
-
-                {props.dailyGame && props.alreadyPlayedToday && <DailyGameMessage gameType={props.gameType} />}
-
+                <div className={styles.actions_section}>
+                    {props.isLoading && !props.dailyGame && <Loading key={props.gameType} gameType={props.gameType} />}
+                    {props.isLoading && props.dailyGame && <Loading key={props.gameType} gameType={props.gameType} dailyGame={true} />}
+                    {!props.isLoading && <Button type="button" label={t('play_label')} onClick={props.onStart} variant={props.gameType} disabled={props.isLoading} fullWidth={true} />}
+                </div>
             </div>
-            {showGameConfig && <p className={styles.disclaimer}>{t('disclaimer')}</p>}
+            <p className={styles.disclaimer}>{t('disclaimer')}</p>
         </div>
     );
 }

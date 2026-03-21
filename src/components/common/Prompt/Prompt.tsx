@@ -1,44 +1,164 @@
-import styles from "./Prompt.module.scss";
-import TextArea from "./TextArea/TextArea";
-import { GameType } from "@/store/atoms/common";
-import { Difficulty } from "@/server/logic/types";
+import styles from './Prompt.module.scss';
+import Button from '@/components/base/Button/Button';
+import { GameType } from '@/store/atoms/common';
+import { Field, } from '@base-ui/react/field';
+import { Form } from '@base-ui/react/form';
+import { useTranslations } from 'next-intl';
+import ArrowRightIcon from '@/assets/icons/arrow_right.svg';
+import { FormEvent, useEffect, useRef, useState, } from 'react';
+import ToggleGroup from '@/components/base/ToggleGroup/ToggleGroup';
+import { Difficulty } from '@/server/logic/types';
+import classNames from 'classnames';
+import useAnimatedPlaceholder from './useAnimatedPlaceholder';
+import Select from '@/components/base/Select/Select';
+import WorldIcon from '@/assets/icons/world.svg';
+import { useDeviceType } from '@/hooks/useDeviceType';
+import { motion } from 'motion/react';
+
+const FormComponent = motion(Form);
 
 
 type Props = {
-    onGenerateThemed: () => void,
-
-    heading: string,
     gameType: GameType,
-    difficulty: Difficulty,
     topic: string,
-    exploreTopics: string[] | null,
-    exploreTopicsLoaded: boolean,
-
+    difficulty: Difficulty,
+    language: string,
+    exploreTopics: string[],
+    onGenerate: () => void,
+    onSetLanguage: (language: string) => void,
     onSetTopic: (topic: string) => void,
     onSetDifficulty: (difficulty: Difficulty) => void,
+
 }
 
-const Prompt = (props: Props) => {
+const MIN_HEIGHT_TEXTAREA = 57;
 
+
+const TextArea = (props: Props) => {
+    const t = useTranslations('Prompt');
+    const tGames = useTranslations('Games.Common');
+    const [isFocused, setIsFocused] = useState(false);
+    const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+    const placeholder = useAnimatedPlaceholder({ topics: props.exploreTopics });
+    const { isMobile } = useDeviceType();
+
+    const resizeTextarea = (element: HTMLTextAreaElement | null) => {
+        if (!element) return;
+        element.style.height = '0px';
+        element.style.height = `${Math.max(element.scrollHeight, MIN_HEIGHT_TEXTAREA)}px`;
+    }
+
+    useEffect(() => {
+        resizeTextarea(textareaRef.current);
+    }, [props.topic]);
+
+
+
+    const handleGenerate = async (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        if (!props.topic) return;
+
+        props.onGenerate();
+    }
+
+    const handleFocus = () => {
+        setIsFocused(true);
+    }
+
+    const handleBlur = () => {
+        setIsFocused(false);
+    }
+
+    const handleTextareaKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
+        if (event.key !== 'Enter' || event.shiftKey) return;
+        event.preventDefault();
+        event.currentTarget.form?.requestSubmit();
+    }
+
+    const handleDifficultyChange = (value: Difficulty) => {
+        props.onSetDifficulty(value);
+    }
+
+    const containerClassName = classNames(styles.container, {
+        [styles.crossword]: props.gameType === GameType.CROSSWORD,
+        [styles.trivia]: props.gameType === GameType.TRIVIA,
+    });
 
     return (
-        <div className={styles.container}>
-            <div className={styles.heading_container}>
-                <h1 className={styles.heading}>{props.heading}</h1>
-            </div>
-            <div className={styles.prompt_container}>
-                <TextArea
-                    onGenerate={props.onGenerateThemed}
-                    gameType={props.gameType}
-                    topic={props.topic}
-                    difficulty={props.difficulty}
-                    onSetTopic={props.onSetTopic}
-                    onSetDifficulty={props.onSetDifficulty}
-                    exploreTopics={props.exploreTopics ?? []}
+        <FormComponent
+            className={containerClassName}
+            onSubmit={handleGenerate}
+        >
+            <Field.Root name="topic" className={styles.field_textarea} onFocus={handleFocus} onBlur={handleBlur}>
+                <textarea
+                    ref={textareaRef}
+                    name='topic'
+                    aria-label='topic'
+                    spellCheck={false}
+                    autoComplete="off"
+                    autoCorrect="off"
+                    autoCapitalize="off"
+                    placeholder={placeholder}
+                    className={styles.textarea}
+                    value={props.topic}
+                    onInput={(e) => resizeTextarea(e.currentTarget)}
+                    onKeyDown={handleTextareaKeyDown}
+                    onChange={(e) => props.onSetTopic(e.target.value)}
                 />
-            </div>
-        </div>
-    )
-};
+            </Field.Root>
 
-export default Prompt;
+            <div className={styles.actions}>
+                <div className={styles.options}>
+                    <ToggleGroup
+                        value={props.difficulty}
+                        onChange={(value) => handleDifficultyChange(value as Difficulty)}
+                        options={[
+                            { label: tGames('difficulty_easy'), value: Difficulty.EASY },
+                            { label: tGames('difficulty_medium'), value: Difficulty.MEDIUM },
+                            { label: tGames('difficulty_hard'), value: Difficulty.HARD },
+                        ]} />
+                    <Select
+                        options={[
+                            {
+                                label: "English",
+                                value: "en",
+                            },
+                            {
+                                label: "Español",
+                                value: "es",
+                            }
+                        ]}
+                        value={props.language}
+                        onValueChange={props.onSetLanguage}
+                        config={{
+                            icon: isMobile ? null : WorldIcon,
+                            align: 'end',
+                            // hideArrow: isMobile,
+                        }}
+                    />
+                </div>
+                <div>
+                    <div className={styles.mobile_button}>
+                        <Button
+                            type='submit'
+                            disabled={!props.topic.trim() && isFocused}
+                            icon={<ArrowRightIcon width={14} height={14} />}
+                            variant={props.gameType} />
+                    </div>
+                    <div className={styles.desktop_button}>
+                        <Button
+                            type='submit'
+                            disabled={!props.topic.trim() && isFocused}
+                            label={t('trigger_label')}
+                            variant={props.gameType} />
+                    </div>
+                </div>
+            </div>
+        </FormComponent>
+
+    )
+}
+
+export default TextArea;
+
+

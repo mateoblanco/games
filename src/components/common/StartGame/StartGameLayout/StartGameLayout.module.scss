@@ -6,8 +6,8 @@
     align-items: center;
     justify-content: center;
     gap: 16px;
-    padding: 16px 0 0 0;
     width: 100%;
+    padding-top: 5vh;
 }
 
 .container {
@@ -69,10 +69,25 @@
 
 .game_header{
     display: flex;
-    flex-direction: column;
-    gap: 8px;
     align-items: center;
-    justify-content: center;
+    justify-content: space-between;
+    gap: 16px;
+
+    padding: 16px;
+    border-radius: 24px 24px 0 0;
+    border-bottom: 1px solid var(--color-start-game-config-border);
+    background-color: var(--color-start-game-background);
+
+    @include tablet {
+        padding: 24px;
+    }
+}
+
+.title_container{
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
 }
 
 .game_container {
@@ -102,14 +117,15 @@
     font-size: 18px;
     font-weight: 600;
     color: var(--color-start-game-text);
-
+    text-align: left;
+    
     @include tablet {
         font-size: 24px;
     }
 }
 
 .actions_section {
-    padding: 24px;
+    padding: 16px;
     display: flex;
     flex-direction: column;
     gap: 16px;
@@ -119,4 +135,7 @@
     border-top: 1px solid var(--color-start-game-config-border);
     background-color: var(--color-start-game-background);
 
+    @include tablet {
+        padding: 24px;
+    }
 }

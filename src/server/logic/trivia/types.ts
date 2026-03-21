@@ -2,6 +2,8 @@ import { z } from "zod";
 import { TopicCategorySchema } from "../types";
 
 export const TriviaBriefSchema = z.object({
+  isValid: z.boolean(),
+  normalizedTopic: z.string().nullable(),
   category: TopicCategorySchema,
 
   entityType: z.enum([

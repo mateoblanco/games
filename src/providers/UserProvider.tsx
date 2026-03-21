@@ -4,6 +4,7 @@ import { useUser as useClerkUser } from '@clerk/nextjs';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useSetAtom } from 'jotai';
 import { MOCK_USER_STATS, type UserStats } from '@/lib/auth/mockUser';
+import { parseApiErrorResponse } from '@/lib/api-errors';
 import { crosswordDailyAtom } from '@/store/atoms/crosswordAtom';
 import { miniCrosswordDailyAtom } from '@/store/atoms/miniCrosswordAtom';
 import { triviaDailyAtom } from '@/store/atoms/triviaAtom';
@@ -167,6 +168,8 @@ export const UserProvider = ({ children, locale }: { children: React.ReactNode; 
             });
 
             if (!response.ok) {
+                const apiError = await parseApiErrorResponse(response);
+                console.error('User profile request failed', apiError);
                 return null;
             }
 
@@ -190,6 +193,8 @@ export const UserProvider = ({ children, locale }: { children: React.ReactNode; 
             });
 
             if (!response.ok) {
+                const apiError = await parseApiErrorResponse(response);
+                console.error('Daily status request failed', apiError);
                 return null;
             }
 

@@ -1,7 +1,7 @@
 .user_avatar {
     width: 32px;
     height: 32px;
-    border-radius: 50%;
+    border-radius: 8px;
     background-color: var(--color-user-menu-avatar-background);
     border: 2px solid var(--color-user-menu-avatar-border);
     text-align: center;
@@ -14,11 +14,19 @@
     color: var(--color-user-menu-avatar-text);
     transition: all 0.2s ease-in-out;
 
+    svg{
+        path{
+            fill: currentColor;
+        }
+    }
+    
     &.crossword {
 
         background-color: var(--color-user-menu-avatar-background-crossword);
         color: var(--color-user-menu-avatar-text-crossword);
         border-color: var(--color-user-menu-avatar-border-crossword);
+
+       
     }
 
     &.trivia {

@@ -7,6 +7,7 @@ import { generateDailyMiniCrossword } from "./generator/generateDailyMiniCrosswo
 import { generateThemedCrossword } from "./generator/generateThemedCrossword";
 import { createCrosswordGameLogic } from "./crosswordGameLogic";
 import { dailyCrosswordPayloadSchema, toPowerUpsState, toSessionAnnotations } from "./utils";
+import { resolveDailyDifficulty } from "../dailyDifficulty";
 
 type DailyCrosswordSessionParams = {
   userId: string;
@@ -65,16 +66,22 @@ const getDailyCrosswordByType = async (
     locale: params.locale,
     dailyDate,
   });
+  const dailyDifficulty = resolveDailyDifficulty({
+    gameType: params.gameType,
+    dailyDate,
+  });
 
   if (!dailyGame) {
     let generatedCrossword;
     try {
       generatedCrossword = params.variant === "mini"
         ? await generateDailyMiniCrossword({
+            difficulty: dailyDifficulty,
             locale: params.locale,
             isMobile: params.isMobile,
           })
         : await generateDailyClassicCrossword({
+            difficulty: dailyDifficulty,
             locale: params.locale,
             isMobile: params.isMobile,
           });
@@ -95,6 +102,7 @@ const getDailyCrosswordByType = async (
       metadataJson: {
         source: params.source,
         locale: params.locale,
+        difficulty: dailyDifficulty,
         generatedAt: new Date().toISOString(),
         isMobile: params.isMobile,
         variant: params.variant,
@@ -142,6 +150,7 @@ const getDailyCrosswordByType = async (
     annotations: CrosswordSessionRepository.toPublicSessionAnnotations(session.annotations),
     puzzleDensity: parsedCrossword.data.puzzleDensity,
     placementStats: parsedCrossword.data.placementStats,
+    difficulty: dailyDifficulty,
     powerUpsState: toPowerUpsState(session.powerUps),
   };
 };
@@ -172,8 +181,14 @@ const getThemedCrossword = async (params: {
   isMobile: boolean;
   powerUps: CrosswordSessionRepository.CrosswordPowerUpsState;
 }) => {
+  const normalizedTopic = params.topic.trim();
+
+  if (!normalizedTopic) {
+    throw new ConflictDomainError("Invalid topic provided", "INVALID_TOPIC");
+  }
+
   const crossword = await generateThemedCrossword(
-    params.topic,
+    normalizedTopic,
     params.difficulty,
     params.locale,
     params.isMobile
@@ -200,7 +215,7 @@ const getThemedCrossword = async (params: {
     gameType: "CROSSWORD",
     mode: "THEMED",
     locale: params.locale,
-    topic: params.topic,
+    topic: normalizedTopic,
   });
 
   return {

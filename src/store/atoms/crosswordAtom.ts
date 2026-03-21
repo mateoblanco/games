@@ -6,6 +6,7 @@ import { CluesViewMode, CrosswordData } from "./commonCrosswordTypes";
 
 const createEmptyCrosswordData = (gameMode: GameMode): CrosswordData => ({
     topic: '',
+    language: 'en',
     gameMode,
     exploreTopics: {
         loaded: false,

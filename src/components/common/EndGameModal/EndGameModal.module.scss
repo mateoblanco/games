@@ -7,10 +7,7 @@
     
     @include tablet {
         padding:16px;
-
         outline: 3px solid var(--color-end-game-modal-background);
-
-        
     }
 
 
@@ -43,36 +40,27 @@
 
     &.trivia {
         background-color: var(--color-end-game-modal-header-trivia);
+        color: var(--color-end-game-modal-topic-trivia);
+
     }
 
     &.crossword {
         background-color: var(--color-end-game-modal-header-crossword);
+        color: var(--color-end-game-modal-topic-crossword);
+
     }
 
     &.mini_crossword {
         background-color: var(--color-end-game-modal-header-mini-crossword);
+        color: var(--color-end-game-modal-topic-mini-crossword);
+
     }
 }
 
 .topic {
     font-size: 18px;
     font-weight: 600;
-
-    &.crossword {
-        color: var(--color-end-game-modal-topic-crossword);
-    }
-
-    &.trivia {
-        color: var(--color-end-game-modal-topic-trivia);
-
-    }
-
-    &.mini_crossword {
-        color: var(--color-end-game-modal-topic-mini-crossword);
-    }
 }
-
-
 
 
 .modal_content {

@@ -34,6 +34,7 @@ import { TOPIC_CAPACITY_PROMPT } from '../prompts/topicCapacity';
 import { BRIEF_PROMPT } from '../prompts/briefPrompt';
 import { DensityPhase, MIN_PLACED_THEMED_ENTRIES, PlacementStats, TARGET_MAX_PLACED_ENTRIES, TOTAL_DENSITY_BUDGET_MS } from '../utils';
 import { getFillAssistEntries } from './generateFillWords';
+import { ConflictDomainError } from '@/server/domain/errors';
 
 
 const getTopicCapacity = async (topic: string): Promise<TopicCapacity> => {
@@ -245,6 +246,10 @@ export const generateThemedCrossword = async (topic: string, difficulty: Difficu
     const gridSize = isMobile ? Config.mobileMaxWordLength : Config.desktopMaxWordLength;
   
     const [brief, capacity] = await Promise.all([getTopicBrief(topic), getTopicCapacity(topic)]);
+
+    if (!brief.isValid) {
+        throw new ConflictDomainError("Invalid topic provided", "INVALID_TOPIC");
+    }
   
     let phaseReached: DensityPhase = 'core';
     let layoutAttemptsTotal = 0;

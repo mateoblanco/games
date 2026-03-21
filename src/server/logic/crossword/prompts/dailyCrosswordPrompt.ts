@@ -116,7 +116,7 @@ Hard rule:
 -----------------------------------
 FILL-IN-THE-BLANK CLUE QUOTA (MANDATORY)
 -----------------------------------
-- At least 25% of clues must be fill-in-the-blank clues.
+- At least 15% of clues must be fill-in-the-blank clues.
 - Fill-in-the-blank clues must use EXACTLY "____" (four underscores).
 - The blank must appear exactly ONCE in the clue.
 - Do NOT include the answer in the clue.
@@ -129,6 +129,28 @@ BLANK FORMAT RULE:
 When you output an entry, include a "clueType" field:
 - "BLANK" if the clue contains "____"
 - otherwise "STANDARD"
+
+-----------------------------------
+BLANK CLUE ANTI-LEAK RULES (CRITICAL)
+-----------------------------------
+For BLANK clues, the answer must NOT be inferable from a quoted title, phrase, compound, or fixed expression that directly contains the answer.
+
+FORBIDDEN patterns:
+- Clues where the blank completes a famous title or phrase by simply inserting the answer.
+- Clues where the surrounding words are part of the exact same expression as the answer.
+- Clues where the answer appears as a substring, stem, plural/singular variant, or obvious morphological variant.
+- Clues that reveal the answer through immediate phrase completion.
+
+Examples of BAD blank clues:
+- "____ Funk" for UPTOWN
+- "The ____ Song" for LAZY
+- "Count on ____" for ME
+- "Locked Out of ____" for HEAVEN
+
+Allowed BLANK clues must:
+- define or identify the answer indirectly
+- use the blank as part of a fair sentence, not as a direct phrase completion
+- still require actual solving, not just phrase recall
 
 -----------------------------------
 CLUE RULES (STRICT)
@@ -170,9 +192,11 @@ COGNITIVE CLUE VALIDATION (CRITICAL)
 -----------------------------------
 Before outputting each clue, internally confirm:
 1) Clue is accurate.
-2) Clue does not contain the answer (any casing).
+2) Clue does not contain the answer or an obvious variant.
 3) Clue is fair for the chosen difficulty.
 4) For BLANK clues, "____" appears exactly once.
+5) For BLANK clues, the surrounding words do NOT form a famous phrase/title that directly reveals the answer.
+6) The clue cannot be solved by simply completing a known expression without knowledge.
 
 If any doubt, rewrite the clue.
 
@@ -200,7 +224,7 @@ Before returning, verify internally:
 - No truncations / padding / invented compounds
 - No template expansion behavior
 - Answers match the target language (except rare fixed proper nouns)
-- At least 25% BLANK clues, each with exactly one "____"
+- At least 15% BLANK clues, each with exactly one "____"
 - No clue contains its own answer (case-insensitive)
 ${params.mini5x5 ? '- Most answers should be length 4 or 5 unless extra 3-letter glue is required for packability' : ''}
 

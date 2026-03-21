@@ -10,7 +10,6 @@ import GoldMedalIcon from "@/assets/icons/gold_medal_large.svg";
 import StarMedalIcon from "@/assets/icons/star_medal_large.svg";
 import SilverMedalIcon from "@/assets/icons/silver_medal_large.svg";
 import BronzeMedalIcon from "@/assets/icons/bronze_medal_large.svg";
-import GameTypeBadge from "../GameType/GameTypeBadge";
 import { useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { Difficulty } from "@/server/logic/types";
@@ -32,7 +31,7 @@ type Props = {
     onPlayAnotherGameButton: {
         label: string,
         onClick: () => void,
-    } | null,
+    },
     gameType: GameType,
     time?: string,
     powerUpsUsed: number,
@@ -45,7 +44,7 @@ type Props = {
 
 const EndGameModal = (props: Props) => {
     const t = useTranslations('Games.Common.EndGameModal');
-    const dailyGameLabel = useDailyGameLabel({ gameType: props.gameType });
+    const { label: dailyGameLabel, miniDate: dailyGameMiniDate } = useDailyGameLabel({ gameType: props.gameType });
     const wrapperClasses = classNames(styles.wrapper, {
         [styles.crossword]: props.gameType === GameType.CROSSWORD,
         [styles.trivia]: props.gameType === GameType.TRIVIA,
@@ -83,10 +82,10 @@ const EndGameModal = (props: Props) => {
         <Modal open={props.openModal} onOpenChange={props.onOpenChange} withoutBorder={true}>
             <div className={wrapperClasses}>
                 <div className={headingClasses}>
-                    <GameTypeBadge gameType={props.gameType} difficulty={props.gameMode === "daily" ? undefined : props.difficulty} />
                     <p className={topicClasses}>
-                        {props.gameMode === "daily" ? dailyGameLabel.label : props.topic}
+                        {props.gameMode === "daily" ? dailyGameLabel : props.topic}
                     </p>
+                    {props.gameMode === "daily" && <p className={styles.mini_date}>{dailyGameMiniDate}</p>}
                 </div>
                 <div className={styles.modal_content}>
                     <div className={styles.medal_container}>
@@ -123,24 +122,29 @@ const EndGameModal = (props: Props) => {
                     </div>
                 </div>
                 <div className={styles.modal_actions}>
-                    {props.gameMode !== "daily" && <Button
-                        label={props.onTryAnotherTopicButton.label}
-                        type="button" variant={props.gameType}
-                        onClick={props.onTryAnotherTopicButton.onClick}
-                    />}
-                    {props.onPlayAnotherGameButton
-                        ? <Button
+                    {props.gameMode === "daily" && <>
+                        <Button
+                            label={props.onPlayAnotherGameButton.label}
+                            type="button"
+                            variant={props.gameType}
+                            onClick={props.onPlayAnotherGameButton.onClick}
+                        />
+                    </>}
+
+                    {props.gameMode === "themed" && <>
+                        <Button
+                            label={props.onTryAnotherTopicButton.label}
+                            type="button" variant={props.gameType}
+                            onClick={props.onTryAnotherTopicButton.onClick}
+                        />
+                        <Button
                             label={props.onPlayAnotherGameButton.label}
                             type="button"
                             variant="secondary"
                             onClick={props.onPlayAnotherGameButton.onClick}
-                        /> : <Button
-                            label={props.onCloseButton.label}
-                            type="button"
-                            variant="secondary"
-                            onClick={props.onCloseButton.onClick}
                         />
-                    }
+                    </>}
+
                 </div>
             </div>
         </Modal>

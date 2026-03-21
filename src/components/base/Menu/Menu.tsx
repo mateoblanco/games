@@ -4,6 +4,7 @@ import { useState } from 'react';
 import type { MouseEventHandler, ReactNode } from 'react';
 import React from 'react';
 import classNames from 'classnames';
+import Spinner from '../Spinner/Spinner';
 
 
 export type MenuItem = {
@@ -13,6 +14,7 @@ export type MenuItem = {
     disabled?: boolean;
     icon?: React.ReactNode;
     danger?: boolean;
+    isLoading?: boolean;
 } | ({
     type: "menu-render",
     label?: string,
@@ -29,6 +31,7 @@ type Props = {
     menuHeader?: ReactNode;
     itemsSections: MenuItemSection[];
     onOpenChange?: (open: boolean) => void;
+    disabled?: boolean;
 }
 
 
@@ -59,8 +62,11 @@ const Menu = (props: Props) => {
                             key={item.label}
                             onClick={handleClick(item.onClick)}
                             disabled={item.disabled}
+                            closeOnClick={item.isLoading}
+                            
                         >
-                            {item.icon}
+                            {item.isLoading && <Spinner size="small"/>}
+                            {!item.isLoading && item.icon}
                             {item.label}
                         </BaseMenu.Item>
                     </div>
@@ -77,7 +83,7 @@ const Menu = (props: Props) => {
 
     return (
         <BaseMenu.Root open={isOpen} onOpenChange={handleOpenChange}>
-            <BaseMenu.Trigger className={styles.Button} >
+            <BaseMenu.Trigger className={styles.Button} disabled={props.disabled}>
                 {props.trigger}
             </BaseMenu.Trigger>
             <BaseMenu.Portal>

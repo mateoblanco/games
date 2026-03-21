@@ -1,4 +1,9 @@
-import { getORPCErrorMessage, getORPCErrorStatus, isConflictORPCError, isUnauthorizedORPCError } from "@/lib/orpc/client";
+import {
+  getORPCErrorCode,
+  getORPCErrorPayload,
+  getORPCErrorStatus,
+  resolveErrorPresentation,
+} from "@/lib/api-errors";
 import { useOrpc } from "@/providers/OrpcProvider";
 import { useUser } from "@/providers/UserProvider";
 import { GameMode, PowerUp } from "@/store/atoms/common";
@@ -12,8 +17,7 @@ import {
 } from "@/store/atoms/triviaAtom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAtom } from "jotai";
-import { useLocale } from "next-intl";
-import { useCallback } from "react";
+import { useCallback, useRef } from "react";
 import { useAddErrorToast } from "./useAddErrorToast";
 import { createDailyPlayKey, toUtcDateKey } from "@/store/atoms/commonCrosswordTypes";
 
@@ -52,6 +56,18 @@ type OptimisticPowerUpToken = {
 
 const MAX_BUFFERED_GAME_EVENTS = 500;
 const DAILY_DATE_KEY_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+
+const isAbortError = (error: unknown): boolean => {
+  if (error instanceof DOMException) {
+    return error.name === "AbortError";
+  }
+
+  if (error instanceof Error) {
+    return error.name === "AbortError" || error.message === "This operation was aborted";
+  }
+
+  return false;
+};
 
 const toFinishedGame = (value: "finished" | "gave_up" | null): TriviaFinishedGame | null => {
   if (value === "finished") return TriviaFinishedGame.FINISHED;
@@ -116,10 +132,11 @@ export const useTriviaQueries = () => {
   const [themedTriviaData, setThemedTriviaData] = useAtom(triviaThemedAtom);
   const [dailyTriviaData, setDailyTriviaData] = useAtom(triviaDailyAtom);
   const { refreshStats } = useUser();
-  const { queryUtils, client } = useOrpc();
+  const { client } = useOrpc();
   const queryClient = useQueryClient();
-  const locale = useLocale();
   const addErrorToast = useAddErrorToast();
+  const themedRequestControllerRef = useRef<AbortController | null>(null);
+  const dailyRequestControllerRef = useRef<AbortController | null>(null);
 
   const resolveDailyDateKey = useCallback((dailyDate?: string): string => {
     if (dailyDate && DAILY_DATE_KEY_REGEX.test(dailyDate)) {
@@ -203,11 +220,11 @@ export const useTriviaQueries = () => {
       ...prev,
       dailyPlayedByDateLocale: {
         ...prev.dailyPlayedByDateLocale,
-        [createDailyPlayKey(locale, prev.selectedDailyDate ?? toUtcDateKey(new Date()))]: true,
+        [createDailyPlayKey(prev.language, prev.selectedDailyDate ?? toUtcDateKey(new Date()))]: true,
       },
       dailyAlreadyPlayed: true,
     }));
-  }, [getSetTriviaData, locale]);
+  }, [getSetTriviaData]);
 
   const startOptimisticPowerUp = useCallback((params: {
     mode: GameMode;
@@ -299,8 +316,19 @@ export const useTriviaQueries = () => {
 
   const handleError = useCallback((error: unknown, source: string) => {
     const status = getORPCErrorStatus(error);
-    console.error(`${source} failed`, { status, error });
-    addErrorToast();
+    const payload = getORPCErrorPayload(error);
+    const presentation = resolveErrorPresentation({
+      code: payload?.code ?? getORPCErrorCode(error),
+      source,
+      status,
+    });
+    console.error(`${source} failed`, { status, code: payload?.code, message: payload?.message, error });
+
+    if (presentation.action === "toast") {
+      addErrorToast(presentation.descriptionKey);
+    }
+
+    return presentation;
   }, [addErrorToast]);
 
   const {
@@ -308,8 +336,29 @@ export const useTriviaQueries = () => {
     isPending: themedIsPending,
     error: themedError,
   } = useMutation({
-    ...queryUtils.themedTrivia.mutationOptions({ mutationKey: ["fetchThemedTrivia", locale] }),
-    mutationKey: ["fetchThemedTrivia", locale],
+    mutationFn: async (variables: {
+      topic: string;
+      difficulty: typeof themedTriviaData.difficulty;
+      locale: string;
+      powerUps: {
+        bomb: { enabled: boolean; remaining: number };
+        repeat: { enabled: boolean; remaining: number };
+        skip: { enabled: boolean; remaining: number };
+      };
+    }) => {
+      themedRequestControllerRef.current?.abort();
+      const controller = new AbortController();
+      themedRequestControllerRef.current = controller;
+
+      try {
+        return await client.themedTrivia(variables, { signal: controller.signal });
+      } finally {
+        if (themedRequestControllerRef.current === controller) {
+          themedRequestControllerRef.current = null;
+        }
+      }
+    },
+    mutationKey: ["fetchThemedTrivia", themedTriviaData.language],
     onSuccess: (data) => {
       setThemedTriviaData((prev) => ({
         ...prev,
@@ -329,12 +378,10 @@ export const useTriviaQueries = () => {
       queryClient.invalidateQueries({ queryKey: ["fetchThemedTrivia"] });
     },
     onError: (error) => {
-      if (isUnauthorizedORPCError(error)) {
-        console.error("Unauthorized request when trying to generate themed trivia.");
-      } else {
-        console.error(error);
+      if (isAbortError(error)) {
+        return;
       }
-      addErrorToast();
+      handleError(error, "Generate themed trivia");
     },
   });
 
@@ -343,15 +390,36 @@ export const useTriviaQueries = () => {
     isPending: dailyIsPending,
     error: dailyError,
   } = useMutation({
-    ...queryUtils.dailyTrivia.mutationOptions({ mutationKey: ["fetchDailyTrivia", locale] }),
-    mutationKey: ["fetchDailyTrivia", locale],
+    mutationFn: async (variables: {
+      locale: string;
+      dailyDate?: string;
+      powerUps: {
+        bomb: { enabled: boolean; remaining: number };
+        repeat: { enabled: boolean; remaining: number };
+        skip: { enabled: boolean; remaining: number };
+      };
+    }) => {
+      dailyRequestControllerRef.current?.abort();
+      const controller = new AbortController();
+      dailyRequestControllerRef.current = controller;
+
+      try {
+        return await client.dailyTrivia(variables, { signal: controller.signal });
+      } finally {
+        if (dailyRequestControllerRef.current === controller) {
+          dailyRequestControllerRef.current = null;
+        }
+      }
+    },
+    mutationKey: ["fetchDailyTrivia", dailyTriviaData.language],
     onSuccess: (data, variables) => {
       const selectedDailyDate = resolveDailyDateKey(variables.dailyDate);
-      const dailyPlayKey = createDailyPlayKey(locale, selectedDailyDate);
+      const dailyPlayKey = createDailyPlayKey(dailyTriviaData.language, selectedDailyDate);
       setDailyTriviaData((prev) => ({
         ...prev,
         dailyAlreadyPlayed: false,
         selectedDailyDate,
+        difficulty: data.difficulty ?? prev.difficulty,
         dailyPlayedByDateLocale: {
           ...prev.dailyPlayedByDateLocale,
           [dailyPlayKey]: false,
@@ -371,9 +439,15 @@ export const useTriviaQueries = () => {
       queryClient.invalidateQueries({ queryKey: ["fetchDailyTrivia"] });
     },
     onError: (error, variables) => {
-      if (isConflictORPCError(error) && getORPCErrorMessage(error) === "DAILY_ALREADY_PLAYED") {
+      if (isAbortError(error)) {
+        return;
+      }
+
+      const errorCode = getORPCErrorCode(error);
+
+      if (errorCode === "DAILY_ALREADY_PLAYED") {
         const selectedDailyDate = resolveDailyDateKey(variables.dailyDate);
-        const dailyPlayKey = createDailyPlayKey(locale, selectedDailyDate);
+        const dailyPlayKey = createDailyPlayKey(dailyTriviaData.language, selectedDailyDate);
         setDailyTriviaData((prev) => ({
           ...prev,
           selectedDailyDate,
@@ -386,12 +460,7 @@ export const useTriviaQueries = () => {
         return;
       }
 
-      if (isUnauthorizedORPCError(error)) {
-        console.error("Unauthorized request when trying to generate daily trivia.");
-      } else {
-        console.error(error);
-      }
-      addErrorToast();
+      handleError(error, "Generate daily trivia");
     },
   });
 
@@ -452,47 +521,69 @@ export const useTriviaQueries = () => {
   });
 
   const onGenerateThemedTrivia = useCallback(async () => {
-    await mutateThemedAsync({
-      topic: themedTriviaData.topic,
-      difficulty: themedTriviaData.difficulty,
-      locale,
-      powerUps: {
-        bomb: {
-          enabled: themedTriviaData.gameConfig.powerUps.some((powerUp) => powerUp.type === "bomb" && powerUp.active),
-          remaining: themedTriviaData.gameConfig.powerUps.find((powerUp) => powerUp.type === "bomb")?.uses ?? 0,
+    try {
+      await mutateThemedAsync({
+        topic: themedTriviaData.topic,
+        difficulty: themedTriviaData.difficulty,
+        locale: themedTriviaData.language,
+        powerUps: {
+          bomb: {
+            enabled: themedTriviaData.gameConfig.powerUps.some((powerUp) => powerUp.type === "bomb" && powerUp.active),
+            remaining: themedTriviaData.gameConfig.powerUps.find((powerUp) => powerUp.type === "bomb")?.uses ?? 0,
+          },
+          repeat: {
+            enabled: themedTriviaData.gameConfig.powerUps.some((powerUp) => powerUp.type === "repeat" && powerUp.active),
+            remaining: themedTriviaData.gameConfig.powerUps.find((powerUp) => powerUp.type === "repeat")?.uses ?? 0,
+          },
+          skip: {
+            enabled: themedTriviaData.gameConfig.powerUps.some((powerUp) => powerUp.type === "skip" && powerUp.active),
+            remaining: themedTriviaData.gameConfig.powerUps.find((powerUp) => powerUp.type === "skip")?.uses ?? 0,
+          },
         },
-        repeat: {
-          enabled: themedTriviaData.gameConfig.powerUps.some((powerUp) => powerUp.type === "repeat" && powerUp.active),
-          remaining: themedTriviaData.gameConfig.powerUps.find((powerUp) => powerUp.type === "repeat")?.uses ?? 0,
-        },
-        skip: {
-          enabled: themedTriviaData.gameConfig.powerUps.some((powerUp) => powerUp.type === "skip" && powerUp.active),
-          remaining: themedTriviaData.gameConfig.powerUps.find((powerUp) => powerUp.type === "skip")?.uses ?? 0,
-        },
-      },
-    });
-  }, [locale, mutateThemedAsync, themedTriviaData.difficulty, themedTriviaData.gameConfig.powerUps, themedTriviaData.topic]);
+      });
+    } catch (error) {
+      if (!isAbortError(error)) {
+        throw error;
+      }
+    }
+  }, [mutateThemedAsync, themedTriviaData.difficulty, themedTriviaData.gameConfig.powerUps, themedTriviaData.language, themedTriviaData.topic]);
 
   const onGetDailyTrivia = useCallback(async (dailyDate?: string) => {
-    await mutateDailyAsync({
-      locale,
-      dailyDate,
-      powerUps: {
-        bomb: {
-          enabled: dailyTriviaData.gameConfig.powerUps.some((powerUp) => powerUp.type === "bomb" && powerUp.active),
-          remaining: dailyTriviaData.gameConfig.powerUps.find((powerUp) => powerUp.type === "bomb")?.uses ?? 0,
+    try {
+      await mutateDailyAsync({
+        locale: dailyTriviaData.language,
+        dailyDate,
+        powerUps: {
+          bomb: {
+            enabled: dailyTriviaData.gameConfig.powerUps.some((powerUp) => powerUp.type === "bomb" && powerUp.active),
+            remaining: dailyTriviaData.gameConfig.powerUps.find((powerUp) => powerUp.type === "bomb")?.uses ?? 0,
+          },
+          repeat: {
+            enabled: dailyTriviaData.gameConfig.powerUps.some((powerUp) => powerUp.type === "repeat" && powerUp.active),
+            remaining: dailyTriviaData.gameConfig.powerUps.find((powerUp) => powerUp.type === "repeat")?.uses ?? 0,
+          },
+          skip: {
+            enabled: dailyTriviaData.gameConfig.powerUps.some((powerUp) => powerUp.type === "skip" && powerUp.active),
+            remaining: dailyTriviaData.gameConfig.powerUps.find((powerUp) => powerUp.type === "skip")?.uses ?? 0,
+          },
         },
-        repeat: {
-          enabled: dailyTriviaData.gameConfig.powerUps.some((powerUp) => powerUp.type === "repeat" && powerUp.active),
-          remaining: dailyTriviaData.gameConfig.powerUps.find((powerUp) => powerUp.type === "repeat")?.uses ?? 0,
-        },
-        skip: {
-          enabled: dailyTriviaData.gameConfig.powerUps.some((powerUp) => powerUp.type === "skip" && powerUp.active),
-          remaining: dailyTriviaData.gameConfig.powerUps.find((powerUp) => powerUp.type === "skip")?.uses ?? 0,
-        },
-      },
-    });
-  }, [dailyTriviaData.gameConfig.powerUps, locale, mutateDailyAsync]);
+      });
+    } catch (error) {
+      if (!isAbortError(error)) {
+        throw error;
+      }
+    }
+  }, [dailyTriviaData.gameConfig.powerUps, dailyTriviaData.language, mutateDailyAsync]);
+
+  const cancelThemedRequest = useCallback(() => {
+    themedRequestControllerRef.current?.abort();
+    themedRequestControllerRef.current = null;
+  }, []);
+
+  const cancelDailyRequest = useCallback(() => {
+    dailyRequestControllerRef.current?.abort();
+    dailyRequestControllerRef.current = null;
+  }, []);
 
   const submitAnswer = useCallback(async (params: {
     sessionId: string;
@@ -602,11 +693,13 @@ export const useTriviaQueries = () => {
     themed: {
       isLoading: themedIsPending,
       onGenerate: onGenerateThemedTrivia,
+      cancel: cancelThemedRequest,
       error: themedError,
     },
     daily: {
       isLoading: dailyIsPending,
       onGetDaily: onGetDailyTrivia,
+      cancel: cancelDailyRequest,
       error: dailyError,
     },
     triviaActions: {

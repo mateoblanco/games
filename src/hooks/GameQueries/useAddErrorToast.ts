@@ -1,8 +1,7 @@
 import { Toast as BaseToast } from "@base-ui/react";
 import { ToastType } from "@/components/base/Toast/Toast";
 import { useTranslations } from "next-intl";
-
-type ErrorDescriptionKey = "message";
+import type { ErrorDescriptionKey } from "@/lib/api-errors";
 
 export const useAddErrorToast = () => {
     const t = useTranslations("Error");

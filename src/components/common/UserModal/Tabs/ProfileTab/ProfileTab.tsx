@@ -25,10 +25,10 @@ const ProfileTab = () => {
                     <p className={styles.user_email}>{userData.email}</p>
                     <p className={styles.user_joined}>{t('joined', { date: joinedDateFormatted })}</p>
                 </div>
-                <div className={styles.user_streak}>
+                {/* <div className={styles.user_streak}>
                     <StreakIcon width={16} />
                     {userData.streak}
-                </div>
+                </div> */}
             </div>
 
 

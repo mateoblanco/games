@@ -9,8 +9,9 @@ import { TRIVIA_BRIEF_PROMPT } from './prompts/briefPrompt';
 import { GeneratedTriviaQuestionsSchema, GeneratedTriviaQuestionsType, TriviaBrief, TriviaBriefSchema, TriviaQuestionsSchema, TriviaQuestionsType } from './types';
 import { createTriviaGameLogic } from './triviaGameLogic';
 import { SharedGameRepository, TriviaSessionRepository } from '@/server/dataRepository';
-import { DailyAlreadyPlayedDomainError, InternalDomainError } from '@/server/domain/errors';
+import { ConflictDomainError, DailyAlreadyPlayedDomainError, InternalDomainError } from '@/server/domain/errors';
 import { toTriviaSnapshot } from './utils';
+import { resolveDailyDifficulty } from '@/server/logic/dailyDifficulty';
 
 
 const getTopicBrief = async (topic: string): Promise<TriviaBrief> => {
@@ -98,11 +99,22 @@ const getThemedTrivia = async (params: {
     locale: string;
     powerUps: TriviaSessionRepository.TriviaSessionPowerUpsState;
   }) => {
+    const normalizedTopic = params.topic.trim();
+
+    if (!normalizedTopic) {
+        throw new ConflictDomainError("Invalid topic provided", "INVALID_TOPIC");
+    }
+
     const language = params.locale === 'es' ? Language.Spanish : Language.English;
-    const brief = await getTopicBrief(params.topic);
+    const brief = await getTopicBrief(normalizedTopic);
+
+    if (!brief.isValid) {
+        throw new ConflictDomainError("Invalid topic provided", "INVALID_TOPIC");
+    }
+
 
     const trivia = await getTriviaQuestions({
-        topic: params.topic,
+        topic: normalizedTopic,
         difficulty: params.difficulty,
         language: language,
         brief: brief,
@@ -127,7 +139,7 @@ const getThemedTrivia = async (params: {
       gameType: 'TRIVIA',
       mode: 'THEMED',
       locale: params.locale,
-      topic: params.topic,
+      topic: normalizedTopic,
     });
 
     return toTriviaSnapshot(sessionId, session);
@@ -184,10 +196,14 @@ const getDailyTrivia = async (params: {
         locale: params.locale,
         dailyDate,
     });
+    const dailyDifficulty = resolveDailyDifficulty({
+        gameType: 'TRIVIA',
+        dailyDate,
+    });
 
     if (!dailyGame) {
         const trivia = await getDailyTriviaQuestions({
-            difficulty: Config.defaultDifficulty,
+            difficulty: dailyDifficulty,
             language: language,
         });
         dailyGame = await SharedGameRepository.createDailyGame({
@@ -198,6 +214,7 @@ const getDailyTrivia = async (params: {
             metadataJson: {
                 source: 'daily_trivia',
                 locale: params.locale,
+                difficulty: dailyDifficulty,
                 generatedAt: new Date().toISOString(),
             },
         });
@@ -234,7 +251,10 @@ const getDailyTrivia = async (params: {
         dailyGameId: dailyGame.id,
     });
 
-    return toTriviaSnapshot(sessionId, session);
+    return {
+        ...toTriviaSnapshot(sessionId, session),
+        difficulty: dailyDifficulty,
+    };
 };
 
 const TriviaGameLogic = createTriviaGameLogic();

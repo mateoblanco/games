@@ -2,8 +2,10 @@ import {
   type DailyCrosswordResult,
   generateDailyCrosswordInternal,
 } from "./generateDailyCrosswordInternal";
+import { Difficulty } from "@/server/logic/types";
 
 export const generateDailyMiniCrossword = async (params: {
+  difficulty: Difficulty;
   locale: string;
   isMobile: boolean;
 }): Promise<DailyCrosswordResult> => {

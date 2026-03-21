@@ -1,5 +1,10 @@
 import { useAddErrorToast } from "@/hooks/GameQueries/useAddErrorToast";
-import { getORPCErrorStatus } from "@/lib/orpc/client";
+import {
+    getORPCErrorCode,
+    getORPCErrorPayload,
+    getORPCErrorStatus,
+    resolveErrorPresentation,
+} from "@/lib/api-errors";
 import { useOrpc } from "@/providers/OrpcProvider";
 import { Direction, CrosswordFinishedGame } from "@/store/atoms/commonCrossword";
 import { Annotation } from "@/store/types";
@@ -127,8 +132,23 @@ const Cell = (props: Props) => {
                     },
                 }));
             }).catch((error) => {
-                console.error("Crossword auto check failed", { status: getORPCErrorStatus(error), error });
-                addErrorToast();
+                const status = getORPCErrorStatus(error);
+                const payload = getORPCErrorPayload(error);
+                const presentation = resolveErrorPresentation({
+                    code: payload?.code ?? getORPCErrorCode(error),
+                    source: "Crossword auto check",
+                    status,
+                });
+                console.error("Crossword auto check failed", {
+                    status,
+                    code: payload?.code,
+                    message: payload?.message,
+                    error,
+                });
+
+                if (presentation.action === "toast") {
+                    addErrorToast(presentation.descriptionKey);
+                }
             }).finally(() => {
                 setCrosswordData((prev) => ({
                     ...prev,

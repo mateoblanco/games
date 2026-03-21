@@ -4,6 +4,7 @@ import {
   hasUserPlayedDailyGameReadOnly,
   upsertUserFromClerk,
 } from "@/server/persistence";
+import { createApiErrorResponse } from "@/server/api-errors";
 
 const FALLBACK_LOCALE = "en";
 
@@ -69,7 +70,7 @@ const resolveLocale = (request: Request): string => {
 export async function GET(request: Request) {
   const { userId } = await auth();
   if (!userId) {
-    return Response.json({ message: "UNAUTHORIZED" }, { status: 401 });
+    return createApiErrorResponse("AUTH_REQUIRED", 401, "You must be logged in to perform this action");
   }
 
   const locale = resolveLocale(request);

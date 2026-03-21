@@ -40,6 +40,7 @@ const GameAtomHydrator = ({ children }: GameAtomHydratorProps) => {
   const setDailyCrosswordData = useSetAtom(crosswordDailyAtom);
   const setThemedTriviaData = useSetAtom(triviaThemedAtom);
   const setDailyTriviaData = useSetAtom(triviaDailyAtom);
+
   const locale = useLocale();
   const topicNames = useMemo(
     () =>
@@ -70,6 +71,7 @@ const GameAtomHydrator = ({ children }: GameAtomHydratorProps) => {
 
         return {
           ...prev,
+          language: locale,
           exploreTopics: {
             loaded: true,
             topics: crosswordTopics,
@@ -95,6 +97,7 @@ const GameAtomHydrator = ({ children }: GameAtomHydratorProps) => {
 
         return {
           ...prev,
+          language: locale,
           exploreTopics: {
             loaded: true,
             topics: triviaTopics,

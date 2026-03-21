@@ -23,9 +23,10 @@
     //Loading
     --color-loading-text-gradient-1: var(--color-token-neutral-90);
     --color-loading-text-gradient-2: var(--color-token-neutral-30);
-    --color-loading-icon-crossword: var(--color-token-yellow-40);
-    --color-loading-icon-trivia: var(--color-token-purple-30);
-    --color-loading-icon-mini-crossword: var(--color-token-blue-30);
+    --color-loading-spinner-1: var(--color-token-neutral-0);
+    --color-loading-spinner-2: var(--color-token-neutral-20);
+    --color-loading-spinner-3: var(--color-token-neutral-60);
+  
 
 
     // Focus Outline
@@ -148,6 +149,14 @@
     --color-menu-item-text-hover: var(--color-token-neutral-90);
     --color-menu-item-text-danger: var(--color-token-red-70);
 
+
+    //Popover
+    --color-popover-icon-color: var(--color-token-neutral-70);
+    --color-popover-icon-color-active: var(--color-token-neutral-90);
+    --color-popover-text-color: var(--color-token-neutral-90);
+    --color-popover-border: var(--color-token-neutral-20);
+
+
     // Text Area
     --color-input-background: var(--color-token-neutral-0);
     --color-input-placeholder: var(--color-token-neutral-50);
@@ -268,6 +277,24 @@
     --color-difficulty-badge-background-hard: var(--color-token-red-20);
     --color-difficulty-badge-text-hard: var(--color-token-red-90);
 
+    //Daily Games
+    --color-daily-games-background-crossword: var(--color-token-yellow-20);
+    --color-daily-games-border-crossword: var(--color-token-yellow-60);
+    --color-daily-games-text-crossword: var(--color-token-yellow-80);
+    --color-daily-games-background-trivia: var(--color-token-purple-20);
+    --color-daily-games-border-trivia: var(--color-token-purple-60);
+    --color-daily-games-text-trivia: var(--color-token-purple-80);
+    --color-daily-games-background-mini-crossword: var(--color-token-blue-20);
+    --color-daily-games-border-mini-crossword: var(--color-token-blue-60);
+    --color-daily-games-text-mini-crossword: var(--color-token-blue-80);
+
+    --color-daily-games-countdown-crossword-text: var(--color-token-yellow-70);
+    --color-daily-games-countdown-trivia-text: var(--color-token-purple-70);
+    --color-daily-games-countdown-mini-crossword-text: var(--color-token-blue-70);
+    --color-daily-games-countdown-crossword-background: var(--color-token-yellow-40);
+    --color-daily-games-countdown-trivia-background: var(--color-token-purple-40);
+    --color-daily-games-countdown-mini-crossword-background: var(--color-token-blue-40);
+
     //Power Up Button
     --color-power-up-letter-background: var(--color-token-blue-20);
     --color-power-up-letter-background-hover: var(--color-token-blue-30);
@@ -342,6 +369,7 @@
 }
 
 .theme_light_trivia {
+    --color-trivia-question-number: var(--color-token-neutral-80);
     // Trivia Answer
     --color-trivia-answer-text: var(--color-token-neutral-90);
     --color-trivia-answer-border: var(--color-token-neutral-20);

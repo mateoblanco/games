@@ -61,6 +61,7 @@ export type TriviaData = {
 const createEmptyTriviaData = (gameMode: GameMode): TriviaData => ({
   gameMode,
   topic: "",
+  language: 'en',
   exploreTopics: {
     loaded: false,
     topics: null,

@@ -362,6 +362,7 @@ const Trivia = (props: Props) => {
                   disabled: Boolean(triviaData.finishedGame) || triviaData.isSubmitting,
                   danger: true,
                   type: "menu-item",
+                  isLoading: triviaData.isSubmitting,
                 },
               ],
             },

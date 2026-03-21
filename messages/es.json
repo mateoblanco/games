@@ -2,6 +2,9 @@
     "Prompt": {
         "heading_crossword": "Elegí el tema de tu crucigrama",
         "heading_trivia": "Elegí el tema de tu trivia",
+        "heading_daily_crossword": "Juega un crucigrama diario",
+        "heading_daily_trivia": "Juega una trivia diaria",
+        "heading_daily_mini_crossword": "Juega un mini crucigrama diario",
         "placeholder": "Escribí uno o más temas",
         "trigger_label": "Crear juego",
         "explore_heading": "Explorar temas",
@@ -14,7 +17,13 @@
     },
     "Error": {
         "title": "¡Ups!",
-        "message": "Algo salió mal. Por favor, intentá de nuevo."
+        "message": "Algo salió mal. Por favor, intentá de nuevo.",
+        "authRequired": "Tenés que iniciar sesión para hacer eso.",
+        "sessionNotFound": "La partida expiró o ya no existe.",
+        "sessionNotActive": "Esta partida ya terminó.",
+        "sessionNotOwned": "No tenés acceso a esta partida.",
+        "rateLimitExceeded": "Estás haciendo demasiados intentos. Probá de nuevo en un momento.",
+        "invalidTopic":"Probá con un tema más claro, como una persona, lugar o cosa"
     },
     "UserMenu": {
         "profile": "Perfil",
@@ -70,21 +79,27 @@
                 "switch_game_label": "Cambiar juego",
                 "continue_label": "Seguir jugando"
             },
+            "DailyGames": {
+                "daily_already_played_1": "Ya jugaste hoy",
+                "daily_already_played_2": "Próximo juego en"
+            },
             "StartGame": {
                 "game_name_crossword": "Crucigrama",
                 "game_name_trivia": "Trivia",
                 "cancel_label": "Cancelar",
                 "play_label": "Jugar",
                 "disclaimer": "Este juego está generado con IA y puede contener errores ocasionales",
-                "daily_already_played_1": "Ya jugaste hoy",
-                "daily_already_played_2": "Próximo juego en",
+               
                 "countdown": "Cuenta regresiva",
                 "seconds": "Segundos",
                 "timer": "Mostrar tiempo",
                 "power_ups": "Poderes",
                 "check_mode_label": "Verificación de respuestas",
                 "auto_check_mode_label": "Auto",
-                "manual_check_mode_label": "Manual"
+                "manual_check_mode_label": "Manual",
+                "language_label": "Idioma",
+                "difficulty_label": "Dificultad",
+                "check_mode_description": "Si auto está habilitado, las respuestas se verificarán automáticamente después de completar cada palabra en la grilla. Si manual está habilitado, necesitarás verificar las respuestas manualmente haciendo click en el botón de verificación en el menú"
             },
             "Loading": {
                 "thinking": "Pensando",
