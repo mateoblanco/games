@@ -14,6 +14,7 @@ import { useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { Difficulty } from "@/server/logic/types";
 import useDailyGameLabel from "../helpers/useDailyGameLabel";
+import { AnimatePresence, motion } from "motion/react";
 
 
 type Props = {
@@ -89,7 +90,17 @@ const EndGameModal = (props: Props) => {
                 </div>
                 <div className={styles.modal_content}>
                     <div className={styles.medal_container}>
-                        {MedalIcon}
+                        <AnimatePresence>
+                            {props.medal && <motion.div
+                            initial={{ opacity: 0, scale: 0.5 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{ opacity: 0, scale: 0.5 }}
+                            transition={{ duration: 0.2,delay: 0.2 }}
+                            >
+                                {MedalIcon}
+
+                            </motion.div>}
+                        </AnimatePresence>
                         <p className={styles.text}>{props.text}</p>
                     </div>
                     <div className={styles.insights_container}

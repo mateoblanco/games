@@ -53,14 +53,17 @@ const Select = <T,>(props: Props<T>) => {
                     <span
                         className={styles.sizer}
                         aria-hidden
-                        style={{ width: `calc(${maxChars}ch + ${extraPx}px)` }}
+                        style={{ width: `calc(${maxChars+2}ch + ${extraPx}px)` }}
                     />
                     <span className={styles.triggerContent}>
+                        <div className={styles.labelContainer}>
+
                         {(selectedOption && selectedOption.icon || props.config?.icon) && <BaseSelect.Icon className={styles.SelectIcon}>
                             {selectedOption && selectedOption.icon ? renderIcon(selectedOption.icon) : null}
                             {props.config?.icon && renderIcon(props.config.icon)}
                         </BaseSelect.Icon>}
                         <BaseSelect.Value className={styles.Value} />
+                        </div>
                         {!props.config?.hideArrow && <BaseSelect.Icon className={styles.SelectIcon}>
                             <ChevronDownIcon width={10} height={10} />
                         </BaseSelect.Icon>}

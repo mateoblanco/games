@@ -8,6 +8,7 @@ type Props = {
     minValue: number;
     value: number;
     onChange: (value: number) => void;
+    disabled?: boolean;
 }
 
 export default function InputNumber(props: Props) {
@@ -19,7 +20,7 @@ export default function InputNumber(props: Props) {
         }
     }
     return (
-        <NumberField.Root id={id} value={props.value} max={props.maxValue} min={props.minValue} className={styles.Field} onValueChange={handleChange}>
+        <NumberField.Root id={id} value={props.value} max={props.maxValue} min={props.minValue} className={styles.Field} onValueChange={handleChange} disabled={props.disabled}>
             <label htmlFor={id} className={styles.Label}>{props.label}</label>
             <NumberField.ScrubArea className={styles.ScrubArea}>
                 <NumberField.ScrubAreaCursor className={styles.ScrubAreaCursor}>

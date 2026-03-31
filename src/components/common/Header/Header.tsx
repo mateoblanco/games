@@ -111,8 +111,6 @@ const Header = (props: Props) => {
                             label={tMenu("sign_in")}
                             onClick={() => { }}
                         />
-
-
                     </SignInButton>
                     <SignUpButton mode="modal">
                         <Button

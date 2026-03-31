@@ -11,7 +11,6 @@
 }
 
 .daily_game_card{
-    border-radius: 24px;
     aspect-ratio: 1/1;
     text-align: center;
     padding: 16px;
@@ -25,24 +24,24 @@
     justify-content: center;
     font-size:14px;
     font-weight: 600;
+    position: relative;
+    padding:2px;
+    border:none;
     
 
     &.crossword{
         color: var(--color-daily-games-text-crossword);
-        background-color: var(--color-daily-games-background-crossword);
-        border: 2px solid var(--color-daily-games-border-crossword);
+        background-color: var(--color-daily-games-border-crossword);
     }
 
     &.trivia{
         color: var(--color-daily-games-text-trivia);
-        background-color: var(--color-daily-games-background-trivia);
-        border: 2px solid var(--color-daily-games-border-trivia);
+        background-color: var(--color-daily-games-border-trivia);
     }
 
     &.mini_crossword{
         color: var(--color-daily-games-text-mini-crossword);
-        background-color: var(--color-daily-games-background-mini-crossword);
-        border: 2px solid var(--color-daily-games-border-mini-crossword);
+        background-color: var(--color-daily-games-border-mini-crossword);
     }
 
     &:disabled {
@@ -50,6 +49,42 @@
         opacity: 0.6;
     }
 }
+
+.content{
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+    font-size: 14px;
+    justify-content: center;
+    z-index: 2;
+}
+
+.inner_container {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    top: 2px;
+    left: 2px;
+    width: calc(100% - 4px);
+    height: calc(100% - 4px);
+    transform-origin: center;
+
+    &.crossword{
+        background-color: var(--color-daily-games-background-crossword);
+    }
+
+    &.trivia{
+        background-color: var(--color-daily-games-background-trivia);
+    }
+
+    &.mini_crossword{
+        background-color: var(--color-daily-games-background-mini-crossword);
+    }
+  }
+  
 
 .day{
     font-size: 18px;

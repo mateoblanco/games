@@ -56,16 +56,10 @@ const Loading = (props: Props) => {
             window.clearTimeout(timeoutId);
         };
     }, [messageIndex, messages]);
-    
-    const loadingIconClassName = classNames(styles.loading_icon, {
-        [styles.crossword]: props.gameType === GameType.CROSSWORD,
-        [styles.trivia]: props.gameType === GameType.TRIVIA,
-        [styles.mini_crossword]: props.gameType === GameType.MINI_CROSSWORD,
-    });
+
 
     return (
         <div className={styles.text}>
-            {/* <LogoIcon width={16} className={loadingIconClassName} /> */}
             <Spinner name="braille" />
             { props.dailyGame ? t('daily_game_loading') : t(messages[messageIndex]?.key)}
         </div>

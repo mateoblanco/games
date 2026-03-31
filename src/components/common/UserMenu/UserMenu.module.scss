@@ -13,7 +13,7 @@
     font-weight: 700;
     color: var(--color-user-menu-avatar-text);
     transition: all 0.2s ease-in-out;
-
+    animation: show 0.2s ease-in-out forwards;
     svg{
         path{
             fill: currentColor;
@@ -39,6 +39,17 @@
         background-color: var(--color-user-menu-avatar-background-mini-crossword);
         color: var(--color-user-menu-avatar-text-mini-crossword);
         border-color: var(--color-user-menu-avatar-border-mini-crossword);
+    }
+}
+
+@keyframes show {
+    0% {
+        transform: scale(0.8);
+        opacity: 0;
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
     }
 }
 

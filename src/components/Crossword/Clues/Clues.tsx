@@ -212,7 +212,9 @@ const Clues = (props: Props) => {
                         >
                             <span className={styles.clue_index}>{entry.index}</span>
                             <div className={styles.clue_info}>
-                                <p>{entry.clue}</p>
+                                <p className={classNames(styles.clue_text, {
+                                    [styles.completed]: isWordCompleteAndCorrect(entry) && !isFinishedGame
+                                })}>{entry.clue}</p>
                                 {isFinishedGame && renderRevealedClue(entry)}
                             </div>
                         </li>

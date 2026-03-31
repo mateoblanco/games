@@ -18,12 +18,13 @@ import { useSetEmptyData } from "@/store/atoms/setters";
 import { useAtom } from "jotai";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
+import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import styles from './CrosswordHome.module.scss';
 import { uiAtom } from "@/store/atoms/uiAtom";
 import DailyGames from "@/components/common/DailyGames/DailyGames";
-import { AnimatePresence, LayoutGroup } from "motion/react";
 
 const CrosswordHome = () => {
+
   const [uiData, setUiData] = useAtom(uiAtom);
   const { dailyStatusLoaded } = useUser();
 
@@ -163,22 +164,56 @@ const CrosswordHome = () => {
 
 
             {!uiData.isPlaying && !gameShouldBeShown && (
-              <ToggleGroup
-                value={mode}
-                gameType={GameType.CROSSWORD}
-                onChange={(value) => handleGameModeChange(value as GameMode)}
-                options={[
-                  { label: t('game_mode_themed'), value: 'themed' },
-                  { label: t('game_mode_daily'), value: 'daily' },
-                ]}
-              />
+              <motion.div initial={{
+                opacity: 0,
+                y: 20,
+              }}
+                animate={{
+                  opacity: 1,
+                  y: 0,
+                }}
+                exit={{
+                  opacity: 0,
+                  y: 20,
+                }}
+                transition={{
+                  delay: 0.1,
+                }}>
+
+                <ToggleGroup
+                  value={mode}
+                  gameType={GameType.CROSSWORD}
+                  onChange={(value) => handleGameModeChange(value as GameMode)}
+                  options={[
+                    { label: t('game_mode_themed'), value: 'themed' },
+                    { label: t('game_mode_daily'), value: 'daily' },
+                  ]}
+                />
+              </motion.div>
             )}
 
+
             {promptShouldBeShown && (
-              <div className={styles.prompt_container}>
-                <div className={styles.heading_container}>
+              <motion.div className={styles.prompt_container}>
+                <motion.div className={styles.heading_container}
+                  initial={{
+                    opacity: 0,
+                    y: 20,
+                  }}
+                  animate={{
+                    opacity: 1,
+                    y: 0,
+                  }}
+                  exit={{
+                    opacity: 0,
+                    y: 20,
+                  }}
+                  transition={{
+                    delay: 0.1,
+                  }}
+                >
                   <h1 className={styles.heading}>{t('heading_crossword')}</h1>
-                </div>
+                </motion.div>
 
                 <Prompt
                   onGenerate={themed.onGenerate}
@@ -192,21 +227,37 @@ const CrosswordHome = () => {
                   exploreTopics={themedCrosswordData.exploreTopics.topics || []}
                 />
 
-              </div>
+              </motion.div>
             )}
 
             {dailyGamesShouldBeShown && (
-              <div className={styles.prompt_container}>
-                <div className={styles.heading_container}>
+              <motion.div className={styles.prompt_container}>
+                <motion.div className={styles.heading_container}
+                  initial={{
+                    opacity: 0,
+                    y: 20,
+                  }}
+                  animate={{
+                    opacity: 1,
+                    y: 0,
+                  }}
+                  exit={{
+                    opacity: 0,
+                    y: 20,
+                  }}
+                  transition={{
+                    delay: 0.1,
+                  }}
+                >
                   <h1 className={styles.heading}>{t('heading_daily_crossword')}</h1>
-                </div>
+                </motion.div>
                 <DailyGames
                   gameType={GameType.CROSSWORD}
                   dailyStatusLoaded={dailyStatusLoaded}
                   onSelectDate={(dateKey) => { void daily.onGetDaily(dateKey); }}
                   playedByDateLocale={dailyCrosswordData.dailyPlayedByDateLocale}
                 />
-              </div>
+              </motion.div>
             )}
 
           </div>}

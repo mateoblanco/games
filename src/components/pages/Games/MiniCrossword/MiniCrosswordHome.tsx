@@ -14,6 +14,7 @@ import { uiAtom } from "@/store/atoms/uiAtom";
 import { miniCrosswordDailyAtom } from "@/store/atoms/miniCrosswordAtom";
 import DailyGames from "@/components/common/DailyGames/DailyGames";
 import { useTranslations } from "next-intl";
+import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 
 const MiniCrosswordHome = () => {
   const [uiData, setUiData] = useAtom(uiAtom);
@@ -92,23 +93,45 @@ const MiniCrosswordHome = () => {
 
 
   return (
-    <div className={styles.container}>
-      <div className={styles.content}>
+    <LayoutGroup>
+      <AnimatePresence mode="popLayout">
 
-        {dailyGamesShouldBeShown && <div className={styles.daily_games_container}>
-          <div className={styles.heading_container}>
-            <h1 className={styles.heading}>{t('heading_daily_mini_crossword')}</h1>
-          </div>
-          <DailyGames
-            gameType={GameType.MINI_CROSSWORD}
-            dailyStatusLoaded={dailyStatusLoaded}
-            playedByDateLocale={dailyCrosswordData.dailyPlayedByDateLocale}
-            onSelectDate={(dateKey) => { void daily.onGetDaily(dateKey); }}
-          />
-        </div>}
-      </div>
-      {gameShouldBeShown && renderDailyGame()}
-    </div>
+        <div className={styles.container}>
+          {((!uiData.isPlaying && !gameShouldBeShown)) && <div className={styles.content}>
+
+            {dailyGamesShouldBeShown && <motion.div className={styles.daily_games_container}>
+              <motion.div className={styles.heading_container}
+                initial={{
+                  opacity: 0,
+                  y: 20,
+                }}
+                animate={{
+                  opacity: 1,
+                  y: 0,
+                }}
+                exit={{
+                  opacity: 0,
+                  y: 20,
+                }}
+                transition={{
+                  delay: 0.1,
+                }}
+              >
+                <h1 className={styles.heading}>{t('heading_daily_mini_crossword')}</h1>
+              </motion.div>
+
+              <DailyGames
+                gameType={GameType.MINI_CROSSWORD}
+                dailyStatusLoaded={dailyStatusLoaded}
+                playedByDateLocale={dailyCrosswordData.dailyPlayedByDateLocale}
+                onSelectDate={(dateKey) => { void daily.onGetDaily(dateKey); }}
+              />
+            </motion.div>}
+          </div>}
+          {gameShouldBeShown && renderDailyGame()}
+        </div>
+      </AnimatePresence>
+    </LayoutGroup>
   );
 }
 

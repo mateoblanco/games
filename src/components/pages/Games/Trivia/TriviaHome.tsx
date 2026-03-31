@@ -18,6 +18,7 @@ import { TriviaModeProvider } from "@/components/Trivia/TriviaModeProvider";
 import { uiAtom } from "@/store/atoms/uiAtom";
 import { useUser } from "@/providers/UserProvider";
 import DailyGames from "@/components/common/DailyGames/DailyGames";
+import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 
 const TriviaHome = () => {
   const [uiData, setUiData] = useAtom(uiAtom);
@@ -143,63 +144,115 @@ const TriviaHome = () => {
   const dailyGamesShouldBeShown = mode === "daily" && !gameShouldBeShown;
 
   return (
-    <>
-      <div className={styles.container}>
-        {(promptShouldBeShown || (!uiData.isPlaying && !gameShouldBeShown)) && <div className={styles.content}>
+    <LayoutGroup>
+      <AnimatePresence mode="popLayout">
 
-          {!uiData.isPlaying && !gameShouldBeShown && (
-            <ToggleGroup
-              value={mode}
-              gameType={GameType.TRIVIA}
-              onChange={(value) => handleGameModeChange(value as GameMode)}
-              options={[
-                { label: t("game_mode_themed"), value: "themed" },
-                { label: t("game_mode_daily"), value: "daily" },
-              ]}
-            />
-          )}
+        <div className={styles.container}>
+          {(promptShouldBeShown || (!uiData.isPlaying && !gameShouldBeShown)) && <div className={styles.content}>
 
-          {promptShouldBeShown && (
-            <div className={styles.prompt_container}>
-              <div className={styles.heading_container}>
-                <h1 className={styles.heading}>{t('heading_trivia')}</h1>
-              </div>
+            {!uiData.isPlaying && !gameShouldBeShown && (
+              <motion.div initial={{
+                opacity: 0,
+                y: 20,
+              }}
+                animate={{
+                  opacity: 1,
+                  y: 0,
+                }}
+                exit={{
+                  opacity: 0,
+                  y: 20,
+                }}
+                transition={{
+                  delay: 0.1,
+                }}>
 
-              <Prompt
-                onGenerate={themed.onGenerate}
-                onSetTopic={handleTopicChange}
-                onSetDifficulty={handleDifficultyChange}
-                onSetLanguage={handleLanguageChange}
-                gameType={GameType.TRIVIA}
-                difficulty={themedTriviaData.difficulty}
-                topic={themedTriviaData.topic}
-                exploreTopics={themedTriviaData.exploreTopics.topics || []}
-                language={themedTriviaData.language}
-              />
-            </div>
-          )}
+                <ToggleGroup
+                  value={mode}
+                  gameType={GameType.TRIVIA}
+                  onChange={(value) => handleGameModeChange(value as GameMode)}
+                  options={[
+                    { label: t("game_mode_themed"), value: "themed" },
+                    { label: t("game_mode_daily"), value: "daily" },
+                  ]}
+                />
+              </motion.div>
+            )}
 
-          {dailyGamesShouldBeShown && (
-            <div className={styles.prompt_container}>
-              <div className={styles.heading_container}>
-                <h1 className={styles.heading}>{t('heading_daily_trivia')}</h1>
-              </div>
-              <DailyGames
-                gameType={GameType.TRIVIA}
-                dailyStatusLoaded={dailyStatusLoaded}
-                playedByDateLocale={dailyTriviaData.dailyPlayedByDateLocale}
-                onSelectDate={(dateKey) => { void daily.onGetDaily(dateKey); }}
-              />
-            </div>
-          )}
+            {promptShouldBeShown && (
+              <motion.div className={styles.prompt_container}>
+                <motion.div className={styles.heading_container}
 
-        </div>}
+                  initial={{
+                    opacity: 0,
+                    y: 20,
+                  }}
+                  animate={{
+                    opacity: 1,
+                    y: 0,
+                  }}
+                  exit={{
+                    opacity: 0,
+                    y: 20,
+                  }}
+                  transition={{
+                    delay: 0.1,
+                  }}
+                >
+                  <h1 className={styles.heading}>{t('heading_trivia')}</h1>
+                </motion.div>
+
+                <Prompt
+                  onGenerate={themed.onGenerate}
+                  onSetTopic={handleTopicChange}
+                  onSetDifficulty={handleDifficultyChange}
+                  onSetLanguage={handleLanguageChange}
+                  gameType={GameType.TRIVIA}
+                  difficulty={themedTriviaData.difficulty}
+                  topic={themedTriviaData.topic}
+                  exploreTopics={themedTriviaData.exploreTopics.topics || []}
+                  language={themedTriviaData.language}
+                />
+              </motion.div>
+            )}
+
+            {dailyGamesShouldBeShown && (
+              <motion.div className={styles.prompt_container}>
+                <motion.div className={styles.heading_container}
+                  initial={{
+                    opacity: 0,
+                    y: 20,
+                  }}
+                  animate={{
+                    opacity: 1,
+                    y: 0,
+                  }}
+                  exit={{
+                    opacity: 0,
+                    y: 20,
+                  }}
+                  transition={{
+                    delay: 0.1,
+                  }}>
+                  <h1 className={styles.heading}>{t('heading_daily_trivia')}</h1>
+                </motion.div>
+                <DailyGames
+                  gameType={GameType.TRIVIA}
+                  dailyStatusLoaded={dailyStatusLoaded}
+                  playedByDateLocale={dailyTriviaData.dailyPlayedByDateLocale}
+                  onSelectDate={(dateKey) => { void daily.onGetDaily(dateKey); }}
+                />
+              </motion.div>
+            )}
+
+          </div>}
 
 
 
-        {gameShouldBeShown && (mode === "daily" ? renderDailyGame() : renderThemedGame())}
-      </div>
-    </>
+          {gameShouldBeShown && (mode === "daily" ? renderDailyGame() : renderThemedGame())}
+        </div>
+      </AnimatePresence>
+    </LayoutGroup>
   );
 };
 

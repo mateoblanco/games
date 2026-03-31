@@ -16,6 +16,7 @@ import { useDeviceType } from '@/hooks/useDeviceType';
 import { motion } from 'motion/react';
 
 const FormComponent = motion(Form);
+const FieldComponent = motion(Field.Root);
 
 
 type Props = {
@@ -88,72 +89,107 @@ const TextArea = (props: Props) => {
         <FormComponent
             className={containerClassName}
             onSubmit={handleGenerate}
-        >
-            <Field.Root name="topic" className={styles.field_textarea} onFocus={handleFocus} onBlur={handleBlur}>
-                <textarea
-                    ref={textareaRef}
-                    name='topic'
-                    aria-label='topic'
-                    spellCheck={false}
-                    autoComplete="off"
-                    autoCorrect="off"
-                    autoCapitalize="off"
-                    placeholder={placeholder}
-                    className={styles.textarea}
-                    value={props.topic}
-                    onInput={(e) => resizeTextarea(e.currentTarget)}
-                    onKeyDown={handleTextareaKeyDown}
-                    onChange={(e) => props.onSetTopic(e.target.value)}
-                />
-            </Field.Root>
+            layoutId='prompt-to-start-game'
+            style={({
+                borderRadius: 24,
+            } as React.CSSProperties)}
 
-            <div className={styles.actions}>
-                <div className={styles.options}>
-                    <ToggleGroup
-                        value={props.difficulty}
-                        onChange={(value) => handleDifficultyChange(value as Difficulty)}
-                        options={[
-                            { label: tGames('difficulty_easy'), value: Difficulty.EASY },
-                            { label: tGames('difficulty_medium'), value: Difficulty.MEDIUM },
-                            { label: tGames('difficulty_hard'), value: Difficulty.HARD },
-                        ]} />
-                    <Select
-                        options={[
-                            {
-                                label: "English",
-                                value: "en",
-                            },
-                            {
-                                label: "Español",
-                                value: "es",
-                            }
-                        ]}
-                        value={props.language}
-                        onValueChange={props.onSetLanguage}
-                        config={{
-                            icon: isMobile ? null : WorldIcon,
-                            align: 'end',
-                            // hideArrow: isMobile,
-                        }}
+        >
+            <motion.div key="inner-container" className={styles.inner_container} layoutId="prompt-to-start-game-inner" style={{
+                borderRadius: 22,
+            }} />
+            <motion.div className={styles.content}
+                animate={{
+                    opacity: 1,
+                    filter: "blur(0px)",
+                }}
+                exit={{
+                    opacity: 0,
+                    filter: "blur(4px)",
+                }}
+                initial={{
+                    opacity: 0,
+                    filter: "blur(4px)",
+                }}
+                transition={{
+                    delay: 0.2,
+                }}
+            >
+
+                <FieldComponent key="topic-field" name="topic" className={styles.field_textarea} onFocus={handleFocus} onBlur={handleBlur}>
+                    <motion.textarea
+
+                        ref={textareaRef}
+                        name='topic'
+                        aria-label='topic'
+                        spellCheck={false}
+                        autoComplete="off"
+                        autoCorrect="off"
+                        autoCapitalize="off"
+                        placeholder={placeholder}
+                        className={styles.textarea}
+                        value={props.topic}
+                        onInput={(e) => resizeTextarea(e.currentTarget)}
+                        onKeyDown={handleTextareaKeyDown}
+                        onChange={(e) => props.onSetTopic(e.target.value)}
                     />
-                </div>
-                <div>
-                    <div className={styles.mobile_button}>
-                        <Button
-                            type='submit'
-                            disabled={!props.topic.trim() && isFocused}
-                            icon={<ArrowRightIcon width={14} height={14} />}
-                            variant={props.gameType} />
+                </FieldComponent>
+
+                <motion.div
+                    key="actions"
+                    className={styles.actions}
+                    style={{
+                        transformOrigin: 'center',
+                    } as React.CSSProperties}
+
+                >
+                    <div className={styles.options}>
+                        <ToggleGroup
+                            value={props.difficulty}
+                            onChange={(value) => handleDifficultyChange(value as Difficulty)}
+                            options={[
+                                { label: tGames('difficulty_easy'), value: Difficulty.EASY },
+                                { label: tGames('difficulty_medium'), value: Difficulty.MEDIUM },
+                                { label: tGames('difficulty_hard'), value: Difficulty.HARD },
+                            ]} />
+                        <Select
+                            options={[
+                                {
+                                    label: "English",
+                                    value: "en",
+                                },
+                                {
+                                    label: "Español",
+                                    value: "es",
+                                }
+                            ]}
+                            value={props.language}
+                            onValueChange={props.onSetLanguage}
+                            config={{
+                                icon: isMobile ? null : WorldIcon,
+                                align: 'start',
+                            }}
+                        />
                     </div>
-                    <div className={styles.desktop_button}>
-                        <Button
-                            type='submit'
-                            disabled={!props.topic.trim() && isFocused}
-                            label={t('trigger_label')}
-                            variant={props.gameType} />
+                    <div>
+                        <div className={styles.mobile_button}>
+                            <Button
+                                type='submit'
+                                disabled={!props.topic.trim() && isFocused}
+                                icon={<ArrowRightIcon width={14} height={14} />}
+                                variant={props.gameType} />
+                        </div>
+                        <div className={styles.desktop_button}>
+                            <Button
+                                type='submit'
+                                disabled={!props.topic.trim() && isFocused}
+                                label={t('trigger_label')}
+                                variant={props.gameType} />
+                        </div>
                     </div>
-                </div>
-            </div>
+                </motion.div>
+            </motion.div>
+
         </FormComponent>
 
     )

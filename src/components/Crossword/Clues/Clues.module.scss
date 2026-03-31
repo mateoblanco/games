@@ -39,12 +39,39 @@
     }
 
     &.completed {
-        text-decoration: line-through;
+        // text-decoration: line-through;
         opacity: 0.5;
         background-color: transparent;
         border-color: transparent;
         cursor: default;
+    }
+}
 
+.clue_text{
+    position: relative;
+
+    &.completed {
+        &::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            left: 0;
+            width: 0%;
+            height: 2px;
+            background-color: var(--color-crossword-clues-text);;
+            animation: completed-clue-text-animation 0.3s ease-in-out forwards;
+        }
+
+    }
+}
+
+@keyframes completed-clue-text-animation {
+    0% {
+        width: 0;
+    }
+    100% {
+        width: 100%;
     }
 }
 

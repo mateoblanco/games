@@ -2,10 +2,10 @@ import Button from "@/components/base/Button/Button";
 import { GameConfig, GameType } from "@/store/atoms/common";
 import styles from "./StartGameLayout.module.scss";
 import { useTranslations } from "next-intl";
-import { animate, motion } from "motion/react";
-import { useEffect, useState } from "react";
+import { motion } from "motion/react";
 import classNames from "classnames";
 import Loading from "./Loading/Loading";
+import LoadingGrid from "./LoadingGrid";
 import { Difficulty } from "@/server/logic/types";
 import StartGameConfig from "./StartGameConfig/StartGameConfig";
 import CloseIcon from "@/assets/icons/close.svg";
@@ -30,43 +30,74 @@ type Props = {
 
 const StartGameLayout = (props: Props) => {
     const t = useTranslations('Games.Common.StartGame');
-    const [gradientAngle, setGradientAngle] = useState(0);
-
-    useEffect(() => {
-        if (!props.isLoading) return;
-
-        const controls = animate(0, 360, {
-            duration: 2,
-            repeat: Infinity,
-            ease: "linear",
-            onUpdate: (latest) => setGradientAngle(latest),
-        });
-        return () => controls.stop();
-    }, [props.isLoading]);
-
-
 
     const containerClassName = classNames(styles.container, {
         [styles.crossword]: props.gameType === GameType.CROSSWORD,
         [styles.trivia]: props.gameType === GameType.TRIVIA,
         [styles.mini_crossword]: props.gameType === GameType.MINI_CROSSWORD,
-        [styles.loading]: props.isLoading,
+        // [styles.loading]: props.isLoading,
     });
 
+    const containerLayoutId = props.dailyGame ? 'daily-to-start-game' : 'prompt-to-start-game';
+    const containerInnerLayoutId = props.dailyGame ? 'daily-to-start-game-inner' : 'prompt-to-start-game-inner';
+
     return (
-        <div className={styles.wrapper} >
-            <div
-                className={containerClassName}
-                style={props.isLoading ? ({ "--gradient-angle": `${gradientAngle}deg` } as React.CSSProperties) : undefined}
+
+        <motion.div
+            layoutId={containerLayoutId}
+            className={containerClassName}
+            style={{ borderRadius: 24 }}
+        >
+            {props.isLoading && <motion.div style={{
+                borderRadius: 24,
+            }}
+                animate={{
+                    opacity: 1,
+                }}
+                exit={{
+                    opacity: 0,
+                }}
+                initial={{
+                    opacity: 0,
+                }}
+                transition={{
+                    delay: 0.2,
+                }}
+            ><LoadingGrid gameType={props.gameType} />
+            </motion.div>}
+            <motion.div key="inner-container" className={styles.inner_container} layoutId={containerInnerLayoutId} style={{
+                borderRadius: 20,
+            }} />
+
+            <motion.div className={styles.content} style={{
+                borderRadius: 20,
+            }}
+                animate={{
+                    opacity: 1,
+                    filter: "blur(0px)",
+                }}
+                exit={{
+                    opacity: 0,
+                    filter: "blur(4px)",
+                }}
+                initial={{
+                    opacity: 0,
+                    filter: "blur(4px)",
+                }}
+                transition={{
+                    delay: 0.2,
+                }}
             >
-                <div className={styles.game_header}>
+
+                <motion.div key="game-header" className={styles.game_header}>
                     <div className={styles.title_container}>
                         <h2 className={styles.title}>{props.title}</h2>
                         {props.subtitle && <p className={styles.subtitle}>{props.subtitle}</p>}
                     </div>
                     <Button icon={<CloseIcon width={14} height={14} />} onClick={props.onCancel} type="button" variant="ghost" />
-                </div>
-                <div className={styles.game_container}>
+                </motion.div>
+
+                <motion.div key="game-container" className={styles.game_container}>
                     <StartGameConfig
                         gameType={props.gameType}
                         difficulty={props.difficulty}
@@ -74,17 +105,18 @@ const StartGameLayout = (props: Props) => {
                         onConfigChange={props.onConfigChange}
                         language={props.language}
                     />
-                </div>
+                </motion.div>
 
-
-                <div className={styles.actions_section}>
+                <motion.div key="actions-section" className={styles.actions_section}>
                     {props.isLoading && !props.dailyGame && <Loading key={props.gameType} gameType={props.gameType} />}
                     {props.isLoading && props.dailyGame && <Loading key={props.gameType} gameType={props.gameType} dailyGame={true} />}
                     {!props.isLoading && <Button type="button" label={t('play_label')} onClick={props.onStart} variant={props.gameType} disabled={props.isLoading} fullWidth={true} />}
-                </div>
-            </div>
-            <p className={styles.disclaimer}>{t('disclaimer')}</p>
-        </div>
+                </motion.div>
+                <motion.p className={styles.disclaimer}>{t('disclaimer')}</motion.p>
+            </motion.div>
+
+        </motion.div>
+
     );
 }
 export default StartGameLayout

@@ -14,6 +14,7 @@
     height: 100%;
     background-color: var(--color-home-crossword-icon-cell-background);
     border: 3px solid transparent;
+    transition: background-color 0.3s ease-in-out;
 
     &:nth-child(1) {
         border-radius: 5px 0 0 0;
@@ -36,6 +37,18 @@
     }
 
     &.active{
+        animation: show 0.2s ease-in-out var(--delay) forwards;
+    }
+}
+
+@keyframes show {
+    0% {
+        transform: scale(0.8);
+        background-color: var(--color-home-crossword-icon-cell-background);
+
+    }
+    100% {
+        transform: scale(1);
         background-color: var(--color-home-crossword-icon-cell-background-active);
     }
 }

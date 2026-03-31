@@ -7,6 +7,7 @@ import classNames from 'classnames';
 import { GameType } from '@/store/atoms/common';
 import { useEffect, useState } from 'react';
 import Spinner from '@/components/base/Spinner/Spinner';
+import { motion } from 'motion/react';
 
 type Props = {
     onSelectDate: (dateKey: string) => void;
@@ -103,37 +104,89 @@ const DailyGames = (props: Props) => {
             [styles.crossword]: props.gameType === GameType.CROSSWORD,
             [styles.trivia]: props.gameType === GameType.TRIVIA
         });
-        
+
+        const innerContainerClasses = classNames(styles.inner_container, {
+            [styles.mini_crossword]: props.gameType === GameType.MINI_CROSSWORD,
+            [styles.crossword]: props.gameType === GameType.CROSSWORD,
+            [styles.trivia]: props.gameType === GameType.TRIVIA
+        });
+
         if (!props.dailyStatusLoaded) {
-            return <div className={dailyGameCardClasses}><Spinner variant={props.gameType} size='medium'/></div>
+            return <div className={dailyGameCardClasses} style={{
+                borderRadius: 24,
+            }}>
+                <div className={innerContainerClasses} style={{
+                    borderRadius: 22,
+                }} />
+                <span style={{
+                    zIndex: 2,
+                }}>
+                    <Spinner variant={props.gameType} size='medium' />
+                </span>
+            </div>
         } else {
             if (alreadyPlayedToday) {
-                return (<div className={dailyGameCardClasses}>
+                return (<div className={dailyGameCardClasses} style={{
+                    borderRadius: 24,
+                }}>
+                    <div className={innerContainerClasses} style={{
+                    borderRadius: 22,
+                }} />
+                <div className={styles.content}>
+
                     <p className={alreadyPlayedMessageClasses}>{t('daily_already_played_2')}</p>
                     <DailyCountdown gameType={props.gameType} />
+                </div>
                 </div>
                 )
             } else {
                 return (
-                    <button
+                    <motion.button
                         className={dailyGameCardClasses}
                         disabled={isDisabled}
                         onClick={() => props.onSelectDate(todayDateKey)}
                         type="button"
+                        layoutId='daily-to-start-game'
+                        style={{
+                            borderRadius: 24,
+                        }}
+
                     >
-                        <p className={styles.day} suppressHydrationWarning>{`${localDateLabels.weekday} ${localDateLabels.day}`}</p>
-                        <p className={styles.month} suppressHydrationWarning>{`${localDateLabels.month} ${localDateLabels.year}`}</p>
-                    </button>
+                        <motion.div key="inner-container" className={innerContainerClasses} layoutId="daily-to-start-game-inner" style={{
+                            borderRadius: 22,
+                        }} />
+                        <motion.div
+                            className={styles.content}
+                            animate={{
+                                opacity: 1,
+                                filter: "blur(0px)",
+                            }}
+                            exit={{
+                                opacity: 0,
+                                filter: "blur(4px)",
+                            }}
+                            initial={{
+                                opacity: 0,
+                                filter: "blur(4px)",
+                            }}
+                            transition={{
+                                delay: 0.2,
+                            }}
+                        >
+
+                            <p className={styles.day} suppressHydrationWarning>{`${localDateLabels.weekday} ${localDateLabels.day}`}</p>
+                            <p className={styles.month} suppressHydrationWarning>{`${localDateLabels.month} ${localDateLabels.year}`}</p>
+                        </motion.div>
+                    </motion.button>
                 )
             }
         }
     }
 
     return (
-            <div className={styles.cards_container}>
-                {renderContent()}
-                
-            </div>
+        <div className={styles.cards_container}>
+            {renderContent()}
+        </div>
     )
 }
 
