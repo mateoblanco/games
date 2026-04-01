@@ -14,7 +14,7 @@
     background-color: var(--color-crossword-grid-cell-background);
     color: var(--color-crossword-grid-cell-text);
 
-    &:hover:not(.blocked):not(.active_word):not(.active_cell):not(.correct_word):not(.locked):not(.disabled) {
+    &:hover:not(.blocked):not(.active_word):not(.active_cell):not(.active_cell_layer):not(.correct_word):not(.locked):not(.disabled) {
         background-color: var(--color-crossword-grid-cell-background-hover);
     }
 
@@ -53,7 +53,10 @@
 
     }
 
-  
+    &.active_cell_layer {
+        z-index: 1;
+        box-shadow: 0 0 3px 0 rgba(0, 0, 0, 0.2);
+    }
 
     @include tablet {
         border: 2px solid var(--color-crossword-grid-cell-border);
@@ -80,10 +83,10 @@
     &.active_cell {
         background-color: var(--color-crossword-grid-active-cell-background);
         border-color: var(--color-crossword-grid-active-cell-border);
-        transform: scale(1.2);
         z-index: 1;
         box-shadow: 0 0 3px 0 rgba(0, 0, 0, 0.2);
     }
+
     &.pending_validation {
         border-color: var(--color-crossword-grid-active-cell-border);
         background: linear-gradient(135deg, var(--color-crossword-grid-cell-pending-validation-background_gradient_1),  var(--color-crossword-grid-cell-pending-validation-background_gradient_2), var(--color-crossword-grid-cell-pending-validation-background_gradient_3),var(--color-crossword-grid-cell-pending-validation-background_gradient_2),var(--color-crossword-grid-cell-pending-validation-background_gradient_1));
@@ -118,10 +121,10 @@
     &.active_cell {
         background-color: var(--color-mini-crossword-grid-active-cell-background);
         border-color: var(--color-mini-crossword-grid-active-cell-border);
-        transform: scale(1.2);
         z-index: 1;
         box-shadow: 0 0 3px 0 rgba(0, 0, 0, 0.2);
     }
+
     &.pending_validation {
         border-color: var(--color-mini-crossword-grid-active-cell-border);
         background: linear-gradient(135deg, var(--color-mini-crossword-grid-cell-pending-validation-background_gradient_1),  var(--color-mini-crossword-grid-cell-pending-validation-background_gradient_2), var(--color-mini-crossword-grid-cell-pending-validation-background_gradient_3),var(--color-mini-crossword-grid-cell-pending-validation-background_gradient_2),var(--color-mini-crossword-grid-cell-pending-validation-background_gradient_1));
@@ -151,6 +154,8 @@
     color: var(--color-crossword-grid-cell-text);
     line-height: 1;
     z-index: 1;
+    user-select: none;
+    pointer-events: none;
 
     @include tablet {
         font-size: 9px;
