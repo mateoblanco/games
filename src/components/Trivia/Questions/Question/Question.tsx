@@ -1,6 +1,7 @@
 import { TriviaQuestion } from "@/store/atoms/triviaAtom";
 import Answer from "./Answer/Answer";
 import styles from "./Question.module.scss";
+import { AnimatePresence, motion } from "motion/react";
 
 type Props = {
   onSelectAnswer: (answerId: string) => void;
@@ -27,44 +28,61 @@ const Question = (props: Props) => {
         <span className={styles.question_number}>
           {props.currentQuestionIndex + 1} / {props.totalQuestions}
         </span>
-        <h1 className={styles.question}>{question.question}</h1>
+        <motion.h1 className={styles.question}
+        initial={{ opacity: 0, y: 2 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: 2 }}
+        transition={{ duration: 0.1, ease: "easeInOut" }}
+        >
+          {question.question}
+        </motion.h1>
       </div>
 
       <div className={styles.answers_container}>
-        {displayAnswers.map((answer) => {
-          const isCorrect = question.revealedCorrectAnswerId === answer.id;
-          const isFirstAttemptWrong =
-            question.userAnswerId === answer.id &&
-            question.userAnswerId !== null &&
-            question.userAnswerId !== question.revealedCorrectAnswerId;
-          const isRepeatAttemptWrong =
-            question.userRepeatAnswerId === answer.id &&
-            question.userRepeatAnswerId !== null &&
-            question.userRepeatAnswerId !== question.revealedCorrectAnswerId;
-          const isDisabledByRepeatFirstAttempt =
-            currentAnswerIsLockedByRepeat &&
-            question.userAnswerId === answer.id &&
-            question.userRepeatAnswerId === null;
+        <AnimatePresence>
 
-          return (
-            <Answer
-              key={answer.id}
-              answer={answer.answer}
-              onClick={() => props.onSelectAnswer(answer.id)}
-              isCorrect={isCorrect}
-              isIncorrect={isFirstAttemptWrong || isRepeatAttemptWrong}
-              isPendingValidation={props.pendingAnswerId === answer.id}
-              disabled={
-                Boolean(props.disabled) ||
-                question.status === "timed_out" ||
-                question.status === "advancing" ||
-                question.isResolved ||
-                isDisabledByRepeatFirstAttempt
-              }
-            />
-          );
-        })}
+          {displayAnswers.map((answer, index) => {
+            const isRevealedCorrectAnswer = question.revealedCorrectAnswerId === answer.id;
+            const isSelectedByUser =
+              question.userAnswerId === answer.id || question.userRepeatAnswerId === answer.id;
+            const isCorrect = isRevealedCorrectAnswer && isSelectedByUser;
+            const showCorrectAnswer = isRevealedCorrectAnswer && !isSelectedByUser;
+            const isFirstAttemptWrong =
+              question.userAnswerId === answer.id &&
+              question.userAnswerId !== null &&
+              question.userAnswerId !== question.revealedCorrectAnswerId;
+            const isRepeatAttemptWrong =
+              question.userRepeatAnswerId === answer.id &&
+              question.userRepeatAnswerId !== null &&
+              question.userRepeatAnswerId !== question.revealedCorrectAnswerId;
+            const isDisabledByRepeatFirstAttempt =
+              currentAnswerIsLockedByRepeat &&
+              question.userAnswerId === answer.id &&
+              question.userRepeatAnswerId === null;
+
+            return (
+              <Answer
+                key={answer.id}
+                answerIndex={index}
+                answer={answer.answer}
+                onClick={() => props.onSelectAnswer(answer.id)}
+                isCorrect={isCorrect}
+                showCorrectAnswer={showCorrectAnswer}
+                isIncorrect={isFirstAttemptWrong || isRepeatAttemptWrong}
+                isPendingValidation={props.pendingAnswerId === answer.id}
+                disabled={
+                  Boolean(props.disabled) ||
+                  question.status === "timed_out" ||
+                  question.status === "advancing" ||
+                  question.isResolved ||
+                  isDisabledByRepeatFirstAttempt
+                }
+              />
+            );
+          })}
+        </AnimatePresence>
       </div>
+
     </div>
   );
 };

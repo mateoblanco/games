@@ -23,7 +23,7 @@ const Questions = (props: Props) => {
 
   return (
     <Question
-      key={`question-${props.currentQuestion.id}-${props.currentQuestion.powerUp ?? "none"}`}
+      key={`question-${props.currentQuestion.id}`}
       onSelectAnswer={props.onSelectAnswer}
       question={props.currentQuestion}
       currentQuestionIndex={props.currentQuestionIndex}
