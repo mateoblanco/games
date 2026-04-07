@@ -1,0 +1,106 @@
+.spinner {
+    box-sizing: border-box;
+    position: relative;
+    display: inline-block;
+    background: conic-gradient(from 90deg at 50% 50%,
+            var(--color-loading-spinner-1) 0deg,
+            var(--color-loading-spinner-2) 0.04deg,
+            var(--color-loading-spinner-3) 360deg);
+    border-radius: 50%;
+    animation: .7s rotate infinite linear;
+    -webkit-mask: radial-gradient(circle at 50% 50%,
+            transparent calc(var(--spinner-inner-size) / 2),
+            #000 calc((var(--spinner-inner-size) / 2) + 1px));
+    mask: radial-gradient(circle at 50% 50%,
+            transparent calc(var(--spinner-inner-size) / 2),
+            #000 calc((var(--spinner-inner-size) / 2) + 1px));
+
+    &::after {
+        content: "";
+        position: absolute;
+        right: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        background: var(--color-loading-spinner-3);
+    }
+
+    &.small {
+        --spinner-inner-size: 10px;
+        height: 16px;
+        width: 16px;
+
+        &::after {
+            height: 3px;
+            width: 3px;
+            border-radius: 3px;
+        }
+
+    }
+    &.medium {
+        --spinner-inner-size: 16px;
+        height: 24px;
+        width: 24px;
+
+        &::after {
+            height: 3px;
+            width: 3px;
+            border-radius: 3px;
+        }
+    }
+    &.large {
+        --spinner-inner-size: 20px;
+        height: 28px;
+        width: 28px;
+
+        &::after {
+            height: 4px;
+            width: 4px;
+            border-radius: 4px;
+        }
+    }
+
+    &.primary {
+        background: conic-gradient(from 90deg at 50% 50%,
+        var(--color-primary-button-background) 0deg,
+        var(--color-primary-button-text) 360deg);
+        &::after {
+            background: var(--color-primary-button-text);
+        }
+    }
+
+    
+    &.crossword {
+        background: conic-gradient(from 90deg at 50% 50%,
+        var(--color-crossword-button-background) 0deg,
+        var(--color-crossword-button-text) 360deg);
+        &::after {
+            background: var(--color-crossword-button-text);
+        }
+    }
+    &.trivia {
+        background: conic-gradient(from 90deg at 50% 50%,
+        var(--color-trivia-button-background) 0deg,
+        var(--color-trivia-button-text) 360deg);
+        &::after {
+            background: var(--color-trivia-button-text);
+        }
+    }
+    &.mini_crossword {
+        background: conic-gradient(from 90deg at 50% 50%,
+        var(--color-mini-crossword-button-background) 0deg,
+        var(--color-mini-crossword-button-text) 360deg);
+        &::after {
+            background: var(--color-mini-crossword-button-text);
+        }
+    }
+}
+
+@keyframes rotate {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}

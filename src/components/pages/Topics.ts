@@ -204,8 +204,6 @@ export const PHILOSOPHY_TOPICS: Topic[] = [
     { es: "Filosofía antigua", en: "Ancient Philosophy", category: TopicCategory.PHILOSOPHY },
     { es: "Filosofía moderna", en: "Modern Philosophy", category: TopicCategory.PHILOSOPHY },
   
-    { es: "Libre albedrío", en: "Free Will", category: TopicCategory.PHILOSOPHY },
-    { es: "Determinismo", en: "Determinism", category: TopicCategory.PHILOSOPHY },
   
     { es: "Filosofía política", en: "Political Philosophy", category: TopicCategory.PHILOSOPHY },
     { es: "Filosofía de la mente", en: "Philosophy of Mind", category: TopicCategory.PHILOSOPHY },

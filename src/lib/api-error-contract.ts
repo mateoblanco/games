@@ -1,0 +1,19 @@
+export const API_ERROR_CODES = [
+  "AUTH_REQUIRED",
+  "DAILY_ALREADY_PLAYED",
+  "SESSION_NOT_FOUND",
+  "SESSION_NOT_ACTIVE",
+  "SESSION_NOT_OWNED",
+  "RATE_LIMIT_EXCEEDED",
+  "NOT_FOUND",
+  "CONFLICT",
+  "INTERNAL_ERROR",
+  "INVALID_TOPIC"
+] as const;
+
+export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
+
+export type ApiErrorPayload = {
+  code: ApiErrorCode;
+  message?: string;
+};

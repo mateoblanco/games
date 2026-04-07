@@ -6,6 +6,7 @@ import { GameMode, TimerMode } from "./common";
 
 const createEmptyMiniCrosswordData = (gameMode: GameMode): CrosswordData => ({
     topic: '',
+    language: 'en',
     gameMode,
     exploreTopics: {
         loaded: false,

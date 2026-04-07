@@ -7,10 +7,7 @@
     
     @include tablet {
         padding:16px;
-
         outline: 3px solid var(--color-end-game-modal-background);
-
-        
     }
 
 
@@ -43,36 +40,27 @@
 
     &.trivia {
         background-color: var(--color-end-game-modal-header-trivia);
+        color: var(--color-end-game-modal-topic-trivia);
+
     }
 
     &.crossword {
         background-color: var(--color-end-game-modal-header-crossword);
+        color: var(--color-end-game-modal-topic-crossword);
+
     }
 
     &.mini_crossword {
         background-color: var(--color-end-game-modal-header-mini-crossword);
+        color: var(--color-end-game-modal-topic-mini-crossword);
+
     }
 }
 
 .topic {
     font-size: 18px;
     font-weight: 600;
-
-    &.crossword {
-        color: var(--color-end-game-modal-topic-crossword);
-    }
-
-    &.trivia {
-        color: var(--color-end-game-modal-topic-trivia);
-
-    }
-
-    &.mini_crossword {
-        color: var(--color-end-game-modal-topic-mini-crossword);
-    }
 }
-
-
 
 
 .modal_content {
@@ -93,20 +81,39 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
+    position: relative;
 
+    @include tablet {
+        gap: 16px;
+    }
+
+}
+
+.medal_icon{
     svg{
         width: 32px;
         height: 40px;
     }
 
     @include tablet {
-        gap: 16px;
 
         svg{
             width: 62px;
             height: 80px;
         }
     }
+
+    @include desktop {
+
+        svg{
+            width: 82px;
+            height: 100px;
+        }
+    }
+}
+
+.deco{
+    position: absolute;
 }
 
 .text {

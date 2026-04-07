@@ -1,7 +1,8 @@
 import { oc } from "@orpc/contract";
 import { z } from "zod";
-import { Difficulty } from "@/server/logic/types";
+import { Difficulty, TopicCategory } from "@/server/logic/types";
 import { TopicPickerOutputSchema } from "@/server/logic/topics/types";
+import { API_ERROR_CODES } from "@/lib/api-error-contract";
 
 const localeSchema = z.string().min(2).max(10);
 
@@ -82,6 +83,7 @@ const triviaQuestionStatusSchema = z.enum(["idle", "answered", "timed_out", "adv
 
 const triviaPublicQuestionSchema = z.object({
   id: z.string(),
+  category: z.nativeEnum(TopicCategory).nullable(),
   question: z.string().min(1),
   answers: z.array(triviaPublicAnswerSchema).length(4),
   userAnswerId: z.string().nullable(),
@@ -108,6 +110,7 @@ const triviaGameSnapshotSchema = z.object({
   questions: z.array(triviaPublicQuestionSchema).length(12),
   currentQuestionIndex: z.number().int().min(0),
   finishedGame: z.enum(["finished", "gave_up"]).nullable(),
+  difficulty: z.nativeEnum(Difficulty).optional(),
   powerUpsState: triviaPowerUpsStateSchema,
   scoreSnapshot: triviaScoreSnapshotSchema,
 });
@@ -139,6 +142,7 @@ export const crosswordGenerationResponseSchema = z.object({
   annotations: z.array(crosswordPublicAnnotationSchema),
   puzzleDensity: z.number().nullable().optional(),
   placementStats: placementStatsSchema.optional(),
+  difficulty: z.nativeEnum(Difficulty).optional(),
   powerUpsState: crosswordPowerUpsStateSchema,
 });
 
@@ -162,34 +166,23 @@ const crosswordScoreSnapshotSchema = z.object({
   powerUpsUsed: z.number().int().min(0),
 });
 
-const unauthorizedErrorSchema = z.object({
-  message: z.string(),
-});
-
-const notFoundErrorSchema = z.object({
-  message: z.string(),
-});
-
-const conflictErrorSchema = z.object({
-  message: z.string(),
-});
-
-const tooManyRequestsErrorSchema = z.object({
-  message: z.string(),
+const apiErrorPayloadSchema = z.object({
+  code: z.enum(API_ERROR_CODES),
+  message: z.string().optional(),
 });
 
 const protectedErrors = {
   UNAUTHORIZED: {
-    data: unauthorizedErrorSchema,
+    data: apiErrorPayloadSchema,
   },
   NOT_FOUND: {
-    data: notFoundErrorSchema,
+    data: apiErrorPayloadSchema,
   },
   CONFLICT: {
-    data: conflictErrorSchema,
+    data: apiErrorPayloadSchema,
   },
   TOO_MANY_REQUESTS: {
-    data: tooManyRequestsErrorSchema,
+    data: apiErrorPayloadSchema,
   },
 };
 
@@ -210,10 +203,10 @@ export const apiContract = {
     .output(triviaGameSnapshotSchema)
     .errors({
       UNAUTHORIZED: {
-        data: unauthorizedErrorSchema,
+        data: apiErrorPayloadSchema,
       },
       CONFLICT: {
-        data: conflictErrorSchema,
+        data: apiErrorPayloadSchema,
       },
     }),
   themedTrivia: oc
@@ -224,7 +217,7 @@ export const apiContract = {
     })
     .input(
       z.object({
-        topic: z.string().min(1),
+        topic: z.string().trim().min(1),
         difficulty: z.nativeEnum(Difficulty),
         locale: localeSchema,
         powerUps: triviaGenerationPowerUpsInputSchema,
@@ -233,7 +226,10 @@ export const apiContract = {
     .output(triviaGameSnapshotSchema)
     .errors({
       UNAUTHORIZED: {
-        data: unauthorizedErrorSchema,
+        data: apiErrorPayloadSchema,
+      },
+      CONFLICT: {
+        data: apiErrorPayloadSchema,
       },
     }),
   triviaSubmitAnswer: oc
@@ -347,7 +343,7 @@ export const apiContract = {
     .errors({
       ...protectedErrors,
       CONFLICT: {
-        data: conflictErrorSchema,
+        data: apiErrorPayloadSchema,
       },
     }),
   dailyMiniCrossword: oc
@@ -368,7 +364,7 @@ export const apiContract = {
     .errors({
       ...protectedErrors,
       CONFLICT: {
-        data: conflictErrorSchema,
+        data: apiErrorPayloadSchema,
       },
     }),
   themedCrossword: oc
@@ -379,7 +375,7 @@ export const apiContract = {
     })
     .input(
       z.object({
-        topic: z.string().min(1),
+        topic: z.string().trim().min(1),
         difficulty: z.nativeEnum(Difficulty),
         locale: localeSchema,
         isMobile: z.boolean(),

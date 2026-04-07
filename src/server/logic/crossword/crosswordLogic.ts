@@ -7,6 +7,8 @@ import { generateDailyMiniCrossword } from "./generator/generateDailyMiniCrosswo
 import { generateThemedCrossword } from "./generator/generateThemedCrossword";
 import { createCrosswordGameLogic } from "./crosswordGameLogic";
 import { dailyCrosswordPayloadSchema, toPowerUpsState, toSessionAnnotations } from "./utils";
+import { resolveDailyDifficulty } from "../dailyDifficulty";
+import { createAiUsageTracker, createEmptyAiUsageSnapshot } from "../costs";
 
 type DailyCrosswordSessionParams = {
   userId: string;
@@ -65,18 +67,28 @@ const getDailyCrosswordByType = async (
     locale: params.locale,
     dailyDate,
   });
+  let aiUsageSnapshot = createEmptyAiUsageSnapshot();
+  const dailyDifficulty = resolveDailyDifficulty({
+    gameType: params.gameType,
+    dailyDate,
+  });
 
   if (!dailyGame) {
+    const usageTracker = createAiUsageTracker();
     let generatedCrossword;
     try {
       generatedCrossword = params.variant === "mini"
         ? await generateDailyMiniCrossword({
+            difficulty: dailyDifficulty,
             locale: params.locale,
             isMobile: params.isMobile,
+            usageTracker,
           })
         : await generateDailyClassicCrossword({
+            difficulty: dailyDifficulty,
             locale: params.locale,
             isMobile: params.isMobile,
+            usageTracker,
           });
     } catch (error) {
       if (params.variant === "mini") {
@@ -86,6 +98,7 @@ const getDailyCrosswordByType = async (
 
       throw error;
     }
+    aiUsageSnapshot = usageTracker.summary();
 
     dailyGame = await SharedGameRepository.createDailyGame({
       gameType: params.gameType,
@@ -95,9 +108,11 @@ const getDailyCrosswordByType = async (
       metadataJson: {
         source: params.source,
         locale: params.locale,
+        difficulty: dailyDifficulty,
         generatedAt: new Date().toISOString(),
         isMobile: params.isMobile,
         variant: params.variant,
+        aiUsage: aiUsageSnapshot,
       },
     });
   }
@@ -134,6 +149,7 @@ const getDailyCrosswordByType = async (
     mode: "DAILY",
     locale: params.locale,
     dailyGameId: dailyGame.id,
+    aiUsageSnapshot,
   });
 
   return {
@@ -142,6 +158,7 @@ const getDailyCrosswordByType = async (
     annotations: CrosswordSessionRepository.toPublicSessionAnnotations(session.annotations),
     puzzleDensity: parsedCrossword.data.puzzleDensity,
     placementStats: parsedCrossword.data.placementStats,
+    difficulty: dailyDifficulty,
     powerUpsState: toPowerUpsState(session.powerUps),
   };
 };
@@ -172,11 +189,19 @@ const getThemedCrossword = async (params: {
   isMobile: boolean;
   powerUps: CrosswordSessionRepository.CrosswordPowerUpsState;
 }) => {
+  const normalizedTopic = params.topic.trim();
+  const usageTracker = createAiUsageTracker();
+
+  if (!normalizedTopic) {
+    throw new ConflictDomainError("Invalid topic provided", "INVALID_TOPIC");
+  }
+
   const crossword = await generateThemedCrossword(
-    params.topic,
+    normalizedTopic,
     params.difficulty,
     params.locale,
-    params.isMobile
+    params.isMobile,
+    usageTracker
   );
   const annotations = toSessionAnnotations(crossword.annotations ?? []);
 
@@ -200,7 +225,8 @@ const getThemedCrossword = async (params: {
     gameType: "CROSSWORD",
     mode: "THEMED",
     locale: params.locale,
-    topic: params.topic,
+    topic: normalizedTopic,
+    aiUsageSnapshot: usageTracker.summary(),
   });
 
   return {

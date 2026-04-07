@@ -62,7 +62,7 @@ const Header = (props: Props) => {
     return (
         <header className={styles.header}>
             <div className={styles.left_column}>
-                <div className={styles.mobile_nav}>
+               {props.showNav && <div className={styles.mobile_nav}>
                     <Menu
                         onOpenChange={setIsMenuOpen}
                         trigger={isMenuOpen
@@ -78,7 +78,7 @@ const Header = (props: Props) => {
                             }
                         ]}
                     />
-                </div>
+                </div>}
                 <Link href={`/${locale}`} className={styles.logo_container}>
                     <LogoText width={52.62} className={logoTextClassName} />
                 </Link>
@@ -111,8 +111,6 @@ const Header = (props: Props) => {
                             label={tMenu("sign_in")}
                             onClick={() => { }}
                         />
-
-
                     </SignInButton>
                     <SignUpButton mode="modal">
                         <Button

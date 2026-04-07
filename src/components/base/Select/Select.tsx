@@ -1,5 +1,5 @@
 import { Select as BaseSelect } from '@base-ui/react/select';
-import ChevronDownIcon from '@/assets/icons/chevron_down.svg';
+import ChevronDownIcon from '@/assets/icons/chevron_down_filled.svg';
 import styles from './Select.module.scss';
 import { Field } from '@base-ui/react/field';
 import classNames from 'classnames';
@@ -13,6 +13,7 @@ type Option<T> = {
 type Props<T> = {
     options: Option<T>[];
     value: T;
+    disabled?: boolean;
     config?: {
         icon?: React.ElementType;
         hideArrow?: boolean;
@@ -24,7 +25,7 @@ type Props<T> = {
 }
 
 const Select = <T,>(props: Props<T>) => {
-    const { options, value, onValueChange } = props;
+    const { options, value, onValueChange, disabled } = props;
 
     const handleSelectChange = (value: T) => {
         onValueChange(value);
@@ -47,19 +48,22 @@ const Select = <T,>(props: Props<T>) => {
 
     return (
         <Field.Root className={styles.field_select}>
-            <BaseSelect.Root items={options} value={props.value} onValueChange={(value) => handleSelectChange(value!)}>
-                <BaseSelect.Trigger className={classNames(selectClassName, styles.triggerWithSizer)}>
+            <BaseSelect.Root items={options} value={props.value} onValueChange={(value) => handleSelectChange(value!)} disabled={disabled}>
+                <BaseSelect.Trigger className={classNames(selectClassName, styles.triggerWithSizer)} disabled={disabled}>
                     <span
                         className={styles.sizer}
                         aria-hidden
-                        style={{ width: `calc(${maxChars}ch + ${extraPx}px)` }}
+                        style={{ width: `calc(${maxChars+2}ch + ${extraPx}px)` }}
                     />
                     <span className={styles.triggerContent}>
+                        <div className={styles.labelContainer}>
+
                         {(selectedOption && selectedOption.icon || props.config?.icon) && <BaseSelect.Icon className={styles.SelectIcon}>
                             {selectedOption && selectedOption.icon ? renderIcon(selectedOption.icon) : null}
                             {props.config?.icon && renderIcon(props.config.icon)}
                         </BaseSelect.Icon>}
                         <BaseSelect.Value className={styles.Value} />
+                        </div>
                         {!props.config?.hideArrow && <BaseSelect.Icon className={styles.SelectIcon}>
                             <ChevronDownIcon width={10} height={10} />
                         </BaseSelect.Icon>}

@@ -4,6 +4,7 @@ import { useUser as useClerkUser } from '@clerk/nextjs';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useSetAtom } from 'jotai';
 import { MOCK_USER_STATS, type UserStats } from '@/lib/auth/mockUser';
+import { parseApiErrorResponse } from '@/lib/api-errors';
 import { crosswordDailyAtom } from '@/store/atoms/crosswordAtom';
 import { miniCrosswordDailyAtom } from '@/store/atoms/miniCrosswordAtom';
 import { triviaDailyAtom } from '@/store/atoms/triviaAtom';
@@ -13,6 +14,7 @@ export type UserContextType = UserStats & {
     id: string;
     name: string;
     email: string;
+    isAuthenticated: boolean;
     joinedDateISOString: string;
     refreshStats: () => Promise<void>;
     dailyStatusLoaded: boolean;
@@ -22,6 +24,7 @@ const ANONYMOUS_USER: UserContextType = {
     id: "",
     name: "Guest",
     email: "",
+    isAuthenticated: false,
     joinedDateISOString: new Date().toISOString(),
     refreshStats: async () => { },
     dailyStatusLoaded: true,
@@ -167,6 +170,8 @@ export const UserProvider = ({ children, locale }: { children: React.ReactNode; 
             });
 
             if (!response.ok) {
+                const apiError = await parseApiErrorResponse(response);
+                console.error('User profile request failed', apiError);
                 return null;
             }
 
@@ -190,6 +195,8 @@ export const UserProvider = ({ children, locale }: { children: React.ReactNode; 
             });
 
             if (!response.ok) {
+                const apiError = await parseApiErrorResponse(response);
+                console.error('Daily status request failed', apiError);
                 return null;
             }
 
@@ -258,6 +265,9 @@ export const UserProvider = ({ children, locale }: { children: React.ReactNode; 
                 daily: backendStats?.crosswordDailyCount ?? MOCK_USER_STATS.crosswordStats.daily,
                 themed: backendStats?.crosswordThemedCount ?? MOCK_USER_STATS.crosswordStats.themed,
             },
+            miniCrosswordStats: {
+                daily: backendStats?.miniCrosswordDailyCount ?? MOCK_USER_STATS.miniCrosswordStats.daily,
+            },
             triviaStats: {
                 daily: backendStats?.triviaDailyCount ?? MOCK_USER_STATS.triviaStats.daily,
                 themed: backendStats?.triviaThemedCount ?? MOCK_USER_STATS.triviaStats.themed,
@@ -265,6 +275,7 @@ export const UserProvider = ({ children, locale }: { children: React.ReactNode; 
             id: user.id,
             name: fullName,
             email: user.primaryEmailAddress?.emailAddress ?? "",
+            isAuthenticated: true,
             joinedDateISOString: user.createdAt
                 ? new Date(user.createdAt).toISOString()
                 : ANONYMOUS_USER.joinedDateISOString,

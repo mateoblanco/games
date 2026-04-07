@@ -3,9 +3,10 @@ import GoldMedalIcon from "@/assets/icons/gold_medal.svg";
 import SilverMedalIcon from "@/assets/icons/silver_medal.svg";
 import BronzeMedalIcon from "@/assets/icons/bronze_medal.svg";
 import StarMedalIcon from "@/assets/icons/star_medal.svg";
-import StreakIcon from "@/assets/icons/streak.svg";
+// import StreakIcon from "@/assets/icons/streak.svg";
 import { useUser } from '@/providers/UserProvider';
 import { useLocale, useTranslations } from 'next-intl';
+import classNames from 'classnames';
 
 const ProfileTab = () => {
 
@@ -25,10 +26,10 @@ const ProfileTab = () => {
                     <p className={styles.user_email}>{userData.email}</p>
                     <p className={styles.user_joined}>{t('joined', { date: joinedDateFormatted })}</p>
                 </div>
-                <div className={styles.user_streak}>
+                {/* <div className={styles.user_streak}>
                     <StreakIcon width={16} />
                     {userData.streak}
-                </div>
+                </div> */}
             </div>
 
 
@@ -94,46 +95,66 @@ const ProfileTab = () => {
                 </div>
             </div>
 
-            <div className={styles.insights_container}>
+            <div className={styles.games_content}>
+
+            <div className={classNames(styles.insights_game_container, styles.crossword)}>
                 <p className={styles.insights_title}>{t('crossword_title')}</p>
                 <div className={styles.double_stats_container}>
-                    <div className={styles.stats_container}>
-                        <div className={styles.stats_value}>
+                    <div className={styles.insights_game_stats_container}>
+                        <div className={styles.insights_game_stats_value}>
                             {userData.crosswordStats.daily}
-                            <p className={styles.stats_subtitle}>{t('daily_crosswords')}</p>
+                            <p className={styles.insights_game_stats_subtitle}>{t('daily_crosswords')}</p>
                         </div>
                     </div>
-                    <div className={styles.stats_container}>
-                        <div className={styles.stats_value}>
+                    <div className={styles.insights_game_stats_container}>
+                        <div className={styles.insights_game_stats_value}>
                             {userData.crosswordStats.themed}
-                            <p className={styles.stats_subtitle}>{t('themed_crosswords')}</p>
+                            <p className={styles.insights_game_stats_subtitle}>{t('themed_crosswords')}</p>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <div className={styles.insights_container}>
+            <div className={classNames(styles.insights_game_container, styles.trivia)}>
                 <p className={styles.insights_title}>{t('trivia_title')}</p>
+
                 <div className={styles.double_stats_container}>
-                    <div className={styles.stats_container}>
-                        <div className={styles.stats_value}>
+                    <div className={styles.insights_game_stats_container}>
+                        <div className={styles.insights_game_stats_value}>
                             {userData.triviaStats.daily}
-                            <p className={styles.stats_subtitle}>{t('daily_trivias')}</p>
+                            <p className={styles.insights_game_stats_subtitle}>{t('daily_trivias')}</p>
                         </div>
                     </div>
-                    <div className={styles.stats_container}>
-                        <div className={styles.stats_value}>
+                    <div className={styles.insights_game_stats_container}>
+                        <div className={styles.insights_game_stats_value}>
                             {userData.triviaStats.themed}
-                            <p className={styles.stats_subtitle}>{t('themed_trivias')}</p>
+                            <p className={styles.insights_game_stats_subtitle}>{t('themed_trivias')}</p>
                         </div>
                     </div>
 
+                    </div>
+                </div>
+                <div className={classNames(styles.insights_game_container, styles.mini_crossword)}>
+                <p className={styles.insights_title}>{t('mini_crossword_title')}</p>
+
+                <div className={styles.double_stats_container}>
+                    <div className={styles.insights_game_stats_container}>
+                        <div className={styles.insights_game_stats_value}>
+                            {userData.miniCrosswordStats.daily}
+                            <p className={styles.insights_game_stats_subtitle}>{t('daily_mini_crosswords')}</p>
+                        </div>
+                    </div>
+                    
+
+                    </div>
                 </div>
             </div>
+            </div>
+
+            
 
 
 
-        </div>
     )
 }
 

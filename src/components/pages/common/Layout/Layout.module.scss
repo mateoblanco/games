@@ -4,8 +4,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 100vh;
-    // height: 100dvh;
+    min-height: 100vh;
+    min-height: 100dvh;
     width: 100vw;
     // width: 100dvw;
     background-color: var(--color-background);
@@ -43,7 +43,7 @@
     align-items: center;
     justify-content: flex-start;
     height: 100%;
-    // min-height: 100vh;
+    min-height: calc(100vh - (8px * 2));
 
     width: 100%;
     margin: 0 auto;
@@ -68,6 +68,7 @@
 
     @include tablet {
         border: 3px solid var(--color-border-content);
+        min-height: calc(100vh - (16px * 2));
 
         &.crossword_active {
             border-width: 3px;
@@ -79,6 +80,11 @@
         &.mini_crossword_active {
             border-width: 3px;
         }
+    }
+
+    @include desktop_md {
+        min-height: calc(100vh - (24px * 2));
+
     }
 
 }

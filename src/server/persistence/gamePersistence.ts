@@ -14,6 +14,7 @@ import {
 import { db } from "@/server/db";
 import { getCrosswordSession } from "@/server/game-sessions/crossword-session/session";
 import { getTriviaSession } from "@/server/game-sessions/trivia-session/session";
+import type { AiUsageSnapshot } from "@/server/logic/costs";
 import { computeUserStatsFromSessions, isSessionExpired } from "@/server/persistence/userStats";
 
 export const DEFAULT_SESSION_EXPIRES_IN_SECONDS = 60 * 60 * 24;
@@ -52,6 +53,7 @@ export type CreateGameSessionInput = {
   startedAt?: Date;
   expiresInSeconds?: number;
   scoreJson?: Prisma.InputJsonValue;
+  aiUsageSnapshot?: AiUsageSnapshot;
 };
 
 export type AppendGameEventInput = {
@@ -179,6 +181,12 @@ export const createGameSession = async (input: CreateGameSessionInput): Promise<
         scoreJson: input.scoreJson ?? {},
         startedAt,
         expiresAt,
+        aiModelsJson: input.aiUsageSnapshot?.models as Prisma.InputJsonValue | undefined,
+        aiInputTokens: input.aiUsageSnapshot?.inputTokens,
+        aiOutputTokens: input.aiUsageSnapshot?.outputTokens,
+        aiTotalTokens: input.aiUsageSnapshot?.totalTokens,
+        aiCostUsd: input.aiUsageSnapshot?.costUsd ?? undefined,
+        aiUsageJson: input.aiUsageSnapshot as Prisma.InputJsonValue | undefined,
       },
     });
   } catch (error) {

@@ -27,17 +27,19 @@ import {
 } from '@/server/logic/crossword/generator/placementStrategy';
 import { Difficulty, Language } from '@/server/logic/types';
 import { createGenerateTextConfig } from '@/server/logic/helpers';
-import { logUsage } from '@/server/logic/costs';
+import type { AiUsageTracker } from '@/server/logic/costs';
 import { Config } from '../config';
 import { THEME_WORDS_FILL_PROMPT, THEME_WORDS_PROMPT } from '../prompts/themedCrosswordPrompt';
 import { TOPIC_CAPACITY_PROMPT } from '../prompts/topicCapacity';
-import { BRIEF_PROMPT } from '../prompts/briefPrompt';
+import { BRIEF_PROMPT } from '../../common/topicBrief/briefPrompt';
 import { DensityPhase, MIN_PLACED_THEMED_ENTRIES, PlacementStats, TARGET_MAX_PLACED_ENTRIES, TOTAL_DENSITY_BUDGET_MS } from '../utils';
 import { getFillAssistEntries } from './generateFillWords';
+import { ConflictDomainError } from '@/server/domain/errors';
+import { containsBannedWord } from '../../common/topicBrief/badWordsChecker';
 
 
-const getTopicCapacity = async (topic: string): Promise<TopicCapacity> => {
-  const { output } = await generateText({
+const getTopicCapacity = async (topic: string, usageTracker?: AiUsageTracker): Promise<TopicCapacity> => {
+  const response = await generateText({
     model: 'openai/gpt-4o-mini',
     system: TOPIC_CAPACITY_PROMPT,
     prompt: `Topic: ${topic}`,
@@ -47,12 +49,14 @@ const getTopicCapacity = async (topic: string): Promise<TopicCapacity> => {
     }),
   });
 
-  return output.capacity as TopicCapacity;
+  usageTracker?.record('CrosswordTopicCapacity', 'openai/gpt-4o-mini', response.usage);
+
+  return response.output.capacity as TopicCapacity;
 };
 
 
-const getTopicBrief = async (topic: string): Promise<TopicBrief> => {
-  const { output } = await generateText({
+const getTopicBrief = async (topic: string, usageTracker?: AiUsageTracker): Promise<TopicBrief> => {
+  const response = await generateText({
     model: 'openai/gpt-4o-mini',
     system: BRIEF_PROMPT,
     prompt: `Topic: ${topic}`,
@@ -61,7 +65,10 @@ const getTopicBrief = async (topic: string): Promise<TopicBrief> => {
       schema: TopicBriefSchema,
     }),
   });
-  return output;
+
+  usageTracker?.record('CrosswordTopicBrief', 'openai/gpt-4o-mini', response.usage);
+
+  return response.output;
 };
 
 const capacityProfileMap: Record<TopicCapacity, { target: number; min: number; max: number }> = {
@@ -85,6 +92,7 @@ const getThemeWordCandidates = async (params: {
   shortWordBias?: boolean;
   phase?: DensityPhase;
   model?: LanguageModel;
+  usageTracker?: AiUsageTracker;
 }): Promise<{ entries: ClueEntry[] }> => {
   try {
     // Capacity profile defines soft target/range; we then top up incrementally when needed.
@@ -133,7 +141,7 @@ const getThemeWordCandidates = async (params: {
             options: { ...Config.aiConfig, model: activeModel },
           })
         );
-        logUsage(usageTag, activeModel, response.usage);
+        params.usageTracker?.record(usageTag, activeModel, response.usage);
         return normalizeEntries(
           response.output.entries.map((entry) => ({ ...entry, source: 'theme' as EntrySource }))
         );
@@ -197,7 +205,7 @@ const getThemeWordCandidates = async (params: {
             options: { ...Config.aiConfig, model: activeModel },
           })
         );
-        logUsage('themeWordCandidatesTopUp', activeModel, topUpResponse.usage);
+        params.usageTracker?.record('themeWordCandidatesTopUp', activeModel, topUpResponse.usage);
         mergedEntries = normalizeEntries([
           ...mergedEntries,
           ...topUpResponse.output.entries.map((entry) => ({ ...entry, source: 'theme' as EntrySource })),
@@ -234,7 +242,13 @@ const getThemeWordCandidates = async (params: {
   }
 };
 
-export const generateThemedCrossword = async (topic: string, difficulty: Difficulty, locale: string, isMobile: boolean) => {
+export const generateThemedCrossword = async (
+  topic: string,
+  difficulty: Difficulty,
+  locale: string,
+  isMobile: boolean,
+  usageTracker?: AiUsageTracker
+) => {
     // Four-phase pipeline:
     // core themed pool -> density top-up -> micro-fill top-up -> capped fill-assist.
     const startedAt = Date.now();
@@ -243,8 +257,19 @@ export const generateThemedCrossword = async (topic: string, difficulty: Difficu
     const language = locale === 'es' ? Language.Spanish : Language.English;
     // Grid size is device-dependent (mobile 11x11, desktop 15x15 in current config).
     const gridSize = isMobile ? Config.mobileMaxWordLength : Config.desktopMaxWordLength;
+
+    if (containsBannedWord(topic)) {
+        throw new ConflictDomainError("Invalid topic provided", "INVALID_TOPIC");
+    }
   
-    const [brief, capacity] = await Promise.all([getTopicBrief(topic), getTopicCapacity(topic)]);
+    const [brief, capacity] = await Promise.all([
+      getTopicBrief(topic, usageTracker),
+      getTopicCapacity(topic, usageTracker),
+    ]);
+
+    if (!brief.isValid) {
+        throw new ConflictDomainError("Invalid topic provided", "INVALID_TOPIC");
+    }
   
     let phaseReached: DensityPhase = 'core';
     let layoutAttemptsTotal = 0;
@@ -259,6 +284,7 @@ export const generateThemedCrossword = async (topic: string, difficulty: Difficu
       preferredMaxLength: Math.min(8, gridSize),
       shortWordBias: true,
       phase: 'core',
+      usageTracker,
     });
   
     let candidateEntries = prepareEntriesForGrid(initialCandidates.entries, gridSize);
@@ -325,6 +351,7 @@ export const generateThemedCrossword = async (topic: string, difficulty: Difficu
         shortWordBias: phaseConfig.shortWordBias,
         phase: phaseConfig.phase,
         model: 'openai/gpt-4o',
+        usageTracker,
       });
   
       const filteredNewEntries = filterEntriesForGrid(
@@ -375,6 +402,7 @@ export const generateThemedCrossword = async (topic: string, difficulty: Difficu
         gridSize,
         excludedWords: candidateEntries.map((entry) => entry.word),
         brief,
+        usageTracker,
       });
   
       const fillBudget = Math.max(0, maxFillPlaced);

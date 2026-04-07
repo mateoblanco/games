@@ -1,29 +1,34 @@
 import { generateText, Output } from 'ai';
-import { Difficulty, Language } from "../types";
+import { Difficulty, Language, TopicCategorySchema } from "../types";
 import { createGenerateTextConfig } from '../helpers';
-import { logUsage } from '../costs';
+import { createAiUsageTracker, createEmptyAiUsageSnapshot, type AiUsageTracker } from '../costs';
 import { Config } from './config';
 import { DAILY_TRIVIA_SYSTEM_PROMPT } from './prompts/dailyTriviaPrompt';
 import { TRIVIA_SYSTEM_PROMPT } from './prompts/themedTriviaPrompt';
-import { TRIVIA_BRIEF_PROMPT } from './prompts/briefPrompt';
+import { BRIEF_PROMPT } from '@/server/logic/common/topicBrief/briefPrompt';
 import { GeneratedTriviaQuestionsSchema, GeneratedTriviaQuestionsType, TriviaBrief, TriviaBriefSchema, TriviaQuestionsSchema, TriviaQuestionsType } from './types';
 import { createTriviaGameLogic } from './triviaGameLogic';
 import { SharedGameRepository, TriviaSessionRepository } from '@/server/dataRepository';
-import { DailyAlreadyPlayedDomainError, InternalDomainError } from '@/server/domain/errors';
+import { ConflictDomainError, DailyAlreadyPlayedDomainError, InternalDomainError } from '@/server/domain/errors';
 import { toTriviaSnapshot } from './utils';
+import { resolveDailyDifficulty } from '@/server/logic/dailyDifficulty';
+import { containsBannedWord } from '../common/topicBrief/badWordsChecker';
 
 
-const getTopicBrief = async (topic: string): Promise<TriviaBrief> => {
-    const { output } = await generateText({
+const getTopicBrief = async (topic: string, usageTracker?: AiUsageTracker): Promise<TriviaBrief> => {
+    const response = await generateText({
         model: 'openai/gpt-4o-mini',
-        system: TRIVIA_BRIEF_PROMPT,
+        system: BRIEF_PROMPT,
         prompt: `Topic: ${topic}`,
         temperature: 0,
         output: Output.object({
             schema: TriviaBriefSchema,
         }),
     });
-    return output;
+
+    usageTracker?.record("TriviaTopicBrief", 'openai/gpt-4o-mini', response.usage);
+
+    return response.output;
 };
 
 const withTriviaIds = (trivia: GeneratedTriviaQuestionsType): TriviaQuestionsType => ({
@@ -37,12 +42,28 @@ const withTriviaIds = (trivia: GeneratedTriviaQuestionsType): TriviaQuestionsTyp
     })),
 });
 
+const ALL_CATEGORIES = TopicCategorySchema.options;
+
+export function getRandomCategories(count:number) {
+
+  const shuffled = [...ALL_CATEGORIES];
+
+  // Fisher-Yates shuffle
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+
+  return shuffled.slice(0, count);
+}
+
 const getDailyTriviaQuestions = async (params: {
     difficulty: Difficulty,
     language: Language,
+    usageTracker?: AiUsageTracker,
 }): Promise<TriviaQuestionsType> => {
-
-    const prompt = `Difficulty: ${params.difficulty}\nLanguage: ${params.language}`
+    const categories = getRandomCategories(6);
+    const prompt = `Difficulty: ${params.difficulty}\nLanguage: ${params.language}\nCategories: ${categories.join(', ')}`
 
     try {
         const triviaResponse = await generateText(createGenerateTextConfig({
@@ -52,7 +73,7 @@ const getDailyTriviaQuestions = async (params: {
             options: Config.aiConfig,
         }))
 
-        logUsage("DailyTrivia", Config.aiConfig.model, triviaResponse.usage);
+        params.usageTracker?.record("DailyTrivia", Config.aiConfig.model, triviaResponse.usage);
 
         return withTriviaIds(triviaResponse.output)
 
@@ -68,6 +89,7 @@ const getTriviaQuestions = async (params: {
     difficulty: Difficulty,
     language: Language,
     brief: TriviaBrief,
+    usageTracker?: AiUsageTracker,
 }): Promise<TriviaQuestionsType> => {
 
     const prompt = `Topic: ${params.topic}\nDifficulty: ${params.difficulty}\nLanguage: ${params.language}\nTopic Brief: ${JSON.stringify(params.brief)}`
@@ -80,7 +102,7 @@ const getTriviaQuestions = async (params: {
             options: Config.aiConfig,
         }))
 
-        logUsage("Trivia", Config.aiConfig.model, triviaResponse.usage);
+        params.usageTracker?.record("Trivia", Config.aiConfig.model, triviaResponse.usage);
 
         return withTriviaIds(triviaResponse.output)
 
@@ -98,14 +120,31 @@ const getThemedTrivia = async (params: {
     locale: string;
     powerUps: TriviaSessionRepository.TriviaSessionPowerUpsState;
   }) => {
+    const normalizedTopic = params.topic.trim();
+
+    if (!normalizedTopic) {
+        throw new ConflictDomainError("Invalid topic provided", "INVALID_TOPIC");
+    }
+
+    if (containsBannedWord(normalizedTopic)) {
+        throw new ConflictDomainError("Invalid topic provided", "INVALID_TOPIC");
+    }
+
     const language = params.locale === 'es' ? Language.Spanish : Language.English;
-    const brief = await getTopicBrief(params.topic);
+    const usageTracker = createAiUsageTracker();
+    const brief = await getTopicBrief(normalizedTopic, usageTracker);
+
+    if (!brief.isValid) {
+        throw new ConflictDomainError("Invalid topic provided", "INVALID_TOPIC");
+    }
+
 
     const trivia = await getTriviaQuestions({
-        topic: params.topic,
+        topic: normalizedTopic,
         difficulty: params.difficulty,
         language: language,
         brief: brief,
+        usageTracker,
     });
 
     const { sessionId, session } = await TriviaSessionRepository.createSession({
@@ -127,7 +166,8 @@ const getThemedTrivia = async (params: {
       gameType: 'TRIVIA',
       mode: 'THEMED',
       locale: params.locale,
-      topic: params.topic,
+      topic: normalizedTopic,
+      aiUsageSnapshot: usageTracker.summary(),
     });
 
     return toTriviaSnapshot(sessionId, session);
@@ -184,12 +224,20 @@ const getDailyTrivia = async (params: {
         locale: params.locale,
         dailyDate,
     });
+    let aiUsageSnapshot = createEmptyAiUsageSnapshot();
+    const dailyDifficulty = resolveDailyDifficulty({
+        gameType: 'TRIVIA',
+        dailyDate,
+    });
 
     if (!dailyGame) {
+        const usageTracker = createAiUsageTracker();
         const trivia = await getDailyTriviaQuestions({
-            difficulty: Config.defaultDifficulty,
+            difficulty: dailyDifficulty,
             language: language,
+            usageTracker,
         });
+        aiUsageSnapshot = usageTracker.summary();
         dailyGame = await SharedGameRepository.createDailyGame({
             gameType: 'TRIVIA',
             locale: params.locale,
@@ -198,7 +246,9 @@ const getDailyTrivia = async (params: {
             metadataJson: {
                 source: 'daily_trivia',
                 locale: params.locale,
+                difficulty: dailyDifficulty,
                 generatedAt: new Date().toISOString(),
+                aiUsage: aiUsageSnapshot,
             },
         });
     }
@@ -232,9 +282,13 @@ const getDailyTrivia = async (params: {
         mode: 'DAILY',
         locale: params.locale,
         dailyGameId: dailyGame.id,
+        aiUsageSnapshot,
     });
 
-    return toTriviaSnapshot(sessionId, session);
+    return {
+        ...toTriviaSnapshot(sessionId, session),
+        difficulty: dailyDifficulty,
+    };
 };
 
 const TriviaGameLogic = createTriviaGameLogic();

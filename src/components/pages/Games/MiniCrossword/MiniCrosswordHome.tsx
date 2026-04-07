@@ -6,53 +6,29 @@ import StartDailyGame from "@/components/common/StartGame/StartDailyGame/StartDa
 import { useMiniCrosswordQueries } from "@/hooks/GameQueries/useMiniCrosswordQueries";
 import { useUser } from "@/providers/UserProvider";
 import { GameConfig, GameType, CrosswordGameConfig } from "@/store/atoms/common";
-
 import { useSetEmptyData } from "@/store/atoms/setters";
 import { useAtom } from "jotai";
-import { useLocale } from "next-intl";
-import { useEffect, useMemo } from "react";
+import { useEffect } from "react";
 import styles from './MiniCrosswordHome.module.scss';
 import { uiAtom } from "@/store/atoms/uiAtom";
 import { miniCrosswordDailyAtom } from "@/store/atoms/miniCrosswordAtom";
 import DailyGames from "@/components/common/DailyGames/DailyGames";
-import { createDailyPlayKey, toUtcDateKey } from "@/store/atoms/commonCrosswordTypes";
+import { useTranslations } from "next-intl";
+import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 
 const MiniCrosswordHome = () => {
   const [uiData, setUiData] = useAtom(uiAtom);
   const { dailyStatusLoaded } = useUser();
+  const t = useTranslations('Prompt');
 
   const [dailyCrosswordData, setDailyCrosswordData] = useAtom(miniCrosswordDailyAtom);
   const setEmptyData = useSetEmptyData();
-  const locale = useLocale();
 
-  const {  daily } = useMiniCrosswordQueries();
+  const { daily } = useMiniCrosswordQueries();
 
   const crosswordData = dailyCrosswordData;
   const setCrosswordData = setDailyCrosswordData;
-  const recentDailyDateKeys = useMemo(() => {
-    const keys: string[] = [];
-    const today = new Date();
 
-    for (let index = 0; index < 4; index += 1) {
-      const nextDate = new Date(today);
-      nextDate.setUTCDate(today.getUTCDate() - index);
-      keys.push(toUtcDateKey(nextDate));
-    }
-
-    return keys;
-  }, []);
-  const selectedDailyDate = dailyCrosswordData.selectedDailyDate ?? recentDailyDateKeys[0];
-  const selectedDailyPlayKey = createDailyPlayKey(locale, selectedDailyDate);
-  const dailyAlreadyPlayed = dailyCrosswordData.dailyPlayedByDateLocale[selectedDailyPlayKey] ?? false;
-  const dailyCards = useMemo(() => {
-    return recentDailyDateKeys.map((dateKey) => {
-      const key = createDailyPlayKey(locale, dateKey);
-      return {
-        dateKey,
-        played: dailyCrosswordData.dailyPlayedByDateLocale[key] ?? false,
-      };
-    });
-  }, [dailyCrosswordData.dailyPlayedByDateLocale, locale, recentDailyDateKeys]);
   const hasGeneratedDailyCrossword =
     Boolean(dailyCrosswordData.game.grid?.length) && dailyCrosswordData.game.annotations.length > 0;
   const gameShouldBeShown = daily.isLoading || hasGeneratedDailyCrossword;
@@ -78,6 +54,7 @@ const MiniCrosswordHome = () => {
   };
 
   const handleCancel = () => {
+    daily.cancel();
     setEmptyData("mini-crossword-daily");
     handleStartGameChange(false);
   };
@@ -108,27 +85,53 @@ const MiniCrosswordHome = () => {
         gameType={GameType.MINI_CROSSWORD}
         gameConfig={dailyCrosswordData.gameConfig}
         onConfigChange={handleConfigChange}
-        difficulty={dailyCrosswordData.difficulty}
-        alreadyPlayedToday={dailyAlreadyPlayed}
         dailyStatusLoaded={dailyStatusLoaded}
+        language={dailyCrosswordData.language}
       />
     );
   };
 
 
   return (
-    <>
-      <div className={styles.container}>
-        {dailyGamesShouldBeShown && (
-          <DailyGames
-            heading="Play a daily mini crossword"
-            dailyGames={dailyCards}
-            onSelectDate={(dateKey) => { void daily.onGetDaily(dateKey); }}
-          />
-        )}
-        {gameShouldBeShown && renderDailyGame()}
-      </div>
-    </ >
+    <LayoutGroup>
+      <AnimatePresence mode="popLayout">
+
+        <div className={styles.container}>
+          {((!uiData.isPlaying && !gameShouldBeShown)) && <div className={styles.content}>
+
+            {dailyGamesShouldBeShown && <motion.div className={styles.daily_games_container}>
+              <motion.div className={styles.heading_container}
+                initial={{
+                  opacity: 0,
+                  y: 20,
+                }}
+                animate={{
+                  opacity: 1,
+                  y: 0,
+                }}
+                exit={{
+                  opacity: 0,
+                  y: 20,
+                }}
+                transition={{
+                  delay: 0.1,
+                }}
+              >
+                <h1 className={styles.heading}>{t('heading_daily_mini_crossword')}</h1>
+              </motion.div>
+
+              <DailyGames
+                gameType={GameType.MINI_CROSSWORD}
+                dailyStatusLoaded={dailyStatusLoaded}
+                playedByDateLocale={dailyCrosswordData.dailyPlayedByDateLocale}
+                onSelectDate={(dateKey) => { void daily.onGetDaily(dateKey); }}
+              />
+            </motion.div>}
+          </div>}
+          {gameShouldBeShown && renderDailyGame()}
+        </div>
+      </AnimatePresence>
+    </LayoutGroup>
   );
 }
 

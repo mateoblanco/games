@@ -10,11 +10,13 @@ import GoldMedalIcon from "@/assets/icons/gold_medal_large.svg";
 import StarMedalIcon from "@/assets/icons/star_medal_large.svg";
 import SilverMedalIcon from "@/assets/icons/silver_medal_large.svg";
 import BronzeMedalIcon from "@/assets/icons/bronze_medal_large.svg";
-import GameTypeBadge from "../GameType/GameTypeBadge";
 import { useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { Difficulty } from "@/server/logic/types";
 import useDailyGameLabel from "../helpers/useDailyGameLabel";
+import { AnimatePresence, motion } from "motion/react";
+import StarDecorationIcon from "@/assets/icons/star_deco.svg";
+import CircleDecorationIcon from "@/assets/icons/circle_deco.svg";
 
 
 type Props = {
@@ -32,7 +34,7 @@ type Props = {
     onPlayAnotherGameButton: {
         label: string,
         onClick: () => void,
-    } | null,
+    },
     gameType: GameType,
     time?: string,
     powerUpsUsed: number,
@@ -45,7 +47,7 @@ type Props = {
 
 const EndGameModal = (props: Props) => {
     const t = useTranslations('Games.Common.EndGameModal');
-    const dailyGameLabel = useDailyGameLabel({ gameType: props.gameType });
+    const { label: dailyGameLabel, miniDate: dailyGameMiniDate } = useDailyGameLabel({ gameType: props.gameType });
     const wrapperClasses = classNames(styles.wrapper, {
         [styles.crossword]: props.gameType === GameType.CROSSWORD,
         [styles.trivia]: props.gameType === GameType.TRIVIA,
@@ -64,18 +66,26 @@ const EndGameModal = (props: Props) => {
     });
 
     const MedalIcon = useMemo(() => {
+
+        let Icon
         switch (props.medal) {
             case 'star':
-                return <StarMedalIcon width={102} height={120} />;
+                Icon = StarMedalIcon;
+                break;
             case 'gold':
-                return <GoldMedalIcon width={102} height={120} />;
+                Icon = GoldMedalIcon;
+                break;
             case 'silver':
-                return <SilverMedalIcon width={102} height={120} />;
+                Icon = SilverMedalIcon;
+                break;
             case 'bronze':
-                return <BronzeMedalIcon width={102} height={120} />;
+                Icon = BronzeMedalIcon;
+                break;
             default:
                 return null;
         }
+
+        return <Icon width={102} height={120} className={styles.medal_icon} />;
     }, [props.medal]);
 
 
@@ -83,14 +93,56 @@ const EndGameModal = (props: Props) => {
         <Modal open={props.openModal} onOpenChange={props.onOpenChange} withoutBorder={true}>
             <div className={wrapperClasses}>
                 <div className={headingClasses}>
-                    <GameTypeBadge gameType={props.gameType} difficulty={props.gameMode === "daily" ? undefined : props.difficulty} />
                     <p className={topicClasses}>
-                        {props.gameMode === "daily" ? dailyGameLabel.label : props.topic}
+                        {props.gameMode === "daily" ? dailyGameLabel : props.topic}
                     </p>
+                    {props.gameMode === "daily" && <p className={styles.mini_date}>{dailyGameMiniDate}</p>}
                 </div>
                 <div className={styles.modal_content}>
                     <div className={styles.medal_container}>
-                        {MedalIcon}
+                        <AnimatePresence>
+                            {props.medal && <motion.div
+                                initial={{ opacity: 0, scale: 0.5 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                exit={{ opacity: 0, scale: 0.5 }}
+                                transition={{ duration: 0.2, delay: 0.2 }}
+                            >
+                                {MedalIcon}
+                                <motion.span className={styles.deco} style={{ top: "20%", left: "-5%"}}
+                                initial={{ opacity: 0, scale: 0.5 }}
+                                animate={{ opacity: [0.8, 1, 0.8], scale: [0.8, 1.2, 0.8],rotate: [0,10,0]}}
+                                exit={{ opacity: 0, scale: 0.5 }}
+                                transition={{ repeat: Infinity, duration: 3, ease: "easeInOut",delay: 0.2 }}
+                                >
+                                    <StarDecorationIcon width={16} height={16} />
+                                </motion.span>
+                                <motion.span className={styles.deco} style={{ bottom: "25%", left: "10%" }}
+                                    initial={{ opacity: 0, scale: 0.5 }}
+                                    animate={{ opacity: [0.8, 1, 0.8], scale: [1, 1.3, 1] }}
+                                    exit={{ opacity: 0, scale: 0.5 }}
+                                    transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
+                                >
+                                    <CircleDecorationIcon width={8} height={8} />
+                                </motion.span>
+                                <motion.span className={styles.deco} style={{ bottom: "30%", right: "-5%"}}
+                                initial={{ opacity: 0, scale: 0.5 }}
+                                animate={{ opacity: [0.8, 1, 0.8], scale: [0.9, 1.3, 0.9],rotate:[0,-10,0]}}
+                                exit={{ opacity: 0, scale: 0.5 }}
+                                transition={{ repeat: Infinity, duration: 2, ease: "easeInOut",delay: 0.4 }}
+                                >
+                                    <StarDecorationIcon width={16} height={16} />
+
+                                </motion.span>
+                                <motion.span className={styles.deco} style={{ top: "10%", right: "5%" }}
+                                initial={{ opacity: 0, scale: 0.5 }}
+                                animate={{ opacity: [0.6, 1, 0.6], scale: [0.8, 1.2, 0.8]}}
+                                exit={{ opacity: 0, scale: 0.5 }}
+                                transition={{ repeat: Infinity, duration: 2, ease: "easeInOut",delay: 0.8 }}
+                                >
+                                    <CircleDecorationIcon width={10} height={10} />
+                                </motion.span>
+                            </motion.div>}
+                        </AnimatePresence>
                         <p className={styles.text}>{props.text}</p>
                     </div>
                     <div className={styles.insights_container}
@@ -123,24 +175,29 @@ const EndGameModal = (props: Props) => {
                     </div>
                 </div>
                 <div className={styles.modal_actions}>
-                    {props.gameMode !== "daily" && <Button
-                        label={props.onTryAnotherTopicButton.label}
-                        type="button" variant={props.gameType}
-                        onClick={props.onTryAnotherTopicButton.onClick}
-                    />}
-                    {props.onPlayAnotherGameButton
-                        ? <Button
+                    {props.gameMode === "daily" && <>
+                        <Button
+                            label={props.onPlayAnotherGameButton.label}
+                            type="button"
+                            variant={props.gameType}
+                            onClick={props.onPlayAnotherGameButton.onClick}
+                        />
+                    </>}
+
+                    {props.gameMode === "themed" && <>
+                        <Button
+                            label={props.onTryAnotherTopicButton.label}
+                            type="button" variant={props.gameType}
+                            onClick={props.onTryAnotherTopicButton.onClick}
+                        />
+                        <Button
                             label={props.onPlayAnotherGameButton.label}
                             type="button"
                             variant="secondary"
                             onClick={props.onPlayAnotherGameButton.onClick}
-                        /> : <Button
-                            label={props.onCloseButton.label}
-                            type="button"
-                            variant="secondary"
-                            onClick={props.onCloseButton.onClick}
                         />
-                    }
+                    </>}
+
                 </div>
             </div>
         </Modal>

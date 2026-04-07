@@ -16,6 +16,9 @@ export type UserStats = {
     daily: number;
     themed: number;
   };
+  miniCrosswordStats: {
+    daily: number;
+  };
   triviaStats: {
     daily: number;
     themed: number;
@@ -39,6 +42,9 @@ export const MOCK_USER_STATS: UserStats = {
   crosswordStats: {
     daily: 0,
     themed: 0,
+  },
+  miniCrosswordStats: {
+    daily: 0,
   },
   triviaStats: {
     daily: 0,

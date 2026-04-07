@@ -2,6 +2,7 @@ import "server-only";
 
 import { randomUUID } from "crypto";
 import { getRedis } from "@/server/redis";
+import type { TopicCategory } from "@/server/logic/types";
 
 export const TRIVIA_SESSION_TTL_SECONDS = 60 * 60 * 24;
 
@@ -34,6 +35,7 @@ export type TriviaSessionAnswer = {
 
 export type TriviaSessionQuestion = {
   id: string;
+  category: TopicCategory | null;
   question: string;
   answers: TriviaSessionAnswer[];
   correctAnswerId: string;
@@ -79,6 +81,7 @@ type SourceTriviaAnswer = {
 
 type SourceTriviaQuestion = {
   id: string;
+  category?: string | null;
   question: string;
   answers: SourceTriviaAnswer[];
 };
@@ -95,6 +98,7 @@ const toSessionQuestion = (question: SourceTriviaQuestion): TriviaSessionQuestio
 
   return {
     id: question.id,
+    category: (question.category ?? null) as TopicCategory | null,
     question: question.question,
     answers: question.answers.map((answer) => ({
       id: answer.id,
@@ -205,6 +209,7 @@ export const getCurrentTriviaQuestion = (
 
 export const toPublicTriviaQuestion = (question: TriviaSessionQuestion) => ({
   id: question.id,
+  category: question.category ?? null,
   question: question.question,
   answers: question.answers,
   userAnswerId: question.userAnswerId,
