@@ -26,25 +26,58 @@
     padding: 6px 8px;
     border-radius: 8px;
     border: 1px solid transparent;
+    text-align: left;
     scroll-margin-top: 48px;
+    width: 100%;
+    background-color: var(--color-crossword-clues-background);
 
     &:hover:not(.disabled):not(.active) {
         background-color: var(--color-crossword-clues-background-hover);
     }
 
-    
+    &:focus {
+        outline: none;
+    }
 
     &.disabled {
         cursor: default;
     }
 
     &.completed {
-        text-decoration: line-through;
+        // text-decoration: line-through;
         opacity: 0.5;
         background-color: transparent;
         border-color: transparent;
         cursor: default;
+    }
+}
 
+.clue_text{
+    position: relative;
+    text-align: left;
+    
+    &.completed {
+        &::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            left: 0;
+            width: 0%;
+            height: 2px;
+            background-color: var(--color-crossword-clues-text);;
+            animation: completed-clue-text-animation 0.3s ease-in-out forwards;
+        }
+
+    }
+}
+
+@keyframes completed-clue-text-animation {
+    0% {
+        width: 0;
+    }
+    100% {
+        width: 100%;
     }
 }
 

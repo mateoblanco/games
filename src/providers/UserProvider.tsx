@@ -4,14 +4,17 @@ import { useUser as useClerkUser } from '@clerk/nextjs';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useSetAtom } from 'jotai';
 import { MOCK_USER_STATS, type UserStats } from '@/lib/auth/mockUser';
+import { parseApiErrorResponse } from '@/lib/api-errors';
 import { crosswordDailyAtom } from '@/store/atoms/crosswordAtom';
 import { miniCrosswordDailyAtom } from '@/store/atoms/miniCrosswordAtom';
 import { triviaDailyAtom } from '@/store/atoms/triviaAtom';
+import { createDailyPlayKey, toUtcDateKey } from '@/store/atoms/commonCrosswordTypes';
 
 export type UserContextType = UserStats & {
     id: string;
     name: string;
     email: string;
+    isAuthenticated: boolean;
     joinedDateISOString: string;
     refreshStats: () => Promise<void>;
     dailyStatusLoaded: boolean;
@@ -21,6 +24,7 @@ const ANONYMOUS_USER: UserContextType = {
     id: "",
     name: "Guest",
     email: "",
+    isAuthenticated: false,
     joinedDateISOString: new Date().toISOString(),
     refreshStats: async () => { },
     dailyStatusLoaded: true,
@@ -45,8 +49,13 @@ type BackendStats = {
 
 type BackendDailyStatus = {
     triviaPlayed: boolean;
+    triviaPlayedByDate?: Record<string, boolean>;
     crosswordPlayed: boolean;
     miniPlayed: boolean;
+    miniPlayedByDate?: Record<string, boolean>;
+    locale: string;
+    dailyDate: string;
+    crosswordPlayedByDate?: Record<string, boolean>;
 };
 
 export const UserProvider = ({ children, locale }: { children: React.ReactNode; locale: string }) => {
@@ -58,20 +67,96 @@ export const UserProvider = ({ children, locale }: { children: React.ReactNode; 
     const setMiniCrosswordDailyData = useSetAtom(miniCrosswordDailyAtom);
     const userId = user?.id ?? null;
 
-    const hydrateDailyAlreadyPlayed = useCallback((status: BackendDailyStatus | null) => {
-        setTriviaDailyData((prev) => ({
-            ...prev,
-            dailyAlreadyPlayed: status?.triviaPlayed ?? false,
-        }));
-        setCrosswordDailyData((prev) => ({
-            ...prev,
-            dailyAlreadyPlayed: status?.crosswordPlayed ?? false,
-        }));
-        setMiniCrosswordDailyData((prev) => ({
-            ...prev,
-            dailyAlreadyPlayed: status?.miniPlayed ?? false,
-        }));
+    const hydrateDailyAlreadyPlayed = useCallback((status: BackendDailyStatus | null, activeLocale: string) => {
+        setTriviaDailyData((prev) => {
+            const statusLocale = status?.locale ?? activeLocale;
+            const playedByDate = status?.triviaPlayedByDate ?? (
+                status?.dailyDate
+                    ? { [status.dailyDate]: status.triviaPlayed }
+                    : {}
+            );
+            const mappedEntries = Object.entries(playedByDate).map(([dateKey, played]) => [
+                createDailyPlayKey(statusLocale, dateKey),
+                played,
+            ] as const);
+            const mergedByDateLocale = {
+                ...prev.dailyPlayedByDateLocale,
+                ...Object.fromEntries(mappedEntries),
+            };
+            const todayDateKey = toUtcDateKey(new Date());
+            const todayPlayKey = createDailyPlayKey(activeLocale, todayDateKey);
+
+            return {
+                ...prev,
+                selectedDailyDate: prev.selectedDailyDate ?? todayDateKey,
+                dailyPlayedByDateLocale: mergedByDateLocale,
+                dailyAlreadyPlayed: mergedByDateLocale[todayPlayKey] ?? false,
+            };
+        });
+        setCrosswordDailyData((prev) => {
+            const statusLocale = status?.locale ?? activeLocale;
+            const playedByDate = status?.crosswordPlayedByDate ?? (
+                status?.dailyDate
+                    ? { [status.dailyDate]: status.crosswordPlayed }
+                    : {}
+            );
+            const mappedEntries = Object.entries(playedByDate).map(([dateKey, played]) => [
+                createDailyPlayKey(statusLocale, dateKey),
+                played,
+            ] as const);
+            const mergedByDateLocale = {
+                ...prev.dailyPlayedByDateLocale,
+                ...Object.fromEntries(mappedEntries),
+            };
+            const todayDateKey = toUtcDateKey(new Date());
+            const todayPlayKey = createDailyPlayKey(activeLocale, todayDateKey);
+
+            return {
+                ...prev,
+                selectedDailyDate: prev.selectedDailyDate ?? todayDateKey,
+                dailyPlayedByDateLocale: mergedByDateLocale,
+                dailyAlreadyPlayed: mergedByDateLocale[todayPlayKey] ?? false,
+            };
+        });
+        setMiniCrosswordDailyData((prev) => {
+            const statusLocale = status?.locale ?? activeLocale;
+            const playedByDate = status?.miniPlayedByDate ?? (
+                status?.dailyDate
+                    ? { [status.dailyDate]: status.miniPlayed }
+                    : {}
+            );
+            const mappedEntries = Object.entries(playedByDate).map(([dateKey, played]) => [
+                createDailyPlayKey(statusLocale, dateKey),
+                played,
+            ] as const);
+            const mergedByDateLocale = {
+                ...prev.dailyPlayedByDateLocale,
+                ...Object.fromEntries(mappedEntries),
+            };
+            const todayDateKey = toUtcDateKey(new Date());
+            const todayPlayKey = createDailyPlayKey(activeLocale, todayDateKey);
+
+            return {
+                ...prev,
+                selectedDailyDate: prev.selectedDailyDate ?? todayDateKey,
+                dailyPlayedByDateLocale: mergedByDateLocale,
+                dailyAlreadyPlayed: mergedByDateLocale[todayPlayKey] ?? false,
+            };
+        });
     }, [setCrosswordDailyData, setMiniCrosswordDailyData, setTriviaDailyData]);
+
+    const getRecentDailyDateKeys = useCallback((count: number): string[] => {
+        const keys: string[] = [];
+        const today = new Date();
+
+        for (let index = 0; index < count; index += 1) {
+            const nextDate = new Date(today);
+            nextDate.setUTCDate(today.getUTCDate() - index);
+            keys.push(toUtcDateKey(nextDate));
+        }
+
+        return keys;
+    }, []);
 
     const fetchUserProfile = useCallback(async () => {
         if (!userId) {
@@ -85,6 +170,8 @@ export const UserProvider = ({ children, locale }: { children: React.ReactNode; 
             });
 
             if (!response.ok) {
+                const apiError = await parseApiErrorResponse(response);
+                console.error('User profile request failed', apiError);
                 return null;
             }
 
@@ -101,12 +188,15 @@ export const UserProvider = ({ children, locale }: { children: React.ReactNode; 
         }
 
         try {
-            const response = await fetch(`/api/daily_status?locale=${encodeURIComponent(locale)}`, {
+            const datesQuery = encodeURIComponent(getRecentDailyDateKeys(4).join(","));
+            const response = await fetch(`/api/daily_status?locale=${encodeURIComponent(locale)}&dates=${datesQuery}`, {
                 method: 'GET',
                 credentials: 'include',
             });
 
             if (!response.ok) {
+                const apiError = await parseApiErrorResponse(response);
+                console.error('Daily status request failed', apiError);
                 return null;
             }
 
@@ -115,7 +205,7 @@ export const UserProvider = ({ children, locale }: { children: React.ReactNode; 
         } catch {
             return null;
         }
-    }, [locale, userId]);
+    }, [getRecentDailyDateKeys, locale, userId]);
 
     const refreshStats = useCallback(async () => {
         const nextStats = await fetchUserProfile();
@@ -129,7 +219,7 @@ export const UserProvider = ({ children, locale }: { children: React.ReactNode; 
             if (!userId) {
                 if (!cancelled) {
                     setBackendStats(null);
-                    hydrateDailyAlreadyPlayed(null);
+                    hydrateDailyAlreadyPlayed(null, locale);
                     setDailyStatusLoaded(true);
                 }
                 return;
@@ -143,14 +233,14 @@ export const UserProvider = ({ children, locale }: { children: React.ReactNode; 
 
             if (cancelled) return;
             setBackendStats(nextStats);
-            hydrateDailyAlreadyPlayed(nextDailyStatus);
+            hydrateDailyAlreadyPlayed(nextDailyStatus, locale);
             setDailyStatusLoaded(true);
         })();
 
         return () => {
             cancelled = true;
         };
-    }, [fetchDailyStatus, fetchUserProfile, hydrateDailyAlreadyPlayed, userId]);
+    }, [fetchDailyStatus, fetchUserProfile, hydrateDailyAlreadyPlayed, locale, userId]);
 
     const value = useMemo<UserContextType>(() => {
         if (!user) {
@@ -175,6 +265,9 @@ export const UserProvider = ({ children, locale }: { children: React.ReactNode; 
                 daily: backendStats?.crosswordDailyCount ?? MOCK_USER_STATS.crosswordStats.daily,
                 themed: backendStats?.crosswordThemedCount ?? MOCK_USER_STATS.crosswordStats.themed,
             },
+            miniCrosswordStats: {
+                daily: backendStats?.miniCrosswordDailyCount ?? MOCK_USER_STATS.miniCrosswordStats.daily,
+            },
             triviaStats: {
                 daily: backendStats?.triviaDailyCount ?? MOCK_USER_STATS.triviaStats.daily,
                 themed: backendStats?.triviaThemedCount ?? MOCK_USER_STATS.triviaStats.themed,
@@ -182,6 +275,7 @@ export const UserProvider = ({ children, locale }: { children: React.ReactNode; 
             id: user.id,
             name: fullName,
             email: user.primaryEmailAddress?.emailAddress ?? "",
+            isAuthenticated: true,
             joinedDateISOString: user.createdAt
                 ? new Date(user.createdAt).toISOString()
                 : ANONYMOUS_USER.joinedDateISOString,

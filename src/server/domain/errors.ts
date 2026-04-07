@@ -1,72 +1,80 @@
-export type DomainErrorCode =
-  | 'UNAUTHORIZED'
-  | 'NOT_FOUND'
-  | 'CONFLICT'
-  | 'TOO_MANY_REQUESTS'
-  | 'INTERNAL_SERVER_ERROR';
+import type { ApiErrorCode } from "@/lib/api-error-contract";
+
+export type DomainHttpStatus =
+  | "UNAUTHORIZED"
+  | "NOT_FOUND"
+  | "CONFLICT"
+  | "TOO_MANY_REQUESTS"
+  | "INTERNAL_SERVER_ERROR";
 
 export class DomainError extends Error {
-  readonly code: DomainErrorCode;
+  readonly httpStatus: DomainHttpStatus;
+  readonly code: ApiErrorCode;
 
-  constructor(code: DomainErrorCode, message: string) {
-    super(message);
-    this.name = 'DomainError';
-    this.code = code;
+  constructor(params: {
+    httpStatus: DomainHttpStatus;
+    code: ApiErrorCode;
+    message?: string;
+  }) {
+    super(params.message);
+    this.name = "DomainError";
+    this.httpStatus = params.httpStatus;
+    this.code = params.code;
   }
 }
 
 export class DailyAlreadyPlayedDomainError extends DomainError {
-  constructor(message = 'DAILY_ALREADY_PLAYED') {
-    super('CONFLICT', message);
-    this.name = 'DailyAlreadyPlayedDomainError';
+  constructor(message = "Daily game already played") {
+    super({ httpStatus: "CONFLICT", code: "DAILY_ALREADY_PLAYED", message });
+    this.name = "DailyAlreadyPlayedDomainError";
   }
 }
 
 export class SessionNotFoundDomainError extends DomainError {
   constructor(message: string) {
-    super('NOT_FOUND', message);
-    this.name = 'SessionNotFoundDomainError';
+    super({ httpStatus: "NOT_FOUND", code: "SESSION_NOT_FOUND", message });
+    this.name = "SessionNotFoundDomainError";
   }
 }
 
 export class SessionNotOwnedDomainError extends DomainError {
   constructor(message: string) {
-    super('UNAUTHORIZED', message);
-    this.name = 'SessionNotOwnedDomainError';
+    super({ httpStatus: "UNAUTHORIZED", code: "SESSION_NOT_OWNED", message });
+    this.name = "SessionNotOwnedDomainError";
   }
 }
 
 export class SessionNotActiveDomainError extends DomainError {
   constructor(message: string) {
-    super('CONFLICT', message);
-    this.name = 'SessionNotActiveDomainError';
+    super({ httpStatus: "CONFLICT", code: "SESSION_NOT_ACTIVE", message });
+    this.name = "SessionNotActiveDomainError";
   }
 }
 
 export class RateLimitExceededDomainError extends DomainError {
-  constructor(message = 'Too many requests, please try again in a minute') {
-    super('TOO_MANY_REQUESTS', message);
-    this.name = 'RateLimitExceededDomainError';
+  constructor(message = "Too many requests, please try again in a minute") {
+    super({ httpStatus: "TOO_MANY_REQUESTS", code: "RATE_LIMIT_EXCEEDED", message });
+    this.name = "RateLimitExceededDomainError";
   }
 }
 
 export class NotFoundDomainError extends DomainError {
   constructor(message: string) {
-    super('NOT_FOUND', message);
-    this.name = 'NotFoundDomainError';
+    super({ httpStatus: "NOT_FOUND", code: "NOT_FOUND", message });
+    this.name = "NotFoundDomainError";
   }
 }
 
 export class ConflictDomainError extends DomainError {
-  constructor(message: string) {
-    super('CONFLICT', message);
-    this.name = 'ConflictDomainError';
+  constructor(message: string, code: ApiErrorCode = "CONFLICT") {
+    super({ httpStatus: "CONFLICT", code, message });
+    this.name = "ConflictDomainError";
   }
 }
 
 export class InternalDomainError extends DomainError {
-  constructor(message: string) {
-    super('INTERNAL_SERVER_ERROR', message);
-    this.name = 'InternalDomainError';
+  constructor(message: string, code: ApiErrorCode = "INTERNAL_ERROR") {
+    super({ httpStatus: "INTERNAL_SERVER_ERROR", code, message });
+    this.name = "InternalDomainError";
   }
 }

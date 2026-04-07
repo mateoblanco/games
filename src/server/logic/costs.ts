@@ -1,9 +1,119 @@
 import type { LanguageModel, LanguageModelUsage } from "ai";
 
-// Costs per 1M tokens (USD)
-const MODEL_COSTS: Record<string, { input: number; output: number }> = {
+type ModelCost = {
+  input: number;
+  output: number;
+};
+
+export type AiUsageEntry = {
+  label: string;
+  model: string;
+  inputTokens: number;
+  outputTokens: number;
+  totalTokens: number;
+  costUsd: string | null;
+};
+
+export type AiUsageSnapshot = {
+  models: string[];
+  inputTokens: number;
+  outputTokens: number;
+  totalTokens: number;
+  costUsd: string | null;
+  entries: AiUsageEntry[];
+};
+
+export type AiUsageTracker = {
+  record: (label: string, model: LanguageModel | string, usage: LanguageModelUsage) => AiUsageEntry;
+  summary: () => AiUsageSnapshot;
+};
+
+// Costs per 1M text tokens (USD), based on the current OpenAI API pricing table.
+const MODEL_COSTS: Record<string, ModelCost> = {
   "openai/gpt-4o": { input: 2.5, output: 10 },
+  "openai/gpt-4o-mini": { input: 0.15, output: 0.6 },
   "openai/gpt-5.2": { input: 1.75, output: 14 },
+};
+
+const ZERO_COST_USD = "0.00000000";
+
+const toModelId = (model: LanguageModel | string): string => String(model);
+
+const formatUsd = (value: number): string => value.toFixed(8);
+
+const computeEntryCost = (model: string, inputTokens: number, outputTokens: number): string | null => {
+  const costs = MODEL_COSTS[model];
+  if (!costs) {
+    return null;
+  }
+
+  const total =
+    (inputTokens / 1_000_000) * costs.input +
+    (outputTokens / 1_000_000) * costs.output;
+
+  return formatUsd(total);
+};
+
+export const createEmptyAiUsageSnapshot = (): AiUsageSnapshot => ({
+  models: [],
+  inputTokens: 0,
+  outputTokens: 0,
+  totalTokens: 0,
+  costUsd: ZERO_COST_USD,
+  entries: [],
+});
+
+const logEntry = (entry: AiUsageEntry) => {
+  console.log(
+    `[${entry.label}] Model: ${entry.model} | Tokens: ${entry.inputTokens} in / ${entry.outputTokens} out | Cost: ${entry.costUsd !== null ? `$${entry.costUsd}` : "unknown model"}`
+  );
+};
+
+export const createAiUsageTracker = (): AiUsageTracker => {
+  const entries: AiUsageEntry[] = [];
+
+  return {
+    record: (label, model, usage) => {
+      const modelId = toModelId(model);
+      const inputTokens = usage.inputTokens ?? 0;
+      const outputTokens = usage.outputTokens ?? 0;
+      const entry: AiUsageEntry = {
+        label,
+        model: modelId,
+        inputTokens,
+        outputTokens,
+        totalTokens: inputTokens + outputTokens,
+        costUsd: computeEntryCost(modelId, inputTokens, outputTokens),
+      };
+
+      entries.push(entry);
+      logEntry(entry);
+
+      return entry;
+    },
+    summary: () => {
+      if (entries.length === 0) {
+        return createEmptyAiUsageSnapshot();
+      }
+
+      const inputTokens = entries.reduce((total, entry) => total + entry.inputTokens, 0);
+      const outputTokens = entries.reduce((total, entry) => total + entry.outputTokens, 0);
+      const models = Array.from(new Set(entries.map((entry) => entry.model))).sort();
+      const hasUnknownCost = entries.some((entry) => entry.costUsd === null);
+      const costUsd = hasUnknownCost
+        ? null
+        : formatUsd(entries.reduce((total, entry) => total + Number(entry.costUsd ?? 0), 0));
+
+      return {
+        models,
+        inputTokens,
+        outputTokens,
+        totalTokens: inputTokens + outputTokens,
+        costUsd,
+        entries: entries.map((entry) => ({ ...entry })),
+      };
+    },
+  };
 };
 
 export const logUsage = (
@@ -11,15 +121,6 @@ export const logUsage = (
   model: LanguageModel,
   usage: LanguageModelUsage
 ) => {
-  const inputTokens = usage.inputTokens ?? 0;
-  const outputTokens = usage.outputTokens ?? 0;
-  const costs = MODEL_COSTS[model as string];
-  const cost = costs
-    ? (inputTokens / 1_000_000) * costs.input +
-      (outputTokens / 1_000_000) * costs.output
-    : null;
-
-  console.log(
-    `[${label}] Model: ${model} | Tokens: ${inputTokens} in / ${outputTokens} out | Cost: ${cost !== null ? `$${cost.toFixed(4)}` : "unknown model"}`
-  );
+  const tracker = createAiUsageTracker();
+  tracker.record(label, model, usage);
 };

@@ -4,8 +4,10 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 100vh;
+    min-height: 100vh;
+    min-height: 100dvh;
     width: 100vw;
+    // width: 100dvw;
     background-color: var(--color-background);
     padding: 8px;
     transition: background-color 0.2s ease-in-out;
@@ -21,14 +23,17 @@
 
     &.crossword_active {
         background-color: var(--color-background-crossword_active);
+        // height: 100dvh;
     }
 
     &.trivia_active {
         background-color: var(--color-background-trivia_active);
+        // height: 100dvh;
     }
 
     &.mini_crossword_active {
         background-color: var(--color-background-mini_crossword_active);
+        // height: 100dvh;
     }
 }
 
@@ -38,6 +43,8 @@
     align-items: center;
     justify-content: flex-start;
     height: 100%;
+    min-height: calc(100vh - (8px * 2));
+
     width: 100%;
     margin: 0 auto;
     background-color: var(--color-background-content);
@@ -45,7 +52,7 @@
     border-radius: 16px;
     transition: border-color 0.2s ease-in-out;
     position: relative;
-    padding: 16px;
+    padding: 88px 16px 0 16px;
 
     &.crossword_active {
         border: 1px solid var(--color-border-crossword_active);
@@ -61,6 +68,7 @@
 
     @include tablet {
         border: 3px solid var(--color-border-content);
+        min-height: calc(100vh - (16px * 2));
 
         &.crossword_active {
             border-width: 3px;
@@ -72,6 +80,11 @@
         &.mini_crossword_active {
             border-width: 3px;
         }
+    }
+
+    @include desktop_md {
+        min-height: calc(100vh - (24px * 2));
+
     }
 
 }

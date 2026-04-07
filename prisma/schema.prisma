@@ -81,6 +81,12 @@ model GameSession {
   expiresAt         DateTime
   durationSec       Int?
   powerUpsUsedCount Int           @default(0)
+  aiModelsJson      Json?
+  aiInputTokens     Int?
+  aiOutputTokens    Int?
+  aiTotalTokens     Int?
+  aiCostUsd         Decimal?      @db.Decimal(14, 8)
+  aiUsageJson       Json?
   createdAt         DateTime      @default(now())
   updatedAt         DateTime      @updatedAt
   dailyGame         DailyGame?    @relation(fields: [dailyGameId], references: [id], onDelete: SetNull, onUpdate: Cascade)

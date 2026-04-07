@@ -24,6 +24,8 @@ const resetCrosswordDaily = (prev: typeof emptyCrosswordDailyData) => ({
     ...emptyCrosswordDailyData,
     exploreTopics: prev.exploreTopics,
     dailyAlreadyPlayed: prev.dailyAlreadyPlayed,
+    selectedDailyDate: prev.selectedDailyDate,
+    dailyPlayedByDateLocale: prev.dailyPlayedByDateLocale,
 });
 
 const resetCrosswordThemed = (prev: typeof emptyCrosswordThemedData) => ({
@@ -35,12 +37,16 @@ const resetMiniCrosswordDaily = (prev: typeof emptyMiniCrosswordDailyData) => ({
     ...emptyMiniCrosswordDailyData,
     exploreTopics: prev.exploreTopics,
     dailyAlreadyPlayed: prev.dailyAlreadyPlayed,
+    selectedDailyDate: prev.selectedDailyDate,
+    dailyPlayedByDateLocale: prev.dailyPlayedByDateLocale,
 });
 
 const resetTriviaDaily = (prev: typeof emptyTriviaDailyData) => ({
     ...emptyTriviaDailyData,
     exploreTopics: prev.exploreTopics,
     dailyAlreadyPlayed: prev.dailyAlreadyPlayed,
+    selectedDailyDate: prev.selectedDailyDate,
+    dailyPlayedByDateLocale: prev.dailyPlayedByDateLocale,
 });
 
 const resetTriviaThemed = (prev: typeof emptyTriviaThemedData) => ({
@@ -77,6 +83,11 @@ export const useSetEmptyData = () => {
 
         if (scope === "crossword-daily") {
             setCrosswordDailyData(resetCrosswordDaily);
+            return;
+        }
+
+        if(scope === "crossword-themed") {
+            setCrosswordThemedData(resetCrosswordThemed);
             return;
         }
 

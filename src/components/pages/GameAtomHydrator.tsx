@@ -1,6 +1,6 @@
 'use client';
 
-import { TOPICS } from '@/components/Prompt/Explore/Topics';
+import { TOPICS } from '@/components/pages/Topics';
 import { triviaDailyAtom, triviaThemedAtom } from '@/store/atoms/triviaAtom';
 import { crosswordDailyAtom, crosswordThemedAtom } from '@/store/atoms/crosswordAtom';
 import { useSetAtom } from 'jotai';
@@ -40,6 +40,7 @@ const GameAtomHydrator = ({ children }: GameAtomHydratorProps) => {
   const setDailyCrosswordData = useSetAtom(crosswordDailyAtom);
   const setThemedTriviaData = useSetAtom(triviaThemedAtom);
   const setDailyTriviaData = useSetAtom(triviaDailyAtom);
+
   const locale = useLocale();
   const topicNames = useMemo(
     () =>
@@ -70,6 +71,7 @@ const GameAtomHydrator = ({ children }: GameAtomHydratorProps) => {
 
         return {
           ...prev,
+          language: locale,
           exploreTopics: {
             loaded: true,
             topics: crosswordTopics,
@@ -95,6 +97,7 @@ const GameAtomHydrator = ({ children }: GameAtomHydratorProps) => {
 
         return {
           ...prev,
+          language: locale,
           exploreTopics: {
             loaded: true,
             topics: triviaTopics,

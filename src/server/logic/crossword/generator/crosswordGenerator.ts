@@ -100,35 +100,22 @@ const fits = (
 };
 
 const computePositions = (puzzle: PuzzleState): Map<string, CharPoint[]> => {
-    const { width, height } = puzzle.config;
     const points: CharPoint[] = [];
     for (let index = 0; index < puzzle.chars.length; index += 1) {
         const char = puzzle.chars[index];
         if (char === ' ') continue;
-        const x = index % width;
-        const y = Math.floor(index / width);
-        // Candidate crossing points are cells with room for a perpendicular word.
-        const horizontal =
-            isEmpty(puzzle, x + 1, y) &&
-            isEmpty(puzzle, x - 1, y) &&
-            ((isEmpty(puzzle, x + 1, y + 1) &&
-                isEmpty(puzzle, x + 1, y - 1) &&
-                x < width - 1) ||
-                (isEmpty(puzzle, x - 1, y + 1) &&
-                    isEmpty(puzzle, x - 1, y - 1) &&
-                    x > 0));
-        const vertical =
-            isEmpty(puzzle, x, y + 1) &&
-            isEmpty(puzzle, x, y - 1) &&
-            ((isEmpty(puzzle, x + 1, y + 1) &&
-                isEmpty(puzzle, x - 1, y + 1) &&
-                y < height - 1) ||
-                (isEmpty(puzzle, x + 1, y - 1) &&
-                    isEmpty(puzzle, x - 1, y - 1) &&
-                    y > 0));
+        const x = index % puzzle.config.width;
+        const y = Math.floor(index / puzzle.config.width);
+        // A cell is a candidate crossing point for a new horizontal word if it is isolated
+        // horizontally (i.e. part of a vertical existing word). Full adjacency validation
+        // is deferred to `fits`, which correctly handles all crossword structural rules.
+        const canCrossHorizontally = isEmpty(puzzle, x + 1, y) && isEmpty(puzzle, x - 1, y);
+        // A cell is a candidate crossing point for a new vertical word if it is isolated
+        // vertically (i.e. part of a horizontal existing word).
+        const canCrossVertically = isEmpty(puzzle, x, y + 1) && isEmpty(puzzle, x, y - 1);
 
-        if (horizontal) points.push({ char, x, y, vertical: false });
-        if (vertical) points.push({ char, x, y, vertical: true });
+        if (canCrossHorizontally) points.push({ char, x, y, vertical: false });
+        if (canCrossVertically) points.push({ char, x, y, vertical: true });
     }
     return points.reduce<Map<string, CharPoint[]>>((map, point) => {
         const list = map.get(point.char) ?? [];
@@ -180,8 +167,9 @@ const puzzleScore = (puzzle: PuzzleState, objective: CrosswordObjective) => {
     const wordCount = puzzle.words.size;
     if (objective === "mini-coverage") {
         const filledCells = getFilledCells(puzzle);
-        // Mini objective: prioritize maximal cell coverage first, then word count and density.
-        return filledCells * 10000 + wordCount * 120 + density * 50;
+        // Mini objective: prioritize word count first, then coverage as tiebreaker.
+        // A 6-word grid with slightly less coverage beats a dense 5-word grid.
+        return wordCount * 2000 + filledCells * 200 + density * 50;
     }
     // Default objective: prioritize number of placed words first; density is a tiebreaker.
     return wordCount * 100 + density * 50;
@@ -249,24 +237,47 @@ const shuffle = <T>(arr: T[]): T[] => {
     return a;
 };
 
+
 const generatePuzzle = (
     puzzle: PuzzleState,
     words: string[],
     tried: string[] = [],
+    objective: CrosswordObjective = "word-count",
 ): PuzzleState => {
     if (words.length === 0) return puzzle;
     const [head, ...tail] = words;
     if (puzzle.words.has(head)) {
-        return generatePuzzle(puzzle, tail, tried);
+        return generatePuzzle(puzzle, tail, tried, objective);
     }
 
     const options = addWordToPuzzle(puzzle, head);
     if (options.length === 0) {
-        return generatePuzzle(puzzle, tail, [...tried, head]);
+        return generatePuzzle(puzzle, tail, [...tried, head], objective);
     }
-    // Random option keeps each run diverse and helps avoid repeated local optima.
-    const next = options[Math.floor(Math.random() * options.length)];
-    return generatePuzzle(next, [...tried, ...tail], []);
+
+    let next: PuzzleState;
+    if (objective === "mini-coverage" && options.length > 1) {
+        // For mini: pick the placement that leaves the most valid word placements for
+        // remaining candidates. This depth-1 lookahead avoids early placements that
+        // seal off the grid by picking moves that keep future options open.
+        // Among tied options, pick randomly to preserve run diversity.
+        const remaining = [...tried, ...tail];
+        const scored = options.map((opt) => {
+            let validPlacements = 0;
+            for (const w of remaining) {
+                validPlacements += addWordToPuzzle(opt, w).length;
+            }
+            return { opt, score: validPlacements };
+        });
+        const maxScore = Math.max(...scored.map((s) => s.score));
+        const best = scored.filter((s) => s.score === maxScore);
+        next = best[Math.floor(Math.random() * best.length)].opt;
+    } else {
+        // Random option keeps each run diverse and helps avoid repeated local optima.
+        next = options[Math.floor(Math.random() * options.length)];
+    }
+
+    return generatePuzzle(next, [...tried, ...tail], [], objective);
 };
 
 const MAX_DRY_RUNS = 4;
@@ -278,10 +289,10 @@ const generateAndFinalize = (
 ) => {
     let base = puzzle;
     let dryRuns = 0;
-    const maxDryRuns = objective === "mini-coverage" ? MAX_DRY_RUNS + 8 : MAX_DRY_RUNS;
+    const maxDryRuns = objective === "mini-coverage" ? MAX_DRY_RUNS + 4 : MAX_DRY_RUNS;
     // Continue until no improvement across several consecutive dry runs.
     while (dryRuns < maxDryRuns) {
-        const result = generatePuzzle(base, shuffle(words), []);
+        const result = generatePuzzle(base, shuffle(words), [], objective);
         if (isPuzzleBetter(result, base, objective)) {
             base = result;
             dryRuns = 0;
@@ -338,9 +349,12 @@ const generateFromInitialWord = (
     objective: CrosswordObjective
 ) => {
     const emptyPuzzle = createEmptyPuzzle(config);
+    // For mini 5x5 grids, center the seed word so it has equal crossing space in all directions.
+    // Random placement risks putting the seed at an edge, cutting off half the grid for future words.
+    const isMiniGrid = config.width === 5 && config.height === 5;
     const startingPuzzles = [
-        initialPuzzle(emptyPuzzle, initialWord, false, false),
-        initialPuzzle(emptyPuzzle, initialWord, true, false),
+        initialPuzzle(emptyPuzzle, initialWord, false, isMiniGrid),
+        initialPuzzle(emptyPuzzle, initialWord, true, isMiniGrid),
     ];
     return startingPuzzles.map((p) => generateAndFinalize(p, list, objective));
 };
@@ -404,13 +418,29 @@ const selectSeedWords = (words: string[], seedCount: number): string[] => {
     const medium = words.filter((w) => w.length >= 6 && w.length <= 8);
     const long = words.filter((w) => w.length >= 9);
 
-    // Seed diversity by length band improves exploration breadth.
-    const byGroup = Math.max(1, Math.floor(seedCount / 3));
-    const seeds = [
-        ...short.slice(0, byGroup),
-        ...medium.slice(0, byGroup),
-        ...long.slice(0, byGroup),
-    ];
+    let seeds: string[];
+    if (medium.length === 0 && long.length === 0) {
+        // All words are short (e.g. mini 5x5). Sub-divide by exact length so seeds explore
+        // different grid topologies: starting with a 3-letter word leaves more open cells and
+        // often unlocks configurations that a 5-letter seed can't reach.
+        const by5 = short.filter((w) => w.length >= 5);
+        const by4 = short.filter((w) => w.length === 4);
+        const by3 = short.filter((w) => w.length === 3);
+        const byGroup = Math.max(1, Math.floor(seedCount / 3));
+        seeds = [
+            ...by5.slice(0, byGroup),
+            ...by4.slice(0, byGroup),
+            ...by3.slice(0, byGroup),
+        ];
+    } else {
+        // Seed diversity by length band improves exploration breadth.
+        const byGroup = Math.max(1, Math.floor(seedCount / 3));
+        seeds = [
+            ...short.slice(0, byGroup),
+            ...medium.slice(0, byGroup),
+            ...long.slice(0, byGroup),
+        ];
+    }
 
     const seen = new Set(seeds);
     if (seeds.length < seedCount) {
@@ -427,6 +457,56 @@ const selectSeedWords = (words: string[], seedCount: number): string[] => {
 type GetCrosswordOptions = {
     maxIterations?: number;
     objective?: CrosswordObjective;
+};
+
+/**
+ * For mini 5x5 grids: try all valid cross structures (one horizontal word at center row +
+ * one vertical word at any column that shares the crossing letter) as starting points.
+ *
+ * Starting from a cross gives 8 initial extension points (4 per direction) versus 5 from a
+ * single seed. This "outside-in" seeding lets the greedy extend in both axes simultaneously,
+ * consistently producing 7–8 word grids.
+ */
+const generateMiniFromCross = (
+    words: string[],
+    config: PuzzleConfig,
+): PuzzleState | null => {
+    const candidates = words.slice(0, 18);
+    const len5 = candidates.filter((w) => w.length === 5);
+
+    let best: PuzzleState | null = null;
+    let bestScore = 0;
+
+    for (const hWord of len5) {
+        for (const vWord of len5) {
+            if (hWord === vWord) continue;
+            // vWord spans full height (rows 0–4); it must cross hWord at row 2 → vWord[2]
+            for (let col = 0; col < 5; col++) {
+                if (hWord[col] !== vWord[2]) continue;
+
+                // Place hWord horizontally at row 2
+                const empty = createEmptyPuzzle(config);
+                const p1 = copyWithWord(empty, 0, 2, false, hWord);
+
+                // Place vWord vertically at col, row 0 (fits check handles adjacency)
+                if (!fits(p1, vWord, true, col, 0)) continue;
+                const p2 = copyWithWord(p1, col, 0, true, vWord);
+
+                const rest = words.filter((w) => w !== hWord && w !== vWord);
+                // Always use mini-coverage for cross-seeded runs: the lookahead scoring
+                // prefers placements that preserve crossing opportunities.
+                const result = generateAndFinalize(p2, rest, "mini-coverage");
+
+                const score = puzzleScore(result, "mini-coverage");
+                if (!best || score > bestScore) {
+                    best = result;
+                    bestScore = score;
+                }
+            }
+        }
+    }
+
+    return best;
 };
 
 export const getCrossword = async (
@@ -471,6 +551,17 @@ export const getCrossword = async (
                 bestPuzzle = p;
                 bestScore = score;
             }
+        }
+    }
+
+    // Outside-in pass for mini 5x5: try cross-seeded starts (horizontal × vertical) to
+    // overcome the single-seed geometric ceiling of 5–6 words.
+    if (params.gridSize === 5) {
+        const crossBest = generateMiniFromCross(words, config);
+        if (crossBest) {
+            const crossScore = puzzleScore(crossBest, "mini-coverage");
+            const curScore = bestPuzzle ? puzzleScore(bestPuzzle, "mini-coverage") : -1;
+            if (crossScore > curScore) bestPuzzle = crossBest;
         }
     }
 

@@ -8,6 +8,7 @@ import TriviaEndGameModal from "./TriviaEndGameModal";
 import PowerUpButton from "../common/PowerUpButton/PowerUpButton";
 import { useScopedTriviaAtom, useScopedTriviaMode } from "./TriviaModeProvider";
 import { useTriviaQueries } from "@/hooks/GameQueries/useTriviaQueries";
+import type { TopicCategory } from "@/server/logic/types";
 
 type Props = {
   setStartGame: (start: boolean) => void;
@@ -60,6 +61,7 @@ const Trivia = (props: Props) => {
       sessionId: string;
       questions: Array<{
         id: string;
+        category: TopicCategory | null;
         question: string;
         answers: Array<{ id: string; answer: string }>;
         userAnswerId: string | null;
@@ -335,6 +337,7 @@ const Trivia = (props: Props) => {
   return (
     <>
       <GameHeader
+        scoreSnapshot={triviaData.scoreSnapshot}
         topic={triviaData.topic}
         gameMode={mode}
         gameType={GameType.TRIVIA}
@@ -362,6 +365,7 @@ const Trivia = (props: Props) => {
                   disabled: Boolean(triviaData.finishedGame) || triviaData.isSubmitting,
                   danger: true,
                   type: "menu-item",
+                  isLoading: triviaData.isSubmitting,
                 },
               ],
             },
@@ -378,6 +382,7 @@ const Trivia = (props: Props) => {
       />
 
       <Questions
+        dailyGame={mode === "daily"}
         finishedGame={Boolean(triviaData.finishedGame)}
         currentQuestion={currentQuestion}
         currentQuestionIndex={triviaData.currentQuestionIndex}

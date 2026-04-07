@@ -1,5 +1,7 @@
 import { Switch as BaseSwitch } from '@base-ui/react/switch';
 import styles from './Switch.module.scss';
+import Popover from '../Popover/Popover';
+import InfoIcon from '@/assets/icons/info.svg';
 
 type Props = {
     label: string,
@@ -7,6 +9,7 @@ type Props = {
     labelPosition: 'left' | 'right',
     onChange: (checked: boolean) => void,
     icon?:React.ReactNode,
+    tooltip?:string,
 }
 
 export default function Switch(props: Props) {
@@ -16,6 +19,7 @@ export default function Switch(props: Props) {
             <div className={styles.label_container}>
                 {props.icon && props.icon}
                 {props.label}
+                {props.tooltip && <Popover description={props.tooltip}><InfoIcon width={14} height={14} /></Popover>}
             </div>
         )
     }

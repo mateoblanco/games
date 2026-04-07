@@ -6,6 +6,7 @@ import { CluesViewMode, CrosswordData } from "./commonCrosswordTypes";
 
 const createEmptyCrosswordData = (gameMode: GameMode): CrosswordData => ({
     topic: '',
+    language: 'en',
     gameMode,
     exploreTopics: {
         loaded: false,
@@ -29,6 +30,8 @@ const createEmptyCrosswordData = (gameMode: GameMode): CrosswordData => ({
         }],
     },
     dailyAlreadyPlayed: false,
+    selectedDailyDate: null,
+    dailyPlayedByDateLocale: {},
     localEvents: [],
     finishedGame: null,
     gameTime: { minutes: 0, seconds: 0 },

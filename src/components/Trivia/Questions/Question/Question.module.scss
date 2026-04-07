@@ -8,10 +8,10 @@
     justify-content: flex-start;
     height: 100%;
     width: 100%;
-    padding: 100px 16px 16px 16px;
+    padding: 5vh 16px 16px 16px;
 
-    @include desktop {
-        padding: 124px 16px 16px 16px;
+    @include tablet {
+        padding: 5vh 0px 0px 0px;
     }
 }
 
@@ -27,7 +27,7 @@
     font-size: 24px;
     font-weight: 600;
     text-align: center;
-    max-width: 800px;
+    max-width: 750px;
     line-height: 1.2;
     
     @include desktop {
@@ -41,4 +41,117 @@
     gap: 16px;
     align-items: center;
     width: 100%;
+}
+
+.badge_container{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+}
+
+.question_number{
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-trivia-question-number);
+    text-align: center;
+    background-color:var(--color-token-purple-10);
+    border: 1px solid var(--color-trivia-question-number);
+    padding: 6px 12px;
+    border-radius: 16px;
+}
+
+.category_badge{
+    font-size: 14px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+
+    &.movies{
+        background-color: var(--color-category-background-movies);
+        color: var(--color-category-text-movies);
+        border: 1px solid var(--color-category-text-movies);
+    }
+
+    &.pop_culture{
+        background-color: var(--color-category-background-pop-culture);
+        color: var(--color-category-text-pop-culture);
+        border: 1px solid var(--color-category-text-pop-culture);
+    }
+
+    &.music{
+        background-color: var(--color-category-background-music);
+        color: var(--color-category-text-music);
+        border: 1px solid var(--color-category-text-music);
+    }
+
+    &.arts_and_design{
+        background-color: var(--color-category-background-arts-and-design);
+        color: var(--color-category-text-arts-and-design);
+        border: 1px solid var(--color-category-text-arts-and-design);
+    }
+
+    &.history{
+        background-color: var(--color-category-background-history);
+        color: var(--color-category-text-history);
+        border: 1px solid var(--color-category-text-history);
+    }
+
+    &.philosophy{
+        background-color: var(--color-category-background-philosophy);
+        color: var(--color-category-text-philosophy);
+        border: 1px solid var(--color-category-text-philosophy);
+    }
+
+    &.psychology{
+        background-color: var(--color-category-background-psychology);
+        color: var(--color-category-text-psychology);
+        border: 1px solid var(--color-category-text-psychology);
+    }
+
+    &.science{
+        background-color: var(--color-category-background-science);
+        color: var(--color-category-text-science);
+        border: 1px solid var(--color-category-text-science);
+    }
+
+    &.space{
+        background-color: var(--color-category-background-space);
+        color: var(--color-category-text-space);
+        border: 1px solid var(--color-category-text-space);
+    }
+
+    &.technology{
+        background-color: var(--color-category-background-technology);
+        color: var(--color-category-text-technology);
+        border: 1px solid var(--color-category-text-technology);
+    }
+
+    &.nature{
+        background-color: var(--color-category-background-nature);
+        color: var(--color-category-text-nature);
+        border: 1px solid var(--color-category-text-nature);
+    }
+
+    &.geography{
+        background-color: var(--color-category-background-geography);
+        color: var(--color-category-text-geography);
+        border: 1px solid var(--color-category-text-geography);
+    }
+
+    &.sports{
+        background-color: var(--color-category-background-sports);
+        color: var(--color-category-text-sports);
+        border: 1px solid var(--color-category-text-sports);
+    }
+    
+    &.food{
+        background-color: var(--color-category-background-food);
+        color: var(--color-category-text-food);
+        border: 1px solid var(--color-category-text-food);
+    }
 }

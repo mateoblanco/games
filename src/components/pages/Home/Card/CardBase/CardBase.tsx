@@ -4,22 +4,26 @@ import { GameType } from "@/store/atoms/common";
 import classNames from "classnames";
 import { useSetAtom } from "jotai";
 import { uiAtom } from "@/store/atoms/uiAtom";
+import { motion } from "motion/react";
 
 type Props = {
     children: React.ReactNode;
     gameType: GameType;
     href: string;
-    label:string,
-    description:string,
+    label: string,
+    description: string,
+    cardIndex: number;
 }
 
+const MotionLink = motion(Link);
+
 const CardBase = (props: Props) => {
-    const setUiData= useSetAtom(uiAtom);
+    const setUiData = useSetAtom(uiAtom);
 
 
     const handleMouseEnter = () => {
         setUiData(prev => ({ ...prev, gameActive: props.gameType }));
-        
+
     }
     const handleMouseLeave = () => {
         setUiData(prev => ({ ...prev, gameActive: null }));
@@ -44,7 +48,17 @@ const CardBase = (props: Props) => {
     });
 
     return (
-        <Link href={props.href} className={cardClassName} onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}>
+        <MotionLink
+            href={props.href}
+            className={cardClassName}
+            onMouseEnter={handleMouseEnter}
+            onMouseLeave={handleMouseLeave}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0, transition: { duration: 0.2, ease: "easeIn", delay: props.cardIndex * 0.1 } }}
+            exit={{ opacity: 0, y: 20 }}
+            whileHover={{ scale: 0.99, translateY: 1,transition: { duration: 0.1, ease: "easeIn" } }}
+            whileTap={{ scale: 0.98, translateY: 2,transition: { duration: 0.1, ease: "easeIn" } }}
+        >
             <div className={styles.container}>
                 <div className={gameIconClassName}>
                     {props.children}
@@ -54,8 +68,7 @@ const CardBase = (props: Props) => {
                     <p className={styles.game_name_description}>{props.description}</p>
                 </div>
             </div>
-
-        </Link>
+        </MotionLink>
     )
 }
 

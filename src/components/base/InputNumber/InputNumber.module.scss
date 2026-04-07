@@ -4,6 +4,11 @@
     align-items: center;
     justify-content: space-between;
     width: 100%;
+
+    &[data-disabled] {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
 }
 
 .Label {
@@ -71,7 +76,7 @@
     user-select: none;
 
     @media (hover: hover) {
-        &:hover {
+        &:hover:not([data-disabled]) {
             background-color: var(--color-input-number-background-hover);
         }
     }

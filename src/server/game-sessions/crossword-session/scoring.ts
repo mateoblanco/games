@@ -27,8 +27,8 @@ const getMedal = (
 ): CrosswordScoreSnapshot["medal"] => {
   if (giveUp) return null;
   if (points === maxXpPoints && powerUpsUsed === 0) return "star";
-  if (points === maxXpPoints) return "gold";
-  if (points >= maxXpPoints * 0.75) return "silver";
+  if (points >= maxXpPoints * 0.9) return "gold";
+  if (points >= maxXpPoints * 0.7) return "silver";
   return "bronze";
 };
 

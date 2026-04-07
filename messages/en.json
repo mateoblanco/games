@@ -1,6 +1,9 @@
 {
     "Prompt": {
-        "heading_crossword": "What’s your crossword topic?",
+        "heading_crossword": "Play a themed crossword, pick a topic",
+        "heading_daily_crossword": "Play a daily crossword",
+        "heading_daily_trivia": "Play a daily trivia",
+        "heading_daily_mini_crossword": "Play a daily mini crossword",
         "heading_trivia": "What’s your trivia topic?",
         "placeholder": "Choose one or more topics",
         "trigger_label": "Create game",
@@ -14,7 +17,13 @@
     },
     "Error": {
         "title": "Oops!",
-        "message": "Something went wrong. Please try again."
+        "message": "Something went wrong. Please try again.",
+        "authRequired": "You need to log in to do that.",
+        "sessionNotFound": "This game expired or no longer exists.",
+        "sessionNotActive": "This game has already ended.",
+        "sessionNotOwned": "You do not have access to this game.",
+        "rateLimitExceeded": "You're making too many attempts. Please try again shortly.",
+        "invalidTopic":"Try a clearer topic, like a person, place, or thing."
     },
     "UserMenu": {
         "profile": "Profile",
@@ -42,6 +51,8 @@
         "trivia_title": "Trivia",
         "daily_trivias": "Daily trivias",
         "themed_trivias": "Themed trivias",
+        "mini_crossword_title": "Mini Crossword",
+        "daily_mini_crosswords": "Daily mini crosswords",
         "language": "Language"
     },
     "Home":{
@@ -58,6 +69,22 @@
             "difficulty_easy": "Easy",
             "difficulty_medium": "Medium",
             "difficulty_hard": "Hard",
+            "TopicCategories": {
+                "movies_tv": "Movies & TV",
+                "pop_culture": "Pop Culture",
+                "music": "Music",
+                "arts_and_design": "Arts & Design",
+                "history": "History",
+                "philosophy": "Philosophy",
+                "psychology_and_society": "Psychology & Society",
+                "science": "Science",
+                "space": "Space",
+                "technology_and_engineering": "Technology & Engineering",
+                "nature_and_animals": "Nature & Animals",
+                "geography": "Geography",
+                "sports": "Sports",
+                "food_and_drink": "Food & Drink"
+            },
             "QuitModal": {
                 "title": "Are you sure?",
                 "message": "If you quit, you will lose your progress.",
@@ -70,21 +97,27 @@
                 "switch_game_label": "Change game",
                 "continue_label": "Keep playing"
             },
+            "DailyGames": {
+                "daily_already_played_1": "You already played today",
+                "daily_already_played_2": "Next game in"
+            },
             "StartGame": {
                 "game_name_crossword": "Crossword",
                 "game_name_trivia": "Trivia",
                 "cancel_label": "Cancel",
                 "play_label": "Play",
                 "disclaimer": "This game is generated with AI and may contain occasional errors",
-                "daily_already_played_1": "You already played today",
-                "daily_already_played_2": "Next game in",
+    
                 "countdown": "Countdown",
                 "seconds": "Seconds",
                 "timer": "Show timer",
                 "power_ups": "Power ups",
                 "check_mode_label": "Check Answers",
                 "auto_check_mode_label": "Auto",
-                "manual_check_mode_label": "Manual"
+                "manual_check_mode_label": "Manual",
+                "language_label": "Language",
+                "difficulty_label": "Difficulty",
+                "check_mode_description": "If auto is enabled, the answers will be checked automatically after you complete each word on the grid. If manual is enabled, you will need to check the answers manually by clicking the check button on the menu"
             },
             "Loading": {
                 "thinking": "Thinking",

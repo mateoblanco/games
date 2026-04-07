@@ -8,9 +8,10 @@ import LogoutIcon from "@/assets/icons/logout.svg";
 import { uiAtom } from "@/store/atoms/uiAtom";
 import { useSetAtom } from "jotai";
 import { UserModalTab } from "../UserModal/UserModal";
-import LanguageSwitcher from "@/components/Prompt/LanguageSwitcher/LanguageSwitcher";
+import LanguageSwitcher from "@/components/common/LanguageSwitcher/LanguageSwitcher";
 import { GameType } from "@/store/atoms/common";
 import classNames from "classnames";
+import FaceIcon from "@/assets/icons/face.svg";
 
 type Props = {
     gameType?: GameType;
@@ -30,7 +31,8 @@ const UserMenu = (props: Props) => {
                 [styles.trivia]: props.gameType === GameType.TRIVIA,
                 [styles.mini_crossword]: props.gameType === GameType.MINI_CROSSWORD,
             })}>
-                {avatarLetter}
+                {/* {avatarLetter} */}
+                <FaceIcon width={16} height={16} />
             </div>}
             menuHeader={<div className={styles.menu_header}>
                 <div className={styles.menu_header_user}>{userData.name}</div>

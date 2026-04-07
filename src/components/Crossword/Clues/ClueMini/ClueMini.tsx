@@ -49,10 +49,10 @@ const ClueMini = (props: Props) => {
                         <p className={styles.clues_small_container_clue}>{activeWord?.clue}</p>
                     </div>
                     <div className={styles.clues_small_container_actions}>
-                        <button onClick={() => props.onMoveToAdjacentAvailableWord("prev")}>
+                        <button aria-label={"Previous clue"} onClick={() => props.onMoveToAdjacentAvailableWord("prev")}>
                             <ChevronLeftIcon width={16} height={16} />
                         </button>
-                        <button onClick={() => props.onMoveToAdjacentAvailableWord("next")}>
+                        <button aria-label={"Next clue"} onClick={() => props.onMoveToAdjacentAvailableWord("next")}>
                             <ChevronRightIcon width={16} height={16} />
                         </button>
                     </div>

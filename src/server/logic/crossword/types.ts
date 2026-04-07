@@ -83,6 +83,8 @@ export const TopicClassifierSchema = z.object({
 
 
 export const TopicBriefSchema = z.object({
+    isValid: z.boolean(),
+    normalizedTopic: z.string().nullable(),
     category: TopicCategorySchema,
     entityType: z.string(),
     locale: z.object({

@@ -2,7 +2,7 @@
 
 import Crossword from "@/components/Crossword/Crossword";
 import { CrosswordModeProvider } from "@/components/Crossword/CrosswordModeProvider";
-import Prompt from "@/components/Prompt/Prompt";
+import Prompt from "@/components/common/Prompt/Prompt";
 import StartDailyGame from "@/components/common/StartGame/StartDailyGame/StartDailyGame";
 import StartThemedGame from "@/components/common/StartGame/StartThemedGame/StartThemedGame";
 import { Difficulty } from "@/server/logic/types";
@@ -18,10 +18,13 @@ import { useSetEmptyData } from "@/store/atoms/setters";
 import { useAtom } from "jotai";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
+import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import styles from './CrosswordHome.module.scss';
 import { uiAtom } from "@/store/atoms/uiAtom";
+import DailyGames from "@/components/common/DailyGames/DailyGames";
 
 const CrosswordHome = () => {
+
   const [uiData, setUiData] = useAtom(uiAtom);
   const { dailyStatusLoaded } = useUser();
 
@@ -32,49 +35,15 @@ const CrosswordHome = () => {
   const setEmptyData = useSetEmptyData();
 
   const { themed, daily } = useCrosswordQueries();
-  const dailyIsLoading = daily.isLoading;
-  const onGetDaily = daily.onGetDaily;
 
   const crosswordData = mode === "daily" ? dailyCrosswordData : themedCrosswordData;
   const setCrosswordData = mode === "daily" ? setDailyCrosswordData : setThemedCrosswordData;
   const activeQuery = mode === "daily" ? daily : themed;
-  const dailyAlreadyPlayed = dailyCrosswordData.dailyAlreadyPlayed;
 
 
   useEffect(() => {
     setUiData(prev => ({ ...prev, gameActive: GameType.CROSSWORD, isPlaying: false }));
-  }, []);
-
-  useEffect(() => {
-    if (mode !== "daily") {
-      return;
-    }
-
-    if (!dailyStatusLoaded) {
-      return;
-    }
-
-    if (dailyAlreadyPlayed) {
-      return;
-    }
-
-    const hasGeneratedDailyCrossword =
-      Boolean(dailyCrosswordData.game.grid?.length) && dailyCrosswordData.game.annotations.length > 0;
-
-    if (hasGeneratedDailyCrossword || dailyIsLoading) {
-      return;
-    }
-
-    onGetDaily();
-  }, [
-    mode,
-    dailyStatusLoaded,
-    dailyAlreadyPlayed,
-    dailyCrosswordData.game.grid,
-    dailyCrosswordData.game.annotations.length,
-    dailyIsLoading,
-    onGetDaily,
-  ]);
+  }, [setUiData]);
 
   const handleStartGameChange = (start: boolean) => {
     setUiData(prev => ({ ...prev, isPlaying: start }));
@@ -92,6 +61,7 @@ const CrosswordHome = () => {
   };
 
   const handleCancel = () => {
+    activeQuery.cancel();
     setEmptyData(mode === "daily" ? "crossword-daily" : "crossword-themed");
     handleStartGameChange(false);
   };
@@ -114,6 +84,13 @@ const CrosswordHome = () => {
     setCrosswordData(prev => ({
       ...prev,
       difficulty,
+    }));
+  };
+
+  const handleLanguageChange = (language: string) => {
+    setCrosswordData(prev => ({
+      ...prev,
+      language,
     }));
   };
 
@@ -143,6 +120,7 @@ const CrosswordHome = () => {
         onConfigChange={handleConfigChange}
         difficulty={themedCrosswordData.difficulty}
         topic={themedCrosswordData.topic}
+        language={themedCrosswordData.language}
       />
     );
   };
@@ -166,49 +144,129 @@ const CrosswordHome = () => {
         gameType={GameType.CROSSWORD}
         gameConfig={dailyCrosswordData.gameConfig}
         onConfigChange={handleConfigChange}
-        difficulty={dailyCrosswordData.difficulty}
-        alreadyPlayedToday={dailyAlreadyPlayed}
         dailyStatusLoaded={dailyStatusLoaded}
+        language={dailyCrosswordData.language}
       />
     );
   };
 
   const hasGeneratedCrossword = Boolean(crosswordData.game.grid?.length) && crosswordData.game.annotations.length > 0;
-  const gameShouldBeShown = mode === "daily" || activeQuery.isLoading || hasGeneratedCrossword;
+  const gameShouldBeShown = activeQuery.isLoading || hasGeneratedCrossword;
   const promptShouldBeShown = mode === "themed" && !gameShouldBeShown;
 
+  const dailyGamesShouldBeShown = mode === "daily" && !gameShouldBeShown;
+
   return (
-    <>
-      <div className={styles.container}>
-        {!uiData.isPlaying && (
-          <ToggleGroup
-            value={mode}
-            gameType={GameType.CROSSWORD}
-            onChange={(value) => handleGameModeChange(value as GameMode)}
-            options={[
-              { label: t('game_mode_themed'), value: 'themed' },
-              { label: t('game_mode_daily'), value: 'daily' },
-            ]}
-          />
-        )}
+    <div className={styles.container}>
+      <LayoutGroup>
+        <AnimatePresence mode="popLayout">
+          {(promptShouldBeShown || (!uiData.isPlaying && !gameShouldBeShown)) && <div className={styles.content}>
 
-        {promptShouldBeShown && (
-          <Prompt
-            onGenerateThemed={themed.onGenerate}
-            heading={t('heading_crossword')}
-            gameType={GameType.CROSSWORD}
-            difficulty={themedCrosswordData.difficulty}
-            topic={themedCrosswordData.topic}
-            exploreTopics={themedCrosswordData.exploreTopics.topics}
-            exploreTopicsLoaded={themedCrosswordData.exploreTopics.loaded}
-            onSetTopic={handleTopicChange}
-            onSetDifficulty={handleDifficultyChange}
-          />
-        )}
 
-        {gameShouldBeShown && (mode === "daily" ? renderDailyGame() : renderThemedGame())}
-      </div>
-    </ >
+            {!uiData.isPlaying && !gameShouldBeShown && (
+              <motion.div initial={{
+                opacity: 0,
+                y: 20,
+              }}
+                animate={{
+                  opacity: 1,
+                  y: 0,
+                }}
+                exit={{
+                  opacity: 0,
+                  y: 20,
+                }}
+                transition={{
+                  delay: 0.1,
+                }}>
+
+                <ToggleGroup
+                  value={mode}
+                  gameType={GameType.CROSSWORD}
+                  onChange={(value) => handleGameModeChange(value as GameMode)}
+                  options={[
+                    { label: t('game_mode_themed'), value: 'themed' },
+                    { label: t('game_mode_daily'), value: 'daily' },
+                  ]}
+                />
+              </motion.div>
+            )}
+
+
+            {promptShouldBeShown && (
+              <motion.div className={styles.prompt_container}>
+                <motion.div className={styles.heading_container}
+                  initial={{
+                    opacity: 0,
+                    y: 20,
+                  }}
+                  animate={{
+                    opacity: 1,
+                    y: 0,
+                  }}
+                  exit={{
+                    opacity: 0,
+                    y: 20,
+                  }}
+                  transition={{
+                    delay: 0.1,
+                  }}
+                >
+                  <h1 className={styles.heading}>{t('heading_crossword')}</h1>
+                </motion.div>
+
+                <Prompt
+                  onGenerate={themed.onGenerate}
+                  onSetTopic={handleTopicChange}
+                  onSetDifficulty={handleDifficultyChange}
+                  onSetLanguage={handleLanguageChange}
+                  gameType={GameType.CROSSWORD}
+                  difficulty={themedCrosswordData.difficulty}
+                  topic={themedCrosswordData.topic}
+                  language={themedCrosswordData.language}
+                  exploreTopics={themedCrosswordData.exploreTopics.topics || []}
+                />
+
+              </motion.div>
+            )}
+
+            {dailyGamesShouldBeShown && (
+              <motion.div className={styles.prompt_container}>
+                <motion.div className={styles.heading_container}
+                  initial={{
+                    opacity: 0,
+                    y: 20,
+                  }}
+                  animate={{
+                    opacity: 1,
+                    y: 0,
+                  }}
+                  exit={{
+                    opacity: 0,
+                    y: 20,
+                  }}
+                  transition={{
+                    delay: 0.1,
+                  }}
+                >
+                  <h1 className={styles.heading}>{t('heading_daily_crossword')}</h1>
+                </motion.div>
+                <DailyGames
+                  gameType={GameType.CROSSWORD}
+                  dailyStatusLoaded={dailyStatusLoaded}
+                  onSelectDate={(dateKey) => { void daily.onGetDaily(dateKey); }}
+                  playedByDateLocale={dailyCrosswordData.dailyPlayedByDateLocale}
+                />
+              </motion.div>
+            )}
+
+          </div>}
+
+          {gameShouldBeShown && (mode === "daily" ? renderDailyGame() : renderThemedGame())}
+        </AnimatePresence>
+      </LayoutGroup>
+    </div>
+
   );
 }
 

@@ -13,7 +13,7 @@ import {
 import {
     Difficulty, Language } from '@/server/logic/types';
 import { createGenerateTextConfig } from '@/server/logic/helpers';
-import { logUsage } from '@/server/logic/costs';
+import type { AiUsageTracker } from '@/server/logic/costs';
 import { Config } from '../config';
 import { DAILY_CROSSWORD_PROMPT } from '../prompts/dailyCrosswordPrompt';
 import { DAILY_GENERATION_PROFILE } from '../utils';
@@ -32,6 +32,7 @@ export const getFillAssistEntries = async (params: {
     brief?: TopicBrief;
     maxFillLength?: number;
     targetCount?: number;
+    usageTracker?: AiUsageTracker;
   }): Promise<{ entries: ClueEntry[] }> => {
     const startedAt = Date.now();
     const fillAssistModel = Config.aiConfig.fillAssistModel ?? Config.aiConfig.model;
@@ -50,7 +51,7 @@ export const getFillAssistEntries = async (params: {
       `Soft Maximum Entries: ${params.maxCount}`,
       `Allowed Length Range: ${MIN_GRID_WORD_LENGTH}-${maxFillLength}`,
       isMini
-        ? 'MINI 5x5 priority: maximize fill with 4-letter and 5-letter entries first; use 3-letter entries only as fallback.'
+        ? 'MINI 5x5 length mix target: 4-letter entries 40-50%, 5-letter entries 35-45%, 3-letter entries 10-20%. Include 2-5 three-letter crossing words as glue, but keep the grid dominated by 4 and 5-letter entries.'
         : undefined,
       `ExcludedWords: ${JSON.stringify(excludedWords)}`,
     ].filter(Boolean).join('\n');
@@ -78,7 +79,7 @@ export const getFillAssistEntries = async (params: {
               },
             })
           );
-          logUsage(usageTag, fillAssistModel, output.usage);
+          params.usageTracker?.record(usageTag, fillAssistModel, output.usage);
           const normalizedEntries = normalizeEntries(
             output.output.entries.map((entry) => ({ ...entry, source: 'fill' as EntrySource }))
           ).filter(
@@ -135,11 +136,11 @@ export const getFillAssistEntries = async (params: {
         normalized = prioritizeMiniEntries(normalizeEntries(normalized));
       }
   
-      const maxTopUpRounds = isMini ? 3 : 3;
+      const maxTopUpRounds = isMini ? 1 : 3;
       for (let round = 0; round < maxTopUpRounds; round += 1) {
         const composition = getMiniComposition(normalized);
         const needsCount = normalized.length < params.minCount;
-        const needsComposition = isMini && (composition.ratio45 < 0.8 || composition.ratio4 < 0.35);
+        const needsComposition = isMini && (composition.ratio45 < 0.75 || composition.ratio4 < 0.3);
         if (!needsCount && !needsComposition) break;
 
         const deficit = params.minCount - normalized.length;

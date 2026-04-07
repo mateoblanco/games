@@ -28,19 +28,13 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 16px;
-    padding: 0 16px;
+    gap: 8px;
+    padding: 0 8px 0 8px;
 
-}
+    @include desktop {
+        padding: 0 16px 0 8px;
+    }
 
-.go_back_button {
-    background: none;
-    border: none;
-    cursor: pointer;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    align-items: center;
 }
 
 .actions_column {
@@ -53,11 +47,59 @@
     color: var(--color-text);
 }
 
+.score_column {
+    @extend .base_column;
+    justify-self: center;
+    display: flex;
+    align-items: center;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--color-text);
+    padding: 0 8px;
+    gap: 8px;
+}
+
+
+
+.score_item{
+    min-width: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 0 8px;
+
+  
+}
+
+.score_value{
+    font-size: 14px;
+    font-weight: 600;
+
+    &.result{
+        color: var(--color-result-insight);
+    }
+
+    &.points{
+        color: var(--color-points-insight);
+    }
+
+    &.time{
+        color: var(--color-time-insight);
+    }
+}
+
+
 .power_ups_container {
     display: flex;
     align-items: center;
     gap: 16px;
     padding: 8px 16px;
+
+    &[data-disabled] {
+        pointer-events: none;
+        opacity: 0.5;
+    }
 
 }
 
@@ -71,10 +113,12 @@
 .menu_column {
     @extend .base_column;
     justify-self: flex-end;
-    width: 50px;
+    min-width: 50px;
     display: flex;
     align-items: center;
     justify-content: center;
+    gap:8px;
+    padding:0 8px;
 }
 
 .topic {
@@ -82,14 +126,13 @@
 
     @include desktop {
         display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 16px;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
         height: 100%;
         white-space: nowrap;
         font-size: 14px;
         font-weight: 600;
-        padding-right: 8px;
         color: var(--color-text);
     }
 }

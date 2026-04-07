@@ -1,5 +1,5 @@
 import { atom } from "jotai";
-import { Difficulty } from "@/server/logic/types";
+import { Difficulty, TopicCategory } from "@/server/logic/types";
 import { GameData, GameMode, TimerMode, TriviaGameConfig, TriviaPowerUp } from "./common";
 
 export type TriviaQuestionStatus = "idle" | "answered" | "timed_out" | "advancing";
@@ -12,6 +12,7 @@ export type TriviaAnswer = {
 
 export type TriviaQuestion = {
   id: string;
+  category: TopicCategory | null;
   question: string;
   answers: TriviaAnswer[];
   userAnswerId: string | null;
@@ -47,6 +48,8 @@ export type TriviaBufferedEvent = {
 export type TriviaData = {
   sessionId: string | null;
   dailyAlreadyPlayed: boolean;
+  selectedDailyDate: string | null;
+  dailyPlayedByDateLocale: Record<string, boolean>;
   localEvents: TriviaBufferedEvent[];
   questions: TriviaQuestion[];
   currentQuestionIndex: number;
@@ -59,6 +62,7 @@ export type TriviaData = {
 const createEmptyTriviaData = (gameMode: GameMode): TriviaData => ({
   gameMode,
   topic: "",
+  language: 'en',
   exploreTopics: {
     loaded: false,
     topics: null,
@@ -66,6 +70,8 @@ const createEmptyTriviaData = (gameMode: GameMode): TriviaData => ({
   difficulty: Difficulty.MEDIUM,
   sessionId: null,
   dailyAlreadyPlayed: false,
+  selectedDailyDate: null,
+  dailyPlayedByDateLocale: {},
   localEvents: [],
   questions: [],
   currentQuestionIndex: 0,

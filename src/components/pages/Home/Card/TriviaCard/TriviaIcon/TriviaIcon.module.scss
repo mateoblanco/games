@@ -16,10 +16,4 @@
     align-items: center;
     aspect-ratio: 1 / 1;
     padding: 12px;
-    transform:scale(0.8);
-    transition: transform 0.3s ease-in-out;
-
-    &.active{
-        transform:scale(1);
-    }
 }

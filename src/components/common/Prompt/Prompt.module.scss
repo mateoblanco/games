@@ -1,0 +1,147 @@
+@use '../../../styles/utils.scss' as *;
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  // border-radius: 24px;
+  // border: 1px solid var(--color-primary-input-border);
+  background-color: var(--color-primary-input-border);
+  // box-shadow: 0 2px 2px 0 rgba(74, 74, 74, 0.1);
+  transition: outline 0.1s ease-in-out, border 0.1s ease-in-out;
+  width: 100%;
+  padding: 2px;
+  // height: 170px;
+  transform-origin: center;
+
+  outline: 0px solid transparent;
+  position: relative;
+
+  &.crossword {
+    // border: 2px solid var(--color-primary-input-border-crossword);
+    background-color: var(--color-primary-input-border-crossword);;
+  }
+
+  &.trivia {
+    // border: 2px solid var(--color-primary-input-border-trivia);
+    background-color: var(--color-primary-input-border-trivia);;
+  }
+
+  &:has(.textarea:focus) {
+    &.crossword {
+      outline: 6px solid var(--color-primary-input-outline-focus-crossword);
+
+      // border: 2px solid var(--color-primary-input-border-focus-crossword);
+      background-color: var(--color-primary-input-border-focus-crossword);;
+
+    }
+
+    &.trivia {
+      outline: 6px solid var(--color-primary-input-outline-focus-trivia);
+      background-color: var(--color-primary-input-border-focus-trivia);;
+
+      // border: 2px solid var(--color-primary-input-border-focus-trivia);
+    }
+  }
+
+  &:focus {
+    outline: 2px solid var(--color-focus-outline);
+    outline-offset: -1px;
+  }
+}
+
+.inner_container {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  top: 2px;
+  left: 2px;
+  width: calc(100% - 4px);
+  height: calc(100% - 4px);
+  transform-origin: center;
+  background-color: var(--color-start-game-background);
+
+}
+
+.content{
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 2;
+  border-radius: 22px;
+    background-color: var(--color-input-background);
+    padding: 16px;
+
+    transform-origin: center;
+
+
+}
+
+.field_textarea {
+  width: 100%;
+}
+
+.textarea {
+  box-sizing: border-box;
+  margin: 0;
+  width: 100%;
+  flex: 1;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: normal;
+  background-color: var(--color-input-background);
+  color: var(--color-text);
+  border: none;
+  resize: none;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  outline: none;
+  max-height: 100px;
+  min-height: 57px;
+
+  &::placeholder {
+    color: var(--color-input-placeholder);
+  }
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+}
+
+.actions {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.mobile_button {
+  display: block;
+
+  @include tablet {
+    display: none;
+  }
+}
+
+.desktop_button {
+  display: none;
+
+  @include tablet {
+    display: block;
+  }
+}
+
+.options {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}

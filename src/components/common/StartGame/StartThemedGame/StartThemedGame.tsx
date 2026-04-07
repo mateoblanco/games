@@ -10,6 +10,7 @@ type Props = {
     gameConfig: GameConfig;
     onConfigChange: (config: GameConfig) => void;
     difficulty: Difficulty;
+    language: string;
     topic: string;
 };
 
@@ -22,6 +23,7 @@ const StartThemedGame = (props: Props) => {
             isLoading={props.isLoading}
             gameConfig={props.gameConfig}
             difficulty={props.difficulty}
+            language={props.language}
             title={props.topic}
             onConfigChange={props.onConfigChange}
             dailyGame={false}

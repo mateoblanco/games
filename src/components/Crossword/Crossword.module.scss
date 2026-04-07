@@ -15,15 +15,10 @@
     gap: 24px;
     align-items: flex-start;
     place-items: center;
-    padding: 100px 16px 16px 16px;
+    padding: 5vh 16px 16px 16px;
     width: 100%;
 
-    .gridItem {
-        order: 2;
-    }
-
     .cluesItem {
-        order: 1;
         width: 100%;
     }
 
@@ -35,17 +30,8 @@
 
     @include tablet {
         width: unset;
+        padding: 5vh 0px 0px 0px;
 
-        .gridItem {
-            order: 1;
-        }
-
-        .cluesItem {
-            order: 2;
-        }
     }
 
-    @include desktop {
-        padding: 124px 16px 16px 16px;
-    }
 }

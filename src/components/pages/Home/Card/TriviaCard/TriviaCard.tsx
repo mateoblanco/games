@@ -3,7 +3,11 @@ import CardBase from "../CardBase/CardBase"
 import { useLocale, useTranslations } from "next-intl";
 import TriviaIcon from "./TriviaIcon/TriviaIcon";
 
-const TriviaCard = () => {
+
+type Props = {
+    cardIndex: number;
+}
+const TriviaCard = (props: Props) => {
     const locale = useLocale();
     const t = useTranslations('Games');
 
@@ -13,6 +17,7 @@ const TriviaCard = () => {
             href={`/${locale}/trivia`}
             label={t('Common.game_name_trivia')}
             description={t('Common.game_name_trivia_description')}
+            cardIndex={props.cardIndex}
         >
             <TriviaIcon />
         </CardBase>

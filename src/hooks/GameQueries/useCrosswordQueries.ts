@@ -1,5 +1,10 @@
 import { useDeviceType } from "@/hooks/useDeviceType";
-import { getORPCErrorMessage, getORPCErrorStatus, isConflictORPCError } from "@/lib/orpc/client";
+import {
+    getORPCErrorCode,
+    getORPCErrorPayload,
+    getORPCErrorStatus,
+    resolveErrorPresentation,
+} from "@/lib/api-errors";
 import { useOrpc } from "@/providers/OrpcProvider";
 import { useUser } from "@/providers/UserProvider";
 import { GameMode, PowerUp } from "@/store/atoms/common";
@@ -9,12 +14,29 @@ import {
 } from "@/store/atoms/crosswordAtom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAtom } from "jotai";
-import { useLocale } from "next-intl";
-import { useCallback } from "react";
+import { useCallback, useRef } from "react";
 import { useAddErrorToast } from "./useAddErrorToast";
-import { CrosswordBufferedEvent, CrosswordFinishedGame } from "@/store/atoms/commonCrossword";
+import {
+    createDailyPlayKey,
+    CrosswordBufferedEvent,
+    CrosswordFinishedGame,
+    toUtcDateKey,
+} from "@/store/atoms/commonCrosswordTypes";
 
 const MAX_BUFFERED_GAME_EVENTS = 500;
+const DAILY_DATE_KEY_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+
+const isAbortError = (error: unknown): boolean => {
+    if (error instanceof DOMException) {
+        return error.name === "AbortError";
+    }
+
+    if (error instanceof Error) {
+        return error.name === "AbortError" || error.message === "This operation was aborted";
+    }
+
+    return false;
+};
 
 const syncCrosswordPowerUps = (
     powerUps: PowerUp[],
@@ -64,11 +86,20 @@ export const useCrosswordQueries = () => {
     const [themedCrosswordData, setThemedCrosswordData] = useAtom(crosswordThemedAtom);
     const [dailyCrosswordData, setDailyCrosswordData] = useAtom(crosswordDailyAtom);
     const { refreshStats } = useUser();
-    const { queryUtils, client } = useOrpc();
+    const { client } = useOrpc();
     const queryClient = useQueryClient();
-    const locale = useLocale();
     const { isMobile } = useDeviceType();
     const addErrorToast = useAddErrorToast();
+    const themedRequestControllerRef = useRef<AbortController | null>(null);
+    const dailyRequestControllerRef = useRef<AbortController | null>(null);
+
+    const resolveDailyDateKey = useCallback((dailyDate?: string): string => {
+        if (dailyDate && DAILY_DATE_KEY_REGEX.test(dailyDate)) {
+            return dailyDate;
+        }
+
+        return toUtcDateKey(new Date());
+    }, []);
 
     const getSetCrosswordData = useCallback((mode: GameMode) => {
         return mode === "daily" ? setDailyCrosswordData : setThemedCrosswordData;
@@ -107,6 +138,10 @@ export const useCrosswordQueries = () => {
         const setCrosswordData = getSetCrosswordData(mode);
         setCrosswordData((prev) => ({
             ...prev,
+            dailyPlayedByDateLocale: {
+                ...prev.dailyPlayedByDateLocale,
+                [createDailyPlayKey(prev.language, prev.selectedDailyDate ?? toUtcDateKey(new Date()))]: true,
+            },
             dailyAlreadyPlayed: true,
         }));
     }, [getSetCrosswordData]);
@@ -141,8 +176,19 @@ export const useCrosswordQueries = () => {
 
     const handleError = useCallback((error: unknown, source: string) => {
         const status = getORPCErrorStatus(error);
-        console.error(`${source} failed`, { status, error });
-        addErrorToast();
+        const payload = getORPCErrorPayload(error);
+        const presentation = resolveErrorPresentation({
+            code: payload?.code ?? getORPCErrorCode(error),
+            source,
+            status,
+        });
+        console.error(`${source} failed`, { status, code: payload?.code, message: payload?.message, error });
+
+        if (presentation.action === "toast") {
+            addErrorToast(presentation.descriptionKey);
+        }
+
+        return presentation;
     }, [addErrorToast]);
 
     const markPendingWords = useCallback((mode: GameMode, words: Array<{ index: number; vertical: boolean }>) => {
@@ -250,8 +296,29 @@ export const useCrosswordQueries = () => {
         isPending: themedIsPending,
         error: themedError,
     } = useMutation({
-        ...queryUtils.themedCrossword.mutationOptions({ mutationKey: ["fetchThemedCrossword", locale, isMobile] }),
-        mutationKey: ["fetchThemedCrossword", locale, isMobile],
+        mutationFn: async (variables: {
+            topic: string;
+            difficulty: typeof themedCrosswordData.difficulty;
+            locale: string;
+            isMobile: boolean;
+            powerUps: {
+                letter: { enabled: boolean; remaining: number };
+                word: { enabled: boolean; remaining: number };
+            };
+        }) => {
+            themedRequestControllerRef.current?.abort();
+            const controller = new AbortController();
+            themedRequestControllerRef.current = controller;
+
+            try {
+                return await client.themedCrossword(variables, { signal: controller.signal });
+            } finally {
+                if (themedRequestControllerRef.current === controller) {
+                    themedRequestControllerRef.current = null;
+                }
+            }
+        },
+        mutationKey: ["fetchThemedCrossword", themedCrosswordData.language, isMobile],
         onMutate: (variables) => {
             setThemedCrosswordData(prev => ({ ...prev, topic: variables.topic }));
         },
@@ -297,6 +364,9 @@ export const useCrosswordQueries = () => {
             queryClient.invalidateQueries({ queryKey: ["fetchThemedCrossword"] });
         },
         onError: (error) => {
+            if (isAbortError(error)) {
+                return;
+            }
             handleError(error, "Generate themed crossword");
         },
     });
@@ -306,12 +376,40 @@ export const useCrosswordQueries = () => {
         isPending: dailyIsPending,
         error: dailyError,
     } = useMutation({
-        ...queryUtils.dailyCrossword.mutationOptions({ mutationKey: ["fetchDailyCrossword", locale, isMobile] }),
-        mutationKey: ["fetchDailyCrossword", locale, isMobile],
-        onSuccess: (data) => {
+        mutationFn: async (variables: {
+            locale: string;
+            isMobile: boolean;
+            dailyDate?: string;
+            powerUps: {
+                letter: { enabled: boolean; remaining: number };
+                word: { enabled: boolean; remaining: number };
+            };
+        }) => {
+            dailyRequestControllerRef.current?.abort();
+            const controller = new AbortController();
+            dailyRequestControllerRef.current = controller;
+
+            try {
+                return await client.dailyCrossword(variables, { signal: controller.signal });
+            } finally {
+                if (dailyRequestControllerRef.current === controller) {
+                    dailyRequestControllerRef.current = null;
+                }
+            }
+        },
+        mutationKey: ["fetchDailyCrossword", dailyCrosswordData.language, isMobile],
+        onSuccess: (data, variables) => {
+            const selectedDailyDate = resolveDailyDateKey(variables.dailyDate);
+            const dailyPlayKey = createDailyPlayKey(dailyCrosswordData.language, selectedDailyDate);
             setDailyCrosswordData(prev => ({
                 ...prev,
                 dailyAlreadyPlayed: false,
+                selectedDailyDate,
+                difficulty: data.difficulty ?? prev.difficulty,
+                dailyPlayedByDateLocale: {
+                    ...prev.dailyPlayedByDateLocale,
+                    [dailyPlayKey]: false,
+                },
                 localEvents: [],
                 finishedGame: null,
                 gameTime: { minutes: 0, seconds: 0 },
@@ -350,10 +448,20 @@ export const useCrosswordQueries = () => {
             }));
             queryClient.invalidateQueries({ queryKey: ["fetchDailyCrossword"] });
         },
-        onError: (error) => {
-            if (isConflictORPCError(error) && getORPCErrorMessage(error) === "DAILY_ALREADY_PLAYED") {
+        onError: (error, variables) => {
+            if (isAbortError(error)) {
+                return;
+            }
+            if (getORPCErrorCode(error) === "DAILY_ALREADY_PLAYED") {
+                const selectedDailyDate = resolveDailyDateKey(variables.dailyDate);
+                const dailyPlayKey = createDailyPlayKey(dailyCrosswordData.language, selectedDailyDate);
                 setDailyCrosswordData(prev => ({
                     ...prev,
+                    selectedDailyDate,
+                    dailyPlayedByDateLocale: {
+                        ...prev.dailyPlayedByDateLocale,
+                        [dailyPlayKey]: true,
+                    },
                     dailyAlreadyPlayed: true,
                 }));
                 return;
@@ -387,7 +495,7 @@ export const useCrosswordQueries = () => {
         },
     });
 
-    const { mutateAsync: mutateCheckManualAsync } = useMutation({
+    const { mutateAsync: mutateCheckManualAsync, isPending: checkManualIsPending } = useMutation({
         mutationFn: async (variables: {
             mode: GameMode;
             sessionId: string;
@@ -528,7 +636,7 @@ export const useCrosswordQueries = () => {
         },
     });
 
-    const { mutateAsync: mutateGiveUpAsync } = useMutation({
+    const { mutateAsync: mutateGiveUpAsync, isPending: giveUpIsPending } = useMutation({
         mutationFn: async (variables: {
             mode: GameMode;
             sessionId: string;
@@ -578,40 +686,63 @@ export const useCrosswordQueries = () => {
     });
 
     const onGenerateThemedCrossword = useCallback(async () => {
-        await mutateThemedAsync({
-            topic: themedCrosswordData.topic,
-            difficulty: themedCrosswordData.difficulty,
-            locale,
-            isMobile,
-            powerUps: {
-                letter: {
-                    enabled: themedCrosswordData.gameConfig.powerUps.some((powerUp) => powerUp.type === "letter" && powerUp.active),
-                    remaining: themedCrosswordData.gameConfig.powerUps.find((powerUp) => powerUp.type === "letter")?.uses ?? 0,
+        try {
+            await mutateThemedAsync({
+                topic: themedCrosswordData.topic,
+                difficulty: themedCrosswordData.difficulty,
+                locale: themedCrosswordData.language,
+                isMobile,
+                powerUps: {
+                    letter: {
+                        enabled: themedCrosswordData.gameConfig.powerUps.some((powerUp) => powerUp.type === "letter" && powerUp.active),
+                        remaining: themedCrosswordData.gameConfig.powerUps.find((powerUp) => powerUp.type === "letter")?.uses ?? 0,
+                    },
+                    word: {
+                        enabled: themedCrosswordData.gameConfig.powerUps.some((powerUp) => powerUp.type === "word" && powerUp.active),
+                        remaining: themedCrosswordData.gameConfig.powerUps.find((powerUp) => powerUp.type === "word")?.uses ?? 0,
+                    },
                 },
-                word: {
-                    enabled: themedCrosswordData.gameConfig.powerUps.some((powerUp) => powerUp.type === "word" && powerUp.active),
-                    remaining: themedCrosswordData.gameConfig.powerUps.find((powerUp) => powerUp.type === "word")?.uses ?? 0,
-                },
-            },
-        });
-    }, [isMobile, locale, mutateThemedAsync, themedCrosswordData.topic, themedCrosswordData.difficulty, themedCrosswordData.gameConfig.powerUps]);
+            });
+        } catch (error) {
+            if (!isAbortError(error)) {
+                throw error;
+            }
+        }
+    }, [isMobile, mutateThemedAsync, themedCrosswordData.topic, themedCrosswordData.difficulty, themedCrosswordData.gameConfig.powerUps, themedCrosswordData.language]);
 
-    const onGetDailyCrossword = useCallback(async () => {
-        await mutateDailyAsync({
-            locale,
-            isMobile,
-            powerUps: {
-                letter: {
-                    enabled: dailyCrosswordData.gameConfig.powerUps.some((powerUp) => powerUp.type === "letter" && powerUp.active),
-                    remaining: dailyCrosswordData.gameConfig.powerUps.find((powerUp) => powerUp.type === "letter")?.uses ?? 0,
+    const onGetDailyCrossword = useCallback(async (dailyDate?: string) => {
+        try {
+            await mutateDailyAsync({
+                locale: dailyCrosswordData.language,
+                isMobile,
+                dailyDate,
+                powerUps: {
+                    letter: {
+                        enabled: dailyCrosswordData.gameConfig.powerUps.some((powerUp) => powerUp.type === "letter" && powerUp.active),
+                        remaining: dailyCrosswordData.gameConfig.powerUps.find((powerUp) => powerUp.type === "letter")?.uses ?? 0,
+                    },
+                    word: {
+                        enabled: dailyCrosswordData.gameConfig.powerUps.some((powerUp) => powerUp.type === "word" && powerUp.active),
+                        remaining: dailyCrosswordData.gameConfig.powerUps.find((powerUp) => powerUp.type === "word")?.uses ?? 0,
+                    },
                 },
-                word: {
-                    enabled: dailyCrosswordData.gameConfig.powerUps.some((powerUp) => powerUp.type === "word" && powerUp.active),
-                    remaining: dailyCrosswordData.gameConfig.powerUps.find((powerUp) => powerUp.type === "word")?.uses ?? 0,
-                },
-            },
-        });
-    }, [dailyCrosswordData.gameConfig.powerUps, isMobile, locale, mutateDailyAsync]);
+            });
+        } catch (error) {
+            if (!isAbortError(error)) {
+                throw error;
+            }
+        }
+    }, [dailyCrosswordData.gameConfig.powerUps, isMobile, dailyCrosswordData.language, mutateDailyAsync]);
+
+    const cancelThemedRequest = useCallback(() => {
+        themedRequestControllerRef.current?.abort();
+        themedRequestControllerRef.current = null;
+    }, []);
+
+    const cancelDailyRequest = useCallback(() => {
+        dailyRequestControllerRef.current?.abort();
+        dailyRequestControllerRef.current = null;
+    }, []);
 
     const checkWord = useCallback(async (params: {
         mode: GameMode;
@@ -727,11 +858,13 @@ export const useCrosswordQueries = () => {
         themed: {
             isLoading: themedIsPending,
             onGenerate: onGenerateThemedCrossword,
+            cancel: cancelThemedRequest,
             error: themedError,
         },
         daily: {
             isLoading: dailyIsPending,
             onGetDaily: onGetDailyCrossword,
+            cancel: cancelDailyRequest,
             error: dailyError,
         },
         crosswordActions: {
@@ -741,6 +874,9 @@ export const useCrosswordQueries = () => {
             applyLetterPowerUp,
             applyWordPowerUp,
             giveUp,
+            isCheckingManual: checkManualIsPending,
+            isGivingUp: giveUpIsPending,
+            isHeaderActionPending: checkManualIsPending || giveUpIsPending,
         },
     };
 };
