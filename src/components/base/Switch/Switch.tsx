@@ -19,7 +19,7 @@ export default function Switch(props: Props) {
             <div className={styles.label_container}>
                 {props.icon && props.icon}
                 {props.label}
-                {props.tooltip && <Popover icon={<InfoIcon width={14} height={14} />} description={props.tooltip} />}
+                {props.tooltip && <Popover description={props.tooltip}><InfoIcon width={14} height={14} /></Popover>}
             </div>
         )
     }

@@ -51,6 +51,8 @@
         "trivia_title": "Trivia",
         "daily_trivias": "Daily trivias",
         "themed_trivias": "Themed trivias",
+        "mini_crossword_title": "Mini Crossword",
+        "daily_mini_crosswords": "Daily mini crosswords",
         "language": "Language"
     },
     "Home":{
@@ -67,6 +69,22 @@
             "difficulty_easy": "Easy",
             "difficulty_medium": "Medium",
             "difficulty_hard": "Hard",
+            "TopicCategories": {
+                "movies_tv": "Movies & TV",
+                "pop_culture": "Pop Culture",
+                "music": "Music",
+                "arts_and_design": "Arts & Design",
+                "history": "History",
+                "philosophy": "Philosophy",
+                "psychology_and_society": "Psychology & Society",
+                "science": "Science",
+                "space": "Space",
+                "technology_and_engineering": "Technology & Engineering",
+                "nature_and_animals": "Nature & Animals",
+                "geography": "Geography",
+                "sports": "Sports",
+                "food_and_drink": "Food & Drink"
+            },
             "QuitModal": {
                 "title": "Are you sure?",
                 "message": "If you quit, you will lose your progress.",

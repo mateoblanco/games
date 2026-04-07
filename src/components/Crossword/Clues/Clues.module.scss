@@ -26,13 +26,18 @@
     padding: 6px 8px;
     border-radius: 8px;
     border: 1px solid transparent;
+    text-align: left;
     scroll-margin-top: 48px;
+    width: 100%;
+    background-color: var(--color-crossword-clues-background);
 
     &:hover:not(.disabled):not(.active) {
         background-color: var(--color-crossword-clues-background-hover);
     }
 
-    
+    &:focus {
+        outline: none;
+    }
 
     &.disabled {
         cursor: default;
@@ -49,7 +54,8 @@
 
 .clue_text{
     position: relative;
-
+    text-align: left;
+    
     &.completed {
         &::after {
             content: "";

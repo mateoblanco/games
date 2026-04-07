@@ -2,7 +2,7 @@ import { Popover as BasePopover } from '@base-ui/react/popover';
 import styles from './Popover.module.scss';
 
 type Props = {
-    icon: React.ReactNode;
+    children: React.ReactNode;
     title?: string;
     description?: string;
 }
@@ -11,7 +11,7 @@ const Popover = (props: Props) => {
     return (
         <BasePopover.Root>
             <BasePopover.Trigger openOnHover className={styles.IconButton}>
-                {props.icon}
+                {props.children}
             </BasePopover.Trigger>
             <BasePopover.Portal>
                 <BasePopover.Positioner sideOffset={8} style={{ zIndex: 3 }}>

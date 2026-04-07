@@ -15,6 +15,8 @@ import { useTranslations } from "next-intl";
 import { Difficulty } from "@/server/logic/types";
 import useDailyGameLabel from "../helpers/useDailyGameLabel";
 import { AnimatePresence, motion } from "motion/react";
+import StarDecorationIcon from "@/assets/icons/star_deco.svg";
+import CircleDecorationIcon from "@/assets/icons/circle_deco.svg";
 
 
 type Props = {
@@ -64,18 +66,26 @@ const EndGameModal = (props: Props) => {
     });
 
     const MedalIcon = useMemo(() => {
+
+        let Icon
         switch (props.medal) {
             case 'star':
-                return <StarMedalIcon width={102} height={120} />;
+                Icon = StarMedalIcon;
+                break;
             case 'gold':
-                return <GoldMedalIcon width={102} height={120} />;
+                Icon = GoldMedalIcon;
+                break;
             case 'silver':
-                return <SilverMedalIcon width={102} height={120} />;
+                Icon = SilverMedalIcon;
+                break;
             case 'bronze':
-                return <BronzeMedalIcon width={102} height={120} />;
+                Icon = BronzeMedalIcon;
+                break;
             default:
                 return null;
         }
+
+        return <Icon width={102} height={120} className={styles.medal_icon} />;
     }, [props.medal]);
 
 
@@ -92,13 +102,45 @@ const EndGameModal = (props: Props) => {
                     <div className={styles.medal_container}>
                         <AnimatePresence>
                             {props.medal && <motion.div
-                            initial={{ opacity: 0, scale: 0.5 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            exit={{ opacity: 0, scale: 0.5 }}
-                            transition={{ duration: 0.2,delay: 0.2 }}
+                                initial={{ opacity: 0, scale: 0.5 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                exit={{ opacity: 0, scale: 0.5 }}
+                                transition={{ duration: 0.2, delay: 0.2 }}
                             >
                                 {MedalIcon}
+                                <motion.span className={styles.deco} style={{ top: "20%", left: "-5%"}}
+                                initial={{ opacity: 0, scale: 0.5 }}
+                                animate={{ opacity: [0.8, 1, 0.8], scale: [0.8, 1.2, 0.8],rotate: [0,10,0]}}
+                                exit={{ opacity: 0, scale: 0.5 }}
+                                transition={{ repeat: Infinity, duration: 3, ease: "easeInOut",delay: 0.2 }}
+                                >
+                                    <StarDecorationIcon width={16} height={16} />
+                                </motion.span>
+                                <motion.span className={styles.deco} style={{ bottom: "25%", left: "10%" }}
+                                    initial={{ opacity: 0, scale: 0.5 }}
+                                    animate={{ opacity: [0.8, 1, 0.8], scale: [1, 1.3, 1] }}
+                                    exit={{ opacity: 0, scale: 0.5 }}
+                                    transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
+                                >
+                                    <CircleDecorationIcon width={8} height={8} />
+                                </motion.span>
+                                <motion.span className={styles.deco} style={{ bottom: "30%", right: "-5%"}}
+                                initial={{ opacity: 0, scale: 0.5 }}
+                                animate={{ opacity: [0.8, 1, 0.8], scale: [0.9, 1.3, 0.9],rotate:[0,-10,0]}}
+                                exit={{ opacity: 0, scale: 0.5 }}
+                                transition={{ repeat: Infinity, duration: 2, ease: "easeInOut",delay: 0.4 }}
+                                >
+                                    <StarDecorationIcon width={16} height={16} />
 
+                                </motion.span>
+                                <motion.span className={styles.deco} style={{ top: "10%", right: "5%" }}
+                                initial={{ opacity: 0, scale: 0.5 }}
+                                animate={{ opacity: [0.6, 1, 0.6], scale: [0.8, 1.2, 0.8]}}
+                                exit={{ opacity: 0, scale: 0.5 }}
+                                transition={{ repeat: Infinity, duration: 2, ease: "easeInOut",delay: 0.8 }}
+                                >
+                                    <CircleDecorationIcon width={10} height={10} />
+                                </motion.span>
                             </motion.div>}
                         </AnimatePresence>
                         <p className={styles.text}>{props.text}</p>

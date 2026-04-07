@@ -94,7 +94,7 @@ const StartGameLayout = (props: Props) => {
                         <h2 className={styles.title}>{props.title}</h2>
                         {props.subtitle && <p className={styles.subtitle}>{props.subtitle}</p>}
                     </div>
-                    <Button icon={<CloseIcon width={14} height={14} />} onClick={props.onCancel} type="button" variant="ghost" />
+                    <Button ariaLabel={"Close"} icon={<CloseIcon width={14} height={14} />} onClick={props.onCancel} type="button" variant="ghost" />
                 </motion.div>
 
                 <motion.div key="game-container" className={styles.game_container}>

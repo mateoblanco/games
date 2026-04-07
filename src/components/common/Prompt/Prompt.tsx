@@ -177,6 +177,7 @@ const TextArea = (props: Props) => {
                                 type='submit'
                                 disabled={!props.topic.trim() && isFocused}
                                 icon={<ArrowRightIcon width={14} height={14} />}
+                                ariaLabel={t('trigger_label')}
                                 variant={props.gameType} />
                         </div>
                         <div className={styles.desktop_button}>

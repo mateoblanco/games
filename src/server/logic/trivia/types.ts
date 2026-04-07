@@ -46,30 +46,31 @@ export const TriviaBriefSchema = z.object({
 export type TriviaBrief = z.infer<typeof TriviaBriefSchema>;
 
 const GeneratedAnswerSchema = z.object({
-    answer: z.string(),
-    isCorrect: z.boolean(),
+  answer: z.string(),
+  isCorrect: z.boolean(),
 });
 
 const GeneratedQuestionSchema = z.object({
-    question: z.string(),
-    answers: z.array(GeneratedAnswerSchema).length(4),
+  category: TopicCategorySchema,
+  question: z.string(),
+  answers: z.array(GeneratedAnswerSchema).length(4),
 });
 
 export const GeneratedTriviaQuestionsSchema = z.object({
-    questions: z.array(GeneratedQuestionSchema).length(12),
+  questions: z.array(GeneratedQuestionSchema).length(12),
 });
 
 const AnswerSchema = GeneratedAnswerSchema.extend({
-    id: z.string(),
+  id: z.string(),
 });
 
 const QuestionSchema = GeneratedQuestionSchema.extend({
-    id: z.string(),
-    answers: z.array(AnswerSchema).length(4),
+  id: z.string(),
+  answers: z.array(AnswerSchema).length(4),
 });
 
 export const TriviaQuestionsSchema = z.object({
-    questions: z.array(QuestionSchema).length(12),
+  questions: z.array(QuestionSchema).length(12),
 });
 
 export type GeneratedTriviaQuestionsType = z.infer<typeof GeneratedTriviaQuestionsSchema>;

@@ -263,6 +263,9 @@ export const UserProvider = ({ children, locale }: { children: React.ReactNode; 
                 daily: backendStats?.crosswordDailyCount ?? MOCK_USER_STATS.crosswordStats.daily,
                 themed: backendStats?.crosswordThemedCount ?? MOCK_USER_STATS.crosswordStats.themed,
             },
+            miniCrosswordStats: {
+                daily: backendStats?.miniCrosswordDailyCount ?? MOCK_USER_STATS.miniCrosswordStats.daily,
+            },
             triviaStats: {
                 daily: backendStats?.triviaDailyCount ?? MOCK_USER_STATS.triviaStats.daily,
                 themed: backendStats?.triviaThemedCount ?? MOCK_USER_STATS.triviaStats.themed,

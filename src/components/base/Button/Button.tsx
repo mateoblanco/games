@@ -12,6 +12,7 @@ type Props = {
     iconPosition?: "left" | "right",
     fullWidth?: boolean,
     isLoading?: boolean,
+    ariaLabel?: string,
 } & (
         {
             type: 'button'
@@ -55,6 +56,7 @@ const Button = (props: Props) => {
             className={buttonClassName}
             onClick={props.onClick}
             disabled={props.disabled || props.isLoading}
+            {...props.label ? { 'aria-label': props.label } : props.ariaLabel ? { 'aria-label': props.ariaLabel } : {}}
         >
             {renderContent()}
         </BaseButton>

@@ -16,7 +16,9 @@ import Select from "../base/Select/Select";
 import { useScopedCrosswordAtom, useScopedCrosswordMode } from "./CrosswordModeProvider";
 import { useCrosswordQueries } from "@/hooks/GameQueries/useCrosswordQueries";
 import { useMiniCrosswordQueries } from "@/hooks/GameQueries/useMiniCrosswordQueries";
-
+import Button from "../base/Button/Button";
+import CheckAnswersIcon from "@/assets/icons/check_answers.svg";
+import Popover from "../base/Popover/Popover";
 
 type Props = {
   setStartGame: (start: boolean) => void;
@@ -156,13 +158,13 @@ const Crossword = (props: Props) => {
 
     {
       items: [
-        ...(crosswordData.gameConfig.checkMode === 'manual' ? [{
-          type: "menu-item" as const,
-          label: t('Header.Menu.check_results_label'),
-          onClick: handleCheckResults,
-          disabled: Boolean(crosswordData.finishedGame) || isHeaderActionPending,
-          isLoading: isCheckingManual,
-        }] : []),
+        // ...(crosswordData.gameConfig.checkMode === 'manual' ? [{
+        //   type: "menu-item" as const,
+        //   label: t('Header.Menu.check_results_label'),
+        //   onClick: handleCheckResults,
+        //   disabled: Boolean(crosswordData.finishedGame) || isHeaderActionPending,
+        //   isLoading: isCheckingManual,
+        // }] : []),
         {
           type: "menu-item" as const,
           label: t('Header.Menu.clear_label'),
@@ -273,9 +275,15 @@ const Crossword = (props: Props) => {
     }
   }
 
+  const timeMessage = `${String(crosswordData.gameTime?.minutes).padStart(2, "0")}:${String(crosswordData.gameTime?.seconds).padStart(2, "0")}`
+
+
   return (
     <div className={styles.wrapper}>
       <GameHeader
+        scoreSnapshot={crosswordData.game.scoreSnapshot}
+        timeSnapshot={crosswordData
+          .gameConfig.timer.active ? timeMessage : undefined}
         topic={crosswordData.topic}
         gameMode={mode}
         gameType={props.gameType}
@@ -300,6 +308,18 @@ const Crossword = (props: Props) => {
               render: renderPowerUp(powerUp),
             })),
         ]}
+
+        otherActions={
+         crosswordData.gameConfig.checkMode === 'manual' ? <Popover description={t('Header.Menu.check_results_label')}><Button
+            ariaLabel={t('Header.Menu.check_results_label')}
+            icon={<CheckAnswersIcon width={14} height={14} />}
+            onClick={handleCheckResults}
+            type="button"
+            variant="ghost"
+            isLoading={isCheckingManual}
+            disabled={Boolean(crosswordData.finishedGame) || isHeaderActionPending}
+          /> </Popover>: null
+       }
       />
       <div className={styles.container}
         style={{

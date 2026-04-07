@@ -23,7 +23,7 @@ const Clues = (props: Props) => {
     const activeWord = crosswordData.game.activeWord || null
     const { isWordCompleteAndCorrect } = useCellHandlers()
     const isFinishedGame = crosswordData.finishedGame === CrosswordFinishedGame.GIVE_UP || crosswordData.finishedGame === CrosswordFinishedGame.WON || crosswordData.finishedGame === CrosswordFinishedGame.LOST;
-    const clueItemRefs = useRef<Record<string, HTMLLIElement | null>>({});
+    const clueItemRefs = useRef<Record<string, HTMLButtonElement | null>>({});
     const getAnnotationKey = useCallback((annotation: Annotation) => {
         return `${annotation.vertical ? "down" : "across"}-${annotation.index}`;
     }, []);
@@ -67,9 +67,9 @@ const Clues = (props: Props) => {
         return incomplete.length > 0 ? incomplete : sortedAnnotations;
     }, [sortedAnnotations, isWordCompleteAndCorrect]);
 
-    
 
-    
+
+
 
     const moveToAdjacentAvailableWord = (direction: "prev" | "next") => {
         if (availableAnnotations.length === 0) return;
@@ -204,19 +204,19 @@ const Clues = (props: Props) => {
                     return (
                         <li
                             key={`${entry.vertical ? 'down' : 'across'}-${index}`}
-                            ref={(element) => {
-                                clueItemRefs.current[getAnnotationKey(entry)] = element;
-                            }}
-                            onClick={() => handleClueClick(entry)}
-                            className={clueItemClassName}
                         >
-                            <span className={styles.clue_index}>{entry.index}</span>
-                            <div className={styles.clue_info}>
-                                <p className={classNames(styles.clue_text, {
-                                    [styles.completed]: isWordCompleteAndCorrect(entry) && !isFinishedGame
-                                })}>{entry.clue}</p>
-                                {isFinishedGame && renderRevealedClue(entry)}
-                            </div>
+                            <button ref={(element) => {
+                                clueItemRefs.current[getAnnotationKey(entry)] = element;
+                            }} onClick={() => handleClueClick(entry)} className={clueItemClassName} aria-label={`${entry.vertical ? 'Down' : 'Across'} clue ${entry.index}`}>
+
+                                <span className={styles.clue_index}>{entry.index}</span>
+                                <div className={styles.clue_info}>
+                                    <p className={classNames(styles.clue_text, {
+                                        [styles.completed]: isWordCompleteAndCorrect(entry) && !isFinishedGame
+                                    })}>{entry.clue}</p>
+                                    {isFinishedGame && renderRevealedClue(entry)}
+                                </div>
+                            </button>
                         </li>
                     );
                 })}

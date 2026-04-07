@@ -1,5 +1,5 @@
 import { atom } from "jotai";
-import { Difficulty } from "@/server/logic/types";
+import { Difficulty, TopicCategory } from "@/server/logic/types";
 import { GameData, GameMode, TimerMode, TriviaGameConfig, TriviaPowerUp } from "./common";
 
 export type TriviaQuestionStatus = "idle" | "answered" | "timed_out" | "advancing";
@@ -12,6 +12,7 @@ export type TriviaAnswer = {
 
 export type TriviaQuestion = {
   id: string;
+  category: TopicCategory | null;
   question: string;
   answers: TriviaAnswer[];
   userAnswerId: string | null;

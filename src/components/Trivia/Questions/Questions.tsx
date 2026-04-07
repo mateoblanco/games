@@ -10,6 +10,7 @@ type Props = {
   onSelectAnswer: (answerId: string) => void;
   disabled?: boolean;
   pendingAnswerId?: string | null;
+  dailyGame?: boolean;
 };
 
 const Questions = (props: Props) => {
@@ -30,6 +31,7 @@ const Questions = (props: Props) => {
       totalQuestions={props.totalQuestions}
       disabled={props.disabled}
       pendingAnswerId={props.pendingAnswerId}
+      dailyGame={props.dailyGame}
     />
   );
 };

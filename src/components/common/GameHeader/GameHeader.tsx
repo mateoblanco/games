@@ -1,5 +1,5 @@
 import styles from "./GameHeader.module.scss";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import ArrowLeftIcon from "@/assets/icons/arrow_left.svg";
 import Menu, { MenuItemSection } from "@/components/base/Menu/Menu";
 import MenuIcon from "@/assets/icons/menu.svg";
@@ -10,6 +10,17 @@ import { ResetScope, useSetEmptyData } from "@/store/atoms/setters";
 import { GameMode, GameType } from "@/store/atoms/common";
 import useDailyGameLabel from "../helpers/useDailyGameLabel";
 import Button from "@/components/base/Button/Button";
+import { CrosswordScoreSnapshot } from "@/store/atoms/commonCrossword";
+import { TriviaScoreSnapshot } from "@/store/atoms/triviaAtom";
+import GoldMedalIcon from "@/assets/icons/gold_medal.svg";
+import SilverMedalIcon from "@/assets/icons/silver_medal.svg";
+import BronzeMedalIcon from "@/assets/icons/bronze_medal.svg";
+import StarMedalIcon from "@/assets/icons/star_medal.svg";
+import TimeIcon from "@/assets/icons/time_insight.svg";
+import ResultIcon from "@/assets/icons/result_insight.svg";
+import PointsIcon from "@/assets/icons/points_insight.svg";
+import classNames from "classnames";
+
 
 type Props = {
     menu?: {
@@ -27,6 +38,9 @@ type Props = {
     disableNavigation?: boolean;
     disableMenu?: boolean;
     disablePowerUps?: boolean;
+    scoreSnapshot?: TriviaScoreSnapshot | CrosswordScoreSnapshot;
+    timeSnapshot?: string;
+    otherActions?: React.ReactNode;
 } & TimerProps
 
 const GameHeader = (props: Props) => {
@@ -100,7 +114,28 @@ const GameHeader = (props: Props) => {
         }
     }
 
+    const MedalIcon = useMemo(() => {
 
+        let Icon
+        switch (props.scoreSnapshot?.medal) {
+            case 'star':
+                Icon = StarMedalIcon;
+                break;
+            case 'gold':
+                Icon = GoldMedalIcon;
+                break;
+            case 'silver':
+                Icon = SilverMedalIcon;
+                break;
+            case 'bronze':
+                Icon = BronzeMedalIcon;
+                break;
+            default:
+                return null;
+        }
+
+        return <Icon width={16} height={22} className={styles.medal_icon} />;
+    }, [props.scoreSnapshot?.medal]);
 
 
     return (
@@ -116,13 +151,14 @@ const GameHeader = (props: Props) => {
             <header className={styles.header}>
 
                 <div className={styles.topic_column}>
-                <Button
-                    icon={<ArrowLeftIcon width={14} height={14} />}
-                    onClick={handleGoBack}
-                    type="button"
-                    variant="ghost"
-                    disabled={props.disableNavigation}
-                />
+                    <Button
+                        icon={<ArrowLeftIcon width={14} height={14} />}
+                        ariaLabel={"Go back"}
+                        onClick={handleGoBack}
+                        type="button"
+                        variant="ghost"
+                        disabled={props.disableNavigation}
+                    />
 
                     <div className={styles.topic}>
                         <div className={styles.divider} />
@@ -130,6 +166,26 @@ const GameHeader = (props: Props) => {
                     </div>
                 </div>
 
+                {props.scoreSnapshot && props.isGameFinished && <div className={styles.score_column}>
+                    {props.scoreSnapshot.medal && <div className={styles.score_item}>
+                        {MedalIcon}
+                    </div>}
+                    {props.scoreSnapshot.medal && <div className={styles.divider} />}
+                    <div className={styles.score_item}>
+                        <ResultIcon width={16} height={16} />
+                        <p className={classNames(styles.score_value, styles.result)}>{props.scoreSnapshot.result}</p>
+                    </div>
+                    <div className={styles.divider} />
+                    <div className={styles.score_item}>
+                        <PointsIcon width={16} height={16} />
+                        <p className={classNames(styles.score_value, styles.points)}>{props.scoreSnapshot.powerUpsUsed}</p>
+                    </div>
+                   {props.timeSnapshot && <div className={styles.divider} />}
+                   {props.timeSnapshot && <div className={styles.score_item}>
+                        <TimeIcon width={16} height={16} />
+                        <p className={classNames(styles.score_value, styles.time)}>{props.timeSnapshot}</p>
+                    </div>}
+                </div>}
 
 
                 {((props.timerActive || props.powerUps && props.powerUps.length > 0) && !props.isGameFinished) ?
@@ -145,10 +201,13 @@ const GameHeader = (props: Props) => {
                         </div>}
 
                     </div>
-                    : <div></div>}
+                    : null}
 
                 {props.menu && <div className={styles.menu_column}>
-
+                    {props.otherActions && <div >
+                        {props.otherActions}
+                    </div>}
+                    {props.otherActions && <div className={styles.divider} />}
                     <Menu
                         onOpenChange={setIsMenuOpen}
                         trigger={isMenuOpen

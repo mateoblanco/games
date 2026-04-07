@@ -238,6 +238,13 @@
     --color-user-modal-text: var(--color-token-neutral-90);
     --color-user-modal-text-secondary: var(--color-token-neutral-50);
 
+    --color-user-modal-insights-crossword-background: var(--color-token-yellow-10);
+    --color-user-modal-insights-crossword-border: var(--color-token-yellow-60);
+    --color-user-modal-insights-trivia-background: var(--color-token-purple-10);
+    --color-user-modal-insights-trivia-border: var(--color-token-purple-60);
+    --color-user-modal-insights-mini-crossword-background: var(--color-token-blue-10);
+    --color-user-modal-insights-mini-crossword-border: var(--color-token-blue-60);
+
 
 
 
@@ -324,6 +331,53 @@
     --color-power-up-uses-left-background: var(--color-token-neutral-80);
     --color-power-up-uses-left-text: var(--color-token-neutral-0);
     --color-power-up-uses-left-border: var(--color-token-neutral-0);
+
+
+
+    //Categories
+    --color-category-background-movies: #FEE6E7;
+    --color-category-text-movies: #B20710;
+    --color-category-background-pop-culture: #FFE5EA;
+    --color-category-text-pop-culture: #B20020;
+
+    --color-category-background-music: #F3EAFB;
+    --color-category-text-music: #45196C;
+
+    --color-category-background-arts-and-design: #FFF6E6;
+    --color-category-text-arts-and-design: #AB7103;
+    
+    --color-category-background-history: #F6F2EF;
+    --color-category-text-history: #8C6A4F;
+
+    --color-category-background-philosophy: #E8EBFD;
+    --color-category-text-philosophy: #112FBB;
+
+    --color-category-background-psychology: #EBFAF8;
+    --color-category-text-psychology: #1F756A;
+
+    --color-category-background-science: #E5FBFF;
+    --color-category-text-science: #005E70;
+
+    --color-category-background-space: #EBEEFA;
+    --color-category-text-space: #0B132B;
+
+    --color-category-background-technology: #EAFAF9;
+    --color-category-text-technology: #1A7068;
+
+    --color-category-background-nature: #F0F9EB;
+    --color-category-text-nature: #2D5719;
+
+    --color-category-background-geography: #EAF5FA;
+    --color-category-text-geography: #133D4E;
+
+    --color-category-background-sports: #FBEAEA;
+    --color-category-text-sports: #811818;
+
+    --color-category-background-food: #FFF2E6;
+    --color-category-text-food: #B45803;
+    
+
+    
 }
 
 .theme_light_crossword {

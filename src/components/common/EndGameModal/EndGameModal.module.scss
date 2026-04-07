@@ -81,20 +81,39 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
+    position: relative;
 
+    @include tablet {
+        gap: 16px;
+    }
+
+}
+
+.medal_icon{
     svg{
         width: 32px;
         height: 40px;
     }
 
     @include tablet {
-        gap: 16px;
 
         svg{
             width: 62px;
             height: 80px;
         }
     }
+
+    @include desktop {
+
+        svg{
+            width: 82px;
+            height: 100px;
+        }
+    }
+}
+
+.deco{
+    position: absolute;
 }
 
 .text {

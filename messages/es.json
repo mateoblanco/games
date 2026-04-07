@@ -51,6 +51,8 @@
         "trivia_title": "Trivia",
         "daily_trivias": "Trivias diarias",
         "themed_trivias": "Trivias temáticas",
+        "mini_crossword_title": "Mini Crucigrama",
+        "daily_mini_crosswords": "Mini crucigramas diarios",
         "language": "Idioma"
     },
     "Home":{
@@ -67,6 +69,22 @@
             "difficulty_easy": "Fácil",
             "difficulty_medium": "Medio",
             "difficulty_hard": "Difícil",
+            "TopicCategories": {
+                "movies_tv": "Películas y TV",
+                "pop_culture": "Cultura pop",
+                "music": "Música",
+                "arts_and_design": "Arte y diseño",
+                "history": "Historia",
+                "philosophy": "Filosofía",
+                "psychology_and_society": "Psicología y sociedad",
+                "science": "Ciencia",
+                "space": "Espacio",
+                "technology_and_engineering": "Tecnología e ingeniería",
+                "nature_and_animals": "Naturaleza y animales",
+                "geography": "Geografía",
+                "sports": "Deportes",
+                "food_and_drink": "Comida y bebida"
+            },
             "QuitModal": {
                 "title": "¿Estás seguro?",
                 "message": "Si salís, vas a perder tu progreso.",

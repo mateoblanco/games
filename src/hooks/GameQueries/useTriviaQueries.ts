@@ -20,6 +20,7 @@ import { useAtom } from "jotai";
 import { useCallback, useRef } from "react";
 import { useAddErrorToast } from "./useAddErrorToast";
 import { createDailyPlayKey, toUtcDateKey } from "@/store/atoms/commonCrosswordTypes";
+import { TopicCategory } from "@/server/logic/types";
 
 type TriviaPowerUpsState = {
   bomb: { enabled: boolean; remaining: number };
@@ -31,6 +32,7 @@ type TriviaSnapshotPayload = {
   sessionId: string;
   questions: Array<{
     id: string;
+    category: TopicCategory | null;
     question: string;
     answers: Array<{ id: string; answer: string }>;
     userAnswerId: string | null;
@@ -112,6 +114,7 @@ const mapServerQuestion = (question: TriviaSnapshotPayload["questions"][number])
 
   return {
     id: question.id,
+    category: question.category,
     question: question.question,
     answers: sortedAnswers.map((answer) => ({
       ...answer,

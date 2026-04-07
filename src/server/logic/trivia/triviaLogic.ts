@@ -1,23 +1,24 @@
 import { generateText, Output } from 'ai';
-import { Difficulty, Language } from "../types";
+import { Difficulty, Language, TopicCategorySchema } from "../types";
 import { createGenerateTextConfig } from '../helpers';
 import { logUsage } from '../costs';
 import { Config } from './config';
 import { DAILY_TRIVIA_SYSTEM_PROMPT } from './prompts/dailyTriviaPrompt';
 import { TRIVIA_SYSTEM_PROMPT } from './prompts/themedTriviaPrompt';
-import { TRIVIA_BRIEF_PROMPT } from './prompts/briefPrompt';
+import { BRIEF_PROMPT } from '@/server/logic/common/topicBrief/briefPrompt';
 import { GeneratedTriviaQuestionsSchema, GeneratedTriviaQuestionsType, TriviaBrief, TriviaBriefSchema, TriviaQuestionsSchema, TriviaQuestionsType } from './types';
 import { createTriviaGameLogic } from './triviaGameLogic';
 import { SharedGameRepository, TriviaSessionRepository } from '@/server/dataRepository';
 import { ConflictDomainError, DailyAlreadyPlayedDomainError, InternalDomainError } from '@/server/domain/errors';
 import { toTriviaSnapshot } from './utils';
 import { resolveDailyDifficulty } from '@/server/logic/dailyDifficulty';
+import { containsBannedWord } from '../common/topicBrief/badWordsChecker';
 
 
 const getTopicBrief = async (topic: string): Promise<TriviaBrief> => {
     const { output } = await generateText({
         model: 'openai/gpt-4o-mini',
-        system: TRIVIA_BRIEF_PROMPT,
+        system: BRIEF_PROMPT,
         prompt: `Topic: ${topic}`,
         temperature: 0,
         output: Output.object({
@@ -38,12 +39,27 @@ const withTriviaIds = (trivia: GeneratedTriviaQuestionsType): TriviaQuestionsTyp
     })),
 });
 
+const ALL_CATEGORIES = TopicCategorySchema.options;
+
+export function getRandomCategories(count:number) {
+
+  const shuffled = [...ALL_CATEGORIES];
+
+  // Fisher-Yates shuffle
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+
+  return shuffled.slice(0, count);
+}
+
 const getDailyTriviaQuestions = async (params: {
     difficulty: Difficulty,
     language: Language,
 }): Promise<TriviaQuestionsType> => {
-
-    const prompt = `Difficulty: ${params.difficulty}\nLanguage: ${params.language}`
+    const categories = getRandomCategories(6);
+    const prompt = `Difficulty: ${params.difficulty}\nLanguage: ${params.language}\nCategories: ${categories.join(', ')}`
 
     try {
         const triviaResponse = await generateText(createGenerateTextConfig({
@@ -102,6 +118,10 @@ const getThemedTrivia = async (params: {
     const normalizedTopic = params.topic.trim();
 
     if (!normalizedTopic) {
+        throw new ConflictDomainError("Invalid topic provided", "INVALID_TOPIC");
+    }
+
+    if (containsBannedWord(normalizedTopic)) {
         throw new ConflictDomainError("Invalid topic provided", "INVALID_TOPIC");
     }
 

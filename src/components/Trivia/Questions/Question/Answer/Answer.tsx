@@ -47,7 +47,7 @@ const Answer = (props: Props) => {
       },
     },
     pending_validation: {
-      scale: 0.98,
+      scale: 0.95,
       y: 2,
     },
 

@@ -168,7 +168,7 @@ const StartGameConfig = (props: Props) => {
                 <div className={styles.config_item_with_label}>
                     <label className={styles.label}>
                         {t('check_mode_label')}
-                        <Popover icon={<InfoIcon width={14} height={14} />} description={t("check_mode_description")} />
+                        <Popover description={t("check_mode_description")}><InfoIcon width={14} height={14} /></Popover>
                     </label>
                     <Select
                         options={[{ label: t('auto_check_mode_label'), value: 'auto' }, { label: t('manual_check_mode_label'), value: 'manual' }]}

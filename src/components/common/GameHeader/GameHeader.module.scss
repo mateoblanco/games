@@ -47,6 +47,49 @@
     color: var(--color-text);
 }
 
+.score_column {
+    @extend .base_column;
+    justify-self: center;
+    display: flex;
+    align-items: center;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--color-text);
+    padding: 0 8px;
+    gap: 8px;
+}
+
+
+
+.score_item{
+    min-width: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 0 8px;
+
+  
+}
+
+.score_value{
+    font-size: 14px;
+    font-weight: 600;
+
+    &.result{
+        color: var(--color-result-insight);
+    }
+
+    &.points{
+        color: var(--color-points-insight);
+    }
+
+    &.time{
+        color: var(--color-time-insight);
+    }
+}
+
+
 .power_ups_container {
     display: flex;
     align-items: center;
@@ -70,10 +113,12 @@
 .menu_column {
     @extend .base_column;
     justify-self: flex-end;
-    width: 50px;
+    min-width: 50px;
     display: flex;
     align-items: center;
     justify-content: center;
+    gap:8px;
+    padding:0 8px;
 }
 
 .topic {

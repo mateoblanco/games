@@ -1,6 +1,6 @@
 import { oc } from "@orpc/contract";
 import { z } from "zod";
-import { Difficulty } from "@/server/logic/types";
+import { Difficulty, TopicCategory } from "@/server/logic/types";
 import { TopicPickerOutputSchema } from "@/server/logic/topics/types";
 import { API_ERROR_CODES } from "@/lib/api-error-contract";
 
@@ -83,6 +83,7 @@ const triviaQuestionStatusSchema = z.enum(["idle", "answered", "timed_out", "adv
 
 const triviaPublicQuestionSchema = z.object({
   id: z.string(),
+  category: z.nativeEnum(TopicCategory).nullable(),
   question: z.string().min(1),
   answers: z.array(triviaPublicAnswerSchema).length(4),
   userAnswerId: z.string().nullable(),
