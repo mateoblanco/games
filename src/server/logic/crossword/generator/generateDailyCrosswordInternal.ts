@@ -22,7 +22,7 @@ import {
 } from '@/server/logic/crossword/generator/placementStrategy';
 import { Difficulty, Language } from '@/server/logic/types';
 import { createGenerateTextConfig } from '@/server/logic/helpers';
-import { logUsage } from '@/server/logic/costs';
+import type { AiUsageTracker } from '@/server/logic/costs';
 import { Config } from '../config';
 import { DAILY_CROSSWORD_PROMPT } from '../prompts/dailyCrosswordPrompt';
 import {
@@ -103,6 +103,7 @@ const recoverMiniCandidatesForPlacement = async (params: {
   profile: DailyGenerationProfile;
   gridSize: number;
   deadlineAt: number;
+  usageTracker?: AiUsageTracker;
 }): Promise<ClueEntry[]> => {
   if (params.candidateEntries.length > 0) {
     return params.candidateEntries;
@@ -119,6 +120,7 @@ const recoverMiniCandidatesForPlacement = async (params: {
       gridSize: params.gridSize,
       excludedWords: [],
       maxFillLength: MINI_MAX_WORD_LENGTH,
+      usageTracker: params.usageTracker,
     });
 
     const recoveredFromFill = rebalanceMiniEntriesForCoverage(
@@ -344,6 +346,7 @@ const getDailyWordCandidates = async (params: {
     phase?: DensityPhase;
     maxWordLengthHint?: number;
     minWordLengthHint?: number;
+    usageTracker?: AiUsageTracker;
   }): Promise<{ entries: ClueEntry[] }> => {
     try {
       const minCount = params.minCount ?? params.profile.min;
@@ -387,7 +390,7 @@ const getDailyWordCandidates = async (params: {
               options: Config.aiConfig,
             })
           );
-          logUsage(usageTag, Config.aiConfig.model, response.usage);
+          params.usageTracker?.record(usageTag, Config.aiConfig.model, response.usage);
           return normalizeEntries(
             response.output.entries.map((entry) => ({ ...entry, source: 'theme' as EntrySource }))
           );
@@ -456,7 +459,7 @@ const getDailyWordCandidates = async (params: {
               options: Config.aiConfig,
             })
           );
-          logUsage('dailyWordCandidatesTopUp', Config.aiConfig.model, topUpResponse.usage);
+          params.usageTracker?.record('dailyWordCandidatesTopUp', Config.aiConfig.model, topUpResponse.usage);
           mergedEntries = normalizeEntries([
             ...mergedEntries,
             ...topUpResponse.output.entries.map((entry) => ({ ...entry, source: 'theme' as EntrySource })),
@@ -506,6 +509,7 @@ export const generateDailyCrosswordInternal = async (params: {
   isMobile: boolean;
   variant?: DailyCrosswordVariant;
   _generationAttempt?: number;
+  usageTracker?: AiUsageTracker;
 }): Promise<DailyCrosswordResult> => {
   const startedAt = Date.now();
   const generationAttempt = params._generationAttempt ?? 0;
@@ -568,6 +572,7 @@ export const generateDailyCrosswordInternal = async (params: {
             maxCount: 50,
             maxWordLengthHint: MINI_MAX_WORD_LENGTH,
             minWordLengthHint: MINI_MAX_WORD_LENGTH,
+            usageTracker: params.usageTracker,
           }),
           getDailyWordCandidates({
             difficulty: dailyDifficulty,
@@ -577,6 +582,7 @@ export const generateDailyCrosswordInternal = async (params: {
             minCount: 8,
             maxCount: 15,
             maxWordLengthHint: 4,
+            usageTracker: params.usageTracker,
           }),
         ]);
         return { entries: normalizeEntries([...fiveLetterResult.entries, ...shortResult.entries]) };
@@ -586,6 +592,7 @@ export const generateDailyCrosswordInternal = async (params: {
         language,
         profile,
         phase: 'core',
+        usageTracker: params.usageTracker,
       });
   console.info({
     event: 'daily_phase_timing',
@@ -620,8 +627,9 @@ export const generateDailyCrosswordInternal = async (params: {
         language,
         profile,
         gridSize,
-      deadlineAt,
-    });
+        deadlineAt,
+        usageTracker: params.usageTracker,
+      });
     registerClues(candidateEntries);
   }
 
@@ -723,6 +731,7 @@ export const generateDailyCrosswordInternal = async (params: {
       maxCount,
       phase: phaseConfig.phase,
       ...(isMini ? { maxWordLengthHint: MINI_MAX_WORD_LENGTH } : {}),
+      usageTracker: params.usageTracker,
     });
     console.info({
       event: 'daily_phase_timing',
@@ -830,6 +839,7 @@ export const generateDailyCrosswordInternal = async (params: {
         gridSize,
         excludedWords: candidateEntries.map((entry) => entry.word),
         maxFillLength: isMini ? MINI_MAX_WORD_LENGTH : gridSize,
+        usageTracker: params.usageTracker,
       });
       console.info({
         event: 'daily_phase_timing',
@@ -936,6 +946,7 @@ export const generateDailyCrosswordInternal = async (params: {
           gridSize,
           excludedWords: candidateEntries.map((entry) => entry.word),
           maxFillLength: bestPlacedWords.length < 6 ? 4 : MINI_MAX_WORD_LENGTH,
+          usageTracker: params.usageTracker,
         });
         console.info({
           event: 'daily_phase_timing',
@@ -1023,6 +1034,7 @@ export const generateDailyCrosswordInternal = async (params: {
         gridSize,
         excludedWords: candidateEntries.map((entry) => entry.word),
         maxFillLength: bestPlacedWords.length < 6 ? 4 : MINI_MAX_WORD_LENGTH,
+        usageTracker: params.usageTracker,
       });
       console.info({
         event: 'daily_phase_timing',
@@ -1089,6 +1101,7 @@ export const generateDailyCrosswordInternal = async (params: {
         gridSize,
         excludedWords: candidateEntries.map((entry) => entry.word),
         maxFillLength: 4,
+        usageTracker: params.usageTracker,
       });
       console.info({
         event: 'daily_phase_timing',

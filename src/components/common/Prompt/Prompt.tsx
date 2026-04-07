@@ -14,6 +14,7 @@ import Select from '@/components/base/Select/Select';
 import WorldIcon from '@/assets/icons/world.svg';
 import { useDeviceType } from '@/hooks/useDeviceType';
 import { motion } from 'motion/react';
+import { useUser } from '@/providers/UserProvider';
 
 const FormComponent = motion(Form);
 const FieldComponent = motion(Field.Root);
@@ -42,6 +43,7 @@ const TextArea = (props: Props) => {
     const textareaRef = useRef<HTMLTextAreaElement | null>(null);
     const placeholder = useAnimatedPlaceholder({ topics: props.exploreTopics });
     const { isMobile } = useDeviceType();
+    const user = useUser();
 
     const resizeTextarea = (element: HTMLTextAreaElement | null) => {
         if (!element) return;
@@ -175,7 +177,7 @@ const TextArea = (props: Props) => {
                         <div className={styles.mobile_button}>
                             <Button
                                 type='submit'
-                                disabled={!props.topic.trim() && isFocused}
+                                disabled={(!props.topic.trim() && isFocused) || !user.isAuthenticated}
                                 icon={<ArrowRightIcon width={14} height={14} />}
                                 ariaLabel={t('trigger_label')}
                                 variant={props.gameType} />
@@ -183,7 +185,7 @@ const TextArea = (props: Props) => {
                         <div className={styles.desktop_button}>
                             <Button
                                 type='submit'
-                                disabled={!props.topic.trim() && isFocused}
+                                disabled={(!props.topic.trim() && isFocused) || !user.isAuthenticated}
                                 label={t('trigger_label')}
                                 variant={props.gameType} />
                         </div>
@@ -197,5 +199,4 @@ const TextArea = (props: Props) => {
 }
 
 export default TextArea;
-
 

@@ -13,7 +13,7 @@ import {
 import {
     Difficulty, Language } from '@/server/logic/types';
 import { createGenerateTextConfig } from '@/server/logic/helpers';
-import { logUsage } from '@/server/logic/costs';
+import type { AiUsageTracker } from '@/server/logic/costs';
 import { Config } from '../config';
 import { DAILY_CROSSWORD_PROMPT } from '../prompts/dailyCrosswordPrompt';
 import { DAILY_GENERATION_PROFILE } from '../utils';
@@ -32,6 +32,7 @@ export const getFillAssistEntries = async (params: {
     brief?: TopicBrief;
     maxFillLength?: number;
     targetCount?: number;
+    usageTracker?: AiUsageTracker;
   }): Promise<{ entries: ClueEntry[] }> => {
     const startedAt = Date.now();
     const fillAssistModel = Config.aiConfig.fillAssistModel ?? Config.aiConfig.model;
@@ -78,7 +79,7 @@ export const getFillAssistEntries = async (params: {
               },
             })
           );
-          logUsage(usageTag, fillAssistModel, output.usage);
+          params.usageTracker?.record(usageTag, fillAssistModel, output.usage);
           const normalizedEntries = normalizeEntries(
             output.output.entries.map((entry) => ({ ...entry, source: 'fill' as EntrySource }))
           ).filter(

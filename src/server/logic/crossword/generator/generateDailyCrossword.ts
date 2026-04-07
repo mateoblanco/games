@@ -2,6 +2,7 @@ import { type DailyCrosswordResult } from './generateDailyCrosswordInternal';
 import { generateDailyClassicCrossword } from './generateDailyClassicCrossword';
 import { generateDailyMiniCrossword } from './generateDailyMiniCrossword';
 import { Difficulty } from '../../types';
+import type { AiUsageTracker } from '../../costs';
 
 export type DailyCrosswordVariant = 'classic' | 'mini';
 
@@ -10,6 +11,7 @@ export const generateDailyCrossword = async (params: {
   isMobile: boolean;
   difficulty: Difficulty;
   variant?: DailyCrosswordVariant;
+  usageTracker?: AiUsageTracker;
 }): Promise<DailyCrosswordResult> => {
   const variant = params.variant ?? 'classic';
 

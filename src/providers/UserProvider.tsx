@@ -14,6 +14,7 @@ export type UserContextType = UserStats & {
     id: string;
     name: string;
     email: string;
+    isAuthenticated: boolean;
     joinedDateISOString: string;
     refreshStats: () => Promise<void>;
     dailyStatusLoaded: boolean;
@@ -23,6 +24,7 @@ const ANONYMOUS_USER: UserContextType = {
     id: "",
     name: "Guest",
     email: "",
+    isAuthenticated: false,
     joinedDateISOString: new Date().toISOString(),
     refreshStats: async () => { },
     dailyStatusLoaded: true,
@@ -273,6 +275,7 @@ export const UserProvider = ({ children, locale }: { children: React.ReactNode; 
             id: user.id,
             name: fullName,
             email: user.primaryEmailAddress?.emailAddress ?? "",
+            isAuthenticated: true,
             joinedDateISOString: user.createdAt
                 ? new Date(user.createdAt).toISOString()
                 : ANONYMOUS_USER.joinedDateISOString,

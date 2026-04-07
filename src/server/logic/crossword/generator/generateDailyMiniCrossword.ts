@@ -3,11 +3,13 @@ import {
   generateDailyCrosswordInternal,
 } from "./generateDailyCrosswordInternal";
 import { Difficulty } from "@/server/logic/types";
+import type { AiUsageTracker } from "@/server/logic/costs";
 
 export const generateDailyMiniCrossword = async (params: {
   difficulty: Difficulty;
   locale: string;
   isMobile: boolean;
+  usageTracker?: AiUsageTracker;
 }): Promise<DailyCrosswordResult> => {
   return generateDailyCrosswordInternal({
     ...params,
