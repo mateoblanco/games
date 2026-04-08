@@ -74,6 +74,7 @@ model GameSession {
   locale            String
   dailyGameId       String?
   topic             String?
+  contentMetadataJson Json?
   status            SessionStatus
   scoreJson         Json
   startedAt         DateTime      @default(now())

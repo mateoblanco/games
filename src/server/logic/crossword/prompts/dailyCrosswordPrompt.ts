@@ -12,9 +12,11 @@ ANSWERS WITH CLUES (no theme, no topic).
 You will receive:
 - a target difficulty: EASY, MEDIUM, or HARD
 - a target language for clues (English, Spanish, or Latin Spanish)
+- a deterministic seed string
 - a target entry count: ${params.targetCount}
 - a minimum entry count: ${params.minCount}
 - a soft maximum entry count: ${params.maxCount}
+- RECENT ENTRIES TO AVOID REUSING IF POSSIBLE (optional)
 
 Generate between ${params.minCount} and ${params.maxCount} entries.
 Prioritize packability, fairness, and solver enjoyment.
@@ -33,6 +35,13 @@ You are curating a professional, grid-friendly set:
 - no filler spam to reach the ceiling
 ${params.mini5x5 ? '- For 5x5 MINI, word length mix is CRITICAL: most entries should be 4 or 5 letters, with a minority of 3-letter crossing words (15-20%). Too many 3-letter words produce a weak grid.' : ''}
 ${params.mini5x5 ? '- For MINI, continue searching for additional placeable entries after an acceptable set is found.' : 'If quality declines, STOP EARLY.'}
+
+-----------------------------------
+FRESHNESS RULES (SOFT)
+-----------------------------------
+- If optional recent avoid context is provided, prefer fresh entries not used in recent daily games.
+- Treat recent entries as a soft avoid list, not a hard ban.
+- Do NOT sacrifice packability, correctness, or clue quality just to avoid a recent entry.
 
 -----------------------------------
 GLOBAL ANSWER RULES (STRICT)

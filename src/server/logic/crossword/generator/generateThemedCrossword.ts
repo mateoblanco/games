@@ -87,6 +87,7 @@ const getThemeWordCandidates = async (params: {
   minCount?: number;
   maxCount?: number;
   coreEntries?: string[];
+  recentAvoidWords?: string[];
   maxWordLength?: number;
   preferredMaxLength?: number;
   shortWordBias?: boolean;
@@ -100,6 +101,7 @@ const getThemeWordCandidates = async (params: {
     const minCount = params.minCount ?? profile.min;
     const maxCount = params.maxCount ?? profile.max;
     const coreEntries = normalizeWords(params.coreEntries ?? []);
+    const recentAvoidWords = normalizeWords(params.recentAvoidWords ?? []).slice(0, 60);
 
     const preferredMaxLength = params.preferredMaxLength ?? Math.min(8, params.maxWordLength ?? 8);
 
@@ -115,6 +117,7 @@ const getThemeWordCandidates = async (params: {
       params.maxWordLength ? `Maximum Word Length: ${params.maxWordLength}` : undefined,
       `Preferred Length Range: ${MIN_GRID_WORD_LENGTH}-${preferredMaxLength}`,
       `Short Word Bias: ${params.shortWordBias ? 'HIGH' : 'NORMAL'}`,
+      recentAvoidWords.length > 0 ? `RecentAvoidEntries: ${JSON.stringify(recentAvoidWords)}` : undefined,
       coreEntries.length > 0 ? `CoreEntries: ${JSON.stringify(coreEntries)}` : undefined,
     ]
       .filter(Boolean)
@@ -191,6 +194,7 @@ const getThemeWordCandidates = async (params: {
         params.maxWordLength ? `Maximum Word Length: ${params.maxWordLength}` : undefined,
         `Preferred Length Range: ${MIN_GRID_WORD_LENGTH}-${preferredMaxLength}`,
         `Short Word Bias: HIGH`,
+        recentAvoidWords.length > 0 ? `RecentAvoidEntries: ${JSON.stringify(recentAvoidWords)}` : undefined,
         `CoreEntries: ${JSON.stringify([...coreEntries, ...mergedEntries.map((entry) => entry.word)])}`,
       ]
         .filter(Boolean)
@@ -247,6 +251,7 @@ export const generateThemedCrossword = async (
   difficulty: Difficulty,
   locale: string,
   isMobile: boolean,
+  recentAvoidWords: string[] = [],
   usageTracker?: AiUsageTracker
 ) => {
     // Four-phase pipeline:
@@ -280,6 +285,7 @@ export const generateThemedCrossword = async (
       language,
       brief,
       capacity,
+      recentAvoidWords,
       maxWordLength: gridSize,
       preferredMaxLength: Math.min(8, gridSize),
       shortWordBias: true,
@@ -344,6 +350,7 @@ export const generateThemedCrossword = async (
         brief,
         capacity,
         coreEntries: candidateEntries.map((entry) => entry.word),
+        recentAvoidWords,
         minCount,
         maxCount,
         maxWordLength: gridSize,
@@ -400,7 +407,7 @@ export const generateThemedCrossword = async (
         minCount: fillMin,
         maxCount: fillMax,
         gridSize,
-        excludedWords: candidateEntries.map((entry) => entry.word),
+        excludedWords: [...candidateEntries.map((entry) => entry.word), ...recentAvoidWords],
         brief,
         usageTracker,
       });

@@ -50,6 +50,7 @@ export type CreateGameSessionInput = {
   locale: string;
   dailyGameId?: string | null;
   topic?: string | null;
+  contentMetadataJson?: Prisma.InputJsonValue;
   startedAt?: Date;
   expiresInSeconds?: number;
   scoreJson?: Prisma.InputJsonValue;
@@ -160,6 +161,63 @@ export const getDailyGameByKey = async (input: GetDailyGameByKeyInput) => {
   });
 };
 
+export const getRecentDailyGameMetadata = async (params: {
+  gameType: "TRIVIA" | "CROSSWORD" | "MINI_CROSSWORD";
+  locale: string;
+  beforeDailyDate?: Date;
+  limit?: number;
+}) => {
+  const beforeDailyDate = params.beforeDailyDate ? toUtcDateOnly(params.beforeDailyDate) : null;
+
+  return db.dailyGame.findMany({
+    where: {
+      gameType: params.gameType,
+      locale: params.locale,
+      ...(beforeDailyDate ? { dailyDate: { lt: beforeDailyDate } } : {}),
+    },
+    orderBy: {
+      dailyDate: "desc",
+    },
+    take: Math.max(1, Math.min(params.limit ?? 10, 100)),
+    select: {
+      id: true,
+      dailyDate: true,
+      metadataJson: true,
+    },
+  });
+};
+
+export const getRecentThemedSessionMetadata = async (params: {
+  userId: string;
+  gameType: "TRIVIA" | "CROSSWORD";
+  locale: string;
+  topic: string;
+  limit?: number;
+}) => {
+  return db.gameSession.findMany({
+    where: {
+      userId: params.userId,
+      gameType: params.gameType,
+      mode: GameMode.THEMED,
+      locale: params.locale,
+      topic: params.topic,
+      contentMetadataJson: {
+        not: Prisma.AnyNull,
+      },
+    },
+    orderBy: {
+      startedAt: "desc",
+    },
+    take: Math.max(1, Math.min(params.limit ?? 10, 100)),
+    select: {
+      id: true,
+      topic: true,
+      startedAt: true,
+      contentMetadataJson: true,
+    },
+  });
+};
+
 export const createGameSession = async (input: CreateGameSessionInput): Promise<GameSession> => {
   assertDailySessionShape(input);
 
@@ -177,6 +235,7 @@ export const createGameSession = async (input: CreateGameSessionInput): Promise<
         locale: input.locale,
         dailyGameId: input.dailyGameId ?? null,
         topic: input.topic ?? null,
+        contentMetadataJson: input.contentMetadataJson,
         status: SessionStatus.ACTIVE,
         scoreJson: input.scoreJson ?? {},
         startedAt,

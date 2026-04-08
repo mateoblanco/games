@@ -10,6 +10,8 @@ export const generateDailyCrossword = async (params: {
   locale: string;
   isMobile: boolean;
   difficulty: Difficulty;
+  seed: string;
+  recentAvoidWords?: string[];
   variant?: DailyCrosswordVariant;
   usageTracker?: AiUsageTracker;
 }): Promise<DailyCrosswordResult> => {
@@ -20,6 +22,9 @@ export const generateDailyCrossword = async (params: {
       locale: params.locale,
       isMobile: params.isMobile,
       difficulty: params.difficulty,
+      seed: params.seed,
+      recentAvoidWords: params.recentAvoidWords,
+      usageTracker: params.usageTracker,
     });
   }
 
@@ -27,5 +32,8 @@ export const generateDailyCrossword = async (params: {
     locale: params.locale,
     isMobile: params.isMobile,
     difficulty: params.difficulty,
+    seed: params.seed,
+    recentAvoidWords: params.recentAvoidWords,
+    usageTracker: params.usageTracker,
   });
 };

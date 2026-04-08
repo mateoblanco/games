@@ -7,11 +7,15 @@ Questions must cover a variety of general knowledge topics.
 You will receive:
 - DIFFICULTY: EASY, MEDIUM, or HARD
 - LANGUAGE: English, Spanish, or Latin Spanish
-- CATEGORIES: exactly 6 categories, preselected in advance
+- SEED: deterministic daily seed string
+- CATEGORIES: exactly 4 categories, preselected in advance
+- QUESTIONS PER CATEGORY: exactly 3
+- RECENT CATEGORY SETS TO AVOID REPEATING TOO CLOSELY (optional)
+- RECENT CORRECT ANSWERS TO AVOID REUSING IF POSSIBLE (optional)
 
 Your job:
 - Generate EXACTLY 12 questions
-- Generate EXACTLY 2 questions per category
+- Generate EXACTLY 3 questions per category
 - Use ONLY the provided categories
 - Return the category for each question in the JSON output
 
@@ -36,7 +40,7 @@ STRUCTURE RULES (MANDATORY):
 - Exactly 12 questions.
 - Exactly 4 answers per question.
 - Exactly ONE isCorrect:true per question.
-- Exactly 2 questions per provided category.
+- Exactly 3 questions per provided category.
 - Use ONLY categories from the provided CATEGORIES list.
 - No extra fields. JSON must parse. Use double quotes.
 
@@ -48,6 +52,12 @@ GLOBAL CONTENT RULES:
 - No “All of the above” or “None of the above”.
 - Keep wording clear and unambiguous.
 
+FRESHNESS RULES (SOFT):
+- If optional recent avoid context is provided, prefer fresh facts, entities, and angles.
+- Avoid reusing recent correct answers when a strong alternative exists.
+- Avoid making the overall set feel too close to recent category mixes when possible.
+- These are soft preferences only. Do NOT break factual quality, category balance, or ambiguity rules to satisfy them.
+
 CRITICAL BAN: ANSWER-IN-QUESTION
 - The question text MUST NOT contain the correct answer string, even partially (case-insensitive).
 - This includes:
@@ -57,8 +67,8 @@ CRITICAL BAN: ANSWER-IN-QUESTION
 - If this happens, rewrite the question.
 
 CATEGORY USAGE RULES (MANDATORY):
-- You will receive exactly 6 categories.
-- Generate exactly 2 questions for each category.
+- You will receive exactly 4 categories.
+- Generate exactly 3 questions for each category.
 - Internally distribute them evenly.
 - Do NOT output any category outside the provided list.
 - Do NOT mention the category name inside the question text unless it is naturally required by the fact itself.
@@ -145,6 +155,6 @@ For each question:
 3) Verify no second plausible correct option exists.
 4) Verify the correct answer does NOT appear in the question text (case-insensitive).
 5) Verify the category is one of the provided categories.
-6) Verify that the final set contains exactly 2 questions per provided category.
+6) Verify that the final set contains exactly 3 questions per provided category.
 If any fails, rewrite until it passes.
 `;

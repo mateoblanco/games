@@ -9,6 +9,9 @@ import { createCrosswordGameLogic } from "./crosswordGameLogic";
 import { dailyCrosswordPayloadSchema, toPowerUpsState, toSessionAnnotations } from "./utils";
 import { resolveDailyDifficulty } from "../dailyDifficulty";
 import { createAiUsageTracker, createEmptyAiUsageSnapshot } from "../costs";
+import { buildCrosswordContentMetadata, readCrosswordContentMetadata } from "../contentMetadata";
+import { Config } from "./config";
+import { createDailySeed } from "../seed";
 
 type DailyCrosswordSessionParams = {
   userId: string;
@@ -17,6 +20,13 @@ type DailyCrosswordSessionParams = {
   powerUps: CrosswordSessionRepository.CrosswordPowerUpsState;
   dailyDate?: string;
 };
+
+const buildCrosswordHistoryContext = (history: unknown[]): string[] =>
+  Array.from(
+    new Set(
+      history.flatMap((item) => readCrosswordContentMetadata(item).entryWords ?? [])
+    )
+  ).slice(0, 60);
 
 const parseDailyDate = (value?: string): Date | null => {
   if (!value) {
@@ -61,6 +71,11 @@ const getDailyCrosswordByType = async (
   }
 
   const dailyDate = selectedDailyDate ?? SharedGameRepository.getTodayUtcDate();
+  const seed = createDailySeed({
+    gameType: params.gameType,
+    locale: params.locale,
+    dailyDate,
+  });
 
   let dailyGame = await SharedGameRepository.findDailyGameByKey({
     gameType: params.gameType,
@@ -74,6 +89,15 @@ const getDailyCrosswordByType = async (
   });
 
   if (!dailyGame) {
+    const recentDailyGames = await SharedGameRepository.findRecentDailyGameMetadata({
+      gameType: params.gameType,
+      locale: params.locale,
+      beforeDailyDate: dailyDate,
+      limit: 7,
+    });
+    const recentAvoidWords = buildCrosswordHistoryContext(
+      recentDailyGames.map((dailyGameRow) => dailyGameRow.metadataJson)
+    );
     const usageTracker = createAiUsageTracker();
     let generatedCrossword;
     try {
@@ -82,12 +106,16 @@ const getDailyCrosswordByType = async (
             difficulty: dailyDifficulty,
             locale: params.locale,
             isMobile: params.isMobile,
+            seed,
+            recentAvoidWords,
             usageTracker,
           })
         : await generateDailyClassicCrossword({
             difficulty: dailyDifficulty,
             locale: params.locale,
             isMobile: params.isMobile,
+            seed,
+            recentAvoidWords,
             usageTracker,
           });
     } catch (error) {
@@ -99,6 +127,13 @@ const getDailyCrosswordByType = async (
       throw error;
     }
     aiUsageSnapshot = usageTracker.summary();
+    const contentMetadata = buildCrosswordContentMetadata({
+      model: String(Config.aiConfig.model),
+      difficulty: dailyDifficulty,
+      grid: generatedCrossword.grid ?? [],
+      annotations: generatedCrossword.annotations ?? [],
+      puzzleDensity: generatedCrossword.puzzleDensity,
+    });
 
     dailyGame = await SharedGameRepository.createDailyGame({
       gameType: params.gameType,
@@ -108,11 +143,12 @@ const getDailyCrosswordByType = async (
       metadataJson: {
         source: params.source,
         locale: params.locale,
-        difficulty: dailyDifficulty,
+        seed,
         generatedAt: new Date().toISOString(),
         isMobile: params.isMobile,
         variant: params.variant,
         aiUsage: aiUsageSnapshot,
+        ...contentMetadata,
       },
     });
   }
@@ -190,19 +226,42 @@ const getThemedCrossword = async (params: {
   powerUps: CrosswordSessionRepository.CrosswordPowerUpsState;
 }) => {
   const normalizedTopic = params.topic.trim();
-  const usageTracker = createAiUsageTracker();
 
   if (!normalizedTopic) {
     throw new ConflictDomainError("Invalid topic provided", "INVALID_TOPIC");
   }
+
+  const persistentUser = await SharedGameRepository.upsertUser({
+    clerkUserId: params.userId,
+    preferredLocale: params.locale,
+  });
+  const recentSessions = await SharedGameRepository.findRecentThemedSessionMetadata({
+    userId: persistentUser.id,
+    gameType: "CROSSWORD",
+    locale: params.locale,
+    topic: normalizedTopic,
+    limit: 5,
+  });
+  const recentAvoidWords = buildCrosswordHistoryContext(
+    recentSessions.map((session) => session.contentMetadataJson)
+  );
+  const usageTracker = createAiUsageTracker();
 
   const crossword = await generateThemedCrossword(
     normalizedTopic,
     params.difficulty,
     params.locale,
     params.isMobile,
+    recentAvoidWords,
     usageTracker
   );
+  const contentMetadata = buildCrosswordContentMetadata({
+    model: String(Config.aiConfig.model),
+    difficulty: params.difficulty,
+    grid: crossword.grid ?? [],
+    annotations: crossword.annotations ?? [],
+    puzzleDensity: crossword.puzzleDensity,
+  });
   const annotations = toSessionAnnotations(crossword.annotations ?? []);
 
   const { sessionId, session } = await CrosswordSessionRepository.createSession({
@@ -214,11 +273,6 @@ const getThemedCrossword = async (params: {
     powerUps: params.powerUps,
   });
 
-  const persistentUser = await SharedGameRepository.upsertUser({
-    clerkUserId: params.userId,
-    preferredLocale: params.locale,
-  });
-
   await SharedGameRepository.createPersistentSession({
     sessionId,
     userId: persistentUser.id,
@@ -226,6 +280,7 @@ const getThemedCrossword = async (params: {
     mode: "THEMED",
     locale: params.locale,
     topic: normalizedTopic,
+    contentMetadataJson: contentMetadata,
     aiUsageSnapshot: usageTracker.summary(),
   });
 

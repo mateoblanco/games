@@ -5,6 +5,8 @@ import {
   DailyGameAlreadyPlayedError as PersistenceDailyGameAlreadyPlayedError,
   finishGameSessionAndUpdateStats,
   getDailyGameByKey,
+  getRecentDailyGameMetadata,
+  getRecentThemedSessionMetadata,
   hasUserPlayedDailyGame,
   upsertUserFromClerk,
   type CreateDailyGameIfMissingInput,
@@ -41,6 +43,21 @@ export const upsertUser = (input: UpsertUserFromClerkInput) => upsertUserFromCle
 export const findDailyGameByKey = (input: GetDailyGameByKeyInput) => getDailyGameByKey(input);
 
 export const createDailyGame = (input: CreateDailyGameIfMissingInput) => createDailyGameIfMissing(input);
+
+export const findRecentDailyGameMetadata = (params: {
+  gameType: "TRIVIA" | "CROSSWORD" | "MINI_CROSSWORD";
+  locale: string;
+  beforeDailyDate?: Date;
+  limit?: number;
+}) => getRecentDailyGameMetadata(params);
+
+export const findRecentThemedSessionMetadata = (params: {
+  userId: string;
+  gameType: "TRIVIA" | "CROSSWORD";
+  locale: string;
+  topic: string;
+  limit?: number;
+}) => getRecentThemedSessionMetadata(params);
 
 export const hasUserPlayedDaily = (params: { userId: string; dailyGameId: string }) => hasUserPlayedDailyGame(params);
 
