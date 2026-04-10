@@ -415,12 +415,50 @@ export const useTriviaQueries = () => {
       }
     },
     mutationKey: ["fetchDailyTrivia", dailyTriviaData.language],
+    onMutate: (variables) => {
+      const selectedDailyDate = resolveDailyDateKey(variables.dailyDate);
+      setDailyTriviaData((prev) => ({
+        ...prev,
+        selectedDailyDate,
+        dailyAvailability: "unknown",
+      }));
+    },
     onSuccess: (data, variables) => {
       const selectedDailyDate = resolveDailyDateKey(variables.dailyDate);
       const dailyPlayKey = createDailyPlayKey(dailyTriviaData.language, selectedDailyDate);
+
+      if (!data.available) {
+        setDailyTriviaData((prev) => ({
+          ...prev,
+          sessionId: null,
+          questions: [],
+          currentQuestionIndex: 0,
+          finishedGame: null,
+          isSubmitting: false,
+          scoreSnapshot: {
+            correctAnswers: 0,
+            totalQuestions: 0,
+            points: 0,
+            result: "0/0",
+            medal: null,
+            powerUpsUsed: 0,
+          },
+          localEvents: [],
+          dailyAlreadyPlayed: false,
+          dailyAvailability: "unavailable",
+          selectedDailyDate,
+          dailyPlayedByDateLocale: {
+            ...prev.dailyPlayedByDateLocale,
+            [dailyPlayKey]: false,
+          },
+        }));
+        return;
+      }
+
       setDailyTriviaData((prev) => ({
         ...prev,
         dailyAlreadyPlayed: false,
+        dailyAvailability: "available",
         selectedDailyDate,
         difficulty: data.difficulty ?? prev.difficulty,
         dailyPlayedByDateLocale: {
@@ -454,6 +492,7 @@ export const useTriviaQueries = () => {
         setDailyTriviaData((prev) => ({
           ...prev,
           selectedDailyDate,
+          dailyAvailability: "available",
           dailyPlayedByDateLocale: {
             ...prev.dailyPlayedByDateLocale,
             [dailyPlayKey]: true,

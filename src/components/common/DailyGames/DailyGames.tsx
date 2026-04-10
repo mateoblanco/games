@@ -8,11 +8,13 @@ import { GameType } from '@/store/atoms/common';
 import { useEffect, useState } from 'react';
 import Spinner from '@/components/base/Spinner/Spinner';
 import { motion } from 'motion/react';
+import { useUser } from '@/providers/UserProvider';
 
 type Props = {
     onSelectDate: (dateKey: string) => void;
     playedByDateLocale: Record<string, boolean>;
     dailyStatusLoaded: boolean;
+    dailyAvailability: "unknown" | "available" | "unavailable";
     gameType: GameType;
 }
 
@@ -69,12 +71,14 @@ const DailyCountdown = (props: { gameType: GameType }) => {
 
 const DailyGames = (props: Props) => {
     const t = useTranslations('Games.Common.DailyGames');
+    const { isAuthenticated } = useUser();
+    const { dailyAvailability, dailyStatusLoaded, onSelectDate, playedByDateLocale } = props;
 
     const locale = useLocale();
     const todayDateKey = toUtcDateKey(new Date());
     const todayPlayKey = createDailyPlayKey(locale, todayDateKey);
-    const alreadyPlayedToday = props.playedByDateLocale[todayPlayKey] ?? false;
-    const isDisabled = !props.dailyStatusLoaded || alreadyPlayedToday;
+    const alreadyPlayedToday = playedByDateLocale[todayPlayKey] ?? false;
+    const isDisabled = !dailyStatusLoaded || alreadyPlayedToday;
 
     const localDateLabels = {
         weekday: new Intl.DateTimeFormat(locale, {
@@ -111,7 +115,7 @@ const DailyGames = (props: Props) => {
             [styles.trivia]: props.gameType === GameType.TRIVIA
         });
 
-        if (!props.dailyStatusLoaded) {
+        if (!dailyStatusLoaded) {
             return <div className={dailyGameCardClasses} style={{
                 borderRadius: 24,
             }}>
@@ -125,6 +129,22 @@ const DailyGames = (props: Props) => {
                 </span>
             </div>
         } else {
+            if (!isAuthenticated && dailyAvailability === "unavailable") {
+                return (
+                    <div className={dailyGameCardClasses} style={{
+                        borderRadius: 24,
+                    }}>
+                        <div className={innerContainerClasses} style={{
+                            borderRadius: 22,
+                        }} />
+                        <div className={styles.content}>
+                            <p className={alreadyPlayedMessageClasses}>{t('daily_unavailable')}</p>
+                            {/* <p className={styles.month} suppressHydrationWarning>{`${localDateLabels.month} ${localDateLabels.year}`}</p> */}
+                        </div>
+                    </div>
+                )
+            }
+
             if (alreadyPlayedToday) {
                 return (<div className={dailyGameCardClasses} style={{
                     borderRadius: 24,
@@ -144,7 +164,7 @@ const DailyGames = (props: Props) => {
                     <motion.button
                         className={dailyGameCardClasses}
                         disabled={isDisabled}
-                        onClick={() => props.onSelectDate(todayDateKey)}
+                        onClick={() => onSelectDate(todayDateKey)}
                         type="button"
                         layoutId='daily-to-start-game'
                         style={{

@@ -99,7 +99,8 @@
             },
             "DailyGames": {
                 "daily_already_played_1": "Ya jugaste hoy",
-                "daily_already_played_2": "Próximo juego en"
+                "daily_already_played_2": "Próximo juego en",
+                "daily_unavailable": "El juego de hoy todavía no está disponible."
             },
             "StartGame": {
                 "game_name_crossword": "Crucigrama",

@@ -50,9 +50,15 @@ type BackendStats = {
 type BackendDailyStatus = {
     triviaPlayed: boolean;
     triviaPlayedByDate?: Record<string, boolean>;
+    triviaAvailable: boolean;
+    triviaAvailableByDate?: Record<string, boolean>;
     crosswordPlayed: boolean;
+    crosswordAvailable: boolean;
+    crosswordAvailableByDate?: Record<string, boolean>;
     miniPlayed: boolean;
+    miniAvailable: boolean;
     miniPlayedByDate?: Record<string, boolean>;
+    miniAvailableByDate?: Record<string, boolean>;
     locale: string;
     dailyDate: string;
     crosswordPlayedByDate?: Record<string, boolean>;
@@ -91,6 +97,11 @@ export const UserProvider = ({ children, locale }: { children: React.ReactNode; 
                 selectedDailyDate: prev.selectedDailyDate ?? todayDateKey,
                 dailyPlayedByDateLocale: mergedByDateLocale,
                 dailyAlreadyPlayed: mergedByDateLocale[todayPlayKey] ?? false,
+                dailyAvailability: !status
+                    ? prev.dailyAvailability
+                    : ((status.triviaAvailableByDate?.[todayDateKey] ?? status.triviaAvailable)
+                        ? "available"
+                        : "unavailable"),
             };
         });
         setCrosswordDailyData((prev) => {
@@ -116,6 +127,11 @@ export const UserProvider = ({ children, locale }: { children: React.ReactNode; 
                 selectedDailyDate: prev.selectedDailyDate ?? todayDateKey,
                 dailyPlayedByDateLocale: mergedByDateLocale,
                 dailyAlreadyPlayed: mergedByDateLocale[todayPlayKey] ?? false,
+                dailyAvailability: !status
+                    ? prev.dailyAvailability
+                    : ((status.crosswordAvailableByDate?.[todayDateKey] ?? status.crosswordAvailable)
+                        ? "available"
+                        : "unavailable"),
             };
         });
         setMiniCrosswordDailyData((prev) => {
@@ -141,6 +157,11 @@ export const UserProvider = ({ children, locale }: { children: React.ReactNode; 
                 selectedDailyDate: prev.selectedDailyDate ?? todayDateKey,
                 dailyPlayedByDateLocale: mergedByDateLocale,
                 dailyAlreadyPlayed: mergedByDateLocale[todayPlayKey] ?? false,
+                dailyAvailability: !status
+                    ? prev.dailyAvailability
+                    : ((status.miniAvailableByDate?.[todayDateKey] ?? status.miniAvailable)
+                        ? "available"
+                        : "unavailable"),
             };
         });
     }, [setCrosswordDailyData, setMiniCrosswordDailyData, setTriviaDailyData]);
@@ -183,10 +204,6 @@ export const UserProvider = ({ children, locale }: { children: React.ReactNode; 
     }, [userId]);
 
     const fetchDailyStatus = useCallback(async (): Promise<BackendDailyStatus | null> => {
-        if (!userId) {
-            return null;
-        }
-
         try {
             const datesQuery = encodeURIComponent(getRecentDailyDateKeys(4).join(","));
             const response = await fetch(`/api/daily_status?locale=${encodeURIComponent(locale)}&dates=${datesQuery}`, {
@@ -205,7 +222,7 @@ export const UserProvider = ({ children, locale }: { children: React.ReactNode; 
         } catch {
             return null;
         }
-    }, [getRecentDailyDateKeys, locale, userId]);
+    }, [getRecentDailyDateKeys, locale]);
 
     const refreshStats = useCallback(async () => {
         const nextStats = await fetchUserProfile();
@@ -216,16 +233,18 @@ export const UserProvider = ({ children, locale }: { children: React.ReactNode; 
         let cancelled = false;
 
         void (async () => {
+            setDailyStatusLoaded(false);
+
             if (!userId) {
+                const nextDailyStatus = await fetchDailyStatus();
                 if (!cancelled) {
                     setBackendStats(null);
-                    hydrateDailyAlreadyPlayed(null, locale);
+                    hydrateDailyAlreadyPlayed(nextDailyStatus, locale);
                     setDailyStatusLoaded(true);
                 }
                 return;
             }
 
-            setDailyStatusLoaded(false);
             const [nextStats, nextDailyStatus] = await Promise.all([
                 fetchUserProfile(),
                 fetchDailyStatus(),
@@ -244,7 +263,11 @@ export const UserProvider = ({ children, locale }: { children: React.ReactNode; 
 
     const value = useMemo<UserContextType>(() => {
         if (!user) {
-            return ANONYMOUS_USER;
+            return {
+                ...ANONYMOUS_USER,
+                refreshStats,
+                dailyStatusLoaded,
+            };
         }
 
         const fullName = user.fullName?.trim()

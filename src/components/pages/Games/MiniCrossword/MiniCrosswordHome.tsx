@@ -123,6 +123,7 @@ const MiniCrosswordHome = () => {
               <DailyGames
                 gameType={GameType.MINI_CROSSWORD}
                 dailyStatusLoaded={dailyStatusLoaded}
+                dailyAvailability={dailyCrosswordData.dailyAvailability}
                 playedByDateLocale={dailyCrosswordData.dailyPlayedByDateLocale}
                 onSelectDate={(dateKey) => { void daily.onGetDaily(dateKey); }}
               />

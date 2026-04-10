@@ -35,6 +35,12 @@
         outline: 2px solid var(--color-focus-outline);
         outline-offset: -1px;
     }
+
+    &[data-disabled] {
+        opacity: 0.5;
+        cursor: not-allowed;
+        box-shadow: none;
+      }
 }
 
 

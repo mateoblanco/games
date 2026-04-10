@@ -5,12 +5,14 @@ type Props = {
     children: React.ReactNode;
     title?: string;
     description?: string;
+    onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void;
+    disabled?: boolean;
 }
 
 const Popover = (props: Props) => {
     return (
         <BasePopover.Root>
-            <BasePopover.Trigger openOnHover className={styles.IconButton}>
+            <BasePopover.Trigger openOnHover className={styles.IconButton} onClick={props.onClick} disabled={props.disabled}>
                 {props.children}
             </BasePopover.Trigger>
             <BasePopover.Portal>

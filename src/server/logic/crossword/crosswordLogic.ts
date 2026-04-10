@@ -12,6 +12,7 @@ import { createAiUsageTracker, createEmptyAiUsageSnapshot } from "../costs";
 import { buildCrosswordContentMetadata, readCrosswordContentMetadata } from "../contentMetadata";
 import { Config } from "./config";
 import { createDailySeed } from "../seed";
+import { isGuestActorId } from "@/server/auth/guest";
 
 type DailyCrosswordSessionParams = {
   userId: string;
@@ -61,10 +62,14 @@ const getDailyCrosswordByType = async (
     source: "daily_crossword" | "daily_mini_crossword";
   }
 ) => {
-  const persistentUser = await SharedGameRepository.upsertUser({
-    clerkUserId: params.userId,
-    preferredLocale: params.locale,
-  });
+  const toDateKey = (value: Date): string => value.toISOString().slice(0, 10);
+  const isGuest = isGuestActorId(params.userId);
+  const persistentUser = isGuest
+    ? null
+    : await SharedGameRepository.upsertUser({
+        clerkUserId: params.userId,
+        preferredLocale: params.locale,
+      });
   const selectedDailyDate = parseDailyDate(params.dailyDate);
   if (params.dailyDate && !selectedDailyDate) {
     throw new InternalDomainError("Invalid daily crossword date");
@@ -89,6 +94,14 @@ const getDailyCrosswordByType = async (
   });
 
   if (!dailyGame) {
+    if (isGuest) {
+      return {
+        available: false as const,
+        locale: params.locale,
+        dailyDate: toDateKey(dailyDate),
+      };
+    }
+
     const recentDailyGames = await SharedGameRepository.findRecentDailyGameMetadata({
       gameType: params.gameType,
       locale: params.locale,
@@ -153,13 +166,15 @@ const getDailyCrosswordByType = async (
     });
   }
 
-  const alreadyPlayed = await SharedGameRepository.hasUserPlayedDaily({
-    userId: persistentUser.id,
-    dailyGameId: dailyGame.id,
-  });
+  if (persistentUser) {
+    const alreadyPlayed = await SharedGameRepository.hasUserPlayedDaily({
+      userId: persistentUser.id,
+      dailyGameId: dailyGame.id,
+    });
 
-  if (alreadyPlayed) {
-    throw new DailyAlreadyPlayedDomainError();
+    if (alreadyPlayed) {
+      throw new DailyAlreadyPlayedDomainError();
+    }
   }
 
   const parsedCrossword = dailyCrosswordPayloadSchema.safeParse(dailyGame.payloadJson);
@@ -178,17 +193,22 @@ const getDailyCrosswordByType = async (
     powerUps: params.powerUps,
   });
 
-  await SharedGameRepository.createPersistentSession({
-    sessionId,
-    userId: persistentUser.id,
-    gameType: params.gameType,
-    mode: "DAILY",
-    locale: params.locale,
-    dailyGameId: dailyGame.id,
-    aiUsageSnapshot,
-  });
+  if (persistentUser) {
+    await SharedGameRepository.createPersistentSession({
+      sessionId,
+      userId: persistentUser.id,
+      gameType: params.gameType,
+      mode: "DAILY",
+      locale: params.locale,
+      dailyGameId: dailyGame.id,
+      aiUsageSnapshot,
+    });
+  }
 
   return {
+    available: true as const,
+    locale: params.locale,
+    dailyDate: toDateKey(dailyDate),
     sessionId,
     gridMask: session.gridMask,
     annotations: CrosswordSessionRepository.toPublicSessionAnnotations(session.annotations),

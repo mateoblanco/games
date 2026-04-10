@@ -115,6 +115,19 @@ const triviaGameSnapshotSchema = z.object({
   scoreSnapshot: triviaScoreSnapshotSchema,
 });
 
+const dailyTriviaResponseSchema = z.discriminatedUnion("available", [
+  triviaGameSnapshotSchema.extend({
+    available: z.literal(true),
+    locale: localeSchema,
+    dailyDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  }),
+  z.object({
+    available: z.literal(false),
+    locale: localeSchema,
+    dailyDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  }),
+]);
+
 const triviaProgressResponseSchema = triviaGameSnapshotSchema.extend({
   questionState: triviaPublicQuestionSchema.nullable(),
   nextQuestionIndex: z.number().int().nullable(),
@@ -145,6 +158,19 @@ export const crosswordGenerationResponseSchema = z.object({
   difficulty: z.nativeEnum(Difficulty).optional(),
   powerUpsState: crosswordPowerUpsStateSchema,
 });
+
+const dailyCrosswordResponseSchema = z.discriminatedUnion("available", [
+  crosswordGenerationResponseSchema.extend({
+    available: z.literal(true),
+    locale: localeSchema,
+    dailyDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  }),
+  z.object({
+    available: z.literal(false),
+    locale: localeSchema,
+    dailyDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  }),
+]);
 
 const crosswordWordRefSchema = z.object({
   index: z.number().int().positive(),
@@ -200,7 +226,7 @@ export const apiContract = {
         dailyDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
       })
     )
-    .output(triviaGameSnapshotSchema)
+    .output(dailyTriviaResponseSchema)
     .errors({
       UNAUTHORIZED: {
         data: apiErrorPayloadSchema,
@@ -339,7 +365,7 @@ export const apiContract = {
         dailyDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
       })
     )
-    .output(crosswordGenerationResponseSchema)
+    .output(dailyCrosswordResponseSchema)
     .errors({
       ...protectedErrors,
       CONFLICT: {
@@ -360,7 +386,7 @@ export const apiContract = {
         dailyDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
       })
     )
-    .output(crosswordGenerationResponseSchema)
+    .output(dailyCrosswordResponseSchema)
     .errors({
       ...protectedErrors,
       CONFLICT: {

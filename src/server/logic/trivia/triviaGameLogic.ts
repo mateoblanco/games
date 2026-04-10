@@ -7,8 +7,8 @@ import {
   SessionNotFoundDomainError,
   SessionNotOwnedDomainError,
 } from '@/server/domain/errors';
-import { Difficulty } from '../types';
 import { toTriviaProgressPayload, toTriviaSnapshot } from './utils';
+import { isGuestActorId } from '@/server/auth/guest';
 
 
 const advanceTriviaSession = (
@@ -60,6 +60,15 @@ const assertSessionActive = (
 ): void => {
   if (session.status !== 'active') {
     throw new SessionNotActiveDomainError('Trivia session is no longer active');
+  }
+};
+
+const assertGuestDailySession = (
+  session: TriviaSessionRepository.TriviaSession,
+  userId: string
+): void => {
+  if (isGuestActorId(userId) && session.mode !== 'daily') {
+    throw new ConflictDomainError('Guest access is limited to daily trivia sessions');
   }
 };
 
@@ -143,6 +152,7 @@ export const createTriviaGameLogic = () => {
 
     const session = await parseSessionOrThrow(params.sessionId);
     assertSessionOwner(session, params.userId);
+    assertGuestDailySession(session, params.userId);
     assertSessionActive(session);
 
     const currentQuestionRef = TriviaSessionRepository.getCurrentQuestion(session);
@@ -264,6 +274,7 @@ export const createTriviaGameLogic = () => {
 
     const session = await parseSessionOrThrow(params.sessionId);
     assertSessionOwner(session, params.userId);
+    assertGuestDailySession(session, params.userId);
     assertSessionActive(session);
 
     const currentQuestionRef = TriviaSessionRepository.getCurrentQuestion(session);
@@ -402,6 +413,7 @@ export const createTriviaGameLogic = () => {
 
     const session = await parseSessionOrThrow(params.sessionId);
     assertSessionOwner(session, params.userId);
+    assertGuestDailySession(session, params.userId);
     assertSessionActive(session);
 
     const currentQuestionRef = TriviaSessionRepository.getCurrentQuestion(session);
@@ -467,6 +479,7 @@ export const createTriviaGameLogic = () => {
 
     const session = await parseSessionOrThrow(params.sessionId);
     assertSessionOwner(session, params.userId);
+    assertGuestDailySession(session, params.userId);
 
     const nextSession: TriviaSessionRepository.TriviaSession = {
       ...session,
@@ -479,13 +492,15 @@ export const createTriviaGameLogic = () => {
 
     await TriviaSessionRepository.saveSession(params.sessionId, nextSession);
 
-    await SharedGameRepository.persistFinishedSession({
-      sessionId: params.sessionId,
-      status: 'GAVE_UP',
-      scoreSnapshot: buildTriviaScoreSnapshot(nextSession),
-      powerUpsUsedCount: nextSession.powerUpsUsedCount,
-      events: params.events,
-    });
+    if (!isGuestActorId(session.userId)) {
+      await SharedGameRepository.persistFinishedSession({
+        sessionId: params.sessionId,
+        status: 'GAVE_UP',
+        scoreSnapshot: buildTriviaScoreSnapshot(nextSession),
+        powerUpsUsedCount: nextSession.powerUpsUsedCount,
+        events: params.events,
+      });
+    }
 
     return toTriviaProgressPayload(params.sessionId, nextSession, {
       questionState: null,
@@ -501,18 +516,21 @@ export const createTriviaGameLogic = () => {
   }) => {
     const session = await parseSessionOrThrow(params.sessionId);
     assertSessionOwner(session, params.userId);
+    assertGuestDailySession(session, params.userId);
 
     if (session.status !== 'finished') {
       throw new ConflictDomainError('Trivia session is not finished yet');
     }
 
-    await SharedGameRepository.persistFinishedSession({
-      sessionId: params.sessionId,
-      status: 'FINISHED',
-      scoreSnapshot: buildTriviaScoreSnapshot(session),
-      powerUpsUsedCount: session.powerUpsUsedCount,
-      events: params.events,
-    });
+    if (!isGuestActorId(session.userId)) {
+      await SharedGameRepository.persistFinishedSession({
+        sessionId: params.sessionId,
+        status: 'FINISHED',
+        scoreSnapshot: buildTriviaScoreSnapshot(session),
+        powerUpsUsedCount: session.powerUpsUsedCount,
+        events: params.events,
+      });
+    }
 
     return toTriviaSnapshot(params.sessionId, session);
   };
@@ -520,6 +538,7 @@ export const createTriviaGameLogic = () => {
   const getSessionState = async (params: { userId: string; sessionId: string }) => {
     const session = await parseSessionOrThrow(params.sessionId);
     assertSessionOwner(session, params.userId);
+    assertGuestDailySession(session, params.userId);
 
     return toTriviaSnapshot(params.sessionId, session);
   };

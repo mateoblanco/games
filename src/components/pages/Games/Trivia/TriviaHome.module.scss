@@ -46,7 +46,8 @@
     color: var(--color-text);
     text-align: center;
     font-family: var(--font-bricolage-grotesque);
-
+    user-select: none;
+    
     @include tablet {
         font-size: 32px;
     }

@@ -239,6 +239,7 @@ const TriviaHome = () => {
                 <DailyGames
                   gameType={GameType.TRIVIA}
                   dailyStatusLoaded={dailyStatusLoaded}
+                  dailyAvailability={dailyTriviaData.dailyAvailability}
                   playedByDateLocale={dailyTriviaData.dailyPlayedByDateLocale}
                   onSelectDate={(dateKey) => { void daily.onGetDaily(dateKey); }}
                 />

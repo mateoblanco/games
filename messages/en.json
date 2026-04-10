@@ -99,7 +99,8 @@
             },
             "DailyGames": {
                 "daily_already_played_1": "You already played today",
-                "daily_already_played_2": "Next game in"
+                "daily_already_played_2": "Next game in",
+                "daily_unavailable": "Today's game is not available yet."
             },
             "StartGame": {
                 "game_name_crossword": "Crossword",

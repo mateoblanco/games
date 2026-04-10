@@ -19,6 +19,7 @@ import { useMiniCrosswordQueries } from "@/hooks/GameQueries/useMiniCrosswordQue
 import Button from "../base/Button/Button";
 import CheckAnswersIcon from "@/assets/icons/check_answers.svg";
 import Popover from "../base/Popover/Popover";
+import Spinner from "../base/Spinner/Spinner";
 
 type Props = {
   setStartGame: (start: boolean) => void;
@@ -310,15 +311,16 @@ const Crossword = (props: Props) => {
         ]}
 
         otherActions={
-         crosswordData.gameConfig.checkMode === 'manual' ? <Popover description={t('Header.Menu.check_results_label')}><Button
-            ariaLabel={t('Header.Menu.check_results_label')}
-            icon={<CheckAnswersIcon width={14} height={14} />}
-            onClick={handleCheckResults}
-            type="button"
-            variant="ghost"
-            isLoading={isCheckingManual}
-            disabled={Boolean(crosswordData.finishedGame) || isHeaderActionPending}
-          /> </Popover>: null
+         crosswordData.gameConfig.checkMode === 'manual' ? <Popover description={t('Header.Menu.check_results_label')}
+         onClick={handleCheckResults}
+         disabled={Boolean(crosswordData.finishedGame) || isHeaderActionPending}
+         >
+          <div className={styles.game_custom_action}>
+
+          {isCheckingManual ? <Spinner size="small" /> : <CheckAnswersIcon width={14} height={14} />}
+          </div>
+          
+           </Popover>: null
        }
       />
       <div className={styles.container}

@@ -35,3 +35,27 @@
     }
 
 }
+
+
+.game_custom_action{
+    color: var(--color-secondary-button-text);
+    border-color:transparent;
+    background-color: transparent;
+    box-shadow: none;
+    padding: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+
+    box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+    @media (hover: hover) {
+      &:hover:not([data-disabled]) {
+        // background-color: transparent;
+        background-color: var(--color-secondary-button-background-hover);
+      }
+    }
+}

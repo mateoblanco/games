@@ -24,6 +24,7 @@ const resetCrosswordDaily = (prev: typeof emptyCrosswordDailyData) => ({
     ...emptyCrosswordDailyData,
     exploreTopics: prev.exploreTopics,
     dailyAlreadyPlayed: prev.dailyAlreadyPlayed,
+    dailyAvailability: prev.dailyAvailability,
     selectedDailyDate: prev.selectedDailyDate,
     dailyPlayedByDateLocale: prev.dailyPlayedByDateLocale,
 });
@@ -37,6 +38,7 @@ const resetMiniCrosswordDaily = (prev: typeof emptyMiniCrosswordDailyData) => ({
     ...emptyMiniCrosswordDailyData,
     exploreTopics: prev.exploreTopics,
     dailyAlreadyPlayed: prev.dailyAlreadyPlayed,
+    dailyAvailability: prev.dailyAvailability,
     selectedDailyDate: prev.selectedDailyDate,
     dailyPlayedByDateLocale: prev.dailyPlayedByDateLocale,
 });
@@ -45,6 +47,7 @@ const resetTriviaDaily = (prev: typeof emptyTriviaDailyData) => ({
     ...emptyTriviaDailyData,
     exploreTopics: prev.exploreTopics,
     dailyAlreadyPlayed: prev.dailyAlreadyPlayed,
+    dailyAvailability: prev.dailyAvailability,
     selectedDailyDate: prev.selectedDailyDate,
     dailyPlayedByDateLocale: prev.dailyPlayedByDateLocale,
 });

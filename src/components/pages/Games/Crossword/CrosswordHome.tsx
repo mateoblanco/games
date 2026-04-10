@@ -254,6 +254,7 @@ const CrosswordHome = () => {
                 <DailyGames
                   gameType={GameType.CROSSWORD}
                   dailyStatusLoaded={dailyStatusLoaded}
+                  dailyAvailability={dailyCrosswordData.dailyAvailability}
                   onSelectDate={(dateKey) => { void daily.onGetDaily(dateKey); }}
                   playedByDateLocale={dailyCrosswordData.dailyPlayedByDateLocale}
                 />
