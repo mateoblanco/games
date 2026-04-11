@@ -5,7 +5,7 @@ import { Field, } from '@base-ui/react/field';
 import { Form } from '@base-ui/react/form';
 import { useTranslations } from 'next-intl';
 import ArrowRightIcon from '@/assets/icons/arrow_right.svg';
-import { FormEvent, useEffect, useRef, useState, } from 'react';
+import { FormEvent, useEffect, useRef, } from 'react';
 import ToggleGroup from '@/components/base/ToggleGroup/ToggleGroup';
 import { Difficulty } from '@/server/logic/types';
 import classNames from 'classnames';
@@ -26,6 +26,8 @@ type Props = {
     difficulty: Difficulty,
     language: string,
     exploreTopics: string[],
+    isFocused: boolean,
+    setIsFocused: (isFocused: boolean) => void,
     onGenerate: () => void,
     onSetLanguage: (language: string) => void,
     onSetTopic: (topic: string) => void,
@@ -39,7 +41,6 @@ const MIN_HEIGHT_TEXTAREA = 57;
 const TextArea = (props: Props) => {
     const t = useTranslations('Prompt');
     const tGames = useTranslations('Games.Common');
-    const [isFocused, setIsFocused] = useState(false);
     const textareaRef = useRef<HTMLTextAreaElement | null>(null);
     const placeholder = useAnimatedPlaceholder({ topics: props.exploreTopics });
     const { isMobile } = useDeviceType();
@@ -65,11 +66,11 @@ const TextArea = (props: Props) => {
     }
 
     const handleFocus = () => {
-        setIsFocused(true);
+        props.setIsFocused(true);
     }
 
     const handleBlur = () => {
-        setIsFocused(false);
+        props.setIsFocused(false);
     }
 
     const handleTextareaKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -87,17 +88,22 @@ const TextArea = (props: Props) => {
         [styles.trivia]: props.gameType === GameType.TRIVIA,
     });
 
+    const containerLayoutId = user.isAuthenticated ? 'prompt-to-start-game' : 'guest-themed-message';
+    const containerInnerLayoutId = user.isAuthenticated ? 'prompt-to-start-game-inner' : 'guest-themed-message-inner';
+
+
     return (
+
         <FormComponent
             className={containerClassName}
             onSubmit={handleGenerate}
-            layoutId='prompt-to-start-game'
+            layoutId={containerLayoutId}
             style={({
                 borderRadius: 24,
             } as React.CSSProperties)}
 
         >
-            <motion.div key="inner-container" className={styles.inner_container} layoutId="prompt-to-start-game-inner" style={{
+            <motion.div key="inner-container" className={styles.inner_container} layoutId={containerInnerLayoutId} style={{
                 borderRadius: 22,
             }} />
             <motion.div className={styles.content}
@@ -177,7 +183,7 @@ const TextArea = (props: Props) => {
                         <div className={styles.mobile_button}>
                             <Button
                                 type='submit'
-                                disabled={(!props.topic.trim() && isFocused) || !user.isAuthenticated}
+                                disabled={(!props.topic.trim() && props.isFocused) || !user.isAuthenticated}
                                 icon={<ArrowRightIcon width={14} height={14} />}
                                 ariaLabel={t('trigger_label')}
                                 variant={props.gameType} />
@@ -185,15 +191,15 @@ const TextArea = (props: Props) => {
                         <div className={styles.desktop_button}>
                             <Button
                                 type='submit'
-                                disabled={(!props.topic.trim() && isFocused) || !user.isAuthenticated}
+                                disabled={(!props.topic.trim() && props.isFocused) || !user.isAuthenticated}
                                 label={t('trigger_label')}
                                 variant={props.gameType} />
                         </div>
                     </div>
                 </motion.div>
             </motion.div>
-
         </FormComponent>
+
 
     )
 }

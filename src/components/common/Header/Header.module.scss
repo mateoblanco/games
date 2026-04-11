@@ -15,9 +15,13 @@
     width: 100%;
     z-index: 2;
 
-    @include desktop {
-        padding: 0 40px;
+    @include tablet {
+        padding: 0 24px;
     }
+
+        @include desktop {
+            padding: 0 40px;
+        }
 }
 
 .left_column {

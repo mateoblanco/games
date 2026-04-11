@@ -22,11 +22,12 @@ import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import styles from './CrosswordHome.module.scss';
 import { uiAtom } from "@/store/atoms/uiAtom";
 import DailyGames from "@/components/common/DailyGames/DailyGames";
+import GuestThemedMessage from "@/components/common/GuestThemedMessage/GuestThemedMessage";
 
 const CrosswordHome = () => {
 
   const [uiData, setUiData] = useAtom(uiAtom);
-  const { dailyStatusLoaded } = useUser();
+  const { dailyStatusLoaded, isAuthenticated } = useUser();
 
   const [themedCrosswordData, setThemedCrosswordData] = useAtom(crosswordThemedAtom);
   const [dailyCrosswordData, setDailyCrosswordData] = useAtom(crosswordDailyAtom);
@@ -39,6 +40,7 @@ const CrosswordHome = () => {
   const crosswordData = mode === "daily" ? dailyCrosswordData : themedCrosswordData;
   const setCrosswordData = mode === "daily" ? setDailyCrosswordData : setThemedCrosswordData;
   const activeQuery = mode === "daily" ? daily : themed;
+  const [isPromptFocused, setIsPromptFocused] = useState(false);
 
 
   useEffect(() => {
@@ -150,11 +152,17 @@ const CrosswordHome = () => {
     );
   };
 
+  const isGuestUser = !isAuthenticated;
   const hasGeneratedCrossword = Boolean(crosswordData.game.grid?.length) && crosswordData.game.annotations.length > 0;
   const gameShouldBeShown = activeQuery.isLoading || hasGeneratedCrossword;
-  const promptShouldBeShown = mode === "themed" && !gameShouldBeShown;
+  const guestThemedMessageShouldBeShown = mode === "themed" && isGuestUser && isPromptFocused;
+  
+  const promptShouldBeShown =
+    mode === "themed" && !gameShouldBeShown && !guestThemedMessageShouldBeShown;
 
   const dailyGamesShouldBeShown = mode === "daily" && !gameShouldBeShown;
+
+
 
   return (
     <div className={styles.container}>
@@ -192,6 +200,13 @@ const CrosswordHome = () => {
               </motion.div>
             )}
 
+            {guestThemedMessageShouldBeShown
+              && <motion.div className={styles.prompt_container}>
+                <GuestThemedMessage gameType={GameType.CROSSWORD} />
+              </motion.div>
+            }
+
+
 
             {promptShouldBeShown && (
               <motion.div className={styles.prompt_container}>
@@ -225,6 +240,8 @@ const CrosswordHome = () => {
                   topic={themedCrosswordData.topic}
                   language={themedCrosswordData.language}
                   exploreTopics={themedCrosswordData.exploreTopics.topics || []}
+                  isFocused={isPromptFocused}
+                  setIsFocused={setIsPromptFocused}
                 />
 
               </motion.div>
