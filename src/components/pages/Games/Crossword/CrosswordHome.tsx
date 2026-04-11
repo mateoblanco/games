@@ -5,6 +5,7 @@ import { CrosswordModeProvider } from "@/components/Crossword/CrosswordModeProvi
 import Prompt from "@/components/common/Prompt/Prompt";
 import StartDailyGame from "@/components/common/StartGame/StartDailyGame/StartDailyGame";
 import StartThemedGame from "@/components/common/StartGame/StartThemedGame/StartThemedGame";
+import { canGuestAccessGameMode } from "@/config/games";
 import { Difficulty } from "@/server/logic/types";
 import ToggleGroup from "@/components/base/ToggleGroup/ToggleGroup";
 import { useCrosswordQueries } from "@/hooks/GameQueries/useCrosswordQueries";
@@ -152,10 +153,10 @@ const CrosswordHome = () => {
     );
   };
 
-  const isGuestUser = !isAuthenticated;
+  const canCurrentUserAccessMode = isAuthenticated || canGuestAccessGameMode(GameType.CROSSWORD, mode);
   const hasGeneratedCrossword = Boolean(crosswordData.game.grid?.length) && crosswordData.game.annotations.length > 0;
   const gameShouldBeShown = activeQuery.isLoading || hasGeneratedCrossword;
-  const guestThemedMessageShouldBeShown = mode === "themed" && isGuestUser && isPromptFocused;
+  const guestThemedMessageShouldBeShown = mode === "themed" && !canCurrentUserAccessMode && isPromptFocused;
   
   const promptShouldBeShown =
     mode === "themed" && !gameShouldBeShown && !guestThemedMessageShouldBeShown;

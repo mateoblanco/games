@@ -1,5 +1,8 @@
 import { z } from "zod";
+import { gamesConfig } from "@/config/games";
 import { TopicCategorySchema } from "../types";
+
+const { answerCount, questionCount } = gamesConfig.trivia.generation;
 
 export const TriviaBriefSchema = z.object({
   isValid: z.boolean(),
@@ -53,11 +56,11 @@ const GeneratedAnswerSchema = z.object({
 const GeneratedQuestionSchema = z.object({
   category: TopicCategorySchema,
   question: z.string(),
-  answers: z.array(GeneratedAnswerSchema).length(4),
+  answers: z.array(GeneratedAnswerSchema).length(answerCount),
 });
 
 export const GeneratedTriviaQuestionsSchema = z.object({
-  questions: z.array(GeneratedQuestionSchema).length(12),
+  questions: z.array(GeneratedQuestionSchema).length(questionCount),
 });
 
 const AnswerSchema = GeneratedAnswerSchema.extend({
@@ -66,11 +69,11 @@ const AnswerSchema = GeneratedAnswerSchema.extend({
 
 const QuestionSchema = GeneratedQuestionSchema.extend({
   id: z.string(),
-  answers: z.array(AnswerSchema).length(4),
+  answers: z.array(AnswerSchema).length(answerCount),
 });
 
 export const TriviaQuestionsSchema = z.object({
-  questions: z.array(QuestionSchema).length(12),
+  questions: z.array(QuestionSchema).length(questionCount),
 });
 
 export type GeneratedTriviaQuestionsType = z.infer<typeof GeneratedTriviaQuestionsSchema>;

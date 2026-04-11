@@ -1,11 +1,11 @@
 import { CrosswordLogic } from '@/server/logic/crossword/crosswordLogic';
 import { TriviaLogic } from '@/server/logic/trivia/triviaLogic';
 import { TopicsLogic } from '@/server/logic/topics/topicLogic';
-import { assertActor, assertAuthenticated, os, withDomainErrorMapping, getRateLimitIdentifier } from './helpers';
+import { assertActor, assertGameModeAccess, os, withDomainErrorMapping, getRateLimitIdentifier } from './helpers';
 
 export const apiRouter = {
   dailyTrivia: os.dailyTrivia.handler(async ({ input, context }) => {
-    const actorId = assertActor(context);
+    const actorId = assertGameModeAccess(context, "TRIVIA", "daily");
 
     return withDomainErrorMapping(() =>
       TriviaLogic.getDailyTrivia({
@@ -17,7 +17,7 @@ export const apiRouter = {
     );
   }),
   themedTrivia: os.themedTrivia.handler(async ({ input, context }) => {
-    const userId = assertAuthenticated(context);
+    const userId = assertGameModeAccess(context, "TRIVIA", "themed");
 
     return withDomainErrorMapping(() =>
       TriviaLogic.getThemedTrivia({
@@ -101,7 +101,7 @@ export const apiRouter = {
     );
   }),
   dailyCrossword: os.dailyCrossword.handler(async ({ input, context }) => {
-    const userId = assertActor(context);
+    const userId = assertGameModeAccess(context, "CROSSWORD", "daily");
 
     return withDomainErrorMapping(() =>
       CrosswordLogic.getDailyCrossword({
@@ -114,7 +114,7 @@ export const apiRouter = {
     );
   }),
   dailyMiniCrossword: os.dailyMiniCrossword.handler(async ({ input, context }) => {
-    const userId = assertActor(context);
+    const userId = assertGameModeAccess(context, "MINI_CROSSWORD", "daily");
 
     return withDomainErrorMapping(() =>
       CrosswordLogic.getDailyMiniCrossword({
@@ -127,7 +127,7 @@ export const apiRouter = {
     );
   }),
   themedCrossword: os.themedCrossword.handler(async ({ input, context }) => {
-    const userId = assertAuthenticated(context);
+    const userId = assertGameModeAccess(context, "CROSSWORD", "themed");
 
     return withDomainErrorMapping(() =>
       CrosswordLogic.getThemedCrossword({

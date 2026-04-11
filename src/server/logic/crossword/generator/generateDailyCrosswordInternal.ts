@@ -1,4 +1,5 @@
 import { generateText } from 'ai';
+import { gamesConfig } from '@/config/games';
 import {
   ClueEntriesRangeSchema,
   ClueEntriesRangeSchemaWithWordLength,
@@ -46,20 +47,20 @@ export type MiniCoverageMetrics = {
 
 type CrosswordPlacementCandidate = Awaited<ReturnType<typeof getBestCrosswordPlacement>>["crossword"];
 
-const MINI_COVERAGE_TARGET_BLOCKED_CELLS = 3;
-const MINI_COVERAGE_FALLBACK_BLOCKED_CELLS = 4;
-const MINI_HARD_MIN_PLAYABLE_WORDS = 5;
-const MINI_FAILSAFE_MIN_PLAYABLE_WORDS = 5;
-const MINI_MIN_PLACED_WORDS = 6;
-const MINI_TARGET_PLACED_WORDS = 7;
-const MINI_TOTAL_BUDGET_MS = 35000;
-const MINI_MAX_GENERATION_RETRIES = 0;
-const MINI_MAX_WORD_LENGTH = 5;
-const MINI_INITIAL_CANDIDATE_MAX = 52;
-const MINI_MAX_CANDIDATES = 320;
-const MINI_RESCUE_ROUNDS = 0;
-const MINI_RECOVERY_CANDIDATE_MIN = 10;
-const MINI_RECOVERY_CANDIDATE_MAX = 28;
+const MINI_COVERAGE_TARGET_BLOCKED_CELLS = gamesConfig.miniCrossword.generation.coverage.targetBlockedCells;
+const MINI_COVERAGE_FALLBACK_BLOCKED_CELLS = gamesConfig.miniCrossword.generation.coverage.fallbackBlockedCells;
+const MINI_HARD_MIN_PLAYABLE_WORDS = gamesConfig.miniCrossword.generation.playableWordThresholds.hardMin;
+const MINI_FAILSAFE_MIN_PLAYABLE_WORDS = gamesConfig.miniCrossword.generation.playableWordThresholds.fallbackMin;
+const MINI_MIN_PLACED_WORDS = gamesConfig.miniCrossword.generation.playableWordThresholds.minPlaced;
+const MINI_TARGET_PLACED_WORDS = gamesConfig.miniCrossword.generation.playableWordThresholds.targetPlaced;
+const MINI_TOTAL_BUDGET_MS = gamesConfig.miniCrossword.generation.totalBudgetMs;
+const MINI_MAX_GENERATION_RETRIES = gamesConfig.miniCrossword.generation.maxGenerationRetries;
+const MINI_MAX_WORD_LENGTH = gamesConfig.miniCrossword.generation.maxWordLength;
+const MINI_INITIAL_CANDIDATE_MAX = gamesConfig.miniCrossword.generation.initialCandidateMax;
+const MINI_MAX_CANDIDATES = gamesConfig.miniCrossword.generation.maxCandidates;
+const MINI_RESCUE_ROUNDS = gamesConfig.miniCrossword.generation.rescueRounds;
+const MINI_RECOVERY_CANDIDATE_MIN = gamesConfig.miniCrossword.generation.recoveryCandidateRange.min;
+const MINI_RECOVERY_CANDIDATE_MAX = gamesConfig.miniCrossword.generation.recoveryCandidateRange.max;
 
 const MINI_EMERGENCY_ENTRIES: Partial<Record<Language, ClueEntry[]>> = {
   [Language.English]: [
@@ -541,7 +542,9 @@ export const generateDailyCrosswordInternal = async (params: {
   const deadlineAt = startedAt + (isMini ? MINI_TOTAL_BUDGET_MS : TOTAL_DENSITY_BUDGET_MS);
 
   const language = params.locale === 'es' ? Language.Spanish : Language.English;
-  const gridSize = isMini ? 5 : (params.isMobile ? Config.mobileMaxWordLength : Config.desktopMaxWordLength);
+  const gridSize = isMini
+    ? gamesConfig.miniCrossword.generation.gridSize
+    : (params.isMobile ? Config.mobileMaxWordLength : Config.desktopMaxWordLength);
 
   const miniPlacementOptions = isMini
     ? {

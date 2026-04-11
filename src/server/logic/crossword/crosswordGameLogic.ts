@@ -1,5 +1,6 @@
 import { buildCrosswordScoreSnapshot } from '@/server/game-sessions/crossword-session/scoring';
 import { CrosswordSessionRepository, SharedGameRepository } from '@/server/dataRepository';
+import { canGuestAccessGameMode } from '@/config/games';
 import {
   ConflictDomainError,
   NotFoundDomainError,
@@ -43,7 +44,7 @@ const assertGuestDailySession = (
   session: CrosswordSessionRepository.CrosswordSession,
   userId: string
 ): void => {
-  if (isGuestActorId(userId) && session.mode !== 'daily') {
+  if (isGuestActorId(userId) && !canGuestAccessGameMode("CROSSWORD", session.mode)) {
     throw new ConflictDomainError('Guest access is limited to daily crossword sessions');
   }
 };

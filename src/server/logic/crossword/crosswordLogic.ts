@@ -1,5 +1,6 @@
 import { CrosswordSessionRepository, SharedGameRepository } from "@/server/dataRepository";
 import { ConflictDomainError, DailyAlreadyPlayedDomainError, InternalDomainError } from "@/server/domain/errors";
+import { gamesConfig } from "@/config/games";
 import { Difficulty } from "../types";
 import { type DailyCrosswordVariant } from "./generator/generateDailyCrossword";
 import { generateDailyClassicCrossword } from "./generator/generateDailyClassicCrossword";
@@ -94,7 +95,9 @@ const getDailyCrosswordByType = async (
   });
 
   if (!dailyGame) {
-    if (isGuest) {
+    const gameConfig = params.variant === "mini" ? gamesConfig.miniCrossword : gamesConfig.crossword;
+
+    if (isGuest && gameConfig.access.guestDailyUnavailableWhenMissingContent) {
       return {
         available: false as const,
         locale: params.locale,

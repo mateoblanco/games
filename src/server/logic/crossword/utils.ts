@@ -1,11 +1,12 @@
 import { CrosswordSessionRepository } from "@/server/dataRepository";
 import { buildCrosswordScoreSnapshot } from "@/server/game-sessions/crossword-session/scoring";
+import { gamesConfig } from "@/config/games";
 import z from "zod";
 
-export const MIN_PLACED_THEMED_ENTRIES = 24;
-export const TARGET_MAX_PLACED_ENTRIES = 30;
+export const MIN_PLACED_THEMED_ENTRIES = gamesConfig.crossword.generation.themed.minPlacedEntries;
+export const TARGET_MAX_PLACED_ENTRIES = gamesConfig.crossword.generation.themed.targetMaxPlacedEntries;
 // Hard deadline for the full themed generation pipeline (all phases combined).
-export const TOTAL_DENSITY_BUDGET_MS = 75000;
+export const TOTAL_DENSITY_BUDGET_MS = gamesConfig.crossword.generation.themed.totalDensityBudgetMs;
 
 export type DensityPhase = 'core' | 'density' | 'micro-fill' | 'fill-assist';
 export type PlacementStats = {
@@ -29,19 +30,11 @@ export type DailyGenerationProfile = {
 };
 
 export const DAILY_GENERATION_PROFILE: DailyGenerationProfile = {
-  target: 70,
-  min: 30,
-  max: 100,
-  minPlacedEntries: MIN_PLACED_THEMED_ENTRIES,
-  targetMaxPlacedEntries: TARGET_MAX_PLACED_ENTRIES,
+  ...gamesConfig.crossword.generation.daily.profile,
 };
 
 export const MINI_DAILY_GENERATION_PROFILE: DailyGenerationProfile = {
-  target: 28,
-  min: 14,
-  max: 42,
-  minPlacedEntries: 6,
-  targetMaxPlacedEntries: 10,
+  ...gamesConfig.miniCrossword.generation.daily.profile,
 };
 
 

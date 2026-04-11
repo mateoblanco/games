@@ -1,10 +1,12 @@
 import { oc } from "@orpc/contract";
 import { z } from "zod";
+import { gamesConfig } from "@/config/games";
 import { Difficulty, TopicCategory } from "@/server/logic/types";
 import { TopicPickerOutputSchema } from "@/server/logic/topics/types";
 import { API_ERROR_CODES } from "@/lib/api-error-contract";
 
 const localeSchema = z.string().min(2).max(10);
+const { answerCount, questionCount } = gamesConfig.trivia.generation;
 
 const crosswordPublicAnnotationSchema = z.object({
   index: z.number(),
@@ -85,7 +87,7 @@ const triviaPublicQuestionSchema = z.object({
   id: z.string(),
   category: z.nativeEnum(TopicCategory).nullable(),
   question: z.string().min(1),
-  answers: z.array(triviaPublicAnswerSchema).length(4),
+  answers: z.array(triviaPublicAnswerSchema).length(answerCount),
   userAnswerId: z.string().nullable(),
   userRepeatAnswerId: z.string().nullable(),
   revealedCorrectAnswerId: z.string().nullable(),
@@ -107,7 +109,7 @@ const triviaScoreSnapshotSchema = z.object({
 
 const triviaGameSnapshotSchema = z.object({
   sessionId: z.string(),
-  questions: z.array(triviaPublicQuestionSchema).length(12),
+  questions: z.array(triviaPublicQuestionSchema).length(questionCount),
   currentQuestionIndex: z.number().int().min(0),
   finishedGame: z.enum(["finished", "gave_up"]).nullable(),
   difficulty: z.nativeEnum(Difficulty).optional(),

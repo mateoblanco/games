@@ -1,5 +1,6 @@
 import styles from './Prompt.module.scss';
 import Button from '@/components/base/Button/Button';
+import { canGuestAccessGameMode } from '@/config/games';
 import { GameType } from '@/store/atoms/common';
 import { Field, } from '@base-ui/react/field';
 import { Form } from '@base-ui/react/form';
@@ -26,8 +27,8 @@ type Props = {
     difficulty: Difficulty,
     language: string,
     exploreTopics: string[],
-    isFocused: boolean,
-    setIsFocused: (isFocused: boolean) => void,
+    isFocused?: boolean,
+    setIsFocused?: (isFocused: boolean) => void,
     onGenerate: () => void,
     onSetLanguage: (language: string) => void,
     onSetTopic: (topic: string) => void,
@@ -45,6 +46,9 @@ const TextArea = (props: Props) => {
     const placeholder = useAnimatedPlaceholder({ topics: props.exploreTopics });
     const { isMobile } = useDeviceType();
     const user = useUser();
+    const guestCanGenerate = canGuestAccessGameMode(props.gameType, "themed");
+    const requiresAuthForCurrentPrompt = !guestCanGenerate;
+    const isAccessBlocked = requiresAuthForCurrentPrompt && !user.isAuthenticated;
 
     const resizeTextarea = (element: HTMLTextAreaElement | null) => {
         if (!element) return;
@@ -66,11 +70,11 @@ const TextArea = (props: Props) => {
     }
 
     const handleFocus = () => {
-        props.setIsFocused(true);
+        props.setIsFocused?.(true);
     }
 
     const handleBlur = () => {
-        props.setIsFocused(false);
+        props.setIsFocused?.(false);
     }
 
     const handleTextareaKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -88,8 +92,8 @@ const TextArea = (props: Props) => {
         [styles.trivia]: props.gameType === GameType.TRIVIA,
     });
 
-    const containerLayoutId = user.isAuthenticated ? 'prompt-to-start-game' : 'guest-themed-message';
-    const containerInnerLayoutId = user.isAuthenticated ? 'prompt-to-start-game-inner' : 'guest-themed-message-inner';
+    const containerLayoutId = isAccessBlocked ? 'guest-themed-message' : 'prompt-to-start-game';
+    const containerInnerLayoutId = isAccessBlocked ? 'guest-themed-message-inner' : 'prompt-to-start-game-inner';
 
 
     return (
@@ -183,7 +187,7 @@ const TextArea = (props: Props) => {
                         <div className={styles.mobile_button}>
                             <Button
                                 type='submit'
-                                disabled={(!props.topic.trim() && props.isFocused) || !user.isAuthenticated}
+                                disabled={(!props.topic.trim() && (props.isFocused ?? false)) || isAccessBlocked}
                                 icon={<ArrowRightIcon width={14} height={14} />}
                                 ariaLabel={t('trigger_label')}
                                 variant={props.gameType} />
@@ -191,7 +195,7 @@ const TextArea = (props: Props) => {
                         <div className={styles.desktop_button}>
                             <Button
                                 type='submit'
-                                disabled={(!props.topic.trim() && props.isFocused) || !user.isAuthenticated}
+                                disabled={(!props.topic.trim() && (props.isFocused ?? false)) || isAccessBlocked}
                                 label={t('trigger_label')}
                                 variant={props.gameType} />
                         </div>
@@ -205,4 +209,3 @@ const TextArea = (props: Props) => {
 }
 
 export default TextArea;
-

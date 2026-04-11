@@ -1,5 +1,6 @@
 
 import { generateText, LanguageModel, Output } from 'ai';
+import { gamesConfig } from '@/config/games';
 import {
   ClueEntriesRangeSchema,
   TopicBrief,
@@ -39,42 +40,46 @@ import { containsBannedWord } from '../../common/topicBrief/badWordsChecker';
 
 
 const getTopicCapacity = async (topic: string, usageTracker?: AiUsageTracker): Promise<TopicCapacity> => {
+  const topicAnalysisModel = gamesConfig.crossword.ai.auxiliaryModels?.topicAnalysis ?? gamesConfig.crossword.ai.model;
+  const topicAnalysisTemperature = gamesConfig.crossword.ai.auxiliaryTemperatures?.topicAnalysis ?? 0;
   const response = await generateText({
-    model: 'openai/gpt-4o-mini',
+    model: topicAnalysisModel,
     system: TOPIC_CAPACITY_PROMPT,
     prompt: `Topic: ${topic}`,
-    temperature: 0,
+    temperature: topicAnalysisTemperature,
     output: Output.object({
       schema: TopicCapacitySchema,
     }),
   });
 
-  usageTracker?.record('CrosswordTopicCapacity', 'openai/gpt-4o-mini', response.usage);
+  usageTracker?.record('CrosswordTopicCapacity', topicAnalysisModel, response.usage);
 
   return response.output.capacity as TopicCapacity;
 };
 
 
 const getTopicBrief = async (topic: string, usageTracker?: AiUsageTracker): Promise<TopicBrief> => {
+  const topicAnalysisModel = gamesConfig.crossword.ai.auxiliaryModels?.topicAnalysis ?? gamesConfig.crossword.ai.model;
+  const topicAnalysisTemperature = gamesConfig.crossword.ai.auxiliaryTemperatures?.topicAnalysis ?? 0;
   const response = await generateText({
-    model: 'openai/gpt-4o-mini',
+    model: topicAnalysisModel,
     system: BRIEF_PROMPT,
     prompt: `Topic: ${topic}`,
-    temperature: 0,
+    temperature: topicAnalysisTemperature,
     output: Output.object({
       schema: TopicBriefSchema,
     }),
   });
 
-  usageTracker?.record('CrosswordTopicBrief', 'openai/gpt-4o-mini', response.usage);
+  usageTracker?.record('CrosswordTopicBrief', topicAnalysisModel, response.usage);
 
   return response.output;
 };
 
 const capacityProfileMap: Record<TopicCapacity, { target: number; min: number; max: number }> = {
-  [TopicCapacity.LOW]: { target: 30, min: 18, max: 40 },
-  [TopicCapacity.MEDIUM]: { target: 50, min: 24, max: 70 },
-  [TopicCapacity.HIGH]: { target: 70, min: 30, max: 100 },
+  [TopicCapacity.LOW]: gamesConfig.crossword.generation.themed.capacityProfiles.low,
+  [TopicCapacity.MEDIUM]: gamesConfig.crossword.generation.themed.capacityProfiles.medium,
+  [TopicCapacity.HIGH]: gamesConfig.crossword.generation.themed.capacityProfiles.high,
 };
 
 
@@ -103,7 +108,9 @@ const getThemeWordCandidates = async (params: {
     const coreEntries = normalizeWords(params.coreEntries ?? []);
     const recentAvoidWords = normalizeWords(params.recentAvoidWords ?? []).slice(0, 60);
 
-    const preferredMaxLength = params.preferredMaxLength ?? Math.min(8, params.maxWordLength ?? 8);
+    const themedPreferredMax = gamesConfig.crossword.generation.wordLength.themedPreferredMax;
+    const preferredMaxLength =
+      params.preferredMaxLength ?? Math.min(themedPreferredMax, params.maxWordLength ?? themedPreferredMax);
 
     const prompt = [
       `Topic: ${params.topic}`,
@@ -287,7 +294,7 @@ export const generateThemedCrossword = async (
       capacity,
       recentAvoidWords,
       maxWordLength: gridSize,
-      preferredMaxLength: Math.min(8, gridSize),
+      preferredMaxLength: Math.min(gamesConfig.crossword.generation.wordLength.themedPreferredMax, gridSize),
       shortWordBias: true,
       phase: 'core',
       usageTracker,
@@ -318,7 +325,7 @@ export const generateThemedCrossword = async (
         {
           phase: 'density',
           attempts: LAYOUT_ATTEMPTS_DENSITY,
-          preferredMaxLength: Math.min(8, gridSize),
+          preferredMaxLength: Math.min(gamesConfig.crossword.generation.wordLength.themedPreferredMax, gridSize),
           minCountFn: (needed) => Math.max(needed + 8, 14),
           maxCountFn: (minCount) => Math.min(minCount + 20, 45),
           shortWordBias: true,
@@ -326,7 +333,7 @@ export const generateThemedCrossword = async (
         {
           phase: 'micro-fill',
           attempts: LAYOUT_ATTEMPTS_MICRO,
-          preferredMaxLength: Math.min(6, gridSize),
+          preferredMaxLength: Math.min(gamesConfig.crossword.generation.wordLength.themedMicroPreferredMax, gridSize),
           minCountFn: (needed) => Math.max(needed + 6, 12),
           maxCountFn: (minCount) => Math.min(minCount + 20, 40),
           shortWordBias: true,
@@ -357,7 +364,7 @@ export const generateThemedCrossword = async (
         preferredMaxLength: phaseConfig.preferredMaxLength,
         shortWordBias: phaseConfig.shortWordBias,
         phase: phaseConfig.phase,
-        model: 'openai/gpt-4o',
+        model: gamesConfig.crossword.generation.themed.fillAssistModelOverride,
         usageTracker,
       });
   

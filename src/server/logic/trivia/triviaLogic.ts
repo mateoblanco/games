@@ -1,4 +1,5 @@
 import { generateText, Output } from 'ai';
+import { gamesConfig } from '@/config/games';
 import { Difficulty, Language, TopicCategorySchema } from "../types";
 import { createGenerateTextConfig } from '../helpers';
 import { createAiUsageTracker, createEmptyAiUsageSnapshot, type AiUsageTracker } from '../costs';
@@ -19,17 +20,19 @@ import { isGuestActorId } from '@/server/auth/guest';
 
 
 const getTopicBrief = async (topic: string, usageTracker?: AiUsageTracker): Promise<TriviaBrief> => {
+    const topicAnalysisModel = gamesConfig.trivia.ai.auxiliaryModels?.topicAnalysis ?? gamesConfig.trivia.ai.model;
+    const topicAnalysisTemperature = gamesConfig.trivia.ai.auxiliaryTemperatures?.topicAnalysis ?? 0;
     const response = await generateText({
-        model: 'openai/gpt-4o-mini',
+        model: topicAnalysisModel,
         system: BRIEF_PROMPT,
         prompt: `Topic: ${topic}`,
-        temperature: 0,
+        temperature: topicAnalysisTemperature,
         output: Output.object({
             schema: TriviaBriefSchema,
         }),
     });
 
-    usageTracker?.record("TriviaTopicBrief", 'openai/gpt-4o-mini', response.usage);
+    usageTracker?.record("TriviaTopicBrief", topicAnalysisModel, response.usage);
 
     return response.output;
 };
@@ -46,8 +49,8 @@ const withTriviaIds = (trivia: GeneratedTriviaQuestionsType): TriviaQuestionsTyp
 });
 
 const ALL_CATEGORIES = TopicCategorySchema.options;
-const DAILY_TRIVIA_CATEGORY_COUNT = 4;
-const DAILY_TRIVIA_QUESTIONS_PER_CATEGORY = 3;
+const DAILY_TRIVIA_CATEGORY_COUNT = gamesConfig.trivia.generation.dailyCategoryCount;
+const DAILY_TRIVIA_QUESTIONS_PER_CATEGORY = gamesConfig.trivia.generation.dailyQuestionsPerCategory;
 
 export function getRandomCategories(count:number) {
 
@@ -333,7 +336,7 @@ const getDailyTrivia = async (params: {
     });
 
     if (!dailyGame) {
-        if (isGuest) {
+        if (isGuest && gamesConfig.trivia.access.guestDailyUnavailableWhenMissingContent) {
           return {
             available: false as const,
             locale: params.locale,

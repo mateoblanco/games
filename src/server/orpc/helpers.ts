@@ -1,4 +1,5 @@
 import { DomainError } from "@/server/domain/errors";
+import { GameModeKey, requiresAuthenticatedGameMode } from "@/config/games";
 import { apiContract } from "./contract";
 import { ORPCError, implement } from "@orpc/server";
 
@@ -34,6 +35,18 @@ export const assertActor = (context: ORPCContext): string => {
   }
 
   return context.actorId;
+};
+
+export const assertGameModeAccess = (
+  context: ORPCContext,
+  gameType: string,
+  mode: GameModeKey
+): string => {
+  if (requiresAuthenticatedGameMode(gameType, mode)) {
+    return assertAuthenticated(context);
+  }
+
+  return assertActor(context);
 };
 
 export const getRateLimitIdentifier = (context: ORPCContext): string =>

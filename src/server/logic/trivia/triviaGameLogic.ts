@@ -1,5 +1,6 @@
 import { buildTriviaScoreSnapshot } from '@/server/game-sessions/trivia-session/scoring';
 import { SharedGameRepository, TriviaSessionRepository } from '@/server/dataRepository';
+import { canGuestAccessGameMode } from '@/config/games';
 import {
   ConflictDomainError,
   NotFoundDomainError,
@@ -67,7 +68,7 @@ const assertGuestDailySession = (
   session: TriviaSessionRepository.TriviaSession,
   userId: string
 ): void => {
-  if (isGuestActorId(userId) && session.mode !== 'daily') {
+  if (isGuestActorId(userId) && !canGuestAccessGameMode("TRIVIA", session.mode)) {
     throw new ConflictDomainError('Guest access is limited to daily trivia sessions');
   }
 };
