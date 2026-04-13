@@ -4,6 +4,7 @@ import { GameType } from '@/store/atoms/common';
 import classNames from 'classnames';
 import { useEffect, useState } from 'react';
 import styles from './DailyCountdown.module.scss';
+import { getCountdownTimeParts, getMillisecondsUntilNextUtcDay } from './time';
 
 type Props = {
     gameType: GameType;
@@ -15,24 +16,8 @@ const DailyCountdown = (props: Props) => {
     const [secondsLeft, setSecondsLeft] = useState(0);
 
     useEffect(() => {
-        const getTimeUntilTomorrow = () => {
-            const now = new Date();
-            const tomorrow = new Date(now);
-            tomorrow.setHours(24, 0, 0, 0);
-            return tomorrow.getTime() - now.getTime();
-        };
-
-        const getTimeParts = (milliseconds: number) => {
-            const totalSeconds = Math.max(0, Math.floor(milliseconds / 1000));
-            const hours = Math.floor(totalSeconds / 3600);
-            const minutes = Math.floor((totalSeconds % 3600) / 60);
-            const seconds = totalSeconds % 60;
-
-            return { hours, minutes, seconds };
-        };
-
         const updateTimer = () => {
-            const { hours, minutes, seconds } = getTimeParts(getTimeUntilTomorrow());
+            const { hours, minutes, seconds } = getCountdownTimeParts(getMillisecondsUntilNextUtcDay());
             setHoursLeft(hours);
             setMinutesLeft(minutes);
             setSecondsLeft(seconds);

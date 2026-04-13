@@ -43,7 +43,7 @@ const getUsage = async (params: {
 
   const limit = getThemedDailyLimit(params.planTier, planGameTypeToQuotaKey(params.gameType));
   const { startedAtGte, startedAtLt } = getUtcDayWindow(params.now);
-  const used = await SharedGameRepository.countPlayedThemedSessionsInRange({
+  const used = await SharedGameRepository.countCreatedThemedSessionsInRange({
     userId: params.userId,
     gameType: params.gameType,
     startedAtGte,

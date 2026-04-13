@@ -1,5 +1,6 @@
 import { Prisma } from '@prisma/client';
 import {
+  countCreatedThemedGameSessionsInRange,
   createDailyGameIfMissing,
   createGameSession,
   countSuccessfulThemedGameSessionsInRange,
@@ -68,6 +69,13 @@ export const countPlayedThemedSessionsInRange = (params: {
   startedAtGte: Date;
   startedAtLt: Date;
 }) => countSuccessfulThemedGameSessionsInRange(params);
+
+export const countCreatedThemedSessionsInRange = (params: {
+  userId: string;
+  gameType: "TRIVIA" | "CROSSWORD";
+  startedAtGte: Date;
+  startedAtLt: Date;
+}) => countCreatedThemedGameSessionsInRange(params);
 
 export const createPersistentSession = async (input: CreateGameSessionInput) => {
   try {

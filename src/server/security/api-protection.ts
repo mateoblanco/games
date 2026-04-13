@@ -349,21 +349,16 @@ export const resolveEndpointSecurityDescriptor = (pathname: string): EndpointSec
   endpointSecurityByPath[pathname] ?? unknownEndpointSecurity;
 
 export const getRequestIp = (request: Request): string | null => {
-  const realIp = request.headers.get("x-real-ip")?.trim();
-  if (realIp) {
-    return realIp;
-  }
-
   if (!TRUST_PROXY_HEADERS) {
     return null;
   }
 
-  const forwardedFor = request.headers.get("x-forwarded-for");
-  if (!forwardedFor) {
-    return null;
+  const forwardedFor = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  if (forwardedFor) {
+    return forwardedFor;
   }
 
-  return forwardedFor.split(",")[0]?.trim() ?? null;
+  return request.headers.get("x-real-ip")?.trim() ?? null;
 };
 
 export const buildApiRequestProtectionContext = (

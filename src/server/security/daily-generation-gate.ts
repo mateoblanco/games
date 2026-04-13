@@ -6,16 +6,42 @@ import { getRedis } from "@/server/redis";
 
 const ENFORCE_DAILY_GENERATION_GATE =
   process.env.NODE_ENV === "production" && process.env.DISABLE_DAILY_GENERATION_GATE !== "true";
+const ENFORCE_THEMED_GENERATION_GATE = process.env.NODE_ENV === "production";
 const DEFAULT_POLL_INTERVAL_MS = 500;
 const DEFAULT_LOCK_TTL_SECONDS = 180;
 
 const sleep = async (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const acquireGateLock = async (gateKey: string): Promise<string | null> => {
+  const redis = getRedis();
+  const lockToken = randomUUID();
+  const lockAcquired = await redis.set(gateKey, lockToken, {
+    nx: true,
+    ex: DEFAULT_LOCK_TTL_SECONDS,
+  });
+
+  return lockAcquired ? lockToken : null;
+};
+
+const releaseGateLock = async (gateKey: string, lockToken: string): Promise<void> => {
+  const redis = getRedis();
+  const currentValue = await redis.get<string>(gateKey);
+  if (currentValue === lockToken) {
+    await redis.del(gateKey);
+  }
+};
 
 export const buildDailyGenerationGateKey = (params: {
   gameType: "TRIVIA" | "CROSSWORD" | "MINI_CROSSWORD";
   locale: string;
   dateKey: string;
 }): string => `daily:gate:${params.gameType}:${params.locale}:${params.dateKey}`;
+
+export const buildThemedGenerationGateKey = (params: {
+  userId: string;
+  gameType: "TRIVIA" | "CROSSWORD";
+  dateKey: string;
+}): string => `themed:gate:${params.userId}:${params.gameType}:${params.dateKey}`;
 
 export const withDailyGenerationGate = async <T>(params: {
   gateKey: string;
@@ -27,22 +53,14 @@ export const withDailyGenerationGate = async <T>(params: {
     return params.generate();
   }
 
-  const redis = getRedis();
-  const lockToken = randomUUID();
-  const lockAcquired = await redis.set(params.gateKey, lockToken, {
-    nx: true,
-    ex: DEFAULT_LOCK_TTL_SECONDS,
-  });
+  const lockToken = await acquireGateLock(params.gateKey);
 
-  if (lockAcquired) {
+  if (lockToken) {
     try {
       return await params.generate();
     } finally {
       try {
-        const currentValue = await redis.get<string>(params.gateKey);
-        if (currentValue === lockToken) {
-          await redis.del(params.gateKey);
-        }
+        await releaseGateLock(params.gateKey, lockToken);
       } catch (error) {
         console.warn("[security] failed_to_release_daily_generation_gate", {
           gateKey: params.gateKey,
@@ -69,4 +87,38 @@ export const withDailyGenerationGate = async <T>(params: {
   }
 
   throw new ConflictDomainError("Daily game is being prepared, please try again shortly");
+};
+
+export const withThemedGenerationGate = async <T>(params: {
+  gateKey: string;
+  waitTimeoutMs: number;
+  execute: () => Promise<T>;
+}): Promise<T> => {
+  if (!ENFORCE_THEMED_GENERATION_GATE) {
+    return params.execute();
+  }
+
+  const deadline = Date.now() + params.waitTimeoutMs;
+
+  while (Date.now() < deadline) {
+    const lockToken = await acquireGateLock(params.gateKey);
+    if (lockToken) {
+      try {
+        return await params.execute();
+      } finally {
+        try {
+          await releaseGateLock(params.gateKey, lockToken);
+        } catch (error) {
+          console.warn("[security] failed_to_release_themed_generation_gate", {
+            gateKey: params.gateKey,
+            error,
+          });
+        }
+      }
+    }
+
+    await sleep(DEFAULT_POLL_INTERVAL_MS);
+  }
+
+  throw new ConflictDomainError("Themed game is being prepared, please try again shortly");
 };

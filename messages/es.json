@@ -20,7 +20,7 @@
         "beta_limit_reached_title": "Límite beta alcanzado",
         "beta_limit_reached_description": "Podés crear 1 juego temático por día durante la beta.",
         "beta_limit_reached_hint": "Los juegos diarios siempre están disponibles.",
-        "beta_limit_reached_next_available": "Volvé mañana para un nuevo juego."
+        "beta_limit_reached_next_available": "Próximo juego en"
     },
     "Error": {
         "title": "¡Ups!",

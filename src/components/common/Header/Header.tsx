@@ -62,7 +62,7 @@ const Header = (props: Props) => {
     return (
         <header className={styles.header}>
             <div className={styles.left_column}>
-               {props.showNav && <div className={styles.mobile_nav}>
+                {props.showNav && <div className={styles.mobile_nav}>
                     <Menu
                         onOpenChange={setIsMenuOpen}
                         trigger={isMenuOpen
@@ -79,9 +79,17 @@ const Header = (props: Props) => {
                         ]}
                     />
                 </div>}
-                <Link href={`/${locale}`} className={styles.logo_container}>
+                <div className={styles.logo_container}>
+
+                <Link href={`/${locale}`} >
                     <LogoText width={52.62} className={logoTextClassName} />
                 </Link>
+                <div className={classNames(styles.beta_badge, {
+                    [styles.trivia]: props.gameType === GameType.TRIVIA,
+                    [styles.crossword]: props.gameType === GameType.CROSSWORD,
+                    [styles.mini_crossword]: props.gameType === GameType.MINI_CROSSWORD,
+                })}>BETA</div>
+                </div>
 
                 {props.showNav && <nav className={styles.desktop_nav}>
                     <ul className={styles.nav_list}>

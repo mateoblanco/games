@@ -17,7 +17,8 @@
 ## Operational Defaults
 
 - `TRUST_PROXY_HEADERS=true` only when the deployment proxy is trusted to set `x-forwarded-for`.
-- Prefer `x-real-ip` when available; otherwise rate limiting falls back to actor/user identifiers.
+- Without a trusted proxy, public API rate limiting intentionally falls back to actor/user identifiers only.
+- When `TRUST_PROXY_HEADERS=true`, rate limiting reads the first IP from `x-forwarded-for` and falls back to `x-real-ip`.
 - `DISABLE_API_RATE_LIMIT=true` disables the central API limiter outside emergency debugging only.
 - `DISABLE_DAILY_GENERATION_GATE=true` disables the daily single-flight generation gate outside emergency debugging only.
 

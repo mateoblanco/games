@@ -104,6 +104,34 @@ const assertDailySessionShape = (input: CreateGameSessionInput): void => {
   }
 };
 
+const buildUserUpdateData = (input: UpsertUserFromClerkInput): Prisma.UserUpdateInput => ({
+  ...(input.planTier !== undefined
+    ? {
+        planTier: input.planTier ?? PlanTier.FREE,
+      }
+    : {}),
+  ...(input.email !== undefined
+    ? {
+        email: input.email,
+      }
+    : {}),
+  ...(input.name !== undefined
+    ? {
+        name: input.name,
+      }
+    : {}),
+  ...(input.preferredLocale !== undefined
+    ? {
+        preferredLocale: input.preferredLocale,
+      }
+    : {}),
+  ...(input.timezone !== undefined
+    ? {
+        timezone: input.timezone,
+      }
+    : {}),
+});
+
 export const upsertUserFromClerk = async (input: UpsertUserFromClerkInput): Promise<User> => {
   return db.user.upsert({
     where: {
@@ -117,13 +145,7 @@ export const upsertUserFromClerk = async (input: UpsertUserFromClerkInput): Prom
       preferredLocale: input.preferredLocale ?? null,
       timezone: input.timezone ?? null,
     },
-    update: {
-      ...(input.planTier ? { planTier: input.planTier } : {}),
-      email: input.email ?? null,
-      name: input.name ?? null,
-      preferredLocale: input.preferredLocale ?? null,
-      timezone: input.timezone ?? null,
-    },
+    update: buildUserUpdateData(input),
   });
 };
 
@@ -256,6 +278,25 @@ export const countSuccessfulThemedGameSessionsInRange = async (params: {
   );
 
   return playedSessions.filter(Boolean).length;
+};
+
+export const countCreatedThemedGameSessionsInRange = async (params: {
+  userId: string;
+  gameType: "TRIVIA" | "CROSSWORD";
+  startedAtGte: Date;
+  startedAtLt: Date;
+}) => {
+  return db.gameSession.count({
+    where: {
+      userId: params.userId,
+      gameType: params.gameType,
+      mode: GameMode.THEMED,
+      startedAt: {
+        gte: params.startedAtGte,
+        lt: params.startedAtLt,
+      },
+    },
+  });
 };
 
 const hasTriviaSessionProgress = (session: Awaited<ReturnType<typeof getTriviaSession>>): boolean => {
