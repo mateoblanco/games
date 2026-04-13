@@ -13,7 +13,14 @@
         "daily_mini_crossword": "Mini diario",
         "daily_topic": "Tema del día: {topic}",
         "game_mode_themed": "Tematico",
-        "game_mode_daily": "Diario"
+        "game_mode_daily": "Diario",
+        "themed_quota_subtitle":"1 juego temático por día durante la beta",
+        "guest_themed_title": "Iniciá sesión para elegir un tema",
+        "guest_themed_description": "Creá una cuenta para jugar partidas personalizadas y elegir tus temas favoritos.",
+        "beta_limit_reached_title": "Límite beta alcanzado",
+        "beta_limit_reached_description": "Podés crear 1 juego temático por día durante la beta.",
+        "beta_limit_reached_hint": "Los juegos diarios siempre están disponibles.",
+        "beta_limit_reached_next_available": "Volvé mañana para un nuevo juego."
     },
     "Error": {
         "title": "¡Ups!",
@@ -23,6 +30,7 @@
         "sessionNotActive": "Esta partida ya terminó.",
         "sessionNotOwned": "No tenés acceso a esta partida.",
         "rateLimitExceeded": "Estás haciendo demasiados intentos. Probá de nuevo en un momento.",
+        "planLimitReached": "Ya usaste tu juego temático de hoy para este plan.",
         "invalidTopic":"Probá con un tema más claro, como una persona, lugar o cosa"
     },
     "UserMenu": {

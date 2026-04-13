@@ -378,13 +378,17 @@ export const useTriviaQueries = () => {
           powerUps: syncTriviaPowerUps(prev.gameConfig.powerUps, data.powerUpsState),
         },
       }));
+      void refreshStats();
       queryClient.invalidateQueries({ queryKey: ["fetchThemedTrivia"] });
     },
     onError: (error) => {
       if (isAbortError(error)) {
         return;
       }
-      handleError(error, "Generate themed trivia");
+      const presentation = handleError(error, "Generate themed trivia");
+      if (presentation.code === "PLAN_LIMIT_REACHED") {
+        void refreshStats();
+      }
     },
   });
 
@@ -653,6 +657,8 @@ export const useTriviaQueries = () => {
       markDailyAsPlayed(mode);
       clearLocalEvents(mode);
       await refreshStats();
+    } else if (mode === "themed") {
+      void refreshStats();
     }
 
     return response;
@@ -683,6 +689,8 @@ export const useTriviaQueries = () => {
       markDailyAsPlayed(mode);
       clearLocalEvents(mode);
       await refreshStats();
+    } else if (mode === "themed") {
+      void refreshStats();
     }
 
     return response;
@@ -711,6 +719,8 @@ export const useTriviaQueries = () => {
       markDailyAsPlayed(mode);
       clearLocalEvents(mode);
       await refreshStats();
+    } else if (mode === "themed") {
+      void refreshStats();
     }
 
     return response;

@@ -361,13 +361,17 @@ export const useCrosswordQueries = () => {
                     clickFromClues: false,
                 },
             }));
+            void refreshStats();
             queryClient.invalidateQueries({ queryKey: ["fetchThemedCrossword"] });
         },
         onError: (error) => {
             if (isAbortError(error)) {
                 return;
             }
-            handleError(error, "Generate themed crossword");
+            const presentation = handleError(error, "Generate themed crossword");
+            if (presentation.code === "PLAN_LIMIT_REACHED") {
+                void refreshStats();
+            }
         },
     });
 
@@ -823,6 +827,8 @@ export const useCrosswordQueries = () => {
             markDailyAsPlayed(params.mode);
             clearLocalEvents(params.mode);
             await refreshStats();
+        } else if (params.mode === "themed") {
+            void refreshStats();
         }
     }, [appendLocalEvent, clearLocalEvents, markDailyAsPlayed, mutateCheckWordAsync, mutateFinalizeAsync, refreshStats]);
 
@@ -848,6 +854,8 @@ export const useCrosswordQueries = () => {
             markDailyAsPlayed(params.mode);
             clearLocalEvents(params.mode);
             await refreshStats();
+        } else if (params.mode === "themed") {
+            void refreshStats();
         }
     }, [appendLocalEvent, clearLocalEvents, markDailyAsPlayed, mutateCheckManualAsync, mutateFinalizeAsync, refreshStats]);
 
@@ -867,7 +875,10 @@ export const useCrosswordQueries = () => {
                 col: params.col,
             },
         });
-    }, [appendLocalEvent, mutatePowerUpLetterAsync]);
+        if (params.mode === "themed") {
+            void refreshStats();
+        }
+    }, [appendLocalEvent, mutatePowerUpLetterAsync, refreshStats]);
 
     const applyWordPowerUp = useCallback(async (params: {
         mode: GameMode;
@@ -894,6 +905,8 @@ export const useCrosswordQueries = () => {
             markDailyAsPlayed(params.mode);
             clearLocalEvents(params.mode);
             await refreshStats();
+        } else if (params.mode === "themed") {
+            void refreshStats();
         }
     }, [appendLocalEvent, clearLocalEvents, markDailyAsPlayed, mutateFinalizeAsync, mutatePowerUpWordAsync, refreshStats]);
 

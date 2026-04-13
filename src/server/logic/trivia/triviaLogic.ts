@@ -17,6 +17,7 @@ import { containsBannedWord } from '../common/topicBrief/badWordsChecker';
 import { buildTriviaContentMetadata, readTriviaContentMetadata } from '../contentMetadata';
 import { createDailySeed, shuffleWithSeed } from '../seed';
 import { isGuestActorId } from '@/server/auth/guest';
+import { assertThemedGenerationQuota } from '../common/planQuota';
 
 
 const getTopicBrief = async (topic: string, usageTracker?: AiUsageTracker): Promise<TriviaBrief> => {
@@ -214,6 +215,11 @@ const getThemedTrivia = async (params: {
     const persistentUser = await SharedGameRepository.upsertUser({
       clerkUserId: params.userId,
       preferredLocale: params.locale,
+    });
+    await assertThemedGenerationQuota({
+      userId: persistentUser.id,
+      planTier: persistentUser.planTier,
+      gameType: 'TRIVIA',
     });
     const usageTracker = createAiUsageTracker();
     const brief = await getTopicBrief(normalizedTopic, usageTracker);

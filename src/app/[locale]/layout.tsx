@@ -14,8 +14,7 @@ import { setRequestLocale } from "next-intl/server";
 import { Analytics } from "@vercel/analytics/next";
 import GameAtomHydrator from "@/components/pages/GameAtomHydrator";
 import Layout from "@/components/pages/common/Layout/Layout";
-import AccessGateOverlay from "@/components/common/AccessGateOverlay/AccessGateOverlay";
-import { isAccessGateEnabled } from "@/server/auth/accessGate";
+import { getCurrentUserProfileSnapshot } from "@/server/user-profile";
 
 const bricolageGrotesque = Bricolage_Grotesque({
   variable: "--font-bricolage-grotesque",
@@ -53,15 +52,19 @@ export default async function RootLayout({
   setRequestLocale(locale);
 
   const messages = (await import(`../../../messages/${locale}.json`)).default;
-  const accessGateEnabled = isAccessGateEnabled();
+  const currentUserProfileSnapshot = await getCurrentUserProfileSnapshot();
 
   return (
     <html lang={locale}>
       <body className={`${bricolageGrotesque.variable} ${notoSans.variable} ${styles.theme_light} root`}>
         <ClerkProvider>
-          <Providers locale={locale} messages={messages}>
+          <Providers
+            locale={locale}
+            messages={messages}
+            initialUserProfile={currentUserProfileSnapshot?.profile ?? null}
+            initialUserProfileClerkId={currentUserProfileSnapshot?.clerkUserId ?? null}
+          >
             <GameAtomHydrator>
-              <AccessGateOverlay enabled={accessGateEnabled} />
               <Layout>
                 {children}
               </Layout>

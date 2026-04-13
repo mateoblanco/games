@@ -37,9 +37,15 @@ enum EventType {
   FINISH
 }
 
+enum PlanTier {
+  FREE
+  PRO
+}
+
 model User {
   id              String        @id @default(uuid())
   clerkUserId     String        @unique
+  planTier        PlanTier      @default(FREE)
   email           String?
   name            String?
   preferredLocale String?

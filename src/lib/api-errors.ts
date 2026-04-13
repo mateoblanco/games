@@ -8,6 +8,7 @@ export type ErrorDescriptionKey =
   | "sessionNotActive"
   | "sessionNotOwned"
   | "rateLimitExceeded"
+  | "planLimitReached"
   | "invalidTopic";
 
 type ErrorPresentation =
@@ -151,6 +152,12 @@ export const resolveErrorPresentation = (params: {
         action: "toast",
         code: params.code,
         descriptionKey: "rateLimitExceeded",
+      };
+    case "PLAN_LIMIT_REACHED":
+      return {
+        action: "toast",
+        code: params.code,
+        descriptionKey: "planLimitReached",
       };
     case "INVALID_TOPIC":
       return {

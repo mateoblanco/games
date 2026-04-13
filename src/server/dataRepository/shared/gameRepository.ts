@@ -2,6 +2,7 @@ import { Prisma } from '@prisma/client';
 import {
   createDailyGameIfMissing,
   createGameSession,
+  countSuccessfulThemedGameSessionsInRange,
   DailyGameAlreadyPlayedError as PersistenceDailyGameAlreadyPlayedError,
   finishGameSessionAndUpdateStats,
   getDailyGameByKey,
@@ -60,6 +61,13 @@ export const findRecentThemedSessionMetadata = (params: {
 }) => getRecentThemedSessionMetadata(params);
 
 export const hasUserPlayedDaily = (params: { userId: string; dailyGameId: string }) => hasUserPlayedDailyGame(params);
+
+export const countPlayedThemedSessionsInRange = (params: {
+  userId: string;
+  gameType: "TRIVIA" | "CROSSWORD";
+  startedAtGte: Date;
+  startedAtLt: Date;
+}) => countSuccessfulThemedGameSessionsInRange(params);
 
 export const createPersistentSession = async (input: CreateGameSessionInput) => {
   try {

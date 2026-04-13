@@ -14,6 +14,7 @@ import { buildCrosswordContentMetadata, readCrosswordContentMetadata } from "../
 import { Config } from "./config";
 import { createDailySeed } from "../seed";
 import { isGuestActorId } from "@/server/auth/guest";
+import { assertThemedGenerationQuota } from "../common/planQuota";
 
 type DailyCrosswordSessionParams = {
   userId: string;
@@ -257,6 +258,11 @@ const getThemedCrossword = async (params: {
   const persistentUser = await SharedGameRepository.upsertUser({
     clerkUserId: params.userId,
     preferredLocale: params.locale,
+  });
+  await assertThemedGenerationQuota({
+    userId: persistentUser.id,
+    planTier: persistentUser.planTier,
+    gameType: "CROSSWORD",
   });
   const recentSessions = await SharedGameRepository.findRecentThemedSessionMetadata({
     userId: persistentUser.id,

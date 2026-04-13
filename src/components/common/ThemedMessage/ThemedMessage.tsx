@@ -1,20 +1,24 @@
 import { GameType } from "@/store/atoms/common";
-import styles from "./GuestThemedMessage.module.scss";
-// import { useTranslations } from "next-intl";
+import styles from "./ThemedMessage.module.scss";
+import { useTranslations } from "next-intl";
 import { motion } from "motion/react";
 import classNames from "classnames";
+import DailyCountdown from "@/components/common/DailyCountdown/DailyCountdown";
 
 type Props = {
     gameType: GameType;
+    variant?: "guest" | "limit-reached";
 };
 
-const GuestThemedMessage = (props: Props) => {
-    // const t = useTranslations('Games.Common.StartGame');
+const ThemedMessage = (props: Props) => {
+    const t = useTranslations('Prompt');
+    const variant = props.variant ?? "guest";
 
     const containerClassName = classNames(styles.container, {
         [styles.crossword]: props.gameType === GameType.CROSSWORD,
         [styles.trivia]: props.gameType === GameType.TRIVIA,
         [styles.mini_crossword]: props.gameType === GameType.MINI_CROSSWORD,
+        [styles.limit_reached]: variant === "limit-reached",
     });
 
     return (
@@ -49,10 +53,19 @@ const GuestThemedMessage = (props: Props) => {
             >
 
                 <div className={styles.title_container}>
-                    <h2 className={styles.title}>Sign in to choose a topic</h2>
-                    <p className={styles.subtitle}>
-                        Create an account to play custom games and pick your favorite topics.
-                    </p>
+                    {variant === "guest" ? (
+                        <>
+                            <h2 className={styles.title}>{t('guest_themed_title')}</h2>
+                            <p className={styles.subtitle}>{t('guest_themed_description')}</p>
+                        </>
+                    ) : (
+                        <>
+                            <h2 className={styles.title}>{t('beta_limit_reached_title')}</h2>
+                            <p className={styles.subtitle}>{t('beta_limit_reached_description')}</p>
+                            <p className={styles.subtitle}>{t('beta_limit_reached_next_available')}</p>
+                            <DailyCountdown gameType={props.gameType} />
+                        </>
+                    )}
                 </div>
 
             </motion.div>
@@ -60,4 +73,4 @@ const GuestThemedMessage = (props: Props) => {
 
     );
 }
-export default GuestThemedMessage
+export default ThemedMessage

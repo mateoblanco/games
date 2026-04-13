@@ -23,12 +23,13 @@ import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import styles from './CrosswordHome.module.scss';
 import { uiAtom } from "@/store/atoms/uiAtom";
 import DailyGames from "@/components/common/DailyGames/DailyGames";
-import GuestThemedMessage from "@/components/common/GuestThemedMessage/GuestThemedMessage";
+import GuestThemedMessage from "@/components/common/ThemedMessage/ThemedMessage";
 
 const CrosswordHome = () => {
 
   const [uiData, setUiData] = useAtom(uiAtom);
-  const { dailyStatusLoaded, isAuthenticated } = useUser();
+  const user = useUser();
+  const { dailyStatusLoaded, isAuthenticated } = user;
 
   const [themedCrosswordData, setThemedCrosswordData] = useAtom(crosswordThemedAtom);
   const [dailyCrosswordData, setDailyCrosswordData] = useAtom(crosswordDailyAtom);
@@ -154,16 +155,18 @@ const CrosswordHome = () => {
   };
 
   const canCurrentUserAccessMode = isAuthenticated || canGuestAccessGameMode(GameType.CROSSWORD, mode);
+  const themedLimitReached = isAuthenticated
+    && user.themedGenerationLimits.crossword.remaining !== null
+    && user.themedGenerationLimits.crossword.remaining <= 0;
   const hasGeneratedCrossword = Boolean(crosswordData.game.grid?.length) && crosswordData.game.annotations.length > 0;
   const gameShouldBeShown = activeQuery.isLoading || hasGeneratedCrossword;
   const guestThemedMessageShouldBeShown = mode === "themed" && !canCurrentUserAccessMode && isPromptFocused;
+  const limitReachedMessageShouldBeShown = mode === "themed" && themedLimitReached && !gameShouldBeShown;
   
   const promptShouldBeShown =
-    mode === "themed" && !gameShouldBeShown && !guestThemedMessageShouldBeShown;
+    mode === "themed" && !gameShouldBeShown && !guestThemedMessageShouldBeShown && !limitReachedMessageShouldBeShown;
 
   const dailyGamesShouldBeShown = mode === "daily" && !gameShouldBeShown;
-
-
 
   return (
     <div className={styles.container}>
@@ -207,6 +210,12 @@ const CrosswordHome = () => {
               </motion.div>
             }
 
+            {limitReachedMessageShouldBeShown
+              && <motion.div className={styles.prompt_container}>
+                <GuestThemedMessage gameType={GameType.CROSSWORD} variant="limit-reached" />
+              </motion.div>
+            }
+
 
 
             {promptShouldBeShown && (
@@ -229,6 +238,7 @@ const CrosswordHome = () => {
                   }}
                 >
                   <h1 className={styles.heading}>{t('heading_crossword')}</h1>
+                  {isAuthenticated && <p className={styles.subtitle}>{t('themed_quota_subtitle')}</p>}
                 </motion.div>
 
                 <Prompt

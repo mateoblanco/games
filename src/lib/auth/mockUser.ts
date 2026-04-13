@@ -1,3 +1,5 @@
+import type { PlanTier, ThemedGenerationQuotaStatus } from "@/config/plans";
+
 export type UserStats = {
   country: string;
   countryName: string;
@@ -22,6 +24,11 @@ export type UserStats = {
   triviaStats: {
     daily: number;
     themed: number;
+  };
+  planTier: PlanTier | null;
+  themedGenerationLimits: {
+    crossword: ThemedGenerationQuotaStatus;
+    trivia: ThemedGenerationQuotaStatus;
   };
 };
 
@@ -49,5 +56,18 @@ export const MOCK_USER_STATS: UserStats = {
   triviaStats: {
     daily: 0,
     themed: 0,
+  },
+  planTier: null,
+  themedGenerationLimits: {
+    crossword: {
+      used: 0,
+      limit: 1,
+      remaining: 1,
+    },
+    trivia: {
+      used: 0,
+      limit: 1,
+      remaining: 1,
+    },
   },
 };

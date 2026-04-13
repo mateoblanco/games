@@ -1,0 +1,26 @@
+@use '../../../styles/utils.scss' as *;
+
+.countdown {
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.2;
+    font-family: monospace;
+    padding: 8px 16px;
+    border-radius: 12px;
+    margin-top: 8px;
+
+    &.mini_crossword {
+        color: var(--color-daily-games-countdown-mini-crossword-text);
+        background-color: var(--color-daily-games-countdown-mini-crossword-background);
+    }
+
+    &.crossword {
+        color: var(--color-daily-games-countdown-crossword-text);
+        background-color: var(--color-daily-games-countdown-crossword-background);
+    }
+
+    &.trivia {
+        color: var(--color-daily-games-countdown-trivia-text);
+        background-color: var(--color-daily-games-countdown-trivia-background);
+    }
+}

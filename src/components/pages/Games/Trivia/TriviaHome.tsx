@@ -19,6 +19,8 @@ import { uiAtom } from "@/store/atoms/uiAtom";
 import { useUser } from "@/providers/UserProvider";
 import DailyGames from "@/components/common/DailyGames/DailyGames";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
+import { canGuestAccessGameMode } from "@/config/games";
+import GuestThemedMessage from "@/components/common/ThemedMessage/ThemedMessage";
 
 const TriviaHome = () => {
   const [uiData, setUiData] = useAtom(uiAtom);
@@ -34,7 +36,9 @@ const TriviaHome = () => {
   const triviaData = mode === "daily" ? dailyTriviaData : themedTriviaData;
   const setTriviaData = mode === "daily" ? setDailyTriviaData : setThemedTriviaData;
   const activeQuery = mode === "daily" ? daily : themed;
-  const { dailyStatusLoaded } = useUser();
+  const user = useUser();
+  const { dailyStatusLoaded, isAuthenticated } = user;
+  const [isPromptFocused, setIsPromptFocused] = useState(false);
 
   useEffect(() => {
     setUiData(prev => ({ ...prev, gameActive: GameType.TRIVIA, isPlaying: false }));
@@ -138,9 +142,15 @@ const TriviaHome = () => {
     );
   };
 
+  const canCurrentUserAccessMode = isAuthenticated || canGuestAccessGameMode(GameType.TRIVIA, mode);
+  const themedLimitReached = isAuthenticated
+    && user.themedGenerationLimits.trivia.remaining !== null
+    && user.themedGenerationLimits.trivia.remaining <= 0;
   const hasGeneratedTrivia = triviaData.questions.length > 0;
   const gameShouldBeShown = activeQuery.isLoading || hasGeneratedTrivia;
-  const promptShouldBeShown = mode === "themed" && !gameShouldBeShown;
+  const guestThemedMessageShouldBeShown = mode === "themed" && !canCurrentUserAccessMode && isPromptFocused;
+  const limitReachedMessageShouldBeShown = mode === "themed" && themedLimitReached && !gameShouldBeShown;
+  const promptShouldBeShown = mode === "themed" && !gameShouldBeShown && !guestThemedMessageShouldBeShown && !limitReachedMessageShouldBeShown;
   const dailyGamesShouldBeShown = mode === "daily" && !gameShouldBeShown;
 
   return (
@@ -179,6 +189,18 @@ const TriviaHome = () => {
               </motion.div>
             )}
 
+            {guestThemedMessageShouldBeShown && (
+              <motion.div className={styles.prompt_container}>
+                <GuestThemedMessage gameType={GameType.TRIVIA} />
+              </motion.div>
+            )}
+
+            {limitReachedMessageShouldBeShown && (
+              <motion.div className={styles.prompt_container}>
+                <GuestThemedMessage gameType={GameType.TRIVIA} variant="limit-reached" />
+              </motion.div>
+            )}
+
             {promptShouldBeShown && (
               <motion.div className={styles.prompt_container}>
                 <motion.div className={styles.heading_container}
@@ -200,6 +222,7 @@ const TriviaHome = () => {
                   }}
                 >
                   <h1 className={styles.heading}>{t('heading_trivia')}</h1>
+                  {isAuthenticated && <p className={styles.subtitle}>{t('themed_quota_subtitle')}</p>}
                 </motion.div>
 
                 <Prompt
@@ -212,6 +235,8 @@ const TriviaHome = () => {
                   topic={themedTriviaData.topic}
                   exploreTopics={themedTriviaData.exploreTopics.topics || []}
                   language={themedTriviaData.language}
+                  isFocused={isPromptFocused}
+                  setIsFocused={setIsPromptFocused}
                 />
               </motion.div>
             )}
