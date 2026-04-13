@@ -1,3 +1,4 @@
+import * as Sentry from '@sentry/nextjs';
 import { Prisma } from '@prisma/client';
 import {
   countCreatedThemedGameSessionsInRange,
@@ -129,6 +130,7 @@ export const persistFinishedSession = async (params: {
       events,
     });
   } catch (error) {
+    Sentry.captureException(error);
     console.error('Failed to persist finished session', {
       sessionId: params.sessionId,
       status: params.status,

@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/nextjs";
 import { CrosswordSessionRepository, SharedGameRepository } from "@/server/dataRepository";
 import { ConflictDomainError, DailyAlreadyPlayedDomainError, InternalDomainError } from "@/server/domain/errors";
 import { gamesConfig } from "@/config/games";
@@ -270,6 +271,7 @@ const ensureDailyCrosswordGame = async (params: {
               });
         } catch (error) {
           if (params.variant === "mini") {
+            Sentry.captureException(error);
             console.error("Mini daily generation failed", { error });
             throw new ConflictDomainError("MINI_DAILY_UNAVAILABLE");
           }

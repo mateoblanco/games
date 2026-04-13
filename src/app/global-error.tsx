@@ -1,6 +1,11 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect } from "react";
+import { useParams } from "next/navigation";
+import * as Sentry from "@sentry/nextjs";
+
+import AppErrorView from "@/components/common/AppErrorView/AppErrorView";
+import { appBodyClassName } from "@/app/app-shell";
 
 type GlobalErrorProps = {
   error: Error & { digest?: string };
@@ -8,30 +13,17 @@ type GlobalErrorProps = {
 };
 
 export default function GlobalError({ error, reset }: GlobalErrorProps) {
+  const params = useParams<{ locale?: string }>();
+  const locale = params?.locale === "es" ? "es" : "en";
+
   useEffect(() => {
-    console.error(error);
+    Sentry.captureException(error);
   }, [error]);
 
   return (
-    <html lang="en">
-      <body>
-        <main
-          style={{
-            minHeight: '100vh',
-            display: 'grid',
-            placeItems: 'center',
-            padding: '2rem 1rem',
-            textAlign: 'center',
-          }}
-        >
-          <div>
-            <h1>Something went wrong.</h1>
-            <p>Please reload the page or try again.</p>
-            <button type="button" onClick={reset}>
-              Try again
-            </button>
-          </div>
-        </main>
+    <html lang={locale}>
+      <body className={appBodyClassName}>
+        <AppErrorView locale={locale} onRetry={reset} fullScreen />
       </body>
     </html>
   );

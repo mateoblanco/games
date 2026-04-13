@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/nextjs";
 import { NextResponse } from "next/server";
 import { CrosswordLogic } from "@/server/logic/crossword/crosswordLogic";
 import { TriviaLogic } from "@/server/logic/trivia/triviaLogic";
@@ -45,6 +46,7 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
   } catch (error) {
+    Sentry.captureException(error);
     return NextResponse.json(
       { error: toErrorMessage(error) },
       { status: 500 }
@@ -69,6 +71,7 @@ export async function GET(request: Request) {
         status: result.created ? "created" : "already_exists",
       });
     } catch (error) {
+      Sentry.captureException(error);
       results.push({
         gameType: "TRIVIA",
         locale,
@@ -94,6 +97,7 @@ export async function GET(request: Request) {
         status: result.created ? "created" : "already_exists",
       });
     } catch (error) {
+      Sentry.captureException(error);
       results.push({
         gameType: "CROSSWORD",
         locale,
@@ -119,6 +123,7 @@ export async function GET(request: Request) {
         status: result.created ? "created" : "already_exists",
       });
     } catch (error) {
+      Sentry.captureException(error);
       results.push({
         gameType: "MINI_CROSSWORD",
         locale,

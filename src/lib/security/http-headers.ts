@@ -8,6 +8,7 @@ const buildContentSecurityPolicy = () => {
     "font-src 'self' data: https:",
     "style-src 'self' 'unsafe-inline' https:",
     "script-src 'self' 'unsafe-inline' 'unsafe-eval' https:",
+    "worker-src 'self' blob:",
     "connect-src 'self' https: wss:",
     "frame-src 'self' https://*.clerk.accounts.dev https://*.clerk.dev https://*.clerk.com",
   ];

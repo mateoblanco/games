@@ -1,5 +1,6 @@
 import "server-only";
 
+import * as Sentry from "@sentry/nextjs";
 import { randomUUID } from "crypto";
 import { ConflictDomainError } from "@/server/domain/errors";
 import { getRedis } from "@/server/redis";
@@ -62,6 +63,7 @@ export const withDailyGenerationGate = async <T>(params: {
       try {
         await releaseGateLock(params.gateKey, lockToken);
       } catch (error) {
+        Sentry.captureException(error);
         console.warn("[security] failed_to_release_daily_generation_gate", {
           gateKey: params.gateKey,
           error,
@@ -109,6 +111,7 @@ export const withThemedGenerationGate = async <T>(params: {
         try {
           await releaseGateLock(params.gateKey, lockToken);
         } catch (error) {
+          Sentry.captureException(error);
           console.warn("[security] failed_to_release_themed_generation_gate", {
             gateKey: params.gateKey,
             error,

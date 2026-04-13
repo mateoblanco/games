@@ -5,6 +5,10 @@ import { routing } from "./i18n/routing";
 import { applySecurityHeaders } from "@/lib/security/http-headers";
 
 const intlMiddleware = createMiddleware(routing);
+const sentryTunnelRoute = "/monitoring";
+const localizedSentryTunnelRoute = new RegExp(
+  `^/(?:${routing.locales.join("|")})${sentryTunnelRoute}$`
+);
 
 const isProtectedGameApiRoute = createRouteMatcher([
   "/api/themed_trivia(.*)",
@@ -14,6 +18,20 @@ const isProtectedGameApiRoute = createRouteMatcher([
 const isApiOrTrpcRoute = createRouteMatcher(["/(api|trpc)(.*)"]);
 
 export default clerkMiddleware(async (auth, request) => {
+  const { pathname, search } = request.nextUrl;
+
+  if (pathname === sentryTunnelRoute) {
+    return applySecurityHeaders(NextResponse.next());
+  }
+
+  if (localizedSentryTunnelRoute.test(pathname)) {
+    const tunnelUrl = request.nextUrl.clone();
+    tunnelUrl.pathname = sentryTunnelRoute;
+    tunnelUrl.search = search;
+
+    return applySecurityHeaders(NextResponse.rewrite(tunnelUrl));
+  }
+
   if (isProtectedGameApiRoute(request)) {
     await auth.protect();
   }

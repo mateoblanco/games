@@ -1,12 +1,9 @@
 import type { Metadata } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
-import { Bricolage_Grotesque } from "next/font/google";
-import { Noto_Sans } from "next/font/google";
 
 import "@/styles/reset.scss";
 import "@/styles/global.scss";
 import { Providers } from "@/providers/Providers";
-import styles from "@/styles/theme/theme_light.module.scss";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { routing } from "@/i18n/routing";
@@ -16,16 +13,7 @@ import GameAtomHydrator from "@/components/pages/GameAtomHydrator";
 import Layout from "@/components/pages/common/Layout/Layout";
 import { getCurrentUserProfileSnapshot } from "@/server/user-profile";
 import { getMetadataBase, siteSeo } from "@/lib/seo/metadata";
-
-const bricolageGrotesque = Bricolage_Grotesque({
-  variable: "--font-bricolage-grotesque",
-  subsets: ["latin"],
-});
-
-const notoSans = Noto_Sans({
-  variable: "--font-noto-sans",
-  subsets: ["latin"],
-});
+import { appBodyClassName } from "@/app/app-shell";
 
 export const metadata: Metadata = {
   metadataBase: getMetadataBase(),
@@ -60,7 +48,7 @@ export default async function RootLayout({
 
   return (
     <html lang={locale}>
-      <body className={`${bricolageGrotesque.variable} ${notoSans.variable} ${styles.theme_light} root`}>
+      <body className={appBodyClassName}>
         <ClerkProvider>
           <Providers
             locale={locale}
