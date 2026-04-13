@@ -8,12 +8,21 @@ import {
   readGuestDailyPlaysFromRequest,
   readGuestIdFromRequest,
 } from "@/server/auth/guest";
+import {
+  createRateLimitApiResponse,
+  enforceApiRequestRateLimit,
+  finalizeApiProtectionResponse,
+  resolveEndpointSecurityDescriptor,
+  type EndpointSecurityDescriptor,
+} from "@/server/security/api-protection";
+import { RateLimitExceededDomainError } from "@/server/domain/errors";
 
 const openAPIHandler = new OpenAPIHandler(apiRouter);
 
 type ORPCRequestContext = {
   userId?: string | null;
   ip?: string | null;
+  endpoint?: EndpointSecurityDescriptor;
 };
 
 const GUEST_ROUTE_PATHS = new Set([
@@ -62,12 +71,36 @@ const createApiErrorResponse = (status: number, code: string, message: string): 
 export const handleORPCRequest = async (request: Request, context: ORPCRequestContext = {}) => {
   const requestUrl = new URL(request.url);
   const pathname = requestUrl.pathname;
+  const endpoint = context.endpoint ?? resolveEndpointSecurityDescriptor(pathname);
   const shouldEnableGuestActor = GUEST_ROUTE_PATHS.has(pathname);
   const existingGuestId = context.userId ? null : readGuestIdFromRequest(request);
   const generatedGuestId =
     !context.userId && shouldEnableGuestActor && !existingGuestId ? createGuestId() : null;
   const actorId =
     context.userId ?? (shouldEnableGuestActor ? existingGuestId ?? generatedGuestId : null);
+
+  try {
+    await enforceApiRequestRateLimit({
+      endpoint,
+      pathname,
+      userId: context.userId ?? null,
+      actorId,
+      ip: context.ip ?? null,
+    });
+  } catch (error) {
+    if (error instanceof RateLimitExceededDomainError) {
+      return finalizeApiProtectionResponse({
+        request,
+        response: createRateLimitApiResponse(endpoint),
+        endpoint,
+        userId: context.userId ?? null,
+        actorId,
+        ip: context.ip ?? null,
+      });
+    }
+
+    throw error;
+  }
 
   const dailyGameType = DAILY_GAME_TYPE_BY_PATH[pathname];
   if (!context.userId && dailyGameType) {
@@ -87,7 +120,14 @@ export const handleORPCRequest = async (request: Request, context: ORPCRequestCo
       );
 
       if (alreadyPlayed) {
-        return createApiErrorResponse(409, "DAILY_ALREADY_PLAYED", "Daily game already played");
+        return finalizeApiProtectionResponse({
+          request,
+          response: createApiErrorResponse(409, "DAILY_ALREADY_PLAYED", "Daily game already played"),
+          endpoint,
+          userId: context.userId ?? null,
+          actorId,
+          ip: context.ip ?? null,
+        });
       }
     } catch {
       // Ignore malformed request bodies here; ORPC validation will handle them downstream.
@@ -138,16 +178,30 @@ export const handleORPCRequest = async (request: Request, context: ORPCRequestCo
       }
     }
 
-    return nextResponse;
+    return finalizeApiProtectionResponse({
+      request,
+      response: nextResponse,
+      endpoint,
+      userId: context.userId ?? null,
+      actorId,
+      ip: context.ip ?? null,
+    });
   }
 
-  return new Response(
-    JSON.stringify({
-      error: "Not found",
-    }),
-    {
-      status: 404,
-      headers: { "Content-Type": "application/json" },
-    }
-  );
+  return finalizeApiProtectionResponse({
+    request,
+    response: new Response(
+      JSON.stringify({
+        error: "Not found",
+      }),
+      {
+        status: 404,
+        headers: { "Content-Type": "application/json" },
+      }
+    ),
+    endpoint,
+    userId: context.userId ?? null,
+    actorId,
+    ip: context.ip ?? null,
+  });
 };

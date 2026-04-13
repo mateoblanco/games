@@ -2,6 +2,7 @@ import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 import createMiddleware from "next-intl/middleware";
 import { NextResponse } from "next/server";
 import { routing } from "./i18n/routing";
+import { applySecurityHeaders } from "@/lib/security/http-headers";
 
 const intlMiddleware = createMiddleware(routing);
 
@@ -18,10 +19,10 @@ export default clerkMiddleware(async (auth, request) => {
   }
 
   if (isApiOrTrpcRoute(request)) {
-    return NextResponse.next();
+    return applySecurityHeaders(NextResponse.next());
   }
 
-  return intlMiddleware(request);
+  return applySecurityHeaders(intlMiddleware(request));
 });
 
 export const config = {

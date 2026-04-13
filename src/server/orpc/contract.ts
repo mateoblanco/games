@@ -2,7 +2,6 @@ import { oc } from "@orpc/contract";
 import { z } from "zod";
 import { gamesConfig } from "@/config/games";
 import { Difficulty, TopicCategory } from "@/server/logic/types";
-import { TopicPickerOutputSchema } from "@/server/logic/topics/types";
 import { API_ERROR_CODES } from "@/lib/api-error-contract";
 
 const localeSchema = z.string().min(2).max(10);
@@ -548,16 +547,4 @@ export const apiContract = {
       })
     )
     .errors(protectedErrors),
-  topics: oc
-    .route({
-      method: "GET",
-      path: "/topics",
-      tags: ["topics"],
-    })
-    .input(
-      z.object({
-        locale: localeSchema,
-      })
-    )
-    .output(TopicPickerOutputSchema),
 };

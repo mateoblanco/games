@@ -15,6 +15,10 @@ import { Config } from "./config";
 import { createDailySeed } from "../seed";
 import { isGuestActorId } from "@/server/auth/guest";
 import { assertThemedGenerationQuota } from "../common/planQuota";
+import { buildDailyGenerationGateKey, withDailyGenerationGate } from "@/server/security/daily-generation-gate";
+
+const DAILY_CROSSWORD_GATE_WAIT_TIMEOUT_MS = 95_000;
+const DAILY_MINI_CROSSWORD_GATE_WAIT_TIMEOUT_MS = 45_000;
 
 type DailyCrosswordSessionParams = {
   userId: string;
@@ -106,66 +110,96 @@ const getDailyCrosswordByType = async (
       };
     }
 
-    const recentDailyGames = await SharedGameRepository.findRecentDailyGameMetadata({
-      gameType: params.gameType,
-      locale: params.locale,
-      beforeDailyDate: dailyDate,
-      limit: 7,
-    });
-    const recentAvoidWords = buildCrosswordHistoryContext(
-      recentDailyGames.map((dailyGameRow) => dailyGameRow.metadataJson)
-    );
-    const usageTracker = createAiUsageTracker();
-    let generatedCrossword;
-    try {
-      generatedCrossword = params.variant === "mini"
-        ? await generateDailyMiniCrossword({
-            difficulty: dailyDifficulty,
-            locale: params.locale,
-            isMobile: params.isMobile,
-            seed,
-            recentAvoidWords,
-            usageTracker,
-          })
-        : await generateDailyClassicCrossword({
-            difficulty: dailyDifficulty,
-            locale: params.locale,
-            isMobile: params.isMobile,
-            seed,
-            recentAvoidWords,
-            usageTracker,
-          });
-    } catch (error) {
-      if (params.variant === "mini") {
-        console.error("Mini daily generation failed", { error });
-        throw new ConflictDomainError("MINI_DAILY_UNAVAILABLE");
-      }
-
-      throw error;
-    }
-    aiUsageSnapshot = usageTracker.summary();
-    const contentMetadata = buildCrosswordContentMetadata({
-      model: String(Config.aiConfig.model),
-      difficulty: dailyDifficulty,
-      grid: generatedCrossword.grid ?? [],
-      annotations: generatedCrossword.annotations ?? [],
-      puzzleDensity: generatedCrossword.puzzleDensity,
-    });
-
-    dailyGame = await SharedGameRepository.createDailyGame({
-      gameType: params.gameType,
-      locale: params.locale,
-      dailyDate,
-      payloadJson: generatedCrossword,
-      metadataJson: {
-        source: params.source,
+    const dailyDateKey = toDateKey(dailyDate);
+    dailyGame = await withDailyGenerationGate({
+      gateKey: buildDailyGenerationGateKey({
+        gameType: params.gameType,
         locale: params.locale,
-        seed,
-        generatedAt: new Date().toISOString(),
-        isMobile: params.isMobile,
-        variant: params.variant,
-        aiUsage: aiUsageSnapshot,
-        ...contentMetadata,
+        dateKey: dailyDateKey,
+      }),
+      waitTimeoutMs:
+        params.variant === "mini"
+          ? DAILY_MINI_CROSSWORD_GATE_WAIT_TIMEOUT_MS
+          : DAILY_CROSSWORD_GATE_WAIT_TIMEOUT_MS,
+      findExisting: () =>
+        SharedGameRepository.findDailyGameByKey({
+          gameType: params.gameType,
+          locale: params.locale,
+          dailyDate,
+        }),
+      generate: async () => {
+        const existingDailyGame = await SharedGameRepository.findDailyGameByKey({
+          gameType: params.gameType,
+          locale: params.locale,
+          dailyDate,
+        });
+        if (existingDailyGame) {
+          return existingDailyGame;
+        }
+
+        const recentDailyGames = await SharedGameRepository.findRecentDailyGameMetadata({
+          gameType: params.gameType,
+          locale: params.locale,
+          beforeDailyDate: dailyDate,
+          limit: 7,
+        });
+        const recentAvoidWords = buildCrosswordHistoryContext(
+          recentDailyGames.map((dailyGameRow) => dailyGameRow.metadataJson)
+        );
+        const usageTracker = createAiUsageTracker();
+        let generatedCrossword;
+        try {
+          generatedCrossword = params.variant === "mini"
+            ? await generateDailyMiniCrossword({
+                difficulty: dailyDifficulty,
+                locale: params.locale,
+                isMobile: params.isMobile,
+                seed,
+                recentAvoidWords,
+                usageTracker,
+              })
+            : await generateDailyClassicCrossword({
+                difficulty: dailyDifficulty,
+                locale: params.locale,
+                isMobile: params.isMobile,
+                seed,
+                recentAvoidWords,
+                usageTracker,
+              });
+        } catch (error) {
+          if (params.variant === "mini") {
+            console.error("Mini daily generation failed", { error });
+            throw new ConflictDomainError("MINI_DAILY_UNAVAILABLE");
+          }
+
+          throw error;
+        }
+
+        aiUsageSnapshot = usageTracker.summary();
+        const contentMetadata = buildCrosswordContentMetadata({
+          model: String(Config.aiConfig.model),
+          difficulty: dailyDifficulty,
+          grid: generatedCrossword.grid ?? [],
+          annotations: generatedCrossword.annotations ?? [],
+          puzzleDensity: generatedCrossword.puzzleDensity,
+        });
+
+        return SharedGameRepository.createDailyGame({
+          gameType: params.gameType,
+          locale: params.locale,
+          dailyDate,
+          payloadJson: generatedCrossword,
+          metadataJson: {
+            source: params.source,
+            locale: params.locale,
+            seed,
+            generatedAt: new Date().toISOString(),
+            isMobile: params.isMobile,
+            variant: params.variant,
+            aiUsage: aiUsageSnapshot,
+            ...contentMetadata,
+          },
+        });
       },
     });
   }

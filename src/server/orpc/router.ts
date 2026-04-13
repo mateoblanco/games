@@ -1,6 +1,5 @@
 import { CrosswordLogic } from '@/server/logic/crossword/crosswordLogic';
 import { TriviaLogic } from '@/server/logic/trivia/triviaLogic';
-import { TopicsLogic } from '@/server/logic/topics/topicLogic';
 import { assertActor, assertGameModeAccess, os, withDomainErrorMapping, getRateLimitIdentifier } from './helpers';
 
 export const apiRouter = {
@@ -212,8 +211,5 @@ export const apiRouter = {
         events: input.events,
       })
     );
-  }),
-  topics: os.topics.handler(async ({ input }) => {
-    return TopicsLogic.getTopics(input.locale);
   }),
 };

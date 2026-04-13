@@ -18,7 +18,9 @@ import { buildTriviaContentMetadata, readTriviaContentMetadata } from '../conten
 import { createDailySeed, shuffleWithSeed } from '../seed';
 import { isGuestActorId } from '@/server/auth/guest';
 import { assertThemedGenerationQuota } from '../common/planQuota';
+import { buildDailyGenerationGateKey, withDailyGenerationGate } from '@/server/security/daily-generation-gate';
 
+const DAILY_TRIVIA_GATE_WAIT_TIMEOUT_MS = 45_000;
 
 const getTopicBrief = async (topic: string, usageTracker?: AiUsageTracker): Promise<TriviaBrief> => {
     const topicAnalysisModel = gamesConfig.trivia.ai.auxiliaryModels?.topicAnalysis ?? gamesConfig.trivia.ai.model;
@@ -349,50 +351,73 @@ const getDailyTrivia = async (params: {
             dailyDate: toDateKey(dailyDate),
           };
         }
-
-        const recentDailyGames = await SharedGameRepository.findRecentDailyGameMetadata({
-          gameType: 'TRIVIA',
-          locale: params.locale,
-          beforeDailyDate: dailyDate,
-          limit: 7,
-        });
-        const historyContext = buildTriviaHistoryContext({
-          history: recentDailyGames.map((dailyGameRow) => dailyGameRow.metadataJson),
-        });
-        const seededCategories = getSeededDailyTriviaCategories({
-          count: DAILY_TRIVIA_CATEGORY_COUNT,
-          seed,
-          recentCategorySets: historyContext.recentCategorySets,
-        });
-        const usageTracker = createAiUsageTracker();
-        const trivia = await getDailyTriviaQuestions({
-            difficulty: dailyDifficulty,
-            language: language,
-            seed,
-            categories: seededCategories,
-            recentCategorySets: historyContext.recentCategorySets,
-            recentAnswersToAvoid: historyContext.recentAnswersToAvoid,
-            usageTracker,
-        });
-        const contentMetadata = buildTriviaContentMetadata({
-          model: String(Config.aiConfig.model),
-          difficulty: dailyDifficulty,
-          questions: trivia.questions,
-        });
-        aiUsageSnapshot = usageTracker.summary();
-        dailyGame = await SharedGameRepository.createDailyGame({
+        dailyGame = await withDailyGenerationGate({
+          gateKey: buildDailyGenerationGateKey({
+            gameType: 'TRIVIA',
+            locale: params.locale,
+            dateKey: toDateKey(dailyDate),
+          }),
+          waitTimeoutMs: DAILY_TRIVIA_GATE_WAIT_TIMEOUT_MS,
+          findExisting: () => SharedGameRepository.findDailyGameByKey({
             gameType: 'TRIVIA',
             locale: params.locale,
             dailyDate,
-            payloadJson: trivia,
-            metadataJson: {
-                source: 'daily_trivia',
-                locale: params.locale,
+          }),
+          generate: async () => {
+            const existingDailyGame = await SharedGameRepository.findDailyGameByKey({
+              gameType: 'TRIVIA',
+              locale: params.locale,
+              dailyDate,
+            });
+            if (existingDailyGame) {
+              return existingDailyGame;
+            }
+
+            const recentDailyGames = await SharedGameRepository.findRecentDailyGameMetadata({
+              gameType: 'TRIVIA',
+              locale: params.locale,
+              beforeDailyDate: dailyDate,
+              limit: 7,
+            });
+            const historyContext = buildTriviaHistoryContext({
+              history: recentDailyGames.map((dailyGameRow) => dailyGameRow.metadataJson),
+            });
+            const seededCategories = getSeededDailyTriviaCategories({
+              count: DAILY_TRIVIA_CATEGORY_COUNT,
+              seed,
+              recentCategorySets: historyContext.recentCategorySets,
+            });
+            const usageTracker = createAiUsageTracker();
+            const trivia = await getDailyTriviaQuestions({
+                difficulty: dailyDifficulty,
+                language: language,
                 seed,
-                generatedAt: new Date().toISOString(),
-                aiUsage: aiUsageSnapshot,
-                ...contentMetadata,
-            },
+                categories: seededCategories,
+                recentCategorySets: historyContext.recentCategorySets,
+                recentAnswersToAvoid: historyContext.recentAnswersToAvoid,
+                usageTracker,
+            });
+            const contentMetadata = buildTriviaContentMetadata({
+              model: String(Config.aiConfig.model),
+              difficulty: dailyDifficulty,
+              questions: trivia.questions,
+            });
+            aiUsageSnapshot = usageTracker.summary();
+            return SharedGameRepository.createDailyGame({
+                gameType: 'TRIVIA',
+                locale: params.locale,
+                dailyDate,
+                payloadJson: trivia,
+                metadataJson: {
+                    source: 'daily_trivia',
+                    locale: params.locale,
+                    seed,
+                    generatedAt: new Date().toISOString(),
+                    aiUsage: aiUsageSnapshot,
+                    ...contentMetadata,
+                },
+            });
+          },
         });
     }
 
