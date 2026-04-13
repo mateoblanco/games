@@ -28,6 +28,48 @@ import {
 const DAILY_TRIVIA_GATE_WAIT_TIMEOUT_MS = 45_000;
 const THEMED_TRIVIA_GATE_WAIT_TIMEOUT_MS = 45_000;
 const toDateKey = (value: Date): string => value.toISOString().slice(0, 10);
+type DailyGameRecord = NonNullable<Awaited<ReturnType<typeof SharedGameRepository.findDailyGameByKey>>>;
+type EnsuredDailyTriviaGameResult =
+  | {
+      available: false;
+      locale: string;
+      dailyDate: string;
+      created: false;
+    }
+  | {
+      available: true;
+      locale: string;
+      dailyDate: string;
+      dailyGame: DailyGameRecord;
+      aiUsageSnapshot: ReturnType<typeof createEmptyAiUsageSnapshot>;
+      difficulty: Difficulty;
+      created: boolean;
+    };
+
+const parseDailyDate = (value?: string): Date | null => {
+    if (!value) {
+        return null;
+    }
+
+    const [yearStr, monthStr, dayStr] = value.split("-");
+    const year = Number(yearStr);
+    const month = Number(monthStr);
+    const day = Number(dayStr);
+    if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day)) {
+        return null;
+    }
+
+    const parsed = new Date(Date.UTC(year, month - 1, day));
+    if (
+        parsed.getUTCFullYear() !== year
+        || parsed.getUTCMonth() !== month - 1
+        || parsed.getUTCDate() !== day
+    ) {
+        return null;
+    }
+
+    return parsed;
+};
 
 const getTopicBrief = async (topic: string, usageTracker?: AiUsageTracker): Promise<TriviaBrief> => {
     const topicAnalysisModel = gamesConfig.trivia.ai.auxiliaryModels?.topicAnalysis ?? gamesConfig.trivia.ai.model;
@@ -299,46 +341,12 @@ const getThemedTrivia = async (params: {
 
 
 
-const getDailyTrivia = async (params: {
-    userId: string;
+const ensureDailyTriviaGame = async (params: {
     locale: string;
-    powerUps: TriviaSessionRepository.TriviaSessionPowerUpsState;
     dailyDate?: string;
-}) => {
-    const parseDailyDate = (value?: string): Date | null => {
-        if (!value) {
-            return null;
-        }
-
-        const [yearStr, monthStr, dayStr] = value.split("-");
-        const year = Number(yearStr);
-        const month = Number(monthStr);
-        const day = Number(dayStr);
-        if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day)) {
-            return null;
-        }
-
-        const parsed = new Date(Date.UTC(year, month - 1, day));
-        if (
-            parsed.getUTCFullYear() !== year
-            || parsed.getUTCMonth() !== month - 1
-            || parsed.getUTCDate() !== day
-        ) {
-            return null;
-        }
-
-        return parsed;
-    };
-
+    allowGenerateIfMissing: boolean;
+}): Promise<EnsuredDailyTriviaGameResult> => {
     const language = params.locale === 'es' ? Language.Spanish : Language.English;
-    const isGuest = isGuestActorId(params.userId);
-
-    const persistentUser = isGuest
-      ? null
-      : await SharedGameRepository.upsertUser({
-          clerkUserId: params.userId,
-          preferredLocale: params.locale,
-        });
     const selectedDailyDate = parseDailyDate(params.dailyDate);
     if (params.dailyDate && !selectedDailyDate) {
         throw new InternalDomainError("Invalid daily trivia date");
@@ -363,13 +371,15 @@ const getDailyTrivia = async (params: {
     });
 
     if (!dailyGame) {
-        if (isGuest && gamesConfig.trivia.access.guestDailyUnavailableWhenMissingContent) {
+        if (!params.allowGenerateIfMissing) {
           return {
             available: false as const,
             locale: params.locale,
             dailyDate: toDateKey(dailyDate),
+            created: false as const,
           };
         }
+        let created = false;
         dailyGame = await withDailyGenerationGate({
           gateKey: buildDailyGenerationGateKey({
             gameType: 'TRIVIA',
@@ -391,6 +401,7 @@ const getDailyTrivia = async (params: {
             if (existingDailyGame) {
               return existingDailyGame;
             }
+            created = true;
 
             const recentDailyGames = await SharedGameRepository.findRecentDailyGameMetadata({
               gameType: 'TRIVIA',
@@ -438,12 +449,58 @@ const getDailyTrivia = async (params: {
             });
           },
         });
+
+        return {
+            available: true as const,
+            locale: params.locale,
+            dailyDate: toDateKey(dailyDate),
+            dailyGame,
+            aiUsageSnapshot,
+            difficulty: dailyDifficulty,
+            created,
+        };
+    }
+
+    return {
+        available: true as const,
+        locale: params.locale,
+        dailyDate: toDateKey(dailyDate),
+        dailyGame,
+        aiUsageSnapshot,
+        difficulty: dailyDifficulty,
+        created: false,
+    };
+};
+
+const getDailyTrivia = async (params: {
+    userId: string;
+    locale: string;
+    powerUps: TriviaSessionRepository.TriviaSessionPowerUpsState;
+    dailyDate?: string;
+}) => {
+    const isGuest = isGuestActorId(params.userId);
+
+    const persistentUser = isGuest
+      ? null
+      : await SharedGameRepository.upsertUser({
+          clerkUserId: params.userId,
+          preferredLocale: params.locale,
+        });
+
+    const ensuredDailyGame = await ensureDailyTriviaGame({
+        locale: params.locale,
+        dailyDate: params.dailyDate,
+        allowGenerateIfMissing: !isGuest || !gamesConfig.trivia.access.guestDailyUnavailableWhenMissingContent,
+    });
+
+    if (!ensuredDailyGame.available) {
+        return ensuredDailyGame;
     }
 
     if (persistentUser) {
       const alreadyPlayed = await SharedGameRepository.hasUserPlayedDaily({
           userId: persistentUser.id,
-          dailyGameId: dailyGame.id,
+          dailyGameId: ensuredDailyGame.dailyGame.id,
       });
 
       if (alreadyPlayed) {
@@ -451,7 +508,7 @@ const getDailyTrivia = async (params: {
       }
     }
 
-    const parsedTrivia = TriviaQuestionsSchema.safeParse(dailyGame.payloadJson);
+    const parsedTrivia = TriviaQuestionsSchema.safeParse(ensuredDailyGame.dailyGame.payloadJson);
     if (!parsedTrivia.success) {
         throw new InternalDomainError('Invalid persisted daily trivia payload');
     }
@@ -471,23 +528,24 @@ const getDailyTrivia = async (params: {
           gameType: 'TRIVIA',
           mode: 'DAILY',
           locale: params.locale,
-          dailyGameId: dailyGame.id,
-          aiUsageSnapshot,
+          dailyGameId: ensuredDailyGame.dailyGame.id,
+          aiUsageSnapshot: ensuredDailyGame.aiUsageSnapshot,
       });
     }
 
     return {
         available: true as const,
         locale: params.locale,
-        dailyDate: toDateKey(dailyDate),
+        dailyDate: ensuredDailyGame.dailyDate,
         ...toTriviaSnapshot(sessionId, session),
-        difficulty: dailyDifficulty,
+        difficulty: ensuredDailyGame.difficulty,
     };
 };
 
 const TriviaGameLogic = createTriviaGameLogic();
 
 export const TriviaLogic = {
+    ensureDailyTriviaGame,
     getDailyTrivia,
     getThemedTrivia,
     ...TriviaGameLogic,

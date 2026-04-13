@@ -25,6 +25,23 @@ import {
 const DAILY_CROSSWORD_GATE_WAIT_TIMEOUT_MS = 95_000;
 const DAILY_MINI_CROSSWORD_GATE_WAIT_TIMEOUT_MS = 45_000;
 const THEMED_CROSSWORD_GATE_WAIT_TIMEOUT_MS = 95_000;
+type DailyGameRecord = NonNullable<Awaited<ReturnType<typeof SharedGameRepository.findDailyGameByKey>>>;
+type EnsuredDailyCrosswordGameResult =
+  | {
+      available: false;
+      locale: string;
+      dailyDate: string;
+      created: false;
+    }
+  | {
+      available: true;
+      locale: string;
+      dailyDate: string;
+      dailyGame: DailyGameRecord;
+      aiUsageSnapshot: ReturnType<typeof createEmptyAiUsageSnapshot>;
+      difficulty: Difficulty;
+      created: boolean;
+    };
 
 type DailyCrosswordSessionParams = {
   userId: string;
@@ -83,15 +100,97 @@ const getDailyCrosswordByType = async (
         clerkUserId: params.userId,
         preferredLocale: params.locale,
       });
+  const gameConfig = params.variant === "mini" ? gamesConfig.miniCrossword : gamesConfig.crossword;
+  const ensuredDailyGame = await ensureDailyCrosswordGame({
+    gameType: params.gameType,
+    variant: params.variant,
+    source: params.source,
+    locale: params.locale,
+    isMobile: params.isMobile,
+    dailyDate: params.dailyDate,
+    allowGenerateIfMissing: !isGuest || !gameConfig.access.guestDailyUnavailableWhenMissingContent,
+  });
+
+  if (!ensuredDailyGame.available) {
+    return ensuredDailyGame;
+  }
+
+  if (persistentUser) {
+    const alreadyPlayed = await SharedGameRepository.hasUserPlayedDaily({
+      userId: persistentUser.id,
+      dailyGameId: ensuredDailyGame.dailyGame.id,
+    });
+
+    if (alreadyPlayed) {
+      throw new DailyAlreadyPlayedDomainError();
+    }
+  }
+
+  const parsedCrossword = dailyCrosswordPayloadSchema.safeParse(ensuredDailyGame.dailyGame.payloadJson);
+  if (!parsedCrossword.success) {
+    throw new InternalDomainError("Invalid persisted daily crossword payload");
+  }
+
+  const annotations = toSessionAnnotations(parsedCrossword.data.annotations ?? []);
+
+  const { sessionId, session } = await CrosswordSessionRepository.createSession({
+    userId: params.userId,
+    locale: params.locale,
+    mode: "daily",
+    gridSolution: parsedCrossword.data.grid ?? [],
+    annotations,
+    powerUps: params.powerUps,
+  });
+
+  if (persistentUser) {
+    await SharedGameRepository.createPersistentSession({
+      sessionId,
+      userId: persistentUser.id,
+      gameType: params.gameType,
+      mode: "DAILY",
+      locale: params.locale,
+      dailyGameId: ensuredDailyGame.dailyGame.id,
+      aiUsageSnapshot: ensuredDailyGame.aiUsageSnapshot,
+    });
+  }
+
+  return {
+    available: true as const,
+    locale: params.locale,
+    dailyDate: ensuredDailyGame.dailyDate,
+    sessionId,
+    gridMask: session.gridMask,
+    annotations: CrosswordSessionRepository.toPublicSessionAnnotations(session.annotations),
+    puzzleDensity: parsedCrossword.data.puzzleDensity,
+    placementStats: parsedCrossword.data.placementStats,
+    difficulty: ensuredDailyGame.difficulty,
+    powerUpsState: toPowerUpsState(session.powerUps),
+  };
+};
+
+const ensureDailyCrosswordGame = async (params: {
+  gameType: "CROSSWORD" | "MINI_CROSSWORD";
+  variant: DailyCrosswordVariant;
+  source: "daily_crossword" | "daily_mini_crossword";
+  locale: string;
+  isMobile: boolean;
+  dailyDate?: string;
+  allowGenerateIfMissing: boolean;
+}): Promise<EnsuredDailyCrosswordGameResult> => {
   const selectedDailyDate = parseDailyDate(params.dailyDate);
   if (params.dailyDate && !selectedDailyDate) {
     throw new InternalDomainError("Invalid daily crossword date");
   }
 
   const dailyDate = selectedDailyDate ?? SharedGameRepository.getTodayUtcDate();
+  const dailyDateKey = toDateKey(dailyDate);
   const seed = createDailySeed({
     gameType: params.gameType,
     locale: params.locale,
+    dailyDate,
+  });
+  const difficulty = resolveDailyDifficulty({
+    gameType: params.gameType,
     dailyDate,
   });
 
@@ -101,23 +200,18 @@ const getDailyCrosswordByType = async (
     dailyDate,
   });
   let aiUsageSnapshot = createEmptyAiUsageSnapshot();
-  const dailyDifficulty = resolveDailyDifficulty({
-    gameType: params.gameType,
-    dailyDate,
-  });
 
   if (!dailyGame) {
-    const gameConfig = params.variant === "mini" ? gamesConfig.miniCrossword : gamesConfig.crossword;
-
-    if (isGuest && gameConfig.access.guestDailyUnavailableWhenMissingContent) {
+    if (!params.allowGenerateIfMissing) {
       return {
         available: false as const,
         locale: params.locale,
-        dailyDate: toDateKey(dailyDate),
+        dailyDate: dailyDateKey,
+        created: false as const,
       };
     }
 
-    const dailyDateKey = toDateKey(dailyDate);
+    let created = false;
     dailyGame = await withDailyGenerationGate({
       gateKey: buildDailyGenerationGateKey({
         gameType: params.gameType,
@@ -143,6 +237,7 @@ const getDailyCrosswordByType = async (
         if (existingDailyGame) {
           return existingDailyGame;
         }
+        created = true;
 
         const recentDailyGames = await SharedGameRepository.findRecentDailyGameMetadata({
           gameType: params.gameType,
@@ -158,7 +253,7 @@ const getDailyCrosswordByType = async (
         try {
           generatedCrossword = params.variant === "mini"
             ? await generateDailyMiniCrossword({
-                difficulty: dailyDifficulty,
+                difficulty,
                 locale: params.locale,
                 isMobile: params.isMobile,
                 seed,
@@ -166,7 +261,7 @@ const getDailyCrosswordByType = async (
                 usageTracker,
               })
             : await generateDailyClassicCrossword({
-                difficulty: dailyDifficulty,
+                difficulty,
                 locale: params.locale,
                 isMobile: params.isMobile,
                 seed,
@@ -185,7 +280,7 @@ const getDailyCrosswordByType = async (
         aiUsageSnapshot = usageTracker.summary();
         const contentMetadata = buildCrosswordContentMetadata({
           model: String(Config.aiConfig.model),
-          difficulty: dailyDifficulty,
+          difficulty,
           grid: generatedCrossword.grid ?? [],
           annotations: generatedCrossword.annotations ?? [],
           puzzleDensity: generatedCrossword.puzzleDensity,
@@ -209,64 +304,33 @@ const getDailyCrosswordByType = async (
         });
       },
     });
-  }
 
-  if (persistentUser) {
-    const alreadyPlayed = await SharedGameRepository.hasUserPlayedDaily({
-      userId: persistentUser.id,
-      dailyGameId: dailyGame.id,
-    });
-
-    if (alreadyPlayed) {
-      throw new DailyAlreadyPlayedDomainError();
-    }
-  }
-
-  const parsedCrossword = dailyCrosswordPayloadSchema.safeParse(dailyGame.payloadJson);
-  if (!parsedCrossword.success) {
-    throw new InternalDomainError("Invalid persisted daily crossword payload");
-  }
-
-  const annotations = toSessionAnnotations(parsedCrossword.data.annotations ?? []);
-
-  const { sessionId, session } = await CrosswordSessionRepository.createSession({
-    userId: params.userId,
-    locale: params.locale,
-    mode: "daily",
-    gridSolution: parsedCrossword.data.grid ?? [],
-    annotations,
-    powerUps: params.powerUps,
-  });
-
-  if (persistentUser) {
-    await SharedGameRepository.createPersistentSession({
-      sessionId,
-      userId: persistentUser.id,
-      gameType: params.gameType,
-      mode: "DAILY",
+    return {
+      available: true as const,
       locale: params.locale,
-      dailyGameId: dailyGame.id,
+      dailyDate: dailyDateKey,
+      dailyGame,
       aiUsageSnapshot,
-    });
+      difficulty,
+      created,
+    };
   }
 
   return {
     available: true as const,
     locale: params.locale,
-    dailyDate: toDateKey(dailyDate),
-    sessionId,
-    gridMask: session.gridMask,
-    annotations: CrosswordSessionRepository.toPublicSessionAnnotations(session.annotations),
-    puzzleDensity: parsedCrossword.data.puzzleDensity,
-    placementStats: parsedCrossword.data.placementStats,
-    difficulty: dailyDifficulty,
-    powerUpsState: toPowerUpsState(session.powerUps),
+    dailyDate: dailyDateKey,
+    dailyGame,
+    aiUsageSnapshot,
+    difficulty,
+    created: false,
   };
 };
 
 const getDailyCrossword = async (params: DailyCrosswordSessionParams) => {
   return getDailyCrosswordByType({
     ...params,
+    isMobile: false,
     gameType: "CROSSWORD",
     variant: "classic",
     source: "daily_crossword",
@@ -380,6 +444,7 @@ const getThemedCrossword = async (params: {
 const CrosswordGameLogic = createCrosswordGameLogic();
 
 export const CrosswordLogic = {
+  ensureDailyCrosswordGame,
   getDailyCrossword,
   getDailyMiniCrossword,
   getThemedCrossword,
