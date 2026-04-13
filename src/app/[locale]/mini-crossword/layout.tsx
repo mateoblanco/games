@@ -1,20 +1,19 @@
-import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
-    title: "Pausa Games - Mini Crossword",
-    description: "Play a mini crossword game. Take a pausa",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
 
+  return buildPageMetadata("miniCrossword", locale);
+}
 
 export default async function MiniCrosswordLayout({
-    children,
+  children,
 }: Readonly<{
-    children: React.ReactNode;
+  children: React.ReactNode;
 }>) {
-
-    return (
-
-        <>{ children }</>
-
-    );
+  return <>{children}</>;
 }

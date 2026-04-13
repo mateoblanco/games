@@ -1,0 +1,194 @@
+import type { Metadata } from "next";
+
+import { routing } from "@/i18n/routing";
+
+type AppLocale = (typeof routing.locales)[number];
+
+type PageSeoCopy = {
+  title: string;
+  description: string;
+  openGraphTitle?: string;
+  openGraphDescription?: string;
+};
+
+type PageSeoDefinition = {
+  path: `/${string}` | "";
+  keywords: string[];
+  ogImage: {
+    url: string;
+    alt: string;
+    width: number;
+    height: number;
+  };
+  copy: Record<AppLocale, PageSeoCopy>;
+};
+
+const DEFAULT_SITE_URL = "http://localhost:3000";
+
+const openGraphLocaleByAppLocale: Record<AppLocale, string> = {
+  en: "en_US",
+  es: "es_ES",
+};
+
+export const siteSeo = {
+  siteName: "Pausa Games",
+  applicationName: "Pausa Games",
+} as const;
+
+// Edit this object when you want to update page-level SEO copy or OG images.
+export const pageSeo = {
+  home: {
+    path: "",
+    keywords: [],
+    ogImage: {
+      url: "/og/home_og.jpg",
+      alt: "Pausa Games - Home",
+      width: 1200,
+      height: 630,
+    },
+    copy: {
+      en: {
+        title: "Pausa Games",
+        description: "Play daily crosswords and trivia or create your own themed games.",
+      },
+      es: {
+        title: "Pausa Games",
+        description: "Juega crucigramas y trivia diarias o crea tus propios juegos temáticos.",
+      },
+    },
+  },
+  trivia: {
+    path: "/trivia",
+    keywords: [],
+    ogImage: {
+      url: "/og/trivia_og.jpg",
+      alt: "Pausa Games - Trivia",
+      width: 1200,
+      height: 630,
+    },
+    copy: {
+      en: {
+        title: "Pausa Games - Trivia",
+        description: "Play daily trivia or choose a topic and test your knowledge.",
+      },
+      es: {
+        title: "Pausa Games - Trivia",
+        description: "Juega trivia diarias o elige un tema y prueba tu conocimiento.",
+      },
+    },
+  },
+  crossword: {
+    path: "/crossword",
+    keywords: [],
+    ogImage: {
+      url: "/og/crossword_og.jpg",
+      alt: "Pausa Games - Crossword",
+      width: 1200,
+      height: 630,
+    },
+    copy: {
+      en: {
+        title: "Pausa Games - Crossword",
+        description: "Solve daily crosswords or create your own themed crossword puzzles.",
+      },
+      es: {
+        title: "Pausa Games - Crossword",
+        description: "Resuelve crucigramas diarios o crea tus propios crucigramas temáticos.",
+      },
+    },
+  },
+  miniCrossword: {
+    path: "/mini-crossword",
+    keywords: [],
+    ogImage: {
+      url: "/og/mini_og.jpg",
+      alt: "Pausa Games - Mini Crossword",
+      width: 1200,
+      height: 630,
+    },
+    copy: {
+      en: {
+        title: "Pausa Games - Mini Crossword",
+        description: "Solve a new 5×5 mini crossword every day. Quick and fun.",
+      },
+      es: {
+        title: "Pausa Games - Mini Crossword",
+        description: "Resuelve un nuevo crucigrama de 5×5 diario. Rápido y divertido.",
+      },
+    },
+  },
+} satisfies Record<string, PageSeoDefinition>;
+
+const isAppLocale = (locale: string): locale is AppLocale =>
+  routing.locales.includes(locale as AppLocale);
+
+const getSiteUrl = () => {
+  const siteUrl = process.env.NEXT_PUBLIC_APP_URL?.trim();
+
+  if (!siteUrl) {
+    return DEFAULT_SITE_URL;
+  }
+
+  return siteUrl.replace(/\/$/, "");
+};
+
+export const getMetadataBase = () => new URL(getSiteUrl());
+
+const getLocalizedPath = (locale: AppLocale, path: PageSeoDefinition["path"]) =>
+  path ? `/${locale}${path}` : `/${locale}`;
+
+export const buildPageMetadata = (
+  pageKey: keyof typeof pageSeo,
+  locale: string
+): Metadata => {
+  const resolvedLocale = isAppLocale(locale) ? locale : routing.defaultLocale;
+  const pageConfig = pageSeo[pageKey];
+  const pageCopy = pageConfig.copy[resolvedLocale];
+  const localizedPath = getLocalizedPath(resolvedLocale, pageConfig.path);
+  const hasOgImage = pageConfig.ogImage.url.trim().length > 0;
+  const alternateLanguages = Object.fromEntries(
+    routing.locales.map((item) => [item, getLocalizedPath(item, pageConfig.path)])
+  );
+
+  return {
+    title: pageCopy.title,
+    description: pageCopy.description,
+    keywords: pageConfig.keywords.length > 0 ? pageConfig.keywords : undefined,
+    alternates: {
+      canonical: localizedPath,
+      languages: {
+        ...alternateLanguages,
+        "x-default": getLocalizedPath(routing.defaultLocale, pageConfig.path),
+      },
+    },
+    openGraph: {
+      type: "website",
+      siteName: siteSeo.siteName,
+      url: localizedPath,
+      title: pageCopy.title,
+      description: pageCopy.description,
+      locale: openGraphLocaleByAppLocale[resolvedLocale],
+      alternateLocale: routing.locales
+        .filter((item) => item !== resolvedLocale)
+        .map((item) => openGraphLocaleByAppLocale[item]),
+      ...(hasOgImage
+        ? {
+            images: [
+              {
+                url: pageConfig.ogImage.url,
+                alt: pageConfig.ogImage.alt,
+                width: pageConfig.ogImage.width,
+                height: pageConfig.ogImage.height,
+              },
+            ],
+          }
+        : {}),
+    },
+    twitter: {
+      card: hasOgImage ? "summary_large_image" : "summary",
+      title: pageCopy.title,
+      description: pageCopy.description,
+      ...(hasOgImage ? { images: [pageConfig.ogImage.url] } : {}),
+    },
+  };
+};

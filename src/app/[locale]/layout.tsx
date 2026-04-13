@@ -15,6 +15,7 @@ import { Analytics } from "@vercel/analytics/next";
 import GameAtomHydrator from "@/components/pages/GameAtomHydrator";
 import Layout from "@/components/pages/common/Layout/Layout";
 import { getCurrentUserProfileSnapshot } from "@/server/user-profile";
+import { getMetadataBase, siteSeo } from "@/lib/seo/metadata";
 
 const bricolageGrotesque = Bricolage_Grotesque({
   variable: "--font-bricolage-grotesque",
@@ -27,8 +28,11 @@ const notoSans = Noto_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Pausa Games",
-  description: "Pick a game. Take a pausa",
+  metadataBase: getMetadataBase(),
+  applicationName: siteSeo.applicationName,
+  icons: {
+    icon: "/favicon.ico",
+  },
 };
 
 export function generateStaticParams() {
