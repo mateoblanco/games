@@ -1,11 +1,12 @@
 import styles from './Prompt.module.scss';
 import Button from '@/components/base/Button/Button';
+import { canGuestAccessGameMode } from '@/config/games';
 import { GameType } from '@/store/atoms/common';
 import { Field, } from '@base-ui/react/field';
 import { Form } from '@base-ui/react/form';
 import { useTranslations } from 'next-intl';
 import ArrowRightIcon from '@/assets/icons/arrow_right.svg';
-import { FormEvent, useEffect, useRef, useState, } from 'react';
+import { FormEvent, useEffect, useRef, } from 'react';
 import ToggleGroup from '@/components/base/ToggleGroup/ToggleGroup';
 import { Difficulty } from '@/server/logic/types';
 import classNames from 'classnames';
@@ -26,6 +27,8 @@ type Props = {
     difficulty: Difficulty,
     language: string,
     exploreTopics: string[],
+    isFocused?: boolean,
+    setIsFocused?: (isFocused: boolean) => void,
     onGenerate: () => void,
     onSetLanguage: (language: string) => void,
     onSetTopic: (topic: string) => void,
@@ -39,11 +42,21 @@ const MIN_HEIGHT_TEXTAREA = 57;
 const TextArea = (props: Props) => {
     const t = useTranslations('Prompt');
     const tGames = useTranslations('Games.Common');
-    const [isFocused, setIsFocused] = useState(false);
     const textareaRef = useRef<HTMLTextAreaElement | null>(null);
     const placeholder = useAnimatedPlaceholder({ topics: props.exploreTopics });
     const { isMobile } = useDeviceType();
     const user = useUser();
+    const guestCanGenerate = canGuestAccessGameMode(props.gameType, "themed");
+    const requiresAuthForCurrentPrompt = !guestCanGenerate;
+    const isAccessBlocked = requiresAuthForCurrentPrompt && !user.isAuthenticated;
+    const themedQuota = props.gameType === GameType.CROSSWORD
+        ? user.themedGenerationLimits.crossword
+        : user.themedGenerationLimits.trivia;
+    const isPlanLimitBlocked = user.isAuthenticated
+        && themedQuota.remaining !== null
+        && themedQuota.remaining <= 0;
+    const isGenerationBlocked = isAccessBlocked || isPlanLimitBlocked;
+    const shouldUseThemedMessageLayout = isAccessBlocked || isPlanLimitBlocked;
 
     const resizeTextarea = (element: HTMLTextAreaElement | null) => {
         if (!element) return;
@@ -65,11 +78,11 @@ const TextArea = (props: Props) => {
     }
 
     const handleFocus = () => {
-        setIsFocused(true);
+        props.setIsFocused?.(true);
     }
 
     const handleBlur = () => {
-        setIsFocused(false);
+        props.setIsFocused?.(false);
     }
 
     const handleTextareaKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -87,17 +100,23 @@ const TextArea = (props: Props) => {
         [styles.trivia]: props.gameType === GameType.TRIVIA,
     });
 
+    const containerLayoutId = shouldUseThemedMessageLayout ? 'guest-themed-message' : 'prompt-to-start-game';
+    const containerInnerLayoutId = shouldUseThemedMessageLayout ? 'guest-themed-message-inner' : 'prompt-to-start-game-inner';
+
+
+
     return (
+
         <FormComponent
             className={containerClassName}
             onSubmit={handleGenerate}
-            layoutId='prompt-to-start-game'
+            layoutId={containerLayoutId}
             style={({
                 borderRadius: 24,
             } as React.CSSProperties)}
 
         >
-            <motion.div key="inner-container" className={styles.inner_container} layoutId="prompt-to-start-game-inner" style={{
+            <motion.div key="inner-container" className={styles.inner_container} layoutId={containerInnerLayoutId} style={{
                 borderRadius: 22,
             }} />
             <motion.div className={styles.content}
@@ -177,7 +196,7 @@ const TextArea = (props: Props) => {
                         <div className={styles.mobile_button}>
                             <Button
                                 type='submit'
-                                disabled={(!props.topic.trim() && isFocused) || !user.isAuthenticated}
+                                disabled={(!props.topic.trim() && (props.isFocused ?? false)) || isGenerationBlocked}
                                 icon={<ArrowRightIcon width={14} height={14} />}
                                 ariaLabel={t('trigger_label')}
                                 variant={props.gameType} />
@@ -185,18 +204,18 @@ const TextArea = (props: Props) => {
                         <div className={styles.desktop_button}>
                             <Button
                                 type='submit'
-                                disabled={(!props.topic.trim() && isFocused) || !user.isAuthenticated}
+                                disabled={(!props.topic.trim() && (props.isFocused ?? false)) || isGenerationBlocked}
                                 label={t('trigger_label')}
                                 variant={props.gameType} />
                         </div>
                     </div>
                 </motion.div>
+        
             </motion.div>
-
         </FormComponent>
+
 
     )
 }
 
 export default TextArea;
-

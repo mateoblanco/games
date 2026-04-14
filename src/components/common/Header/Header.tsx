@@ -12,6 +12,9 @@ import MenuIcon from "@/assets/icons/menu.svg";
 import CloseIcon from "@/assets/icons/close.svg";
 import { useMemo, useState } from "react";
 import { useRouter } from "@/i18n/navigation";
+import FeedbackIcon from "@/assets/icons/feedback.svg";
+import { uiAtom } from "@/store/atoms/uiAtom";
+import { useSetAtom } from "jotai";
 
 type Props = {
     showNav?: boolean;
@@ -23,6 +26,7 @@ const Header = (props: Props) => {
     const t = useTranslations('Games.Common');
     const tMenu = useTranslations("UserMenu");
     const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const setFeedbackModalOpen = useSetAtom(uiAtom);
     const router = useRouter();
     const logoTextClassName = classNames(styles.logo_icon, {
         [styles.trivia]: props.gameType === GameType.TRIVIA,
@@ -31,6 +35,9 @@ const Header = (props: Props) => {
     });
 
 
+    const handleFeedbackClick = () => {
+        setFeedbackModalOpen((prev) => ({ ...prev, feedbackModalOpen: true }));
+    }
 
     const navItems = useMemo(() => [
         {
@@ -62,7 +69,7 @@ const Header = (props: Props) => {
     return (
         <header className={styles.header}>
             <div className={styles.left_column}>
-               {props.showNav && <div className={styles.mobile_nav}>
+                {props.showNav && <div className={styles.mobile_nav}>
                     <Menu
                         onOpenChange={setIsMenuOpen}
                         trigger={isMenuOpen
@@ -79,9 +86,17 @@ const Header = (props: Props) => {
                         ]}
                     />
                 </div>}
-                <Link href={`/${locale}`} className={styles.logo_container}>
-                    <LogoText width={52.62} className={logoTextClassName} />
-                </Link>
+                <div className={styles.logo_container}>
+
+                    <Link href={`/${locale}`} >
+                        <LogoText width={52.62} className={logoTextClassName} />
+                    </Link>
+                    <div className={classNames(styles.beta_badge, {
+                        [styles.trivia]: props.gameType === GameType.TRIVIA,
+                        [styles.crossword]: props.gameType === GameType.CROSSWORD,
+                        [styles.mini_crossword]: props.gameType === GameType.MINI_CROSSWORD,
+                    })}>BETA</div>
+                </div>
 
                 {props.showNav && <nav className={styles.desktop_nav}>
                     <ul className={styles.nav_list}>
@@ -102,8 +117,8 @@ const Header = (props: Props) => {
                     </ul>
                 </nav>}
             </div>
-            <Show when="signed-out">
-                <div className={styles.auth_actions}>
+            <div className={styles.auth_actions}>
+                <Show when="signed-out">
                     <SignInButton mode="modal">
                         <Button
                             type="button"
@@ -120,11 +135,21 @@ const Header = (props: Props) => {
                             onClick={() => { }}
                         />
                     </SignUpButton>
-                </div>
-            </Show>
-            <Show when="signed-in">
-                <UserMenu gameType={props.gameType} />
-            </Show>
+                </Show>
+                <Show when="signed-in">
+                    <div className={styles.feedback_button_container}>
+                        <Button
+                            type="button"
+                            variant="secondary"
+                            label={tMenu("give_feedback")}
+                            icon={<FeedbackIcon width={14} height={14} />}
+                            iconPosition="left"
+                            onClick={handleFeedbackClick}
+                        />
+                    </div>
+                    <UserMenu gameType={props.gameType} />
+                </Show>
+            </div>
         </header>
     )
 }

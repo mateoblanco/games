@@ -8,14 +8,23 @@ import { useState } from 'react'
 import { createAppORPC } from '@/lib/orpc/client'
 import { OrpcProvider } from './OrpcProvider'
 import { UserProvider } from './UserProvider'
+import type { UserProfileSnapshot } from '@/lib/user-profile'
 
 type ProvidersProps = {
   children: React.ReactNode
   locale: string
   messages: Record<string, string>
+  initialUserProfile?: UserProfileSnapshot | null
+  initialUserProfileClerkId?: string | null
 }
 
-export const Providers = ({ children, locale, messages }: ProvidersProps) => {
+export const Providers = ({
+  children,
+  locale,
+  messages,
+  initialUserProfile,
+  initialUserProfileClerkId,
+}: ProvidersProps) => {
   const [queryClient] = useState(() => new QueryClient())
   const [orpc] = useState(() => createAppORPC())
 
@@ -27,7 +36,11 @@ export const Providers = ({ children, locale, messages }: ProvidersProps) => {
       <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
         <QueryClientProvider client={queryClient}>
           <JotaiProvider>
-            <UserProvider locale={locale}>
+            <UserProvider
+              locale={locale}
+              initialProfile={initialUserProfile}
+              initialProfileClerkUserId={initialUserProfileClerkId}
+            >
               <Toast.Provider toastManager={toastManager}>
                   {children}
               </Toast.Provider>

@@ -378,13 +378,17 @@ export const useTriviaQueries = () => {
           powerUps: syncTriviaPowerUps(prev.gameConfig.powerUps, data.powerUpsState),
         },
       }));
+      void refreshStats();
       queryClient.invalidateQueries({ queryKey: ["fetchThemedTrivia"] });
     },
     onError: (error) => {
       if (isAbortError(error)) {
         return;
       }
-      handleError(error, "Generate themed trivia");
+      const presentation = handleError(error, "Generate themed trivia");
+      if (presentation.code === "PLAN_LIMIT_REACHED") {
+        void refreshStats();
+      }
     },
   });
 
@@ -415,12 +419,50 @@ export const useTriviaQueries = () => {
       }
     },
     mutationKey: ["fetchDailyTrivia", dailyTriviaData.language],
+    onMutate: (variables) => {
+      const selectedDailyDate = resolveDailyDateKey(variables.dailyDate);
+      setDailyTriviaData((prev) => ({
+        ...prev,
+        selectedDailyDate,
+        dailyAvailability: "unknown",
+      }));
+    },
     onSuccess: (data, variables) => {
       const selectedDailyDate = resolveDailyDateKey(variables.dailyDate);
       const dailyPlayKey = createDailyPlayKey(dailyTriviaData.language, selectedDailyDate);
+
+      if (!data.available) {
+        setDailyTriviaData((prev) => ({
+          ...prev,
+          sessionId: null,
+          questions: [],
+          currentQuestionIndex: 0,
+          finishedGame: null,
+          isSubmitting: false,
+          scoreSnapshot: {
+            correctAnswers: 0,
+            totalQuestions: 0,
+            points: 0,
+            result: "0/0",
+            medal: null,
+            powerUpsUsed: 0,
+          },
+          localEvents: [],
+          dailyAlreadyPlayed: false,
+          dailyAvailability: "unavailable",
+          selectedDailyDate,
+          dailyPlayedByDateLocale: {
+            ...prev.dailyPlayedByDateLocale,
+            [dailyPlayKey]: false,
+          },
+        }));
+        return;
+      }
+
       setDailyTriviaData((prev) => ({
         ...prev,
         dailyAlreadyPlayed: false,
+        dailyAvailability: "available",
         selectedDailyDate,
         difficulty: data.difficulty ?? prev.difficulty,
         dailyPlayedByDateLocale: {
@@ -454,6 +496,7 @@ export const useTriviaQueries = () => {
         setDailyTriviaData((prev) => ({
           ...prev,
           selectedDailyDate,
+          dailyAvailability: "available",
           dailyPlayedByDateLocale: {
             ...prev.dailyPlayedByDateLocale,
             [dailyPlayKey]: true,
@@ -614,6 +657,8 @@ export const useTriviaQueries = () => {
       markDailyAsPlayed(mode);
       clearLocalEvents(mode);
       await refreshStats();
+    } else if (mode === "themed") {
+      void refreshStats();
     }
 
     return response;
@@ -644,6 +689,8 @@ export const useTriviaQueries = () => {
       markDailyAsPlayed(mode);
       clearLocalEvents(mode);
       await refreshStats();
+    } else if (mode === "themed") {
+      void refreshStats();
     }
 
     return response;
@@ -672,6 +719,8 @@ export const useTriviaQueries = () => {
       markDailyAsPlayed(mode);
       clearLocalEvents(mode);
       await refreshStats();
+    } else if (mode === "themed") {
+      void refreshStats();
     }
 
     return response;

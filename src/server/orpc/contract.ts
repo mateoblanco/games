@@ -1,10 +1,11 @@
 import { oc } from "@orpc/contract";
 import { z } from "zod";
+import { gamesConfig } from "@/config/games";
 import { Difficulty, TopicCategory } from "@/server/logic/types";
-import { TopicPickerOutputSchema } from "@/server/logic/topics/types";
 import { API_ERROR_CODES } from "@/lib/api-error-contract";
 
 const localeSchema = z.string().min(2).max(10);
+const { answerCount, questionCount } = gamesConfig.trivia.generation;
 
 const crosswordPublicAnnotationSchema = z.object({
   index: z.number(),
@@ -85,7 +86,7 @@ const triviaPublicQuestionSchema = z.object({
   id: z.string(),
   category: z.nativeEnum(TopicCategory).nullable(),
   question: z.string().min(1),
-  answers: z.array(triviaPublicAnswerSchema).length(4),
+  answers: z.array(triviaPublicAnswerSchema).length(answerCount),
   userAnswerId: z.string().nullable(),
   userRepeatAnswerId: z.string().nullable(),
   revealedCorrectAnswerId: z.string().nullable(),
@@ -107,13 +108,26 @@ const triviaScoreSnapshotSchema = z.object({
 
 const triviaGameSnapshotSchema = z.object({
   sessionId: z.string(),
-  questions: z.array(triviaPublicQuestionSchema).length(12),
+  questions: z.array(triviaPublicQuestionSchema).length(questionCount),
   currentQuestionIndex: z.number().int().min(0),
   finishedGame: z.enum(["finished", "gave_up"]).nullable(),
   difficulty: z.nativeEnum(Difficulty).optional(),
   powerUpsState: triviaPowerUpsStateSchema,
   scoreSnapshot: triviaScoreSnapshotSchema,
 });
+
+const dailyTriviaResponseSchema = z.discriminatedUnion("available", [
+  triviaGameSnapshotSchema.extend({
+    available: z.literal(true),
+    locale: localeSchema,
+    dailyDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  }),
+  z.object({
+    available: z.literal(false),
+    locale: localeSchema,
+    dailyDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  }),
+]);
 
 const triviaProgressResponseSchema = triviaGameSnapshotSchema.extend({
   questionState: triviaPublicQuestionSchema.nullable(),
@@ -145,6 +159,19 @@ export const crosswordGenerationResponseSchema = z.object({
   difficulty: z.nativeEnum(Difficulty).optional(),
   powerUpsState: crosswordPowerUpsStateSchema,
 });
+
+const dailyCrosswordResponseSchema = z.discriminatedUnion("available", [
+  crosswordGenerationResponseSchema.extend({
+    available: z.literal(true),
+    locale: localeSchema,
+    dailyDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  }),
+  z.object({
+    available: z.literal(false),
+    locale: localeSchema,
+    dailyDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  }),
+]);
 
 const crosswordWordRefSchema = z.object({
   index: z.number().int().positive(),
@@ -200,7 +227,7 @@ export const apiContract = {
         dailyDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
       })
     )
-    .output(triviaGameSnapshotSchema)
+    .output(dailyTriviaResponseSchema)
     .errors({
       UNAUTHORIZED: {
         data: apiErrorPayloadSchema,
@@ -339,7 +366,7 @@ export const apiContract = {
         dailyDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
       })
     )
-    .output(crosswordGenerationResponseSchema)
+    .output(dailyCrosswordResponseSchema)
     .errors({
       ...protectedErrors,
       CONFLICT: {
@@ -360,7 +387,7 @@ export const apiContract = {
         dailyDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
       })
     )
-    .output(crosswordGenerationResponseSchema)
+    .output(dailyCrosswordResponseSchema)
     .errors({
       ...protectedErrors,
       CONFLICT: {
@@ -520,16 +547,4 @@ export const apiContract = {
       })
     )
     .errors(protectedErrors),
-  topics: oc
-    .route({
-      method: "GET",
-      path: "/topics",
-      tags: ["topics"],
-    })
-    .input(
-      z.object({
-        locale: localeSchema,
-      })
-    )
-    .output(TopicPickerOutputSchema),
 };

@@ -5,76 +5,29 @@ import { useLocale, useTranslations } from 'next-intl';
 import { createDailyPlayKey, toUtcDateKey } from '@/store/atoms/commonCrosswordTypes';
 import classNames from 'classnames';
 import { GameType } from '@/store/atoms/common';
-import { useEffect, useState } from 'react';
 import Spinner from '@/components/base/Spinner/Spinner';
 import { motion } from 'motion/react';
+import { useUser } from '@/providers/UserProvider';
+import DailyCountdown from '@/components/common/DailyCountdown/DailyCountdown';
 
 type Props = {
     onSelectDate: (dateKey: string) => void;
     playedByDateLocale: Record<string, boolean>;
     dailyStatusLoaded: boolean;
+    dailyAvailability: "unknown" | "available" | "unavailable";
     gameType: GameType;
-}
-
-const DailyCountdown = (props: { gameType: GameType }) => {
-    const [hoursLeft, setHoursLeft] = useState(0);
-    const [minutesLeft, setMinutesLeft] = useState(0);
-    const [secondsLeft, setSecondsLeft] = useState(0);
-
-    useEffect(() => {
-        const getTimeUntilTomorrow = () => {
-            const now = new Date();
-            const tomorrow = new Date(now);
-            tomorrow.setHours(24, 0, 0, 0);
-            return tomorrow.getTime() - now.getTime();
-        };
-
-        const getTimeParts = (milliseconds: number) => {
-            const totalSeconds = Math.max(0, Math.floor(milliseconds / 1000));
-            const hours = Math.floor(totalSeconds / 3600);
-            const minutes = Math.floor((totalSeconds % 3600) / 60);
-            const seconds = totalSeconds % 60;
-
-            return { hours, minutes, seconds };
-        };
-
-        const updateTimer = () => {
-            const { hours, minutes, seconds } = getTimeParts(getTimeUntilTomorrow());
-            setHoursLeft(hours);
-            setMinutesLeft(minutes);
-            setSecondsLeft(seconds);
-        };
-
-        updateTimer();
-        const intervalId = window.setInterval(updateTimer, 1000);
-
-        return () => {
-            window.clearInterval(intervalId);
-        };
-    }, []);
-
-    const countdownClasses = classNames(styles.countdown, {
-        [styles.mini_crossword]: props.gameType === GameType.MINI_CROSSWORD,
-        [styles.crossword]: props.gameType === GameType.CROSSWORD,
-        [styles.trivia]: props.gameType === GameType.TRIVIA,
-    });
-
-    return (
-        <p className={countdownClasses}>
-            {hoursLeft.toString().padStart(2, "0")}:{minutesLeft.toString().padStart(2, "0")}:{secondsLeft.toString().padStart(2, "0")}
-        </p>
-    )
-
 }
 
 const DailyGames = (props: Props) => {
     const t = useTranslations('Games.Common.DailyGames');
+    const { isAuthenticated } = useUser();
+    const { dailyAvailability, dailyStatusLoaded, onSelectDate, playedByDateLocale } = props;
 
     const locale = useLocale();
     const todayDateKey = toUtcDateKey(new Date());
     const todayPlayKey = createDailyPlayKey(locale, todayDateKey);
-    const alreadyPlayedToday = props.playedByDateLocale[todayPlayKey] ?? false;
-    const isDisabled = !props.dailyStatusLoaded || alreadyPlayedToday;
+    const alreadyPlayedToday = playedByDateLocale[todayPlayKey] ?? false;
+    const isDisabled = !dailyStatusLoaded || alreadyPlayedToday;
 
     const localDateLabels = {
         weekday: new Intl.DateTimeFormat(locale, {
@@ -111,7 +64,7 @@ const DailyGames = (props: Props) => {
             [styles.trivia]: props.gameType === GameType.TRIVIA
         });
 
-        if (!props.dailyStatusLoaded) {
+        if (!dailyStatusLoaded) {
             return <div className={dailyGameCardClasses} style={{
                 borderRadius: 24,
             }}>
@@ -125,6 +78,22 @@ const DailyGames = (props: Props) => {
                 </span>
             </div>
         } else {
+            if (!isAuthenticated && dailyAvailability === "unavailable") {
+                return (
+                    <div className={dailyGameCardClasses} style={{
+                        borderRadius: 24,
+                    }}>
+                        <div className={innerContainerClasses} style={{
+                            borderRadius: 22,
+                        }} />
+                        <div className={styles.content}>
+                            <p className={alreadyPlayedMessageClasses}>{t('daily_unavailable')}</p>
+                            {/* <p className={styles.month} suppressHydrationWarning>{`${localDateLabels.month} ${localDateLabels.year}`}</p> */}
+                        </div>
+                    </div>
+                )
+            }
+
             if (alreadyPlayedToday) {
                 return (<div className={dailyGameCardClasses} style={{
                     borderRadius: 24,
@@ -144,7 +113,7 @@ const DailyGames = (props: Props) => {
                     <motion.button
                         className={dailyGameCardClasses}
                         disabled={isDisabled}
-                        onClick={() => props.onSelectDate(todayDateKey)}
+                        onClick={() => onSelectDate(todayDateKey)}
                         type="button"
                         layoutId='daily-to-start-game'
                         style={{

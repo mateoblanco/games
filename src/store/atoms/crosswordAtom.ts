@@ -30,6 +30,7 @@ const createEmptyCrosswordData = (gameMode: GameMode): CrosswordData => ({
         }],
     },
     dailyAlreadyPlayed: false,
+    dailyAvailability: "unknown",
     selectedDailyDate: null,
     dailyPlayedByDateLocale: {},
     localEvents: [],
@@ -70,4 +71,3 @@ export const emptyCrosswordData: CrosswordData = emptyCrosswordThemedData;
 
 export const crosswordThemedAtom = atom<CrosswordData>(emptyCrosswordThemedData);
 export const crosswordDailyAtom = atom<CrosswordData>(emptyCrosswordDailyData);
-

@@ -1,0 +1,4 @@
+CREATE TYPE "PlanTier" AS ENUM ('FREE', 'PRO');
+
+ALTER TABLE "User"
+ADD COLUMN "planTier" "PlanTier" NOT NULL DEFAULT 'FREE';

@@ -145,3 +145,27 @@
   align-items: center;
   gap: 8px;
 }
+
+.quota {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--color-input-placeholder);
+  font-size: 13px;
+  line-height: 1.4;
+
+  @include mobile {
+    flex-direction: column;
+    gap: 4px;
+  }
+}
+
+.quota_label {
+  font-weight: 600;
+}
+
+.quota_reset {
+  text-align: right;
+}

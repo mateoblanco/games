@@ -1,9 +1,11 @@
 import { DomainError } from "@/server/domain/errors";
+import { GameModeKey, requiresAuthenticatedGameMode } from "@/config/games";
 import { apiContract } from "./contract";
 import { ORPCError, implement } from "@orpc/server";
 
 type ORPCContext = {
     userId: string | null;
+    actorId: string | null;
     ip: string | null;
 };
 
@@ -22,8 +24,33 @@ export const assertAuthenticated = (context: ORPCContext): string => {
   return context.userId;
 };
 
+export const assertActor = (context: ORPCContext): string => {
+  if (!context.actorId) {
+    throw new ORPCError("UNAUTHORIZED", {
+      data: {
+        code: "AUTH_REQUIRED",
+        message: "You must be logged in to perform this action",
+      },
+    });
+  }
+
+  return context.actorId;
+};
+
+export const assertGameModeAccess = (
+  context: ORPCContext,
+  gameType: string,
+  mode: GameModeKey
+): string => {
+  if (requiresAuthenticatedGameMode(gameType, mode)) {
+    return assertAuthenticated(context);
+  }
+
+  return assertActor(context);
+};
+
 export const getRateLimitIdentifier = (context: ORPCContext): string =>
-  context.userId ?? context.ip ?? "anonymous";
+  context.actorId ?? context.ip ?? "anonymous";
 
 export const throwMappedDomainError = (error: unknown): never => {
   if (error instanceof DomainError) {

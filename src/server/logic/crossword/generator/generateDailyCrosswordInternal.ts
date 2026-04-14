@@ -1,4 +1,5 @@
 import { generateText } from 'ai';
+import { gamesConfig } from '@/config/games';
 import {
   ClueEntriesRangeSchema,
   ClueEntriesRangeSchemaWithWordLength,
@@ -46,20 +47,20 @@ export type MiniCoverageMetrics = {
 
 type CrosswordPlacementCandidate = Awaited<ReturnType<typeof getBestCrosswordPlacement>>["crossword"];
 
-const MINI_COVERAGE_TARGET_BLOCKED_CELLS = 3;
-const MINI_COVERAGE_FALLBACK_BLOCKED_CELLS = 4;
-const MINI_HARD_MIN_PLAYABLE_WORDS = 5;
-const MINI_FAILSAFE_MIN_PLAYABLE_WORDS = 5;
-const MINI_MIN_PLACED_WORDS = 6;
-const MINI_TARGET_PLACED_WORDS = 7;
-const MINI_TOTAL_BUDGET_MS = 35000;
-const MINI_MAX_GENERATION_RETRIES = 0;
-const MINI_MAX_WORD_LENGTH = 5;
-const MINI_INITIAL_CANDIDATE_MAX = 52;
-const MINI_MAX_CANDIDATES = 320;
-const MINI_RESCUE_ROUNDS = 0;
-const MINI_RECOVERY_CANDIDATE_MIN = 10;
-const MINI_RECOVERY_CANDIDATE_MAX = 28;
+const MINI_COVERAGE_TARGET_BLOCKED_CELLS = gamesConfig.miniCrossword.generation.coverage.targetBlockedCells;
+const MINI_COVERAGE_FALLBACK_BLOCKED_CELLS = gamesConfig.miniCrossword.generation.coverage.fallbackBlockedCells;
+const MINI_HARD_MIN_PLAYABLE_WORDS = gamesConfig.miniCrossword.generation.playableWordThresholds.hardMin;
+const MINI_FAILSAFE_MIN_PLAYABLE_WORDS = gamesConfig.miniCrossword.generation.playableWordThresholds.fallbackMin;
+const MINI_MIN_PLACED_WORDS = gamesConfig.miniCrossword.generation.playableWordThresholds.minPlaced;
+const MINI_TARGET_PLACED_WORDS = gamesConfig.miniCrossword.generation.playableWordThresholds.targetPlaced;
+const MINI_TOTAL_BUDGET_MS = gamesConfig.miniCrossword.generation.totalBudgetMs;
+const MINI_MAX_GENERATION_RETRIES = gamesConfig.miniCrossword.generation.maxGenerationRetries;
+const MINI_MAX_WORD_LENGTH = gamesConfig.miniCrossword.generation.maxWordLength;
+const MINI_INITIAL_CANDIDATE_MAX = gamesConfig.miniCrossword.generation.initialCandidateMax;
+const MINI_MAX_CANDIDATES = gamesConfig.miniCrossword.generation.maxCandidates;
+const MINI_RESCUE_ROUNDS = gamesConfig.miniCrossword.generation.rescueRounds;
+const MINI_RECOVERY_CANDIDATE_MIN = gamesConfig.miniCrossword.generation.recoveryCandidateRange.min;
+const MINI_RECOVERY_CANDIDATE_MAX = gamesConfig.miniCrossword.generation.recoveryCandidateRange.max;
 
 const MINI_EMERGENCY_ENTRIES: Partial<Record<Language, ClueEntry[]>> = {
   [Language.English]: [
@@ -103,6 +104,7 @@ const recoverMiniCandidatesForPlacement = async (params: {
   profile: DailyGenerationProfile;
   gridSize: number;
   deadlineAt: number;
+  recentAvoidWords?: string[];
   usageTracker?: AiUsageTracker;
 }): Promise<ClueEntry[]> => {
   if (params.candidateEntries.length > 0) {
@@ -118,7 +120,7 @@ const recoverMiniCandidatesForPlacement = async (params: {
       maxCount: MINI_RECOVERY_CANDIDATE_MAX,
       targetCount: params.profile.target,
       gridSize: params.gridSize,
-      excludedWords: [],
+      excludedWords: params.recentAvoidWords ?? [],
       maxFillLength: MINI_MAX_WORD_LENGTH,
       usageTracker: params.usageTracker,
     });
@@ -339,10 +341,12 @@ export const isBetterMiniCoverageCandidate = (
 const getDailyWordCandidates = async (params: {
     difficulty: Difficulty;
     language: Language;
+    seed?: string;
     profile: DailyGenerationProfile;
     minCount?: number;
     maxCount?: number;
     coreEntries?: string[];
+    recentAvoidWords?: string[];
     phase?: DensityPhase;
     maxWordLengthHint?: number;
     minWordLengthHint?: number;
@@ -352,12 +356,14 @@ const getDailyWordCandidates = async (params: {
       const minCount = params.minCount ?? params.profile.min;
       const maxCount = params.maxCount ?? params.profile.max;
       const coreEntries = normalizeWords(params.coreEntries ?? []);
+      const recentAvoidWords = normalizeWords(params.recentAvoidWords ?? []).slice(0, 60);
   
       const prompt = [
         'Topic: Daily General Crossword',
         `Difficulty: ${params.difficulty}`,
         `Language: ${params.language}`,
         `Answer Language: ${params.language}`,
+        params.seed ? `Seed: ${params.seed}` : undefined,
         `Generation Phase: ${params.phase ?? 'core'}`,
         `Target Entries: ${params.profile.target}`,
         `Minimum Entries: ${minCount}`,
@@ -368,6 +374,9 @@ const getDailyWordCandidates = async (params: {
           : params.maxWordLengthHint === MINI_MAX_WORD_LENGTH
             ? 'Length mix target: 4-letter entries 40-50%, 5-letter entries 35-45%, 3-letter entries 10-20%. Include 2-5 three-letter crossing words as glue, but keep the grid dominated by 4 and 5-letter entries.'
             : (params.maxWordLengthHint ? 'Priority: Prefer shorter high-crossing entries.' : undefined),
+        recentAvoidWords.length > 0
+          ? `Recent Entries To Avoid Reusing If Possible: ${JSON.stringify(recentAvoidWords)}`
+          : undefined,
         coreEntries.length > 0 ? `CoreEntries: ${JSON.stringify(coreEntries)}` : undefined,
       ]
         .filter(Boolean)
@@ -431,6 +440,7 @@ const getDailyWordCandidates = async (params: {
           `Difficulty: ${params.difficulty}`,
           `Language: ${params.language}`,
           `Answer Language: ${params.language}`,
+          params.seed ? `Seed: ${params.seed}` : undefined,
           `Generation Phase: ${(params.phase ?? 'core')}-top-up-${round + 1}`,
           `Minimum Entries: ${topUpMin}`,
           `Soft Maximum Entries: ${topUpMax}`,
@@ -438,6 +448,9 @@ const getDailyWordCandidates = async (params: {
           params.maxWordLengthHint === MINI_MAX_WORD_LENGTH
             ? 'Priority: Prefer 5-letter entries first, then 4-letter entries. Use 3-letter entries only as fallback.'
             : (params.maxWordLengthHint ? 'Priority: Prefer shorter high-crossing entries.' : undefined),
+          recentAvoidWords.length > 0
+            ? `Recent Entries To Avoid Reusing If Possible: ${JSON.stringify(recentAvoidWords)}`
+            : undefined,
           `CoreEntries: ${JSON.stringify([...coreEntries, ...mergedEntries.map((entry) => entry.word)])}`,
         ]
           .filter(Boolean)
@@ -507,6 +520,8 @@ export const generateDailyCrosswordInternal = async (params: {
   difficulty: Difficulty;
   locale: string;
   isMobile: boolean;
+  seed: string;
+  recentAvoidWords?: string[];
   variant?: DailyCrosswordVariant;
   _generationAttempt?: number;
   usageTracker?: AiUsageTracker;
@@ -517,6 +532,7 @@ export const generateDailyCrosswordInternal = async (params: {
   const profile = variant === 'mini' ? MINI_DAILY_GENERATION_PROFILE : DAILY_GENERATION_PROFILE;
   const isMini = variant === 'mini';
   const dailyDifficulty = params.difficulty;
+  const recentAvoidWords = normalizeWords(params.recentAvoidWords ?? []);
   const miniMinPlacedWords = isMini
     ? Math.max(profile.minPlacedEntries, MINI_MIN_PLACED_WORDS)
     : profile.minPlacedEntries;
@@ -526,7 +542,9 @@ export const generateDailyCrosswordInternal = async (params: {
   const deadlineAt = startedAt + (isMini ? MINI_TOTAL_BUDGET_MS : TOTAL_DENSITY_BUDGET_MS);
 
   const language = params.locale === 'es' ? Language.Spanish : Language.English;
-  const gridSize = isMini ? 5 : (params.isMobile ? Config.mobileMaxWordLength : Config.desktopMaxWordLength);
+  const gridSize = isMini
+    ? gamesConfig.miniCrossword.generation.gridSize
+    : (params.isMobile ? Config.mobileMaxWordLength : Config.desktopMaxWordLength);
 
   const miniPlacementOptions = isMini
     ? {
@@ -566,22 +584,26 @@ export const generateDailyCrosswordInternal = async (params: {
           getDailyWordCandidates({
             difficulty: dailyDifficulty,
             language,
+            seed: params.seed,
             profile,
             phase: 'core',
             minCount: 30,
             maxCount: 50,
             maxWordLengthHint: MINI_MAX_WORD_LENGTH,
             minWordLengthHint: MINI_MAX_WORD_LENGTH,
+            recentAvoidWords,
             usageTracker: params.usageTracker,
           }),
           getDailyWordCandidates({
             difficulty: dailyDifficulty,
             language,
+            seed: params.seed,
             profile,
             phase: 'core',
             minCount: 8,
             maxCount: 15,
             maxWordLengthHint: 4,
+            recentAvoidWords,
             usageTracker: params.usageTracker,
           }),
         ]);
@@ -590,8 +612,10 @@ export const generateDailyCrosswordInternal = async (params: {
     : await getDailyWordCandidates({
         difficulty: dailyDifficulty,
         language,
+        seed: params.seed,
         profile,
         phase: 'core',
+        recentAvoidWords,
         usageTracker: params.usageTracker,
       });
   console.info({
@@ -628,6 +652,7 @@ export const generateDailyCrosswordInternal = async (params: {
         profile,
         gridSize,
         deadlineAt,
+        recentAvoidWords,
         usageTracker: params.usageTracker,
       });
     registerClues(candidateEntries);
@@ -725,8 +750,10 @@ export const generateDailyCrosswordInternal = async (params: {
     const phaseCandidates = await getDailyWordCandidates({
       difficulty: dailyDifficulty,
       language,
+      seed: params.seed,
       profile,
       coreEntries: candidateEntries.map((entry) => entry.word),
+      recentAvoidWords,
       minCount,
       maxCount,
       phase: phaseConfig.phase,
@@ -837,7 +864,7 @@ export const generateDailyCrosswordInternal = async (params: {
         maxCount: fillMax,
         targetCount: profile.target,
         gridSize,
-        excludedWords: candidateEntries.map((entry) => entry.word),
+        excludedWords: [...candidateEntries.map((entry) => entry.word), ...recentAvoidWords],
         maxFillLength: isMini ? MINI_MAX_WORD_LENGTH : gridSize,
         usageTracker: params.usageTracker,
       });
@@ -944,7 +971,7 @@ export const generateDailyCrosswordInternal = async (params: {
           maxCount: rescueMax,
           targetCount: profile.target,
           gridSize,
-          excludedWords: candidateEntries.map((entry) => entry.word),
+          excludedWords: [...candidateEntries.map((entry) => entry.word), ...recentAvoidWords],
           maxFillLength: bestPlacedWords.length < 6 ? 4 : MINI_MAX_WORD_LENGTH,
           usageTracker: params.usageTracker,
         });
@@ -1032,7 +1059,7 @@ export const generateDailyCrosswordInternal = async (params: {
         maxCount: 28,
         targetCount: profile.target,
         gridSize,
-        excludedWords: candidateEntries.map((entry) => entry.word),
+        excludedWords: [...candidateEntries.map((entry) => entry.word), ...recentAvoidWords],
         maxFillLength: bestPlacedWords.length < 6 ? 4 : MINI_MAX_WORD_LENGTH,
         usageTracker: params.usageTracker,
       });
@@ -1099,7 +1126,7 @@ export const generateDailyCrosswordInternal = async (params: {
         maxCount: 32,
         targetCount: profile.target,
         gridSize,
-        excludedWords: candidateEntries.map((entry) => entry.word),
+        excludedWords: [...candidateEntries.map((entry) => entry.word), ...recentAvoidWords],
         maxFillLength: 4,
         usageTracker: params.usageTracker,
       });

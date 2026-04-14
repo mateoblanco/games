@@ -1,5 +1,8 @@
 import { z } from "zod";
+import { gamesConfig } from "@/config/games";
 import { TopicCategorySchema } from "../types";
+
+const { exploreTopicsPerGame } = gamesConfig.topics.generation;
 
 export const TopicSpecificitySchema = z.enum([
   "BROAD",
@@ -19,8 +22,8 @@ export const ExploreTopicSchema = z.object({
 });
 
 export const TopicPickerOutputSchema = z.object({
-  exploreCrosswordTopics: z.array(ExploreTopicSchema).length(10),
-  exploreTriviaTopics: z.array(ExploreTopicSchema).length(10),
+  exploreCrosswordTopics: z.array(ExploreTopicSchema).length(exploreTopicsPerGame),
+  exploreTriviaTopics: z.array(ExploreTopicSchema).length(exploreTopicsPerGame),
 });
 
 export type TopicPickerOutput = z.infer<typeof TopicPickerOutputSchema>;

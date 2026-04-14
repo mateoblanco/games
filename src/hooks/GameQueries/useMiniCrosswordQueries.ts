@@ -319,12 +319,67 @@ export const useMiniCrosswordQueries = () => {
             }
         },
         mutationKey: ["fetchDailyMiniCrossword", dailyCrosswordData.language, isMobile],
+        onMutate: (variables) => {
+            const selectedDailyDate = resolveDailyDateKey(variables.dailyDate);
+            setDailyCrosswordData((prev) => ({
+                ...prev,
+                selectedDailyDate,
+                dailyAvailability: "unknown",
+            }));
+        },
         onSuccess: (data, variables) => {
             const selectedDailyDate = resolveDailyDateKey(variables.dailyDate);
             const dailyPlayKey = createDailyPlayKey(dailyCrosswordData.language, selectedDailyDate);
+
+            if (!data.available) {
+                setDailyCrosswordData(prev => ({
+                    ...prev,
+                    dailyAlreadyPlayed: false,
+                    dailyAvailability: "unavailable",
+                    selectedDailyDate,
+                    localEvents: [],
+                    finishedGame: null,
+                    gameTime: { minutes: 0, seconds: 0 },
+                    dailyPlayedByDateLocale: {
+                        ...prev.dailyPlayedByDateLocale,
+                        [dailyPlayKey]: false,
+                    },
+                    game: {
+                        ...prev.game,
+                        sessionId: null,
+                        grid: null,
+                        solutionGrid: null,
+                        annotations: [],
+                        puzzleDensity: null,
+                        solvedWordKeys: [],
+                        lockedCellKeys: [],
+                        pendingCellKeys: [],
+                        pendingWordKeys: [],
+                        scoreSnapshot: {
+                            correctWords: 0,
+                            totalWords: 0,
+                            points: 0,
+                            result: "0/0",
+                            medal: null,
+                            powerUpsUsed: 0,
+                        },
+                        userInput: [],
+                        activeCell: null,
+                        activeWord: null,
+                        usedPowerUps: [],
+                        powerUpLetterCells: [],
+                        powerUpWordIndexes: [],
+                        manualCheckActive: false,
+                        clickFromClues: false,
+                    },
+                }));
+                return;
+            }
+
             setDailyCrosswordData(prev => ({
                 ...prev,
                 dailyAlreadyPlayed: false,
+                dailyAvailability: "available",
                 selectedDailyDate,
                 difficulty: data.difficulty ?? prev.difficulty,
                 dailyPlayedByDateLocale: {
@@ -380,6 +435,7 @@ export const useMiniCrosswordQueries = () => {
                 setDailyCrosswordData(prev => ({
                     ...prev,
                     selectedDailyDate,
+                    dailyAvailability: "available",
                     dailyPlayedByDateLocale: {
                         ...prev.dailyPlayedByDateLocale,
                         [dailyPlayKey]: true,

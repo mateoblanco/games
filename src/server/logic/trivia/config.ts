@@ -1,4 +1,5 @@
 import { LanguageModel } from "ai";
+import { gamesConfig } from "@/config/games";
 
 type ConfigType = {
     aiConfig: {
@@ -9,8 +10,7 @@ type ConfigType = {
 
 export const Config: ConfigType = {
     aiConfig: {
-        // model: "openai/gpt-4o",
-        model: "openai/gpt-5.2",
-        temperature: 0.5,
+        model: gamesConfig.trivia.ai.model as LanguageModel,
+        temperature: gamesConfig.trivia.ai.temperature,
     },
 }

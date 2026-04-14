@@ -69,6 +69,7 @@
     @include tablet {
         border: 3px solid var(--color-border-content);
         min-height: calc(100vh - (16px * 2));
+        padding: 88px 24px 0 24px;
 
         &.crossword_active {
             border-width: 3px;

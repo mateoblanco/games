@@ -2,6 +2,7 @@ import "server-only";
 
 import { randomUUID } from "crypto";
 import { getRedis } from "@/server/redis";
+import { EnvHelper } from "@/utils/EnvHelper";
 
 export const CROSSWORD_SESSION_TTL_SECONDS = 60 * 60 * 24;
 
@@ -208,7 +209,7 @@ export const assertRateLimit = async (action: RateLimitAction, identifier: strin
   // In local/dev environments, remote rate-limit checks can dominate request latency.
   // Keep strict enforcement in production unless explicitly disabled.
   const enforceRateLimit =
-    process.env.NODE_ENV === "production" && process.env.DISABLE_GAME_RATE_LIMIT !== "true";
+    EnvHelper.runtime.isProduction && !EnvHelper.flags.disableGameRateLimit;
   if (!enforceRateLimit) {
     return;
   }

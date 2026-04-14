@@ -13,7 +13,14 @@
         "daily_mini_crossword": "Daily Mini",
         "daily_topic": "Today's topic: {topic}",
         "game_mode_themed": "Themed",
-        "game_mode_daily": "Daily"
+        "game_mode_daily": "Daily",
+        "themed_quota_subtitle":"1 themed game per day during beta",
+        "guest_themed_title": "Sign in to choose a topic",
+        "guest_themed_description": "Create an account to play custom games and pick your favorite topics.",
+        "beta_limit_reached_title": "Beta limit reached",
+        "beta_limit_reached_description": "You can create 1 themed game per day during beta.",
+        "beta_limit_reached_hint": "Daily games are always available.",
+        "beta_limit_reached_next_available": "Next game in"
     },
     "Error": {
         "title": "Oops!",
@@ -23,6 +30,7 @@
         "sessionNotActive": "This game has already ended.",
         "sessionNotOwned": "You do not have access to this game.",
         "rateLimitExceeded": "You're making too many attempts. Please try again shortly.",
+        "planLimitReached": "You already used today's themed game for this plan.",
         "invalidTopic":"Try a clearer topic, like a person, place, or thing."
     },
     "UserMenu": {
@@ -32,7 +40,8 @@
         "sign_in": "Log in",
         "sign_up": "Sign up",
         "preferences": "Preferences",
-        "language": "Language"
+        "language": "Language",
+        "give_feedback": "Give Feedback"
     },
     "UserModal": {
         "profile_tab": "Profile",
@@ -54,6 +63,13 @@
         "mini_crossword_title": "Mini Crossword",
         "daily_mini_crosswords": "Daily mini crosswords",
         "language": "Language"
+    },
+    "FeedbackModal": {
+        "title": "Give Feedback",
+        "message": "Your feedback is valuable as we develop our product. Please share your thoughts to help shape the future of our app.",
+        "send_label": "Send",
+        "cancel_label": "Cancel",
+        "placeholder": "Your feedback..."
     },
     "Home":{
         "heading": "Pick a game. Take a pausa"
@@ -99,7 +115,8 @@
             },
             "DailyGames": {
                 "daily_already_played_1": "You already played today",
-                "daily_already_played_2": "Next game in"
+                "daily_already_played_2": "Next game in",
+                "daily_unavailable": "Today's game is not available yet."
             },
             "StartGame": {
                 "game_name_crossword": "Crossword",
@@ -132,15 +149,16 @@
                 "result": "Result",
                 "time": "Time",
                 "power_ups": "Power ups"
+            },
+            "Header":{
+                "Menu": {
+                    "give_feedback_label": "Give Feedback",
+                    "give_up_label": "Give Up"
+                }
             }
            
         },
         "Trivia": {
-            "Header": {
-                "Menu": {
-                    "give_up_label": "Give Up"
-                }
-            },
             "FinishedGameModal": {
                 "star_medal_title_1": "Quiz Master",
                 "star_medal_title_2": "All Skill",
@@ -173,7 +191,6 @@
                 "Menu": {
                     "check_results_label": "Check results",
                     "clear_label": "Clear grid",
-                    "give_up_label": "Give Up",
                     "print_label": "Print",
                     "game_preferences_label": "Game preferences"
                 }

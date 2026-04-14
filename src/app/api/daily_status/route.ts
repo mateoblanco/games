@@ -4,7 +4,14 @@ import {
   hasUserPlayedDailyGameReadOnly,
   upsertUserFromClerk,
 } from "@/server/persistence";
-import { createApiErrorResponse } from "@/server/api-errors";
+import { RateLimitExceededDomainError } from "@/server/domain/errors";
+import { buildGuestDailyPlayKey, readGuestDailyPlaysFromRequest } from "@/server/auth/guest";
+import {
+  buildApiRequestProtectionContext,
+  createRateLimitApiResponse,
+  enforceApiRequestRateLimit,
+  finalizeApiProtectionResponse,
+} from "@/server/security/api-protection";
 
 const FALLBACK_LOCALE = "en";
 
@@ -69,20 +76,37 @@ const resolveLocale = (request: Request): string => {
 
 export async function GET(request: Request) {
   const { userId } = await auth();
-  if (!userId) {
-    return createApiErrorResponse("AUTH_REQUIRED", 401, "You must be logged in to perform this action");
+  const requestProtection = buildApiRequestProtectionContext(request, { userId });
+  const actorId = userId ?? null;
+
+  try {
+    await enforceApiRequestRateLimit({
+      endpoint: requestProtection.endpoint,
+      pathname: new URL(request.url).pathname,
+      userId: requestProtection.userId,
+      actorId,
+      ip: requestProtection.ip,
+    });
+  } catch (error) {
+    if (error instanceof RateLimitExceededDomainError) {
+      return finalizeApiProtectionResponse({
+        request,
+        response: createRateLimitApiResponse(requestProtection.endpoint),
+        endpoint: requestProtection.endpoint,
+        userId: requestProtection.userId,
+        actorId,
+        ip: requestProtection.ip,
+      });
+    }
+
+    throw error;
   }
 
   const locale = resolveLocale(request);
-  const persistentUser = await upsertUserFromClerk({
-    clerkUserId: userId,
-    preferredLocale: locale,
-  });
   const todayUtcDate = toUtcDateOnly(new Date());
   const todayDateKey = toDateKey(todayUtcDate);
   const requestedDateKeys = resolveDateKeys(request);
-
-  const [triviaGamesByDate, dailyCrosswordToday, miniGamesByDate, crosswordGamesByDate] = await Promise.all([
+  const [triviaGamesByDate, miniGamesByDate, crosswordGamesByDate] = await Promise.all([
     Promise.all(
       requestedDateKeys.map((dateKey) =>
         getDailyGameByKey({
@@ -92,7 +116,6 @@ export async function GET(request: Request) {
         })
       )
     ),
-    getDailyGameByKey({ gameType: "CROSSWORD", locale, dailyDate: todayUtcDate }),
     Promise.all(
       requestedDateKeys.map((dateKey) =>
         getDailyGameByKey({
@@ -112,6 +135,86 @@ export async function GET(request: Request) {
       )
     ),
   ]);
+  const triviaAvailableByDate = Object.fromEntries(
+    requestedDateKeys.map((dateKey, index) => [dateKey, Boolean(triviaGamesByDate[index])])
+  );
+  const miniAvailableByDate = Object.fromEntries(
+    requestedDateKeys.map((dateKey, index) => [dateKey, Boolean(miniGamesByDate[index])])
+  );
+  const crosswordAvailableByDate = Object.fromEntries(
+    requestedDateKeys.map((dateKey, index) => [dateKey, Boolean(crosswordGamesByDate[index])])
+  );
+
+  if (!userId) {
+    const guestDailyPlays = readGuestDailyPlaysFromRequest(request);
+    const triviaPlayedByDate = Object.fromEntries(
+      requestedDateKeys.map((dateKey) => [
+        dateKey,
+        guestDailyPlays.has(
+          buildGuestDailyPlayKey({
+            gameType: "TRIVIA",
+            locale,
+            dateKey,
+          })
+        ),
+      ])
+    );
+    const miniPlayedByDate = Object.fromEntries(
+      requestedDateKeys.map((dateKey) => [
+        dateKey,
+        guestDailyPlays.has(
+          buildGuestDailyPlayKey({
+            gameType: "MINI_CROSSWORD",
+            locale,
+            dateKey,
+          })
+        ),
+      ])
+    );
+    const crosswordPlayedByDate = Object.fromEntries(
+      requestedDateKeys.map((dateKey) => [
+        dateKey,
+        guestDailyPlays.has(
+          buildGuestDailyPlayKey({
+            gameType: "CROSSWORD",
+            locale,
+            dateKey,
+          })
+        ),
+      ])
+    );
+
+    return finalizeApiProtectionResponse({
+      request,
+      response: Response.json({
+        dailyStatus: {
+          locale,
+          dailyDate: todayDateKey,
+          triviaPlayed: triviaPlayedByDate[todayDateKey] ?? false,
+          triviaPlayedByDate,
+          triviaAvailable: triviaAvailableByDate[todayDateKey] ?? false,
+          triviaAvailableByDate,
+          crosswordPlayed: crosswordPlayedByDate[todayDateKey] ?? false,
+          crosswordAvailable: crosswordAvailableByDate[todayDateKey] ?? false,
+          crosswordAvailableByDate,
+          miniPlayed: miniPlayedByDate[todayDateKey] ?? false,
+          miniAvailable: miniAvailableByDate[todayDateKey] ?? false,
+          miniPlayedByDate,
+          miniAvailableByDate,
+          crosswordPlayedByDate,
+        },
+      }),
+      endpoint: requestProtection.endpoint,
+      userId: requestProtection.userId,
+      actorId,
+      ip: requestProtection.ip,
+    });
+  }
+
+  const persistentUser = await upsertUserFromClerk({
+    clerkUserId: userId,
+    preferredLocale: locale,
+  });
 
   const [triviaPlayedByDateArray, miniPlayedByDateArray, crosswordPlayedByDateArray] = await Promise.all([
     Promise.all(
@@ -150,21 +253,31 @@ export async function GET(request: Request) {
   const crosswordPlayedByDate = Object.fromEntries(
     requestedDateKeys.map((dateKey, index) => [dateKey, crosswordPlayedByDateArray[index] ?? false])
   );
-  const crosswordPlayedToday = crosswordPlayedByDate[todayDateKey]
-    ?? (dailyCrosswordToday
-      ? await hasUserPlayedDailyGameReadOnly({ userId: persistentUser.id, dailyGameId: dailyCrosswordToday.id })
-      : false);
+  const crosswordPlayedToday = crosswordPlayedByDate[todayDateKey] ?? false;
 
-  return Response.json({
-    dailyStatus: {
-      locale,
-      dailyDate: todayDateKey,
-      triviaPlayed,
-      triviaPlayedByDate,
-      crosswordPlayed: crosswordPlayedToday,
-      miniPlayed,
-      miniPlayedByDate,
-      crosswordPlayedByDate,
-    },
+  return finalizeApiProtectionResponse({
+    request,
+    response: Response.json({
+      dailyStatus: {
+        locale,
+        dailyDate: todayDateKey,
+        triviaPlayed,
+        triviaPlayedByDate,
+        triviaAvailable: triviaAvailableByDate[todayDateKey] ?? false,
+        triviaAvailableByDate,
+        crosswordPlayed: crosswordPlayedToday,
+        crosswordAvailable: crosswordAvailableByDate[todayDateKey] ?? false,
+        crosswordAvailableByDate,
+        miniPlayed,
+        miniAvailable: miniAvailableByDate[todayDateKey] ?? false,
+        miniPlayedByDate,
+        miniAvailableByDate,
+        crosswordPlayedByDate,
+      },
+    }),
+    endpoint: requestProtection.endpoint,
+    userId: requestProtection.userId,
+    actorId,
+    ip: requestProtection.ip,
   });
 }

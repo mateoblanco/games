@@ -9,6 +9,8 @@ export const generateDailyClassicCrossword = async (params: {
   difficulty: Difficulty;
   locale: string;
   isMobile: boolean;
+  seed: string;
+  recentAvoidWords?: string[];
   usageTracker?: AiUsageTracker;
 }): Promise<DailyCrosswordResult> => {
   return generateDailyCrosswordInternal({

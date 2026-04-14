@@ -44,6 +44,7 @@ export const createDailyPlayKey = (locale: string, dateKey: string): string => {
 export type CrosswordData = {
     gameConfig: CrosswordGameConfig,
     dailyAlreadyPlayed: boolean,
+    dailyAvailability: "unknown" | "available" | "unavailable",
     selectedDailyDate: string | null,
     dailyPlayedByDateLocale: Record<string, boolean>,
     localEvents: CrosswordBufferedEvent[],

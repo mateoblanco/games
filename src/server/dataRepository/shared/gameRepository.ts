@@ -1,10 +1,15 @@
+import * as Sentry from '@sentry/nextjs';
 import { Prisma } from '@prisma/client';
 import {
+  countCreatedThemedGameSessionsInRange,
   createDailyGameIfMissing,
   createGameSession,
+  countSuccessfulThemedGameSessionsInRange,
   DailyGameAlreadyPlayedError as PersistenceDailyGameAlreadyPlayedError,
   finishGameSessionAndUpdateStats,
   getDailyGameByKey,
+  getRecentDailyGameMetadata,
+  getRecentThemedSessionMetadata,
   hasUserPlayedDailyGame,
   upsertUserFromClerk,
   type CreateDailyGameIfMissingInput,
@@ -42,7 +47,36 @@ export const findDailyGameByKey = (input: GetDailyGameByKeyInput) => getDailyGam
 
 export const createDailyGame = (input: CreateDailyGameIfMissingInput) => createDailyGameIfMissing(input);
 
+export const findRecentDailyGameMetadata = (params: {
+  gameType: "TRIVIA" | "CROSSWORD" | "MINI_CROSSWORD";
+  locale: string;
+  beforeDailyDate?: Date;
+  limit?: number;
+}) => getRecentDailyGameMetadata(params);
+
+export const findRecentThemedSessionMetadata = (params: {
+  userId: string;
+  gameType: "TRIVIA" | "CROSSWORD";
+  locale: string;
+  topic: string;
+  limit?: number;
+}) => getRecentThemedSessionMetadata(params);
+
 export const hasUserPlayedDaily = (params: { userId: string; dailyGameId: string }) => hasUserPlayedDailyGame(params);
+
+export const countPlayedThemedSessionsInRange = (params: {
+  userId: string;
+  gameType: "TRIVIA" | "CROSSWORD";
+  startedAtGte: Date;
+  startedAtLt: Date;
+}) => countSuccessfulThemedGameSessionsInRange(params);
+
+export const countCreatedThemedSessionsInRange = (params: {
+  userId: string;
+  gameType: "TRIVIA" | "CROSSWORD";
+  startedAtGte: Date;
+  startedAtLt: Date;
+}) => countCreatedThemedGameSessionsInRange(params);
 
 export const createPersistentSession = async (input: CreateGameSessionInput) => {
   try {
@@ -96,6 +130,7 @@ export const persistFinishedSession = async (params: {
       events,
     });
   } catch (error) {
+    Sentry.captureException(error);
     console.error('Failed to persist finished session', {
       sessionId: params.sessionId,
       status: params.status,

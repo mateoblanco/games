@@ -1,10 +1,11 @@
 'use client'
 
 import { useUser as useClerkUser } from '@clerk/nextjs';
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useSetAtom } from 'jotai';
 import { MOCK_USER_STATS, type UserStats } from '@/lib/auth/mockUser';
 import { parseApiErrorResponse } from '@/lib/api-errors';
+import type { UserProfileSnapshot } from '@/lib/user-profile';
 import { crosswordDailyAtom } from '@/store/atoms/crosswordAtom';
 import { miniCrosswordDailyAtom } from '@/store/atoms/miniCrosswordAtom';
 import { triviaDailyAtom } from '@/store/atoms/triviaAtom';
@@ -33,39 +34,45 @@ const ANONYMOUS_USER: UserContextType = {
 
 const UserContext = createContext<UserContextType>(ANONYMOUS_USER);
 
-type BackendStats = {
-    streakCurrent: number;
-    streakBest: number;
-    medalStar: number;
-    medalGold: number;
-    medalSilver: number;
-    medalBronze: number;
-    crosswordDailyCount: number;
-    miniCrosswordDailyCount: number;
-    crosswordThemedCount: number;
-    triviaDailyCount: number;
-    triviaThemedCount: number;
-};
-
 type BackendDailyStatus = {
     triviaPlayed: boolean;
     triviaPlayedByDate?: Record<string, boolean>;
+    triviaAvailable: boolean;
+    triviaAvailableByDate?: Record<string, boolean>;
     crosswordPlayed: boolean;
+    crosswordAvailable: boolean;
+    crosswordAvailableByDate?: Record<string, boolean>;
     miniPlayed: boolean;
+    miniAvailable: boolean;
     miniPlayedByDate?: Record<string, boolean>;
+    miniAvailableByDate?: Record<string, boolean>;
     locale: string;
     dailyDate: string;
     crosswordPlayedByDate?: Record<string, boolean>;
 };
 
-export const UserProvider = ({ children, locale }: { children: React.ReactNode; locale: string }) => {
-    const { user } = useClerkUser();
-    const [backendStats, setBackendStats] = useState<BackendStats | null>(null);
+type UserProviderProps = {
+    children: React.ReactNode;
+    locale: string;
+    initialProfile?: UserProfileSnapshot | null;
+    initialProfileClerkUserId?: string | null;
+};
+
+export const UserProvider = ({
+    children,
+    locale,
+    initialProfile = null,
+    initialProfileClerkUserId = null,
+}: UserProviderProps) => {
+    const { user, isLoaded } = useClerkUser();
+    const [backendProfile, setBackendProfile] = useState<UserProfileSnapshot | null>(initialProfile);
     const [dailyStatusLoaded, setDailyStatusLoaded] = useState<boolean>(false);
     const setTriviaDailyData = useSetAtom(triviaDailyAtom);
     const setCrosswordDailyData = useSetAtom(crosswordDailyAtom);
     const setMiniCrosswordDailyData = useSetAtom(miniCrosswordDailyAtom);
     const userId = user?.id ?? null;
+    const initialProfileRef = useRef<UserProfileSnapshot | null>(initialProfile);
+    const initialProfileClerkUserIdRef = useRef<string | null>(initialProfileClerkUserId);
 
     const hydrateDailyAlreadyPlayed = useCallback((status: BackendDailyStatus | null, activeLocale: string) => {
         setTriviaDailyData((prev) => {
@@ -91,6 +98,11 @@ export const UserProvider = ({ children, locale }: { children: React.ReactNode; 
                 selectedDailyDate: prev.selectedDailyDate ?? todayDateKey,
                 dailyPlayedByDateLocale: mergedByDateLocale,
                 dailyAlreadyPlayed: mergedByDateLocale[todayPlayKey] ?? false,
+                dailyAvailability: !status
+                    ? prev.dailyAvailability
+                    : ((status.triviaAvailableByDate?.[todayDateKey] ?? status.triviaAvailable)
+                        ? "available"
+                        : "unavailable"),
             };
         });
         setCrosswordDailyData((prev) => {
@@ -116,6 +128,11 @@ export const UserProvider = ({ children, locale }: { children: React.ReactNode; 
                 selectedDailyDate: prev.selectedDailyDate ?? todayDateKey,
                 dailyPlayedByDateLocale: mergedByDateLocale,
                 dailyAlreadyPlayed: mergedByDateLocale[todayPlayKey] ?? false,
+                dailyAvailability: !status
+                    ? prev.dailyAvailability
+                    : ((status.crosswordAvailableByDate?.[todayDateKey] ?? status.crosswordAvailable)
+                        ? "available"
+                        : "unavailable"),
             };
         });
         setMiniCrosswordDailyData((prev) => {
@@ -141,6 +158,11 @@ export const UserProvider = ({ children, locale }: { children: React.ReactNode; 
                 selectedDailyDate: prev.selectedDailyDate ?? todayDateKey,
                 dailyPlayedByDateLocale: mergedByDateLocale,
                 dailyAlreadyPlayed: mergedByDateLocale[todayPlayKey] ?? false,
+                dailyAvailability: !status
+                    ? prev.dailyAvailability
+                    : ((status.miniAvailableByDate?.[todayDateKey] ?? status.miniAvailable)
+                        ? "available"
+                        : "unavailable"),
             };
         });
     }, [setCrosswordDailyData, setMiniCrosswordDailyData, setTriviaDailyData]);
@@ -175,18 +197,22 @@ export const UserProvider = ({ children, locale }: { children: React.ReactNode; 
                 return null;
             }
 
-            const payload = (await response.json()) as { stats?: BackendStats };
-            return payload.stats ?? null;
+            const payload = (await response.json()) as Partial<UserProfileSnapshot>;
+            if (!payload.stats || !payload.planTier || !payload.themedGenerationLimits) {
+                return null;
+            }
+
+            return {
+                stats: payload.stats,
+                planTier: payload.planTier,
+                themedGenerationLimits: payload.themedGenerationLimits,
+            } satisfies UserProfileSnapshot;
         } catch {
             return null;
         }
     }, [userId]);
 
     const fetchDailyStatus = useCallback(async (): Promise<BackendDailyStatus | null> => {
-        if (!userId) {
-            return null;
-        }
-
         try {
             const datesQuery = encodeURIComponent(getRecentDailyDateKeys(4).join(","));
             const response = await fetch(`/api/daily_status?locale=${encodeURIComponent(locale)}&dates=${datesQuery}`, {
@@ -205,34 +231,51 @@ export const UserProvider = ({ children, locale }: { children: React.ReactNode; 
         } catch {
             return null;
         }
-    }, [getRecentDailyDateKeys, locale, userId]);
+    }, [getRecentDailyDateKeys, locale]);
 
     const refreshStats = useCallback(async () => {
-        const nextStats = await fetchUserProfile();
-        setBackendStats(nextStats);
+        const nextProfile = await fetchUserProfile();
+        setBackendProfile(nextProfile);
     }, [fetchUserProfile]);
 
     useEffect(() => {
+        if (!isLoaded) {
+            return;
+        }
+
         let cancelled = false;
 
         void (async () => {
+            setDailyStatusLoaded(false);
+
             if (!userId) {
+                const nextDailyStatus = await fetchDailyStatus();
                 if (!cancelled) {
-                    setBackendStats(null);
-                    hydrateDailyAlreadyPlayed(null, locale);
+                    setBackendProfile(null);
+                    initialProfileRef.current = null;
+                    initialProfileClerkUserIdRef.current = null;
+                    hydrateDailyAlreadyPlayed(nextDailyStatus, locale);
                     setDailyStatusLoaded(true);
                 }
                 return;
             }
 
-            setDailyStatusLoaded(false);
-            const [nextStats, nextDailyStatus] = await Promise.all([
-                fetchUserProfile(),
+            const canUseInitialProfile = (
+                initialProfileRef.current !== null
+                && initialProfileClerkUserIdRef.current === userId
+            );
+
+            const [nextProfile, nextDailyStatus] = await Promise.all([
+                canUseInitialProfile
+                    ? Promise.resolve(initialProfileRef.current)
+                    : fetchUserProfile(),
                 fetchDailyStatus(),
             ]);
 
             if (cancelled) return;
-            setBackendStats(nextStats);
+            setBackendProfile(nextProfile);
+            initialProfileRef.current = null;
+            initialProfileClerkUserIdRef.current = null;
             hydrateDailyAlreadyPlayed(nextDailyStatus, locale);
             setDailyStatusLoaded(true);
         })();
@@ -240,11 +283,15 @@ export const UserProvider = ({ children, locale }: { children: React.ReactNode; 
         return () => {
             cancelled = true;
         };
-    }, [fetchDailyStatus, fetchUserProfile, hydrateDailyAlreadyPlayed, locale, userId]);
+    }, [fetchDailyStatus, fetchUserProfile, hydrateDailyAlreadyPlayed, isLoaded, locale, userId]);
 
     const value = useMemo<UserContextType>(() => {
         if (!user) {
-            return ANONYMOUS_USER;
+            return {
+                ...ANONYMOUS_USER,
+                refreshStats,
+                dailyStatusLoaded,
+            };
         }
 
         const fullName = user.fullName?.trim()
@@ -254,24 +301,26 @@ export const UserProvider = ({ children, locale }: { children: React.ReactNode; 
 
         return {
             ...MOCK_USER_STATS,
-            streak: backendStats?.streakCurrent ?? MOCK_USER_STATS.streak,
+            streak: backendProfile?.stats.streakCurrent ?? MOCK_USER_STATS.streak,
             medals: {
-                star: backendStats?.medalStar ?? MOCK_USER_STATS.medals.star,
-                gold: backendStats?.medalGold ?? MOCK_USER_STATS.medals.gold,
-                silver: backendStats?.medalSilver ?? MOCK_USER_STATS.medals.silver,
-                bronze: backendStats?.medalBronze ?? MOCK_USER_STATS.medals.bronze,
+                star: backendProfile?.stats.medalStar ?? MOCK_USER_STATS.medals.star,
+                gold: backendProfile?.stats.medalGold ?? MOCK_USER_STATS.medals.gold,
+                silver: backendProfile?.stats.medalSilver ?? MOCK_USER_STATS.medals.silver,
+                bronze: backendProfile?.stats.medalBronze ?? MOCK_USER_STATS.medals.bronze,
             },
             crosswordStats: {
-                daily: backendStats?.crosswordDailyCount ?? MOCK_USER_STATS.crosswordStats.daily,
-                themed: backendStats?.crosswordThemedCount ?? MOCK_USER_STATS.crosswordStats.themed,
+                daily: backendProfile?.stats.crosswordDailyCount ?? MOCK_USER_STATS.crosswordStats.daily,
+                themed: backendProfile?.stats.crosswordThemedCount ?? MOCK_USER_STATS.crosswordStats.themed,
             },
             miniCrosswordStats: {
-                daily: backendStats?.miniCrosswordDailyCount ?? MOCK_USER_STATS.miniCrosswordStats.daily,
+                daily: backendProfile?.stats.miniCrosswordDailyCount ?? MOCK_USER_STATS.miniCrosswordStats.daily,
             },
             triviaStats: {
-                daily: backendStats?.triviaDailyCount ?? MOCK_USER_STATS.triviaStats.daily,
-                themed: backendStats?.triviaThemedCount ?? MOCK_USER_STATS.triviaStats.themed,
+                daily: backendProfile?.stats.triviaDailyCount ?? MOCK_USER_STATS.triviaStats.daily,
+                themed: backendProfile?.stats.triviaThemedCount ?? MOCK_USER_STATS.triviaStats.themed,
             },
+            planTier: backendProfile?.planTier ?? MOCK_USER_STATS.planTier,
+            themedGenerationLimits: backendProfile?.themedGenerationLimits ?? MOCK_USER_STATS.themedGenerationLimits,
             id: user.id,
             name: fullName,
             email: user.primaryEmailAddress?.emailAddress ?? "",
@@ -282,7 +331,7 @@ export const UserProvider = ({ children, locale }: { children: React.ReactNode; 
             refreshStats,
             dailyStatusLoaded,
         };
-    }, [backendStats, dailyStatusLoaded, refreshStats, user]);
+    }, [backendProfile, dailyStatusLoaded, refreshStats, user]);
 
     return (
         <UserContext.Provider value={value}>

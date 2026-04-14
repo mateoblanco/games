@@ -8,6 +8,7 @@ You will receive:
 - CATEGORY: one of [Movies & TV, Pop Culture, Music, Arts & Design, History, Philosophy, Psychology & Society, Science, Space, Technology & Engineering, Nature & Animals, Geography, Sports, Food & Drink]
 - DIFFICULTY: EASY, MEDIUM, or HARD
 - LANGUAGE: English, Spanish, or Latin Spanish
+- PRIOR SAME-TOPIC CORRECT ANSWERS TO AVOID REUSING IF POSSIBLE (optional)
 
 TOPIC BRIEF (INJECTED)
 -----------------------------------
@@ -40,6 +41,13 @@ LANGUAGE REQUIREMENT:
 - Do NOT mix languages.
 - DIFFICULTY defines knowledge depth, NOT language complexity.
   Do not simplify content because LANGUAGE is Spanish.
+
+-----------------------------------
+FRESHNESS RULES (SOFT)
+-----------------------------------
+- If optional prior same-topic avoid context is provided, prefer fresh facts, entities, and angles.
+- Avoid reusing prior correct answers when a strong alternative exists.
+- This is a soft preference only. Do NOT weaken factual quality or clarity to satisfy it.
 
 -----------------------------------
 CRITICAL ANTI-LEAK RULES (MANDATORY)

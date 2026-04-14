@@ -5,6 +5,7 @@ import { CrosswordModeProvider } from "@/components/Crossword/CrosswordModeProvi
 import Prompt from "@/components/common/Prompt/Prompt";
 import StartDailyGame from "@/components/common/StartGame/StartDailyGame/StartDailyGame";
 import StartThemedGame from "@/components/common/StartGame/StartThemedGame/StartThemedGame";
+import { canGuestAccessGameMode } from "@/config/games";
 import { Difficulty } from "@/server/logic/types";
 import ToggleGroup from "@/components/base/ToggleGroup/ToggleGroup";
 import { useCrosswordQueries } from "@/hooks/GameQueries/useCrosswordQueries";
@@ -22,11 +23,13 @@ import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import styles from './CrosswordHome.module.scss';
 import { uiAtom } from "@/store/atoms/uiAtom";
 import DailyGames from "@/components/common/DailyGames/DailyGames";
+import GuestThemedMessage from "@/components/common/ThemedMessage/ThemedMessage";
 
 const CrosswordHome = () => {
 
   const [uiData, setUiData] = useAtom(uiAtom);
-  const { dailyStatusLoaded } = useUser();
+  const user = useUser();
+  const { dailyStatusLoaded, isAuthenticated } = user;
 
   const [themedCrosswordData, setThemedCrosswordData] = useAtom(crosswordThemedAtom);
   const [dailyCrosswordData, setDailyCrosswordData] = useAtom(crosswordDailyAtom);
@@ -39,6 +42,7 @@ const CrosswordHome = () => {
   const crosswordData = mode === "daily" ? dailyCrosswordData : themedCrosswordData;
   const setCrosswordData = mode === "daily" ? setDailyCrosswordData : setThemedCrosswordData;
   const activeQuery = mode === "daily" ? daily : themed;
+  const [isPromptFocused, setIsPromptFocused] = useState(false);
 
 
   useEffect(() => {
@@ -150,9 +154,17 @@ const CrosswordHome = () => {
     );
   };
 
+  const canCurrentUserAccessMode = isAuthenticated || canGuestAccessGameMode(GameType.CROSSWORD, mode);
+  const themedLimitReached = isAuthenticated
+    && user.themedGenerationLimits.crossword.remaining !== null
+    && user.themedGenerationLimits.crossword.remaining <= 0;
   const hasGeneratedCrossword = Boolean(crosswordData.game.grid?.length) && crosswordData.game.annotations.length > 0;
   const gameShouldBeShown = activeQuery.isLoading || hasGeneratedCrossword;
-  const promptShouldBeShown = mode === "themed" && !gameShouldBeShown;
+  const guestThemedMessageShouldBeShown = mode === "themed" && !canCurrentUserAccessMode && isPromptFocused;
+  const limitReachedMessageShouldBeShown = mode === "themed" && themedLimitReached && !gameShouldBeShown;
+  
+  const promptShouldBeShown =
+    mode === "themed" && !gameShouldBeShown && !guestThemedMessageShouldBeShown && !limitReachedMessageShouldBeShown;
 
   const dailyGamesShouldBeShown = mode === "daily" && !gameShouldBeShown;
 
@@ -192,6 +204,19 @@ const CrosswordHome = () => {
               </motion.div>
             )}
 
+            {guestThemedMessageShouldBeShown
+              && <motion.div className={styles.prompt_container}>
+                <GuestThemedMessage gameType={GameType.CROSSWORD} />
+              </motion.div>
+            }
+
+            {limitReachedMessageShouldBeShown
+              && <motion.div className={styles.prompt_container}>
+                <GuestThemedMessage gameType={GameType.CROSSWORD} variant="limit-reached" />
+              </motion.div>
+            }
+
+
 
             {promptShouldBeShown && (
               <motion.div className={styles.prompt_container}>
@@ -213,6 +238,7 @@ const CrosswordHome = () => {
                   }}
                 >
                   <h1 className={styles.heading}>{t('heading_crossword')}</h1>
+                  {isAuthenticated && <p className={styles.subtitle}>{t('themed_quota_subtitle')}</p>}
                 </motion.div>
 
                 <Prompt
@@ -225,6 +251,8 @@ const CrosswordHome = () => {
                   topic={themedCrosswordData.topic}
                   language={themedCrosswordData.language}
                   exploreTopics={themedCrosswordData.exploreTopics.topics || []}
+                  isFocused={isPromptFocused}
+                  setIsFocused={setIsPromptFocused}
                 />
 
               </motion.div>
@@ -254,6 +282,7 @@ const CrosswordHome = () => {
                 <DailyGames
                   gameType={GameType.CROSSWORD}
                   dailyStatusLoaded={dailyStatusLoaded}
+                  dailyAvailability={dailyCrosswordData.dailyAvailability}
                   onSelectDate={(dateKey) => { void daily.onGetDaily(dateKey); }}
                   playedByDateLocale={dailyCrosswordData.dailyPlayedByDateLocale}
                 />

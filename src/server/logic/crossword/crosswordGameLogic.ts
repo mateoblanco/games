@@ -1,5 +1,6 @@
 import { buildCrosswordScoreSnapshot } from '@/server/game-sessions/crossword-session/scoring';
 import { CrosswordSessionRepository, SharedGameRepository } from '@/server/dataRepository';
+import { canGuestAccessGameMode } from '@/config/games';
 import {
   ConflictDomainError,
   NotFoundDomainError,
@@ -8,6 +9,7 @@ import {
   SessionNotOwnedDomainError,
 } from '@/server/domain/errors';
 import { toPowerUpsState, toProgressPayload } from './utils';
+import { isGuestActorId } from '@/server/auth/guest';
 
 
 
@@ -38,6 +40,15 @@ const assertSessionActive = (session: CrosswordSessionRepository.CrosswordSessio
   }
 };
 
+const assertGuestDailySession = (
+  session: CrosswordSessionRepository.CrosswordSession,
+  userId: string
+): void => {
+  if (isGuestActorId(userId) && !canGuestAccessGameMode("CROSSWORD", session.mode)) {
+    throw new ConflictDomainError('Guest access is limited to daily crossword sessions');
+  }
+};
+
 export const createCrosswordGameLogic = () => {
 
 
@@ -53,6 +64,7 @@ export const createCrosswordGameLogic = () => {
 
     const session = await parseSessionOrThrow(params.sessionId);
     assertSessionOwner(session, params.userId);
+    assertGuestDailySession(session, params.userId);
     assertSessionActive(session);
 
     const annotation = CrosswordSessionRepository.getAnnotation(
@@ -99,6 +111,7 @@ export const createCrosswordGameLogic = () => {
 
     const session = await parseSessionOrThrow(params.sessionId);
     assertSessionOwner(session, params.userId);
+    assertGuestDailySession(session, params.userId);
     assertSessionActive(session);
 
     let nextSession: CrosswordSessionRepository.CrosswordSession = {
@@ -154,6 +167,7 @@ export const createCrosswordGameLogic = () => {
 
     const session = await parseSessionOrThrow(params.sessionId);
     assertSessionOwner(session, params.userId);
+    assertGuestDailySession(session, params.userId);
     assertSessionActive(session);
 
     const rowValue = session.gridSolution[params.row];
@@ -216,6 +230,7 @@ export const createCrosswordGameLogic = () => {
 
     const session = await parseSessionOrThrow(params.sessionId);
     assertSessionOwner(session, params.userId);
+    assertGuestDailySession(session, params.userId);
     assertSessionActive(session);
 
     const annotation = CrosswordSessionRepository.getAnnotation(
@@ -282,18 +297,21 @@ export const createCrosswordGameLogic = () => {
   }) => {
     const session = await parseSessionOrThrow(params.sessionId);
     assertSessionOwner(session, params.userId);
+    assertGuestDailySession(session, params.userId);
 
     if (session.status !== 'won') {
       throw new ConflictDomainError('Crossword session is not finished yet');
     }
 
-    await SharedGameRepository.persistFinishedSession({
-      sessionId: params.sessionId,
-      status: 'FINISHED',
-      scoreSnapshot: buildCrosswordScoreSnapshot(session),
-      powerUpsUsedCount: session.powerUpsUsedCount,
-      events: params.events,
-    });
+    if (!isGuestActorId(session.userId)) {
+      await SharedGameRepository.persistFinishedSession({
+        sessionId: params.sessionId,
+        status: 'FINISHED',
+        scoreSnapshot: buildCrosswordScoreSnapshot(session),
+        powerUpsUsedCount: session.powerUpsUsedCount,
+        events: params.events,
+      });
+    }
 
     return toProgressPayload(session);
   };
@@ -308,6 +326,7 @@ export const createCrosswordGameLogic = () => {
 
     const session = await parseSessionOrThrow(params.sessionId);
     assertSessionOwner(session, params.userId);
+    assertGuestDailySession(session, params.userId);
 
     const scoreSnapshot = buildCrosswordScoreSnapshot({
       ...session,
@@ -325,13 +344,15 @@ export const createCrosswordGameLogic = () => {
 
     await CrosswordSessionRepository.saveSession(params.sessionId, nextSession);
 
-    await SharedGameRepository.persistFinishedSession({
-      sessionId: params.sessionId,
-      status: 'GAVE_UP',
-      scoreSnapshot,
-      powerUpsUsedCount: nextSession.powerUpsUsedCount,
-      events: params.events,
-    });
+    if (!isGuestActorId(session.userId)) {
+      await SharedGameRepository.persistFinishedSession({
+        sessionId: params.sessionId,
+        status: 'GAVE_UP',
+        scoreSnapshot,
+        powerUpsUsedCount: nextSession.powerUpsUsedCount,
+        events: params.events,
+      });
+    }
 
     return {
       solutionGrid: session.gridSolution,

@@ -1,15 +1,14 @@
 import { CrosswordLogic } from '@/server/logic/crossword/crosswordLogic';
 import { TriviaLogic } from '@/server/logic/trivia/triviaLogic';
-import { TopicsLogic } from '@/server/logic/topics/topicLogic';
-import { assertAuthenticated, os, withDomainErrorMapping, getRateLimitIdentifier } from './helpers';
+import { assertActor, assertGameModeAccess, os, withDomainErrorMapping, getRateLimitIdentifier } from './helpers';
 
 export const apiRouter = {
   dailyTrivia: os.dailyTrivia.handler(async ({ input, context }) => {
-    const userId = assertAuthenticated(context);
+    const actorId = assertGameModeAccess(context, "TRIVIA", "daily");
 
     return withDomainErrorMapping(() =>
       TriviaLogic.getDailyTrivia({
-        userId,
+        userId: actorId,
         locale: input.locale,
         powerUps: input.powerUps,
         dailyDate: input.dailyDate,
@@ -17,7 +16,7 @@ export const apiRouter = {
     );
   }),
   themedTrivia: os.themedTrivia.handler(async ({ input, context }) => {
-    const userId = assertAuthenticated(context);
+    const userId = assertGameModeAccess(context, "TRIVIA", "themed");
 
     return withDomainErrorMapping(() =>
       TriviaLogic.getThemedTrivia({
@@ -30,7 +29,7 @@ export const apiRouter = {
     );
   }),
   triviaSubmitAnswer: os.triviaSubmitAnswer.handler(async ({ input, context }) => {
-    const userId = assertAuthenticated(context);
+    const userId = assertActor(context);
 
     return withDomainErrorMapping(() =>
       TriviaLogic.submitAnswer({
@@ -43,7 +42,7 @@ export const apiRouter = {
     );
   }),
   triviaApplyPowerup: os.triviaApplyPowerup.handler(async ({ input, context }) => {
-    const userId = assertAuthenticated(context);
+    const userId = assertActor(context);
 
     return withDomainErrorMapping(() =>
       TriviaLogic.applyPowerup({
@@ -56,7 +55,7 @@ export const apiRouter = {
     );
   }),
   triviaTimeoutQuestion: os.triviaTimeoutQuestion.handler(async ({ input, context }) => {
-    const userId = assertAuthenticated(context);
+    const userId = assertActor(context);
 
     return withDomainErrorMapping(() =>
       TriviaLogic.timeoutQuestion({
@@ -68,7 +67,7 @@ export const apiRouter = {
     );
   }),
   triviaGiveUp: os.triviaGiveUp.handler(async ({ input, context }) => {
-    const userId = assertAuthenticated(context);
+    const userId = assertActor(context);
 
     return withDomainErrorMapping(() =>
       TriviaLogic.giveUp({
@@ -80,7 +79,7 @@ export const apiRouter = {
     );
   }),
   triviaFinalize: os.triviaFinalize.handler(async ({ input, context }) => {
-    const userId = assertAuthenticated(context);
+    const userId = assertActor(context);
 
     return withDomainErrorMapping(() =>
       TriviaLogic.finalize({
@@ -91,7 +90,7 @@ export const apiRouter = {
     );
   }),
   triviaSessionState: os.triviaSessionState.handler(async ({ input, context }) => {
-    const userId = assertAuthenticated(context);
+    const userId = assertActor(context);
 
     return withDomainErrorMapping(() =>
       TriviaLogic.getSessionState({
@@ -101,7 +100,7 @@ export const apiRouter = {
     );
   }),
   dailyCrossword: os.dailyCrossword.handler(async ({ input, context }) => {
-    const userId = assertAuthenticated(context);
+    const userId = assertGameModeAccess(context, "CROSSWORD", "daily");
 
     return withDomainErrorMapping(() =>
       CrosswordLogic.getDailyCrossword({
@@ -114,7 +113,7 @@ export const apiRouter = {
     );
   }),
   dailyMiniCrossword: os.dailyMiniCrossword.handler(async ({ input, context }) => {
-    const userId = assertAuthenticated(context);
+    const userId = assertGameModeAccess(context, "MINI_CROSSWORD", "daily");
 
     return withDomainErrorMapping(() =>
       CrosswordLogic.getDailyMiniCrossword({
@@ -127,7 +126,7 @@ export const apiRouter = {
     );
   }),
   themedCrossword: os.themedCrossword.handler(async ({ input, context }) => {
-    const userId = assertAuthenticated(context);
+    const userId = assertGameModeAccess(context, "CROSSWORD", "themed");
 
     return withDomainErrorMapping(() =>
       CrosswordLogic.getThemedCrossword({
@@ -141,7 +140,7 @@ export const apiRouter = {
     );
   }),
   crosswordCheckWord: os.crosswordCheckWord.handler(async ({ input, context }) => {
-    const userId = assertAuthenticated(context);
+    const userId = assertActor(context);
 
     return withDomainErrorMapping(() =>
       CrosswordLogic.checkWord({
@@ -153,7 +152,7 @@ export const apiRouter = {
     );
   }),
   crosswordCheckManual: os.crosswordCheckManual.handler(async ({ input, context }) => {
-    const userId = assertAuthenticated(context);
+    const userId = assertActor(context);
 
     return withDomainErrorMapping(() =>
       CrosswordLogic.checkManual({
@@ -165,7 +164,7 @@ export const apiRouter = {
     );
   }),
   crosswordPowerupLetter: os.crosswordPowerupLetter.handler(async ({ input, context }) => {
-    const userId = assertAuthenticated(context);
+    const userId = assertActor(context);
 
     return withDomainErrorMapping(() =>
       CrosswordLogic.powerupLetter({
@@ -178,7 +177,7 @@ export const apiRouter = {
     );
   }),
   crosswordPowerupWord: os.crosswordPowerupWord.handler(async ({ input, context }) => {
-    const userId = assertAuthenticated(context);
+    const userId = assertActor(context);
 
     return withDomainErrorMapping(() =>
       CrosswordLogic.powerupWord({
@@ -191,7 +190,7 @@ export const apiRouter = {
     );
   }),
   crosswordFinalize: os.crosswordFinalize.handler(async ({ input, context }) => {
-    const userId = assertAuthenticated(context);
+    const userId = assertActor(context);
 
     return withDomainErrorMapping(() =>
       CrosswordLogic.finalize({
@@ -202,7 +201,7 @@ export const apiRouter = {
     );
   }),
   crosswordGiveUp: os.crosswordGiveUp.handler(async ({ input, context }) => {
-    const userId = assertAuthenticated(context);
+    const userId = assertActor(context);
 
     return withDomainErrorMapping(() =>
       CrosswordLogic.giveUp({
@@ -212,8 +211,5 @@ export const apiRouter = {
         events: input.events,
       })
     );
-  }),
-  topics: os.topics.handler(async ({ input }) => {
-    return TopicsLogic.getTopics(input.locale);
   }),
 };

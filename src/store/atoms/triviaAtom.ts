@@ -48,6 +48,7 @@ export type TriviaBufferedEvent = {
 export type TriviaData = {
   sessionId: string | null;
   dailyAlreadyPlayed: boolean;
+  dailyAvailability: "unknown" | "available" | "unavailable";
   selectedDailyDate: string | null;
   dailyPlayedByDateLocale: Record<string, boolean>;
   localEvents: TriviaBufferedEvent[];
@@ -70,6 +71,7 @@ const createEmptyTriviaData = (gameMode: GameMode): TriviaData => ({
   difficulty: Difficulty.MEDIUM,
   sessionId: null,
   dailyAlreadyPlayed: false,
+  dailyAvailability: "unknown",
   selectedDailyDate: null,
   dailyPlayedByDateLocale: {},
   localEvents: [],

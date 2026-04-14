@@ -1,3 +1,5 @@
+import { gamesConfig } from "@/config/games";
+
 export type EntrySource = 'theme' | 'fill';
 
 export type ClueEntry = {
@@ -13,7 +15,7 @@ export type LengthBucketSplit = {
   b9p: number;
 };
 
-export const MIN_GRID_WORD_LENGTH = 3;
+export const MIN_GRID_WORD_LENGTH = gamesConfig.crossword.generation.wordLength.minGrid;
 const ENYE_REGEX = /(?:ñ|n\u0303)/iu;
 
 const sanitizeCrosswordWord = (rawWord: string): string | null => {

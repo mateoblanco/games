@@ -1,3 +1,5 @@
+import { gamesConfig } from "@/config/games";
+
 /**
  * Template-based mini crossword filler.
  *
@@ -168,7 +170,7 @@ export function tryFillMiniTemplate(words: string[]): MiniTemplateResult | null 
     wordsByLength.get(len)!.push(word);
   }
 
-  const SIZE = 5;
+  const SIZE = gamesConfig.miniCrossword.generation.gridSize;
 
   for (const tpl of TEMPLATES) {
     const blackSet = new Set(tpl.blackCells.map(([r, c]) => `${r},${c}`));

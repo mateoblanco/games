@@ -46,8 +46,16 @@
     color: var(--color-text);
     text-align: center;
     font-family: var(--font-bricolage-grotesque);
-
+    user-select: none;
+    
     @include tablet {
         font-size: 32px;
     }
+}
+
+.subtitle {
+    font-size: 14px;
+    color: var(--color-input-placeholder);
+    text-align: center;
+    line-height: 1.4;
 }

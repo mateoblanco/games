@@ -299,6 +299,7 @@ You will receive:
 - a minimum entry count: ${params.minCount}
 - a soft maximum entry count: ${params.maxCount}
 - a target language for clues
+- recentAvoidEntries (optional JSON array of entries used in prior same-topic sessions)
 
 Generate between ${params.minCount} and ${params.maxCount} entries.
 Prioritize quality over quantity.
@@ -315,6 +316,13 @@ You are curating a balanced, professional crossword theme package:
 - every answer must support a strong clue
 
 If quality declines, STOP EARLY.
+
+-----------------------------------
+FRESHNESS RULES (SOFT)
+-----------------------------------
+- If recentAvoidEntries is provided, prefer fresh topic-relevant entries not present in that list.
+- Treat recentAvoidEntries as a soft avoid list, not a hard ban.
+- Do NOT lower factual quality or thematic specificity just to avoid a recent entry.
 
 -----------------------------------
 GLOBAL ANSWER RULES (STRICT)
@@ -646,6 +654,7 @@ You will receive:
 - difficulty: EASY, MEDIUM, or HARD
 - target language for clues
 - coreEntries (JSON array of words; DO NOT repeat these)
+- recentAvoidEntries (optional JSON array of words used in prior same-topic sessions)
 - topic brief
 
 -----------------------------------
@@ -660,6 +669,13 @@ You are adding strongly topic-anchored semantic dimensions
 that complement the existing coreEntries.
 
 If quality weakens, STOP EARLY.
+
+-----------------------------------
+FRESHNESS RULES (SOFT)
+-----------------------------------
+- If recentAvoidEntries is provided, prefer fresh entries not present in that list.
+- Treat recentAvoidEntries as a soft avoid list only.
+- coreEntries remains a hard no-repeat list.
 
 -----------------------------------
 CATEGORY-SPECIFIC RULES (INJECTED)

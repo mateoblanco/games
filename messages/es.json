@@ -13,7 +13,14 @@
         "daily_mini_crossword": "Mini diario",
         "daily_topic": "Tema del día: {topic}",
         "game_mode_themed": "Tematico",
-        "game_mode_daily": "Diario"
+        "game_mode_daily": "Diario",
+        "themed_quota_subtitle":"1 juego temático por día durante la beta",
+        "guest_themed_title": "Iniciá sesión para elegir un tema",
+        "guest_themed_description": "Creá una cuenta para jugar partidas personalizadas y elegir tus temas favoritos.",
+        "beta_limit_reached_title": "Límite beta alcanzado",
+        "beta_limit_reached_description": "Podés crear 1 juego temático por día durante la beta.",
+        "beta_limit_reached_hint": "Los juegos diarios siempre están disponibles.",
+        "beta_limit_reached_next_available": "Próximo juego en"
     },
     "Error": {
         "title": "¡Ups!",
@@ -23,6 +30,7 @@
         "sessionNotActive": "Esta partida ya terminó.",
         "sessionNotOwned": "No tenés acceso a esta partida.",
         "rateLimitExceeded": "Estás haciendo demasiados intentos. Probá de nuevo en un momento.",
+        "planLimitReached": "Ya usaste tu juego temático de hoy para este plan.",
         "invalidTopic":"Probá con un tema más claro, como una persona, lugar o cosa"
     },
     "UserMenu": {
@@ -32,7 +40,8 @@
         "sign_in": "Iniciar sesión",
         "sign_up": "Crear cuenta",
         "preferences": "Preferencias",
-        "language": "Idioma"
+        "language": "Idioma",
+        "give_feedback": "Feedback"
     },
     "UserModal": {
         "profile_tab": "Perfil",
@@ -54,6 +63,13 @@
         "mini_crossword_title": "Mini Crucigrama",
         "daily_mini_crosswords": "Mini crucigramas diarios",
         "language": "Idioma"
+    },
+    "FeedbackModal": {
+        "title": "Feedback",
+        "message": "Tu feedback es valioso para nosotros. Por favor, compartí tus ideas para ayudar a dar forma al futuro de nuestra app.",
+        "send_label": "Enviar",
+        "cancel_label": "Cancelar",
+        "placeholder": "Tu feedback..."
     },
     "Home":{
         "heading": "Elegí un juego. Tomate una Pausa."
@@ -99,7 +115,8 @@
             },
             "DailyGames": {
                 "daily_already_played_1": "Ya jugaste hoy",
-                "daily_already_played_2": "Próximo juego en"
+                "daily_already_played_2": "Próximo juego en",
+                "daily_unavailable": "El juego de hoy todavía no está disponible."
             },
             "StartGame": {
                 "game_name_crossword": "Crucigrama",
@@ -132,14 +149,15 @@
                 "result": "Resultado",
                 "time": "Tiempo",
                 "power_ups": "Poderes"
+            },
+            "Header": {
+                "Menu": {
+                    "give_up_label": "Rendirse",
+                    "give_feedback_label": "Feedback"
+                }
             }
         },
         "Trivia": {
-            "Header": {
-                "Menu": {
-                    "give_up_label": "Rendirse"
-                }
-            },
             "FinishedGameModal": {
                 "star_medal_title_1": "Sos un genio",
                 "star_medal_title_2": "Modo experto",
@@ -172,7 +190,6 @@
                 "Menu": {
                     "check_results_label": "Verificar resultados",
                     "clear_label": "Limpiar grilla",
-                    "give_up_label": "Rendirse",
                     "print_label": "Imprimir",
                     "game_preferences_label": "Preferencias de juego"
                 }

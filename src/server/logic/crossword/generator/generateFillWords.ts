@@ -1,4 +1,5 @@
 import { generateText } from 'ai';
+import { gamesConfig } from '@/config/games';
 import {
   ClueEntriesRangeSchema,
   TopicBrief,
@@ -41,7 +42,7 @@ export const getFillAssistEntries = async (params: {
     const maxFillLength = Math.min(params.maxFillLength ?? 6, params.gridSize);
     const targetCount = params.targetCount ?? DAILY_GENERATION_PROFILE.target;
   
-    const isMini = params.gridSize === 5;
+    const isMini = params.gridSize === gamesConfig.miniCrossword.generation.gridSize;
     const prompt = [
       `Topic: ${params.topic}`,
       `Difficulty: ${params.difficulty}`,
@@ -69,7 +70,9 @@ export const getFillAssistEntries = async (params: {
                   targetCount,
                   minCount: min,
                   maxCount: max,
-                  mini5x5: params.gridSize === 5 && maxFillLength <= 5,
+                  mini5x5:
+                    params.gridSize === gamesConfig.miniCrossword.generation.gridSize
+                    && maxFillLength <= gamesConfig.miniCrossword.generation.maxWordLength,
                 }),
               prompt,
               schema: ClueEntriesRangeSchema(min, max),

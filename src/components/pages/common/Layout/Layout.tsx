@@ -10,6 +10,7 @@ import { uiAtom } from "@/store/atoms/uiAtom";
 import { useAtom } from "jotai";
 import { usePathname } from "next/navigation";
 import { useLocale } from "next-intl";
+import FeedbackModal from "@/components/common/FeedbackModal/FeedbackModal";
 
 type Props = {
     children: React.ReactNode,
@@ -45,6 +46,10 @@ const Layout = (props: Props) => {
                 openModal={uiData.userModalOpen}
                 onOpenChange={(open) => setUiData(prev => ({ ...prev, userModalOpen: open }))}
                 openTab={uiData.userModalTab}
+            />
+            <FeedbackModal
+                openModal={uiData.feedbackModalOpen}
+                onOpenChange={(open) => setUiData(prev => ({ ...prev, feedbackModalOpen: open }))}
             />
         </section>
     )

@@ -5,6 +5,7 @@ import type { ContractRouterClient } from "@orpc/contract";
 import { OpenAPILink } from "@orpc/openapi-client/fetch";
 import { createTanstackQueryUtils } from "@orpc/tanstack-query";
 import { apiContract } from "./contract";
+import { EnvHelper } from "@/utils/EnvHelper";
 
 export type AppORPCClient = ContractRouterClient<typeof apiContract>;
 
@@ -13,8 +14,8 @@ const getORPCBaseUrl = () => {
     return `${window.location.origin}/api`;
   }
 
-  if (process.env.NEXT_PUBLIC_APP_URL) {
-    return `${process.env.NEXT_PUBLIC_APP_URL.replace(/\/$/, "")}/api`;
+  if (EnvHelper.public.appUrl) {
+    return `${EnvHelper.public.appUrl}/api`;
   }
 
   return "http://localhost:3000/api";

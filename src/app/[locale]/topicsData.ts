@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/nextjs";
 import { unstable_cache } from "next/cache";
 import { TopicsLogic } from "@/server/logic/topics/topicLogic";
 
@@ -38,6 +39,7 @@ export const getInitialTopics = async (locale: string): Promise<InitialTopics> =
 
     return { loaded: true, exploreCrosswordTopics: exploreCrosswordTopicsRaw, exploreTriviaTopics: exploreTriviaTopicsRaw };
   } catch (error) {
+    Sentry.captureException(error);
     console.error("Failed to get topics:", error);
     return { loaded: false, exploreCrosswordTopics: null, exploreTriviaTopics: null };
   }

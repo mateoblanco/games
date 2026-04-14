@@ -15,6 +15,10 @@
     width: 100%;
     z-index: 2;
 
+    @include tablet {
+        padding: 0 24px;
+    }
+
     @include desktop {
         padding: 0 40px;
     }
@@ -35,7 +39,7 @@
     transform: translateY(0px);
 
     @include tablet {
-        transform: translateY(-1px);
+        transform: translateY(1.5px);
     }
 
     path {
@@ -54,10 +58,44 @@
             fill: var(--color-logo-crossword);
         }
     }
+
     &.mini_crossword {
         path {
             fill: var(--color-logo-mini-crossword);
         }
+    }
+}
+
+.beta_badge {
+    padding: 2px 6px;
+    border-radius: 32px;
+    font-size: 10px;
+    font-weight: 600;
+    user-select: none;
+    text-decoration: none;
+    letter-spacing: 0.05em;
+    transition: background-color 0.1s linear, color 0.1s linear, border-color 0.1s linear;
+
+    background-color: var(--color-token-neutral-20);
+        border: 1px solid var(--color-token-neutral-30);
+        color: var(--color-token-neutral-60);
+
+    &.trivia {
+        background-color: var(--color-token-purple-10);
+        border: 1px solid var(--color-token-purple-30);
+        color: var(--color-token-purple-60);
+    }
+
+    &.crossword {
+        background-color: var(--color-token-yellow-40);
+        border: 1px solid var(--color-token-yellow-60);
+        color: var(--color-token-yellow-70);
+    }
+
+    &.mini_crossword {
+        background-color: var(--color-token-blue-10);
+        border: 1px solid var(--color-token-blue-30);
+        color: var(--color-token-blue-60);
     }
 }
 
@@ -73,6 +111,14 @@
 
     @include tablet {
         display: none;
+    }
+}
+
+.feedback_button_container{
+    display: none;
+
+    @include desktop {
+        display: block;
     }
 }
 

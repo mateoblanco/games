@@ -3,7 +3,7 @@ import CrosswordGrid from "./CrosswordGrid/CrosswordGrid";
 import Clues from "./Clues/Clues";
 import styles from "./Crossword.module.scss";
 import GameHeader from "../common/GameHeader/GameHeader";
-import { useAtom } from "jotai";
+import { useAtom, useSetAtom } from "jotai";
 import { MEDIA_QUERY_CLUES_BREAKPOINT } from "./constants";
 import { useTranslations } from "next-intl";
 import { CheckMode, GameType, PowerUp, TimerMode } from "@/store/atoms/common";
@@ -16,9 +16,10 @@ import Select from "../base/Select/Select";
 import { useScopedCrosswordAtom, useScopedCrosswordMode } from "./CrosswordModeProvider";
 import { useCrosswordQueries } from "@/hooks/GameQueries/useCrosswordQueries";
 import { useMiniCrosswordQueries } from "@/hooks/GameQueries/useMiniCrosswordQueries";
-import Button from "../base/Button/Button";
 import CheckAnswersIcon from "@/assets/icons/check_answers.svg";
 import Popover from "../base/Popover/Popover";
+import Spinner from "../base/Spinner/Spinner";
+import { uiAtom } from "@/store/atoms/uiAtom";
 
 type Props = {
   setStartGame: (start: boolean) => void;
@@ -34,7 +35,8 @@ const Crossword = (props: Props) => {
   const [openFinishedGameModal, setOpenFinishedGameModal] = useState(false);
   const t = useTranslations('Games.Crossword');
   const tStartGame = useTranslations('Games.Common.StartGame');
-
+  const tCommon = useTranslations('Games.Common');
+  const setUiData = useSetAtom(uiAtom);
   const { crosswordActions: classicCrosswordActions } = useCrosswordQueries();
   const { crosswordActions: miniCrosswordActions } = useMiniCrosswordQueries();
   const crosswordActions =
@@ -154,6 +156,10 @@ const Crossword = (props: Props) => {
     }));
   }
 
+  const handleFeedbackClick = () => {
+    setUiData(prev => ({ ...prev, feedbackModalOpen: true }));
+  }
+
   const headerMenuOptions: MenuItemSection[] = [
 
     {
@@ -200,7 +206,13 @@ const Crossword = (props: Props) => {
       items: [
         {
           type: "menu-item",
-          label: t('Header.Menu.give_up_label'),
+          label: tCommon("Header.Menu.give_feedback_label"),
+          onClick: handleFeedbackClick,
+          disabled: Boolean(crosswordData.finishedGame) || isHeaderActionPending,
+        },
+        {
+          type: "menu-item",
+          label: tCommon("Header.Menu.give_up_label"),
           onClick: handleGiveUp,
           disabled: Boolean(crosswordData.finishedGame) || isHeaderActionPending,
           danger: true,
@@ -310,15 +322,16 @@ const Crossword = (props: Props) => {
         ]}
 
         otherActions={
-         crosswordData.gameConfig.checkMode === 'manual' ? <Popover description={t('Header.Menu.check_results_label')}><Button
-            ariaLabel={t('Header.Menu.check_results_label')}
-            icon={<CheckAnswersIcon width={14} height={14} />}
-            onClick={handleCheckResults}
-            type="button"
-            variant="ghost"
-            isLoading={isCheckingManual}
-            disabled={Boolean(crosswordData.finishedGame) || isHeaderActionPending}
-          /> </Popover>: null
+         crosswordData.gameConfig.checkMode === 'manual' ? <Popover description={t('Header.Menu.check_results_label')}
+         onClick={handleCheckResults}
+         disabled={Boolean(crosswordData.finishedGame) || isHeaderActionPending}
+         >
+          <div className={styles.game_custom_action}>
+
+          {isCheckingManual ? <Spinner size="small" /> : <CheckAnswersIcon width={14} height={14} />}
+          </div>
+          
+           </Popover>: null
        }
       />
       <div className={styles.container}
