@@ -1,6 +1,7 @@
 import "server-only";
 
 import { Redis } from "@upstash/redis";
+import { EnvHelper } from "@/utils/EnvHelper";
 
 let redisInstance: Redis | null = null;
 
@@ -9,7 +10,7 @@ export const getRedis = (): Redis => {
     return redisInstance;
   }
 
-  const hasRequiredEnv = Boolean(process.env.UPSTASH_REDIS_REST_URL) && Boolean(process.env.UPSTASH_REDIS_REST_TOKEN);
+  const hasRequiredEnv = Boolean(EnvHelper.server.upstashRedisRestUrl) && Boolean(EnvHelper.server.upstashRedisRestToken);
 
   if (!hasRequiredEnv) {
     throw new Error("Missing Upstash Redis env vars: UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN");

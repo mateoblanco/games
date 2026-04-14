@@ -40,7 +40,8 @@
         "sign_in": "Iniciar sesión",
         "sign_up": "Crear cuenta",
         "preferences": "Preferencias",
-        "language": "Idioma"
+        "language": "Idioma",
+        "give_feedback": "Feedback"
     },
     "UserModal": {
         "profile_tab": "Perfil",
@@ -62,6 +63,13 @@
         "mini_crossword_title": "Mini Crucigrama",
         "daily_mini_crosswords": "Mini crucigramas diarios",
         "language": "Idioma"
+    },
+    "FeedbackModal": {
+        "title": "Feedback",
+        "message": "Tu feedback es valioso para nosotros. Por favor, compartí tus ideas para ayudar a dar forma al futuro de nuestra app.",
+        "send_label": "Enviar",
+        "cancel_label": "Cancelar",
+        "placeholder": "Tu feedback..."
     },
     "Home":{
         "heading": "Elegí un juego. Tomate una Pausa."
@@ -141,14 +149,15 @@
                 "result": "Resultado",
                 "time": "Tiempo",
                 "power_ups": "Poderes"
+            },
+            "Header": {
+                "Menu": {
+                    "give_up_label": "Rendirse",
+                    "give_feedback_label": "Feedback"
+                }
             }
         },
         "Trivia": {
-            "Header": {
-                "Menu": {
-                    "give_up_label": "Rendirse"
-                }
-            },
             "FinishedGameModal": {
                 "star_medal_title_1": "Sos un genio",
                 "star_medal_title_2": "Modo experto",
@@ -181,7 +190,6 @@
                 "Menu": {
                     "check_results_label": "Verificar resultados",
                     "clear_label": "Limpiar grilla",
-                    "give_up_label": "Rendirse",
                     "print_label": "Imprimir",
                     "game_preferences_label": "Preferencias de juego"
                 }

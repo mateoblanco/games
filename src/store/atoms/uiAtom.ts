@@ -7,6 +7,7 @@ export type UIAtom = {
     userModalTab: UserModalTab,
     gameActive: GameType | null,
     isPlaying: boolean,
+    feedbackModalOpen: boolean,
 }
 
 export const uiAtom = atom<UIAtom>({
@@ -14,4 +15,5 @@ export const uiAtom = atom<UIAtom>({
     userModalTab: UserModalTab.PROFILE,
     gameActive: null,
     isPlaying: false,
+    feedbackModalOpen: false,
 })

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { routing } from "@/i18n/routing";
+import { EnvHelper } from "@/utils/EnvHelper";
 
 type AppLocale = (typeof routing.locales)[number];
 
@@ -123,13 +124,13 @@ const isAppLocale = (locale: string): locale is AppLocale =>
   routing.locales.includes(locale as AppLocale);
 
 const getSiteUrl = () => {
-  const siteUrl = process.env.NEXT_PUBLIC_APP_URL?.trim();
+  const siteUrl = EnvHelper.public.appUrl;
 
   if (!siteUrl) {
     return DEFAULT_SITE_URL;
   }
-
-  return siteUrl.replace(/\/$/, "");
+ 
+  return siteUrl;
 };
 
 export const getMetadataBase = () => new URL(getSiteUrl());

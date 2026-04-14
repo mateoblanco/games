@@ -12,6 +12,9 @@ import LanguageSwitcher from "@/components/common/LanguageSwitcher/LanguageSwitc
 import { GameType } from "@/store/atoms/common";
 import classNames from "classnames";
 import FaceIcon from "@/assets/icons/face.svg";
+import { useDeviceType } from "@/hooks/useDeviceType";
+import FeedbackIcon from "@/assets/icons/feedback.svg";
+import type { MenuItemSection } from "@/components/base/Menu/Menu";
 
 type Props = {
     gameType?: GameType;
@@ -22,7 +25,55 @@ const UserMenu = (props: Props) => {
     const clerk = useClerk();
     const userData = useUser();
     const setUiData = useSetAtom(uiAtom);
-    const avatarLetter = userData.name.charAt(0).toUpperCase() || "?";
+    const { isDesktop} = useDeviceType();
+    const profileSection = {
+        items: [{
+            type: "menu-item" as const,
+            label: tMenu("profile"),
+            icon: <ProfileIcon width={16} height={16} />,
+            onClick: () => {
+                setUiData(prev => ({ ...prev, userModalOpen: true, userModalTab: UserModalTab.PROFILE }))
+            }
+        }]
+    } satisfies MenuItemSection;
+
+    const mobileFeedbackSection = {
+        items: [{
+            type: "menu-item" as const,
+            label: tMenu("give_feedback"),
+            icon: <FeedbackIcon width={16} height={16} />,
+            onClick: () => {
+                setUiData(prev => ({ ...prev, feedbackModalOpen: true }))
+            }
+        }]
+    } satisfies MenuItemSection;
+
+    const preferencesSection = {
+        items: [{
+            type: "menu-render" as const,
+            label: tMenu("language"),
+            renderAction: <LanguageSwitcher />
+        }],
+        sectionTitle: tMenu("preferences"),
+    } satisfies MenuItemSection;
+
+    const logoutSection = {
+        items: [{
+            type: "menu-item" as const,
+            label: tMenu("logout"),
+            icon: <LogoutIcon width={16} height={16} />,
+            onClick: () => {
+                void clerk.signOut();
+            },
+        }],
+    } satisfies MenuItemSection;
+
+    const itemsSections: MenuItemSection[] = [
+        profileSection,
+        ...(!isDesktop ? [mobileFeedbackSection] : []),
+        preferencesSection,
+        logoutSection
+    ];
 
     return (
         <Menu
@@ -31,45 +82,13 @@ const UserMenu = (props: Props) => {
                 [styles.trivia]: props.gameType === GameType.TRIVIA,
                 [styles.mini_crossword]: props.gameType === GameType.MINI_CROSSWORD,
             })}>
-                {/* {avatarLetter} */}
                 <FaceIcon width={16} height={16} />
             </div>}
             menuHeader={<div className={styles.menu_header}>
                 <div className={styles.menu_header_user}>{userData.name}</div>
                 <div className={styles.menu_header_email}>{userData.email}</div>
             </div>}
-            itemsSections={[
-                {
-                    items: [{
-                        type: "menu-item",
-                        label: tMenu("profile"),
-                        icon: <ProfileIcon width={16} height={16} />,
-                        onClick: () => {
-                            setUiData(prev => ({ ...prev, userModalOpen: true, userModalTab: UserModalTab.PROFILE }))
-                        }
-                    },
-                    ]
-                },
-                {
-                    items: [{
-                        type: "menu-render",
-                        label: tMenu("language"),
-                        renderAction: <LanguageSwitcher />
-                    },],
-                    sectionTitle: tMenu("preferences"),
-                },
-                {
-                    items: [{
-                        type: "menu-item",
-                        label: tMenu("logout"),
-                        icon: <LogoutIcon width={16} height={16} />,
-                        onClick: () => {
-                            void clerk.signOut();
-                        },
-                    }],
-                }
-
-            ]}
+            itemsSections={itemsSections}
         />
     )
 }

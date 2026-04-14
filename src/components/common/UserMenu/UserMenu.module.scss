@@ -1,9 +1,15 @@
+@use 'sass:color';
+
 .user_avatar {
-    width: 32px;
-    height: 32px;
+    width: 34px;
+    height: 34px;
     border-radius: 8px;
     background-color: var(--color-user-menu-avatar-background);
-    border: 2px solid var(--color-user-menu-avatar-border);
+    border: 1px solid var(--color-user-menu-avatar-border);
+    box-shadow:
+    inset 0 2px 4px rgba(255, 255, 255, 0.40),
+    inset 0 -2px 4px color-mix(in srgb, var(--color-user-menu-avatar-border) 80%, black 20%),
+    0 2px 2px rgba(0, 0, 0, 0.2);
     text-align: center;
     display: flex;
     align-items: center;
@@ -14,31 +20,44 @@
     color: var(--color-user-menu-avatar-text);
     transition: all 0.2s ease-in-out;
     animation: show 0.2s ease-in-out forwards;
-    svg{
-        path{
+
+    svg {
+        path {
             fill: currentColor;
         }
     }
-    
-    &.crossword {
 
+    &.crossword {
         background-color: var(--color-user-menu-avatar-background-crossword);
         color: var(--color-user-menu-avatar-text-crossword);
         border-color: var(--color-user-menu-avatar-border-crossword);
 
-       
+        box-shadow:
+            inset 0 2px 4px rgba(255, 255, 255, 0.40),
+            inset 0 -2px 4px color-mix(in srgb, var(--color-user-menu-avatar-border-crossword) 80%, black 20%),
+            0 2px 2px rgba(0, 0, 0, 0.2);
     }
 
     &.trivia {
         background-color: var(--color-user-menu-avatar-background-trivia);
         color: var(--color-user-menu-avatar-text-trivia);
         border-color: var(--color-user-menu-avatar-border-trivia);
+
+        box-shadow:
+        inset 0 2px 4px rgba(255, 255, 255, 0.40),
+        inset 0 -2px 4px color-mix(in srgb, var(--color-user-menu-avatar-border-trivia) 80%, black 20%),
+        0 2px 2px rgba(0, 0, 0, 0.2);
     }
 
     &.mini_crossword {
         background-color: var(--color-user-menu-avatar-background-mini-crossword);
         color: var(--color-user-menu-avatar-text-mini-crossword);
         border-color: var(--color-user-menu-avatar-border-mini-crossword);
+
+        box-shadow:
+        inset 0 2px 4px rgba(255, 255, 255, 0.40),
+        inset 0 -2px 4px color-mix(in srgb, var(--color-user-menu-avatar-border-mini-crossword) 80%, black 20%),
+        0 2px 2px rgba(0, 0, 0, 0.2);
     }
 }
 
@@ -47,6 +66,7 @@
         transform: scale(0.8);
         opacity: 0;
     }
+
     100% {
         transform: scale(1);
         opacity: 1;

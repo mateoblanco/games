@@ -4,10 +4,11 @@ import * as Sentry from "@sentry/nextjs";
 import { randomUUID } from "crypto";
 import { ConflictDomainError } from "@/server/domain/errors";
 import { getRedis } from "@/server/redis";
+import { EnvHelper } from "@/utils/EnvHelper";
 
 const ENFORCE_DAILY_GENERATION_GATE =
-  process.env.NODE_ENV === "production" && process.env.DISABLE_DAILY_GENERATION_GATE !== "true";
-const ENFORCE_THEMED_GENERATION_GATE = process.env.NODE_ENV === "production";
+  EnvHelper.runtime.isProduction && !EnvHelper.flags.disableDailyGenerationGate;
+const ENFORCE_THEMED_GENERATION_GATE = EnvHelper.runtime.isProduction;
 const DEFAULT_POLL_INTERVAL_MS = 500;
 const DEFAULT_LOCK_TTL_SECONDS = 180;
 

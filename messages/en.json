@@ -40,7 +40,8 @@
         "sign_in": "Log in",
         "sign_up": "Sign up",
         "preferences": "Preferences",
-        "language": "Language"
+        "language": "Language",
+        "give_feedback": "Give Feedback"
     },
     "UserModal": {
         "profile_tab": "Profile",
@@ -62,6 +63,13 @@
         "mini_crossword_title": "Mini Crossword",
         "daily_mini_crosswords": "Daily mini crosswords",
         "language": "Language"
+    },
+    "FeedbackModal": {
+        "title": "Give Feedback",
+        "message": "Your feedback is valuable as we develop our product. Please share your thoughts to help shape the future of our app.",
+        "send_label": "Send",
+        "cancel_label": "Cancel",
+        "placeholder": "Your feedback..."
     },
     "Home":{
         "heading": "Pick a game. Take a pausa"
@@ -141,15 +149,16 @@
                 "result": "Result",
                 "time": "Time",
                 "power_ups": "Power ups"
+            },
+            "Header":{
+                "Menu": {
+                    "give_feedback_label": "Give Feedback",
+                    "give_up_label": "Give Up"
+                }
             }
            
         },
         "Trivia": {
-            "Header": {
-                "Menu": {
-                    "give_up_label": "Give Up"
-                }
-            },
             "FinishedGameModal": {
                 "star_medal_title_1": "Quiz Master",
                 "star_medal_title_2": "All Skill",
@@ -182,7 +191,6 @@
                 "Menu": {
                     "check_results_label": "Check results",
                     "clear_label": "Clear grid",
-                    "give_up_label": "Give Up",
                     "print_label": "Print",
                     "game_preferences_label": "Game preferences"
                 }

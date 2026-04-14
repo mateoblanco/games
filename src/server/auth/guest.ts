@@ -1,4 +1,5 @@
 import { createHmac, randomUUID, timingSafeEqual } from "crypto";
+import { EnvHelper } from "@/utils/EnvHelper";
 
 export const GUEST_ID_COOKIE_NAME = "guest_id";
 export const GUEST_DAILY_PLAYS_COOKIE_NAME = "guest_daily_plays";
@@ -7,13 +8,7 @@ const COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 365;
 const GUEST_DAILY_PLAYS_RETENTION_DAYS = 14;
 
 const getGuestCookieSigningSecret = (): string => {
-  const secret = process.env.GUEST_COOKIE_SIGNING_SECRET ?? process.env.CLERK_SECRET_KEY;
-
-  if (!secret) {
-    throw new Error("Missing GUEST_COOKIE_SIGNING_SECRET or CLERK_SECRET_KEY for guest cookie signing");
-  }
-
-  return secret;
+  return EnvHelper.server.guestCookieSigningSecret;
 };
 
 const createCookieSignature = (cookieName: string, payload: string): string => {
@@ -94,7 +89,7 @@ const serializeCookie = (params: {
     "SameSite=Lax",
   ];
 
-  if (process.env.NODE_ENV === "production") {
+  if (EnvHelper.runtime.isProduction) {
     parts.push("Secure");
   }
 

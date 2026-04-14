@@ -9,11 +9,12 @@ import {
 } from "@/config/plans";
 import { PlanLimitReachedDomainError } from "@/server/domain/errors";
 import * as SharedGameRepository from "@/server/dataRepository/shared/gameRepository";
+import { EnvHelper } from "@/utils/EnvHelper";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const areThemedDailyLimitsDisabled = (): boolean =>
-  process.env.NODE_ENV !== "production"
-  && process.env.DISABLE_THEMED_DAILY_LIMITS === "true";
+  !EnvHelper.runtime.isProduction
+  && EnvHelper.flags.disableThemedDailyLimits;
 
 const getUtcDayWindow = (now = new Date()) => {
   const dayStart = new Date(Date.UTC(

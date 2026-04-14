@@ -3,6 +3,7 @@ import "server-only";
 import { RateLimitExceededDomainError } from "@/server/domain/errors";
 import { getRedis } from "@/server/redis";
 import { createApiErrorResponse } from "@/server/api-errors";
+import { EnvHelper } from "@/utils/EnvHelper";
 
 type EndpointAuthLevel = "public" | "guest_or_user" | "authenticated";
 type EndpointCostLevel = "low" | "moderate" | "high";
@@ -36,9 +37,9 @@ export type ApiRequestProtectionContext = {
 const FLAGGED_RESPONSE_STATUSES = new Set([401, 404, 409, 429]);
 
 const DEFAULT_RATE_LIMIT_MESSAGE = "Too many requests, please try again in a minute";
-const TRUST_PROXY_HEADERS = process.env.TRUST_PROXY_HEADERS === "true";
+const TRUST_PROXY_HEADERS = EnvHelper.flags.trustProxyHeaders;
 const ENFORCE_API_RATE_LIMIT =
-  process.env.NODE_ENV === "production" && process.env.DISABLE_API_RATE_LIMIT !== "true";
+  EnvHelper.runtime.isProduction && !EnvHelper.flags.disableApiRateLimit;
 
 const endpointSecurityByPath: Record<string, EndpointSecurityDescriptor> = {
   "/api/daily_status": {

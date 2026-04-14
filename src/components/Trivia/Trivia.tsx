@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useAtomValue } from "jotai";
+import { useAtomValue, useSetAtom } from "jotai";
 import Questions from "./Questions/Questions";
 import GameHeader from "../common/GameHeader/GameHeader";
 import { useTranslations } from "next-intl";
@@ -9,6 +9,7 @@ import PowerUpButton from "../common/PowerUpButton/PowerUpButton";
 import { useScopedTriviaAtom, useScopedTriviaMode } from "./TriviaModeProvider";
 import { useTriviaQueries } from "@/hooks/GameQueries/useTriviaQueries";
 import type { TopicCategory } from "@/server/logic/types";
+import { uiAtom } from "@/store/atoms/uiAtom";
 
 type Props = {
   setStartGame: (start: boolean) => void;
@@ -33,6 +34,9 @@ const Trivia = (props: Props) => {
   const isApplyingPowerUpRef = useRef(false);
 
   const t = useTranslations("Games.Trivia");
+  const tCommon = useTranslations('Games.Common');
+  const setUiData = useSetAtom(uiAtom);
+
   const { triviaActions } = useTriviaQueries();
 
   const currentQuestion = triviaData.questions[triviaData.currentQuestionIndex] ?? null;
@@ -288,6 +292,11 @@ const Trivia = (props: Props) => {
     setStartGame(false);
   }, [clearPendingAdvance, mode, sessionId, setStartGame, triviaActions, triviaData.finishedGame, triviaData.isSubmitting]);
 
+  const handleFeedbackClick = () => {
+    setUiData(prev => ({ ...prev, feedbackModalOpen: true }));
+  }
+
+  
   const renderPowerUp = (powerUp: PowerUp) => {
     const disabled =
       powerUp.uses <= 0 ||
@@ -358,7 +367,13 @@ const Trivia = (props: Props) => {
             {
               items: [
                 {
-                  label: t("Header.Menu.give_up_label"),
+                  type: "menu-item",
+                  label: tCommon("Header.Menu.give_feedback_label"),
+                  onClick: handleFeedbackClick,
+                  disabled: Boolean(triviaData.isSubmitting),
+                },
+                {
+                  label: tCommon("Header.Menu.give_up_label"),
                   onClick: () => {
                     void handleGiveUp();
                   },

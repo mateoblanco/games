@@ -1,3 +1,5 @@
+import { EnvHelper } from "@/utils/EnvHelper";
+
 const buildContentSecurityPolicy = () => {
   const directives = [
     "default-src 'self'",
@@ -13,7 +15,7 @@ const buildContentSecurityPolicy = () => {
     "frame-src 'self' https://*.clerk.accounts.dev https://*.clerk.dev https://*.clerk.com",
   ];
 
-  if (process.env.NODE_ENV === "production") {
+  if (EnvHelper.runtime.isProduction) {
     directives.push("upgrade-insecure-requests");
   }
 
@@ -30,7 +32,7 @@ export const applySecurityHeaders = <T extends Response>(response: T): T => {
     "camera=(), microphone=(), geolocation=(), browsing-topics=()"
   );
 
-  if (process.env.NODE_ENV === "production") {
+  if (EnvHelper.runtime.isProduction) {
     response.headers.set("Strict-Transport-Security", "max-age=63072000; includeSubDomains; preload");
   }
 

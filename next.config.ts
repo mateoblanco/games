@@ -1,6 +1,7 @@
 import { withSentryConfig } from '@sentry/nextjs';
 import type { NextConfig } from "next";
 import createNextIntlPlugin from 'next-intl/plugin';
+import { EnvHelper } from "./src/utils/EnvHelper";
 
 const nextConfig: NextConfig = {
   /* config options here */
@@ -47,7 +48,7 @@ export default withSentryConfig(withNextIntl(nextConfig), {
   project: "javascript-nextjs",
 
   // Only print logs for uploading source maps in CI
-  silent: !process.env.CI,
+  silent: !EnvHelper.runtime.isCi,
 
   // For all available options, see:
   // https://docs.sentry.io/platforms/javascript/guides/nextjs/manual-setup/

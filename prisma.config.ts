@@ -1,6 +1,7 @@
 import { config as loadEnv } from "dotenv";
 
 import { defineConfig } from "prisma/config";
+import { EnvHelper } from "./src/utils/EnvHelper";
 
 loadEnv({ path: ".env.local" });
 loadEnv();
@@ -11,6 +12,6 @@ export default defineConfig({
     path: "prisma/migrations",
   },
   datasource: {
-    url: process.env.DATABASE_URL,
+    url: EnvHelper.server.databaseUrl,
   },
 });

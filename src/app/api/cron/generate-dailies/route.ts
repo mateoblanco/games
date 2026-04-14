@@ -2,6 +2,7 @@ import * as Sentry from "@sentry/nextjs";
 import { NextResponse } from "next/server";
 import { CrosswordLogic } from "@/server/logic/crossword/crosswordLogic";
 import { TriviaLogic } from "@/server/logic/trivia/triviaLogic";
+import { EnvHelper } from "@/utils/EnvHelper";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
@@ -24,11 +25,7 @@ const getTomorrowUtcDate = (): Date => {
 const toDateKey = (value: Date): string => value.toISOString().slice(0, 10);
 
 const isAuthorizedCronRequest = (request: Request): boolean => {
-  const cronSecret = process.env.CRON_SECRET;
-  if (!cronSecret) {
-    throw new Error("Missing CRON_SECRET environment variable");
-  }
-
+  const cronSecret = EnvHelper.server.cronSecret;
   return request.headers.get("authorization") === `Bearer ${cronSecret}`;
 };
 
