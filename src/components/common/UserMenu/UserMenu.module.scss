@@ -36,6 +36,10 @@
             inset 0 2px 4px rgba(255, 255, 255, 0.40),
             inset 0 -2px 4px color-mix(in srgb, var(--color-user-menu-avatar-border-crossword) 80%, black 20%),
             0 2px 2px rgba(0, 0, 0, 0.2);
+
+            &:hover:not([data-disabled]) {
+                background-color: var(--color-user-menu-avatar-background-crossword-hover);
+              }
     }
 
     &.trivia {
@@ -47,6 +51,10 @@
         inset 0 2px 4px rgba(255, 255, 255, 0.40),
         inset 0 -2px 4px color-mix(in srgb, var(--color-user-menu-avatar-border-trivia) 80%, black 20%),
         0 2px 2px rgba(0, 0, 0, 0.2);
+
+        &:hover:not([data-disabled]) {
+            background-color: var(--color-user-menu-avatar-background-trivia-hover);
+          }
     }
 
     &.mini_crossword {
@@ -58,6 +66,10 @@
         inset 0 2px 4px rgba(255, 255, 255, 0.40),
         inset 0 -2px 4px color-mix(in srgb, var(--color-user-menu-avatar-border-mini-crossword) 80%, black 20%),
         0 2px 2px rgba(0, 0, 0, 0.2);
+
+        &:hover:not([data-disabled]) {
+            background-color: var(--color-user-menu-avatar-background-mini-crossword-hover);
+          }
     }
 }
 

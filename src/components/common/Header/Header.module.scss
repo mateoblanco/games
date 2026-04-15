@@ -191,4 +191,19 @@
     display: flex;
     align-items: center;
     gap: 8px;
+
+    animation: show 0.2s ease-in-out forwards;
+
+}
+
+@keyframes show {
+    0% {
+        transform: scale(0.8);
+        opacity: 0;
+    }
+
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
 }

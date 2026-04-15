@@ -119,20 +119,18 @@ const Header = (props: Props) => {
             </div>
             <div className={styles.auth_actions}>
                 <Show when="signed-out">
-                    <SignInButton mode="modal">
+                    <SignInButton mode="modal" oauthFlow="redirect">
                         <Button
                             type="button"
                             variant="secondary"
                             label={tMenu("sign_in")}
-                            onClick={() => { }}
                         />
                     </SignInButton>
-                    <SignUpButton mode="modal">
+                    <SignUpButton mode="modal" oauthFlow="redirect">
                         <Button
                             type="button"
                             variant="primary"
                             label={tMenu("sign_up")}
-                            onClick={() => { }}
                         />
                     </SignUpButton>
                 </Show>

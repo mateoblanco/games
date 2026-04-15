@@ -16,7 +16,7 @@ type Props = {
 } & (
         {
             type: 'button'
-            onClick: () => void,
+            onClick?: () => void,
         } | {
             type: 'submit'
             onClick?: never
