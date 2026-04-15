@@ -7,9 +7,9 @@
     background-color: var(--color-user-menu-avatar-background);
     border: 1px solid var(--color-user-menu-avatar-border);
     box-shadow:
-    inset 0 2px 4px rgba(255, 255, 255, 0.40),
-    inset 0 -2px 4px color-mix(in srgb, var(--color-user-menu-avatar-border) 80%, black 20%),
-    0 2px 2px rgba(0, 0, 0, 0.2);
+        inset 0 2px 4px rgba(255, 255, 255, 0.40),
+        inset 0 -2px 4px color-mix(in srgb, var(--color-user-menu-avatar-border) 80%, black 20%),
+        0 2px 2px rgba(0, 0, 0, 0.2);
     text-align: center;
     display: flex;
     align-items: center;
@@ -37,9 +37,9 @@
             inset 0 -2px 4px color-mix(in srgb, var(--color-user-menu-avatar-border-crossword) 80%, black 20%),
             0 2px 2px rgba(0, 0, 0, 0.2);
 
-            &:hover:not([data-disabled]) {
-                background-color: var(--color-user-menu-avatar-background-crossword-hover);
-              }
+        // &:hover:not([data-disabled]) {
+        //     background-color: var(--color-user-menu-avatar-background-crossword-hover);
+        // }
     }
 
     &.trivia {
@@ -48,13 +48,13 @@
         border-color: var(--color-user-menu-avatar-border-trivia);
 
         box-shadow:
-        inset 0 2px 4px rgba(255, 255, 255, 0.40),
-        inset 0 -2px 4px color-mix(in srgb, var(--color-user-menu-avatar-border-trivia) 80%, black 20%),
-        0 2px 2px rgba(0, 0, 0, 0.2);
+            inset 0 2px 4px rgba(255, 255, 255, 0.40),
+            inset 0 -2px 4px color-mix(in srgb, var(--color-user-menu-avatar-border-trivia) 80%, black 20%),
+            0 2px 2px rgba(0, 0, 0, 0.2);
 
-        &:hover:not([data-disabled]) {
-            background-color: var(--color-user-menu-avatar-background-trivia-hover);
-          }
+        // &:hover:not([data-disabled]) {
+        //     background-color: var(--color-user-menu-avatar-background-trivia-hover);
+        // }
     }
 
     &.mini_crossword {
@@ -63,13 +63,13 @@
         border-color: var(--color-user-menu-avatar-border-mini-crossword);
 
         box-shadow:
-        inset 0 2px 4px rgba(255, 255, 255, 0.40),
-        inset 0 -2px 4px color-mix(in srgb, var(--color-user-menu-avatar-border-mini-crossword) 80%, black 20%),
-        0 2px 2px rgba(0, 0, 0, 0.2);
+            inset 0 2px 4px rgba(255, 255, 255, 0.40),
+            inset 0 -2px 4px color-mix(in srgb, var(--color-user-menu-avatar-border-mini-crossword) 80%, black 20%),
+            0 2px 2px rgba(0, 0, 0, 0.2);
 
-        &:hover:not([data-disabled]) {
-            background-color: var(--color-user-menu-avatar-background-mini-crossword-hover);
-          }
+        // &:hover:not([data-disabled]) {
+        //     background-color: var(--color-user-menu-avatar-background-mini-crossword-hover);
+        // }
     }
 }
 
