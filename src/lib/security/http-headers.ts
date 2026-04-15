@@ -12,7 +12,7 @@ const buildContentSecurityPolicy = () => {
     "script-src 'self' 'unsafe-inline' 'unsafe-eval' https:",
     "worker-src 'self' blob:",
     "connect-src 'self' https: wss:",
-    "frame-src 'self' https://*.clerk.accounts.dev https://*.clerk.dev https://*.clerk.com",
+    "frame-src 'self' https://*.clerk.accounts.dev https://*.clerk.dev https://*.clerk.com https://challenges.cloudflare.com",
   ];
 
   if (EnvHelper.runtime.isProduction) {
