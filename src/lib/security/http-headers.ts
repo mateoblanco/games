@@ -29,7 +29,7 @@ export const applySecurityHeaders = <T extends Response>(response: T): T => {
   response.headers.set("X-Frame-Options", "DENY");
   response.headers.set(
     "Permissions-Policy",
-    "camera=(), microphone=(), geolocation=(), browsing-topics=()"
+    "camera=(), microphone=(), geolocation=()"
   );
 
   if (EnvHelper.runtime.isProduction) {

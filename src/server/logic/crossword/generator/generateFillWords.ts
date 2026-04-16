@@ -20,6 +20,18 @@ import { DAILY_CROSSWORD_PROMPT } from '../prompts/dailyCrosswordPrompt';
 import { DAILY_GENERATION_PROFILE } from '../utils';
 import { THEME_WORDS_FILL_PROMPT } from '../prompts/themedCrosswordPrompt';
 
+const toAbortReason = (abortSignal?: AbortSignal): Error | null => {
+  if (!abortSignal?.aborted) {
+    return null;
+  }
+
+  if (abortSignal.reason instanceof Error) {
+    return abortSignal.reason;
+  }
+
+  return new Error("This operation was aborted");
+};
+
 
 
 export const getFillAssistEntries = async (params: {
@@ -34,6 +46,7 @@ export const getFillAssistEntries = async (params: {
     maxFillLength?: number;
     targetCount?: number;
     usageTracker?: AiUsageTracker;
+    abortSignal?: AbortSignal;
   }): Promise<{ entries: ClueEntry[] }> => {
     const startedAt = Date.now();
     const fillAssistModel = Config.aiConfig.fillAssistModel ?? Config.aiConfig.model;
@@ -80,6 +93,7 @@ export const getFillAssistEntries = async (params: {
                 model: fillAssistModel,
                 temperature: Config.aiConfig.temperature,
               },
+              abortSignal: params.abortSignal,
             })
           );
           params.usageTracker?.record(usageTag, fillAssistModel, output.usage);
@@ -102,6 +116,11 @@ export const getFillAssistEntries = async (params: {
           });
           return normalizedEntries;
         } catch (error) {
+          const abortReason = toAbortReason(params.abortSignal);
+          if (abortReason) {
+            throw abortReason;
+          }
+
           console.warn({
             event: 'fill_assist_request_failed',
             min,
@@ -182,6 +201,11 @@ export const getFillAssistEntries = async (params: {
   
       return { entries: bounded };
     } catch (error) {
+      const abortReason = toAbortReason(params.abortSignal);
+      if (abortReason) {
+        throw abortReason;
+      }
+
       console.error(error);
       const errorMessage = error instanceof Error ? error.message : 'Unknown error';
       throw new Error(`Failed to generate fill assist entries: ${errorMessage}`);

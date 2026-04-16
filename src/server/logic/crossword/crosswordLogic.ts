@@ -19,6 +19,8 @@ import { assertThemedGenerationQuota } from "../common/planQuota";
 import {
   buildDailyGenerationGateKey,
   buildThemedGenerationGateKey,
+  createThemedGenerationCancellationWatcher,
+  registerLatestThemedGenerationRequest,
   withDailyGenerationGate,
   withThemedGenerationGate,
 } from "@/server/security/daily-generation-gate";
@@ -26,6 +28,8 @@ import {
 const DAILY_CROSSWORD_GATE_WAIT_TIMEOUT_MS = 95_000;
 const DAILY_MINI_CROSSWORD_GATE_WAIT_TIMEOUT_MS = 45_000;
 const THEMED_CROSSWORD_GATE_WAIT_TIMEOUT_MS = 95_000;
+const toGateTopicSegment = (value: string): string =>
+  value.trim().replace(/\s+/g, " ").toLocaleLowerCase("en-US");
 type DailyGameRecord = NonNullable<Awaited<ReturnType<typeof SharedGameRepository.findDailyGameByKey>>>;
 type EnsuredDailyCrosswordGameResult =
   | {
@@ -367,78 +371,106 @@ const getThemedCrossword = async (params: {
     preferredLocale: params.locale,
   });
   const quotaDate = SharedGameRepository.getTodayUtcDate();
+  const latestRequest = await registerLatestThemedGenerationRequest({
+    userId: persistentUser.id,
+    gameType: "CROSSWORD",
+  });
 
   return withThemedGenerationGate({
     gateKey: buildThemedGenerationGateKey({
       userId: persistentUser.id,
       gameType: "CROSSWORD",
       dateKey: toDateKey(quotaDate),
+      requestFingerprint: JSON.stringify({
+        topic: toGateTopicSegment(normalizedTopic),
+        difficulty: params.difficulty,
+        locale: params.locale,
+        isMobile: params.isMobile,
+      }),
     }),
     waitTimeoutMs: THEMED_CROSSWORD_GATE_WAIT_TIMEOUT_MS,
     execute: async () => {
-      await assertThemedGenerationQuota({
-        userId: persistentUser.id,
-        planTier: persistentUser.planTier,
-        gameType: "CROSSWORD",
-        now: quotaDate,
-      });
-      const recentSessions = await SharedGameRepository.findRecentThemedSessionMetadata({
-        userId: persistentUser.id,
-        gameType: "CROSSWORD",
-        locale: params.locale,
-        topic: normalizedTopic,
-        limit: 5,
-      });
-      const recentAvoidWords = buildCrosswordHistoryContext(
-        recentSessions.map((session) => session.contentMetadataJson)
-      );
-      const usageTracker = createAiUsageTracker();
+      const cancellationWatcher = createThemedGenerationCancellationWatcher(latestRequest);
 
-      const crossword = await generateThemedCrossword(
-        normalizedTopic,
-        params.difficulty,
-        params.locale,
-        params.isMobile,
-        recentAvoidWords,
-        usageTracker
-      );
-      const contentMetadata = buildCrosswordContentMetadata({
-        model: String(Config.aiConfig.model),
-        difficulty: params.difficulty,
-        grid: crossword.grid ?? [],
-        annotations: crossword.annotations ?? [],
-        puzzleDensity: crossword.puzzleDensity,
-      });
-      const annotations = toSessionAnnotations(crossword.annotations ?? []);
+      try {
+        await cancellationWatcher.failIfSuperseded();
 
-      const { sessionId, session } = await CrosswordSessionRepository.createSession({
-        userId: params.userId,
-        locale: params.locale,
-        mode: "themed",
-        gridSolution: crossword.grid ?? [],
-        annotations,
-        powerUps: params.powerUps,
-      });
+        await assertThemedGenerationQuota({
+          userId: persistentUser.id,
+          planTier: persistentUser.planTier,
+          gameType: "CROSSWORD",
+          now: quotaDate,
+        });
 
-      await SharedGameRepository.createPersistentSession({
-        sessionId,
-        userId: persistentUser.id,
-        gameType: "CROSSWORD",
-        mode: "THEMED",
-        locale: params.locale,
-        topic: normalizedTopic,
-        contentMetadataJson: contentMetadata,
-        aiUsageSnapshot: usageTracker.summary(),
-      });
+        await cancellationWatcher.failIfSuperseded();
 
-      return {
-        sessionId,
-        gridMask: session.gridMask,
-        annotations: CrosswordSessionRepository.toPublicSessionAnnotations(session.annotations),
-        puzzleDensity: crossword.puzzleDensity,
-        placementStats: crossword.placementStats,
-        powerUpsState: toPowerUpsState(session.powerUps),
-      };
+        const recentSessions = await SharedGameRepository.findRecentThemedSessionMetadata({
+          userId: persistentUser.id,
+          gameType: "CROSSWORD",
+          locale: params.locale,
+          topic: normalizedTopic,
+          limit: 5,
+        });
+        const recentAvoidWords = buildCrosswordHistoryContext(
+          recentSessions.map((session) => session.contentMetadataJson)
+        );
+        const usageTracker = createAiUsageTracker();
+
+        await cancellationWatcher.failIfSuperseded();
+
+        const crossword = await generateThemedCrossword(
+          normalizedTopic,
+          params.difficulty,
+          params.locale,
+          params.isMobile,
+          recentAvoidWords,
+          usageTracker,
+          cancellationWatcher.abortSignal
+        );
+        const contentMetadata = buildCrosswordContentMetadata({
+          model: String(Config.aiConfig.model),
+          difficulty: params.difficulty,
+          grid: crossword.grid ?? [],
+          annotations: crossword.annotations ?? [],
+          puzzleDensity: crossword.puzzleDensity,
+        });
+        const annotations = toSessionAnnotations(crossword.annotations ?? []);
+
+        await cancellationWatcher.failIfSuperseded();
+
+        const { sessionId, session } = await CrosswordSessionRepository.createSession({
+          userId: params.userId,
+          locale: params.locale,
+          mode: "themed",
+          gridSolution: crossword.grid ?? [],
+          annotations,
+          powerUps: params.powerUps,
+        });
+
+        await cancellationWatcher.failIfSuperseded();
+
+        await SharedGameRepository.createPersistentSession({
+          sessionId,
+          userId: persistentUser.id,
+          gameType: "CROSSWORD",
+          mode: "THEMED",
+          locale: params.locale,
+          topic: normalizedTopic,
+          contentMetadataJson: contentMetadata,
+          aiUsageSnapshot: usageTracker.summary(),
+        });
+
+        return {
+          sessionId,
+          gridMask: session.gridMask,
+          annotations: CrosswordSessionRepository.toPublicSessionAnnotations(session.annotations),
+          puzzleDensity: crossword.puzzleDensity,
+          placementStats: crossword.placementStats,
+          powerUpsState: toPowerUpsState(session.powerUps),
+        };
+      } finally {
+        cancellationWatcher.dispose();
+      }
     },
   });
 };
