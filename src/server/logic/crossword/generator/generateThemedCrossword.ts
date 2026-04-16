@@ -38,42 +38,88 @@ import { getFillAssistEntries } from './generateFillWords';
 import { ConflictDomainError } from '@/server/domain/errors';
 import { containsBannedWord } from '../../common/topicBrief/badWordsChecker';
 
+const toAbortReason = (abortSignal?: AbortSignal): Error | null => {
+  if (!abortSignal?.aborted) {
+    return null;
+  }
 
-const getTopicCapacity = async (topic: string, usageTracker?: AiUsageTracker): Promise<TopicCapacity> => {
+  if (abortSignal.reason instanceof Error) {
+    return abortSignal.reason;
+  }
+
+  return new Error("This operation was aborted");
+};
+
+const throwIfAborted = (abortSignal?: AbortSignal): void => {
+  const abortReason = toAbortReason(abortSignal);
+  if (abortReason) {
+    throw abortReason;
+  }
+};
+
+const getTopicCapacity = async (
+  topic: string,
+  usageTracker?: AiUsageTracker,
+  abortSignal?: AbortSignal,
+): Promise<TopicCapacity> => {
   const topicAnalysisModel = gamesConfig.crossword.ai.auxiliaryModels?.topicAnalysis ?? gamesConfig.crossword.ai.model;
   const topicAnalysisTemperature = gamesConfig.crossword.ai.auxiliaryTemperatures?.topicAnalysis ?? 0;
-  const response = await generateText({
-    model: topicAnalysisModel,
-    system: TOPIC_CAPACITY_PROMPT,
-    prompt: `Topic: ${topic}`,
-    temperature: topicAnalysisTemperature,
-    output: Output.object({
-      schema: TopicCapacitySchema,
-    }),
-  });
+  try {
+    const response = await generateText({
+      model: topicAnalysisModel,
+      system: TOPIC_CAPACITY_PROMPT,
+      prompt: `Topic: ${topic}`,
+      temperature: topicAnalysisTemperature,
+      abortSignal,
+      output: Output.object({
+        schema: TopicCapacitySchema,
+      }),
+    });
 
-  usageTracker?.record('CrosswordTopicCapacity', topicAnalysisModel, response.usage);
+    usageTracker?.record('CrosswordTopicCapacity', topicAnalysisModel, response.usage);
 
-  return response.output.capacity as TopicCapacity;
+    return response.output.capacity as TopicCapacity;
+  } catch (error) {
+    const abortReason = toAbortReason(abortSignal);
+    if (abortReason) {
+      throw abortReason;
+    }
+
+    throw error;
+  }
 };
 
 
-const getTopicBrief = async (topic: string, usageTracker?: AiUsageTracker): Promise<TopicBrief> => {
+const getTopicBrief = async (
+  topic: string,
+  usageTracker?: AiUsageTracker,
+  abortSignal?: AbortSignal,
+): Promise<TopicBrief> => {
   const topicAnalysisModel = gamesConfig.crossword.ai.auxiliaryModels?.topicAnalysis ?? gamesConfig.crossword.ai.model;
   const topicAnalysisTemperature = gamesConfig.crossword.ai.auxiliaryTemperatures?.topicAnalysis ?? 0;
-  const response = await generateText({
-    model: topicAnalysisModel,
-    system: BRIEF_PROMPT,
-    prompt: `Topic: ${topic}`,
-    temperature: topicAnalysisTemperature,
-    output: Output.object({
-      schema: TopicBriefSchema,
-    }),
-  });
+  try {
+    const response = await generateText({
+      model: topicAnalysisModel,
+      system: BRIEF_PROMPT,
+      prompt: `Topic: ${topic}`,
+      temperature: topicAnalysisTemperature,
+      abortSignal,
+      output: Output.object({
+        schema: TopicBriefSchema,
+      }),
+    });
 
-  usageTracker?.record('CrosswordTopicBrief', topicAnalysisModel, response.usage);
+    usageTracker?.record('CrosswordTopicBrief', topicAnalysisModel, response.usage);
 
-  return response.output;
+    return response.output;
+  } catch (error) {
+    const abortReason = toAbortReason(abortSignal);
+    if (abortReason) {
+      throw abortReason;
+    }
+
+    throw error;
+  }
 };
 
 const capacityProfileMap: Record<TopicCapacity, { target: number; min: number; max: number }> = {
@@ -99,8 +145,11 @@ const getThemeWordCandidates = async (params: {
   phase?: DensityPhase;
   model?: LanguageModel;
   usageTracker?: AiUsageTracker;
+  abortSignal?: AbortSignal;
 }): Promise<{ entries: ClueEntry[] }> => {
   try {
+    throwIfAborted(params.abortSignal);
+
     // Capacity profile defines soft target/range; we then top up incrementally when needed.
     const profile = capacityProfileMap[params.capacity];
     const minCount = params.minCount ?? profile.min;
@@ -149,6 +198,7 @@ const getThemeWordCandidates = async (params: {
             prompt,
             schema: ClueEntriesRangeSchema(requestMin, requestMax),
             options: { ...Config.aiConfig, model: activeModel },
+            abortSignal: params.abortSignal,
           })
         );
         params.usageTracker?.record(usageTag, activeModel, response.usage);
@@ -156,6 +206,11 @@ const getThemeWordCandidates = async (params: {
           response.output.entries.map((entry) => ({ ...entry, source: 'theme' as EntrySource }))
         );
       } catch (error) {
+        const abortReason = toAbortReason(params.abortSignal);
+        if (abortReason) {
+          throw abortReason;
+        }
+
         // Best-effort strategy: caller can continue with partial pool and request top-ups.
         console.warn({
           event: 'theme_candidates_request_failed',
@@ -176,6 +231,7 @@ const getThemeWordCandidates = async (params: {
 
     // If strict schema fails or dedupe drops below minimum, retry with relaxed request.
     if (mergedEntries.length === 0) {
+      throwIfAborted(params.abortSignal);
       mergedEntries = await requestCandidates(
         1,
         maxCount,
@@ -184,6 +240,8 @@ const getThemeWordCandidates = async (params: {
     }
 
     for (let round = 0; round < 2 && mergedEntries.length < minCount; round += 1) {
+      throwIfAborted(params.abortSignal);
+
       // Top-up rounds ask only for the current deficit to avoid regenerating the whole list.
       const deficit = minCount - mergedEntries.length;
       const topUpMin = Math.max(1, Math.min(deficit + 2, 12));
@@ -214,6 +272,7 @@ const getThemeWordCandidates = async (params: {
             prompt: topUpPrompt,
             schema: ClueEntriesRangeSchema(1, topUpMax),
             options: { ...Config.aiConfig, model: activeModel },
+            abortSignal: params.abortSignal,
           })
         );
         params.usageTracker?.record('themeWordCandidatesTopUp', activeModel, topUpResponse.usage);
@@ -222,6 +281,11 @@ const getThemeWordCandidates = async (params: {
           ...topUpResponse.output.entries.map((entry) => ({ ...entry, source: 'theme' as EntrySource })),
         ]);
       } catch (error) {
+        const abortReason = toAbortReason(params.abortSignal);
+        if (abortReason) {
+          throw abortReason;
+        }
+
         console.warn({
           event: 'theme_candidates_topup_failed',
           phase: params.phase ?? 'core',
@@ -247,6 +311,11 @@ const getThemeWordCandidates = async (params: {
 
     return { entries: boundedEntries };
   } catch (error) {
+    const abortReason = toAbortReason(params.abortSignal);
+    if (abortReason) {
+      throw abortReason;
+    }
+
     console.error(error);
     const errorMessage = error instanceof Error ? error.message : 'Unknown error';
     throw new Error(`Failed to generate themed crossword word candidates: ${errorMessage}`);
@@ -259,7 +328,8 @@ export const generateThemedCrossword = async (
   locale: string,
   isMobile: boolean,
   recentAvoidWords: string[] = [],
-  usageTracker?: AiUsageTracker
+  usageTracker?: AiUsageTracker,
+  abortSignal?: AbortSignal,
 ) => {
     // Four-phase pipeline:
     // core themed pool -> density top-up -> micro-fill top-up -> capped fill-assist.
@@ -273,15 +343,19 @@ export const generateThemedCrossword = async (
     if (containsBannedWord(topic)) {
         throw new ConflictDomainError("Invalid topic provided", "INVALID_TOPIC");
     }
+
+    throwIfAborted(abortSignal);
   
     const [brief, capacity] = await Promise.all([
-      getTopicBrief(topic, usageTracker),
-      getTopicCapacity(topic, usageTracker),
+      getTopicBrief(topic, usageTracker, abortSignal),
+      getTopicCapacity(topic, usageTracker, abortSignal),
     ]);
 
     if (!brief.isValid) {
         throw new ConflictDomainError("Invalid topic provided", "INVALID_TOPIC");
     }
+
+    throwIfAborted(abortSignal);
   
     let phaseReached: DensityPhase = 'core';
     let layoutAttemptsTotal = 0;
@@ -298,6 +372,7 @@ export const generateThemedCrossword = async (
       shortWordBias: true,
       phase: 'core',
       usageTracker,
+      abortSignal,
     });
   
     let candidateEntries = prepareEntriesForGrid(initialCandidates.entries, gridSize);
@@ -341,6 +416,8 @@ export const generateThemedCrossword = async (
       ];
   
     for (const phaseConfig of phases) {
+      throwIfAborted(abortSignal);
+
       // Stop conditions: deadline reached, or already at target max.
       if (Date.now() >= deadlineAt) break;
       if (bestPlacedWords.length >= TARGET_MAX_PLACED_ENTRIES) break;
@@ -366,6 +443,7 @@ export const generateThemedCrossword = async (
         phase: phaseConfig.phase,
         model: gamesConfig.crossword.generation.themed.fillAssistModelOverride,
         usageTracker,
+        abortSignal,
       });
   
       const filteredNewEntries = filterEntriesForGrid(
@@ -401,6 +479,8 @@ export const generateThemedCrossword = async (
     }
   
     if (bestPlacedWords.length < MIN_PLACED_THEMED_ENTRIES && Date.now() < deadlineAt) {
+      throwIfAborted(abortSignal);
+
       // Last rescue phase with controlled non-themed fill (max ~30% of target placed entries).
       const maxFillPlaced = Math.floor(TARGET_MAX_PLACED_ENTRIES * 0.3);
       const needed = MIN_PLACED_THEMED_ENTRIES - bestPlacedWords.length;
@@ -417,6 +497,7 @@ export const generateThemedCrossword = async (
         excludedWords: [...candidateEntries.map((entry) => entry.word), ...recentAvoidWords],
         brief,
         usageTracker,
+        abortSignal,
       });
   
       const fillBudget = Math.max(0, maxFillPlaced);

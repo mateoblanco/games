@@ -4,6 +4,7 @@ import { API_ERROR_CODES, type ApiErrorCode, type ApiErrorPayload } from "./api-
 export type ErrorDescriptionKey =
   | "message"
   | "authRequired"
+  | "gamePreparing"
   | "sessionNotFound"
   | "sessionNotActive"
   | "sessionNotOwned"
@@ -128,6 +129,18 @@ export const resolveErrorPresentation = (params: {
         action: "toast",
         code: params.code,
         descriptionKey: "authRequired",
+      };
+    case "GAME_PREPARING":
+      return {
+        action: "toast",
+        code: params.code,
+        descriptionKey: "gamePreparing",
+      };
+    case "REQUEST_SUPERSEDED":
+      return {
+        action: "silent",
+        code: params.code,
+        descriptionKey: null,
       };
     case "SESSION_NOT_FOUND":
       return {

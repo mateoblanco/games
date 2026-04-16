@@ -21,6 +21,8 @@ import { assertThemedGenerationQuota } from '../common/planQuota';
 import {
     buildDailyGenerationGateKey,
     buildThemedGenerationGateKey,
+    createThemedGenerationCancellationWatcher,
+    registerLatestThemedGenerationRequest,
     withDailyGenerationGate,
     withThemedGenerationGate,
 } from '@/server/security/daily-generation-gate';
@@ -28,6 +30,31 @@ import {
 const DAILY_TRIVIA_GATE_WAIT_TIMEOUT_MS = 45_000;
 const THEMED_TRIVIA_GATE_WAIT_TIMEOUT_MS = 45_000;
 const toDateKey = (value: Date): string => value.toISOString().slice(0, 10);
+const toGateTopicSegment = (value: string): string =>
+    value.trim().replace(/\s+/g, " ").toLocaleLowerCase("en-US");
+
+const logTriviaGenerationEvent = (
+    event: string,
+    details: Record<string, unknown>,
+): void => {
+    console.info("[trivia_generation]", {
+        event,
+        ...details,
+    });
+};
+
+const toAbortReason = (abortSignal?: AbortSignal): Error | null => {
+    if (!abortSignal?.aborted) {
+        return null;
+    }
+
+    if (abortSignal.reason instanceof Error) {
+        return abortSignal.reason;
+    }
+
+    return new Error("This operation was aborted");
+};
+
 type DailyGameRecord = NonNullable<Awaited<ReturnType<typeof SharedGameRepository.findDailyGameByKey>>>;
 type EnsuredDailyTriviaGameResult =
   | {
@@ -71,22 +98,53 @@ const parseDailyDate = (value?: string): Date | null => {
     return parsed;
 };
 
-const getTopicBrief = async (topic: string, usageTracker?: AiUsageTracker): Promise<TriviaBrief> => {
+const getTopicBrief = async (
+    topic: string,
+    usageTracker?: AiUsageTracker,
+    abortSignal?: AbortSignal,
+): Promise<TriviaBrief> => {
     const topicAnalysisModel = gamesConfig.trivia.ai.auxiliaryModels?.topicAnalysis ?? gamesConfig.trivia.ai.model;
     const topicAnalysisTemperature = gamesConfig.trivia.ai.auxiliaryTemperatures?.topicAnalysis ?? 0;
-    const response = await generateText({
-        model: topicAnalysisModel,
-        system: BRIEF_PROMPT,
-        prompt: `Topic: ${topic}`,
-        temperature: topicAnalysisTemperature,
-        output: Output.object({
-            schema: TriviaBriefSchema,
-        }),
-    });
+    const startedAt = Date.now();
 
-    usageTracker?.record("TriviaTopicBrief", topicAnalysisModel, response.usage);
+    try {
+        const response = await generateText({
+            model: topicAnalysisModel,
+            system: BRIEF_PROMPT,
+            prompt: `Topic: ${topic}`,
+            temperature: topicAnalysisTemperature,
+            abortSignal,
+            output: Output.object({
+                schema: TriviaBriefSchema,
+            }),
+        });
 
-    return response.output;
+        usageTracker?.record("TriviaTopicBrief", topicAnalysisModel, response.usage);
+
+        logTriviaGenerationEvent("topic_brief_completed", {
+            topic,
+            model: topicAnalysisModel,
+            duration_ms: Date.now() - startedAt,
+            is_valid: response.output.isValid,
+            normalized_topic: response.output.normalizedTopic,
+        });
+
+        return response.output;
+    } catch (error) {
+        const abortReason = toAbortReason(abortSignal);
+        logTriviaGenerationEvent("topic_brief_failed", {
+            topic,
+            model: topicAnalysisModel,
+            duration_ms: Date.now() - startedAt,
+            error: abortReason?.message ?? (error instanceof Error ? error.message : "Unknown error"),
+        });
+
+        if (abortReason) {
+            throw abortReason;
+        }
+
+        throw error;
+    }
 };
 
 const withTriviaIds = (trivia: GeneratedTriviaQuestionsType): TriviaQuestionsType => ({
@@ -214,6 +272,7 @@ const getTriviaQuestions = async (params: {
     brief: TriviaBrief,
     recentAnswersToAvoid?: string[],
     usageTracker?: AiUsageTracker,
+    abortSignal?: AbortSignal,
 }): Promise<TriviaQuestionsType> => {
 
     const prompt = [
@@ -226,20 +285,46 @@ const getTriviaQuestions = async (params: {
         : undefined,
     ].filter(Boolean).join('\n');
 
+    const startedAt = Date.now();
+
     try {
         const triviaResponse = await generateText(createGenerateTextConfig({
             systemPrompt: TRIVIA_SYSTEM_PROMPT({ brief: params.brief }),
             prompt: prompt,
             schema: GeneratedTriviaQuestionsSchema,
             options: Config.aiConfig,
+            abortSignal: params.abortSignal,
         }))
 
         params.usageTracker?.record("Trivia", Config.aiConfig.model, triviaResponse.usage);
 
+        logTriviaGenerationEvent("trivia_questions_completed", {
+            topic: params.topic,
+            difficulty: params.difficulty,
+            language: params.language,
+            model: String(Config.aiConfig.model),
+            duration_ms: Date.now() - startedAt,
+            question_count: triviaResponse.output.questions.length,
+        });
+
         return withTriviaIds(triviaResponse.output)
 
     } catch (error) {
+        const abortReason = toAbortReason(params.abortSignal);
         const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+        logTriviaGenerationEvent("trivia_questions_failed", {
+            topic: params.topic,
+            difficulty: params.difficulty,
+            language: params.language,
+            model: String(Config.aiConfig.model),
+            duration_ms: Date.now() - startedAt,
+            error: abortReason?.message ?? errorMessage,
+        });
+
+        if (abortReason) {
+            throw abortReason;
+        }
+
         console.error(error)
         throw new Error(`Failed to generate trivia questions: ${errorMessage}`);
     }
@@ -268,73 +353,102 @@ const getThemedTrivia = async (params: {
       preferredLocale: params.locale,
     });
     const quotaDate = SharedGameRepository.getTodayUtcDate();
+    const latestRequest = await registerLatestThemedGenerationRequest({
+      userId: persistentUser.id,
+      gameType: "TRIVIA",
+    });
 
     return withThemedGenerationGate({
       gateKey: buildThemedGenerationGateKey({
         userId: persistentUser.id,
         gameType: 'TRIVIA',
         dateKey: toDateKey(quotaDate),
+        requestFingerprint: JSON.stringify({
+          topic: toGateTopicSegment(normalizedTopic),
+          difficulty: params.difficulty,
+          locale: params.locale,
+        }),
       }),
       waitTimeoutMs: THEMED_TRIVIA_GATE_WAIT_TIMEOUT_MS,
       execute: async () => {
-        await assertThemedGenerationQuota({
-          userId: persistentUser.id,
-          planTier: persistentUser.planTier,
-          gameType: 'TRIVIA',
-          now: quotaDate,
-        });
-        const usageTracker = createAiUsageTracker();
-        const brief = await getTopicBrief(normalizedTopic, usageTracker);
+        const cancellationWatcher = createThemedGenerationCancellationWatcher(latestRequest);
 
-        if (!brief.isValid) {
-            throw new ConflictDomainError("Invalid topic provided", "INVALID_TOPIC");
-        }
+        try {
+          await cancellationWatcher.failIfSuperseded();
 
-        const recentSessions = await SharedGameRepository.findRecentThemedSessionMetadata({
-          userId: persistentUser.id,
-          gameType: 'TRIVIA',
-          locale: params.locale,
-          topic: normalizedTopic,
-          limit: 5,
-        });
-        const recentAnswersToAvoid = buildTriviaHistoryContext({
-          history: recentSessions.map((session) => session.contentMetadataJson),
-        }).recentAnswersToAvoid;
+          await assertThemedGenerationQuota({
+            userId: persistentUser.id,
+            planTier: persistentUser.planTier,
+            gameType: 'TRIVIA',
+            now: quotaDate,
+          });
 
-        const trivia = await getTriviaQuestions({
+          await cancellationWatcher.failIfSuperseded();
+
+          const usageTracker = createAiUsageTracker();
+          const brief = await getTopicBrief(normalizedTopic, usageTracker, cancellationWatcher.abortSignal);
+
+          if (!brief.isValid) {
+              throw new ConflictDomainError("Invalid topic provided", "INVALID_TOPIC");
+          }
+
+          await cancellationWatcher.failIfSuperseded();
+
+          const recentSessions = await SharedGameRepository.findRecentThemedSessionMetadata({
+            userId: persistentUser.id,
+            gameType: 'TRIVIA',
+            locale: params.locale,
             topic: normalizedTopic,
+            limit: 5,
+          });
+          const recentAnswersToAvoid = buildTriviaHistoryContext({
+            history: recentSessions.map((session) => session.contentMetadataJson),
+          }).recentAnswersToAvoid;
+
+          await cancellationWatcher.failIfSuperseded();
+
+          const trivia = await getTriviaQuestions({
+              topic: normalizedTopic,
+              difficulty: params.difficulty,
+              language: language,
+              brief: brief,
+              recentAnswersToAvoid,
+              usageTracker,
+              abortSignal: cancellationWatcher.abortSignal,
+          });
+          const contentMetadata = buildTriviaContentMetadata({
+            model: String(Config.aiConfig.model),
             difficulty: params.difficulty,
-            language: language,
-            brief: brief,
-            recentAnswersToAvoid,
-            usageTracker,
-        });
-        const contentMetadata = buildTriviaContentMetadata({
-          model: String(Config.aiConfig.model),
-          difficulty: params.difficulty,
-          questions: trivia.questions,
-        });
+            questions: trivia.questions,
+          });
 
-        const { sessionId, session } = await TriviaSessionRepository.createSession({
-          userId: params.userId,
-          locale: params.locale,
-          mode: 'themed',
-          questions: trivia.questions,
-          powerUps: params.powerUps,
-        });
+          await cancellationWatcher.failIfSuperseded();
 
-        await SharedGameRepository.createPersistentSession({
-          sessionId,
-          userId: persistentUser.id,
-          gameType: 'TRIVIA',
-          mode: 'THEMED',
-          locale: params.locale,
-          topic: normalizedTopic,
-          contentMetadataJson: contentMetadata,
-          aiUsageSnapshot: usageTracker.summary(),
-        });
+          const { sessionId, session } = await TriviaSessionRepository.createSession({
+            userId: params.userId,
+            locale: params.locale,
+            mode: 'themed',
+            questions: trivia.questions,
+            powerUps: params.powerUps,
+          });
 
-        return toTriviaSnapshot(sessionId, session);
+          await cancellationWatcher.failIfSuperseded();
+
+          await SharedGameRepository.createPersistentSession({
+            sessionId,
+            userId: persistentUser.id,
+            gameType: 'TRIVIA',
+            mode: 'THEMED',
+            locale: params.locale,
+            topic: normalizedTopic,
+            contentMetadataJson: contentMetadata,
+            aiUsageSnapshot: usageTracker.summary(),
+          });
+
+          return toTriviaSnapshot(sessionId, session);
+        } finally {
+          cancellationWatcher.dispose();
+        }
       },
     });
   };

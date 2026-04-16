@@ -26,6 +26,7 @@
         "title": "¡Ups!",
         "message": "Algo salió mal. Por favor, intentá de nuevo.",
         "authRequired": "Tenés que iniciar sesión para hacer eso.",
+        "gamePreparing": "Tu juego todavía se está preparando. Probá de nuevo en un momento.",
         "sessionNotFound": "La partida expiró o ya no existe.",
         "sessionNotActive": "Esta partida ya terminó.",
         "sessionNotOwned": "No tenés acceso a esta partida.",
