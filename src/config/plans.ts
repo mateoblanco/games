@@ -16,8 +16,8 @@ type PlanConfig = {
 export const plansConfig = {
   FREE: {
     themedDailyGenerationLimits: {
-      crossword: 1,
-      trivia: 1,
+      crossword: 2,
+      trivia: 2,
     },
   },
   PRO: {

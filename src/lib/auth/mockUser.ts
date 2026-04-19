@@ -61,13 +61,13 @@ export const MOCK_USER_STATS: UserStats = {
   themedGenerationLimits: {
     crossword: {
       used: 0,
-      limit: 1,
-      remaining: 1,
+      limit: 2,
+      remaining: 2,
     },
     trivia: {
       used: 0,
-      limit: 1,
-      remaining: 1,
+      limit: 2,
+      remaining: 2,
     },
   },
 };
