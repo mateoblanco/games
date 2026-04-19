@@ -59,7 +59,7 @@ export class RateLimitExceededDomainError extends DomainError {
 }
 
 export class PlanLimitReachedDomainError extends DomainError {
-  constructor(message = "You reached today's themed game limit for your plan") {
+  constructor(message = "You reached today's themed game quota for this game and plan") {
     super({ httpStatus: "CONFLICT", code: "PLAN_LIMIT_REACHED", message });
     this.name = "PlanLimitReachedDomainError";
   }
