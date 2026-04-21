@@ -20,8 +20,7 @@ const StartThemedGame = (props: Props) => {
             onStart={props.onStart}
             onCancel={props.onCancel}
             gameType={props.gameType}
-            // isLoading={props.isLoading}
-            isLoading={true}
+            isLoading={props.isLoading}
             gameConfig={props.gameConfig}
             difficulty={props.difficulty}
             language={props.language}

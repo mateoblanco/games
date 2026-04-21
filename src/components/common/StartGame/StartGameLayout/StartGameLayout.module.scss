@@ -44,6 +44,16 @@
     height: calc(100% - 8px);
     transform-origin: center;
     background-color: var(--color-start-game-background);
+
+    &.crossword {
+        border-color: var(--color-start-game-border-crossword-inner);
+    }
+    &.trivia {
+        border-color: var(--color-start-game-border-trivia-inner);
+    }
+    &.mini_crossword {
+        border-color: var(--color-start-game-border-mini-crossword-inner);
+    }
 }
 
 .content {

@@ -65,7 +65,11 @@ const StartGameLayout = (props: Props) => {
                 }}
             ><LoadingGrid gameType={props.gameType} />
             </motion.div>}
-            <motion.div key="inner-container" className={styles.inner_container} layoutId={containerInnerLayoutId} style={{
+            <motion.div key="inner-container" className={classNames(styles.inner_container, {
+                [styles.crossword]: props.gameType === GameType.CROSSWORD,
+                [styles.trivia]: props.gameType === GameType.TRIVIA,
+                [styles.mini_crossword]: props.gameType === GameType.MINI_CROSSWORD,
+            })} layoutId={containerInnerLayoutId} style={{
                 borderRadius: 20,
             }} />
 
