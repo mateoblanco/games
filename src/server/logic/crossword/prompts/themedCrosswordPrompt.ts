@@ -486,6 +486,40 @@ If any doubt, rewrite the entry.
 Do NOT output this reasoning.
 
 -----------------------------------
+SEMANTIC UNIQUENESS (CRITICAL)
+-----------------------------------
+Each entry must represent a DISTINCT underlying concept.
+
+Before including an entry, internally verify:
+- Does this entry refer to the SAME real-world entity, work, event, or concept as another entry already included?
+
+If YES:
+- Keep ONLY the strongest, most canonical version
+- Discard the others
+
+Examples of forbidden duplicates:
+- Two entries referring to the same song, album, or work
+- Two entries describing the same concept using different wording
+- A specific title + a generic description of that same title
+
+BAD:
+- UPTOWNFUNK
+- FUNKMEGASONG
+
+BAD:
+- HOGWARTS
+- WIZARDSCHOOL (referring to Hogwarts)
+
+BAD:
+- BRUNOMARS
+- PETERHERNANDEZ
+
+Rule:
+One real-world entity = ONE entry only.
+
+If you detect overlap, REMOVE duplicates and continue.
+
+-----------------------------------
 ANTI-TEMPLATE / ANTI-SPAM
 -----------------------------------
 FORBIDDEN:
@@ -542,6 +576,17 @@ Each clue must:
 
 If clue could fit many unrelated topics → rewrite internally.
 
+-----------------------------------
+CLUE COLLISION RULE (CRITICAL)
+-----------------------------------
+No two clues may point to the same answer or the same real-world entity.
+
+Before finalizing:
+- Ensure each clue uniquely identifies its answer
+- Ensure no clue could reasonably be answered by another entry in the set
+
+If two clues could lead to the same answer:
+- Rewrite or discard one
 
 -----------------------------------
 TOPIC DISAMBIGUATION (CRITICAL)
@@ -779,6 +824,18 @@ HARD:
 - Indirect, contextual clue.
 - No direct definition.
 - Must still be fair and verifiable.
+
+-----------------------------------
+CLUE COLLISION RULE (CRITICAL)
+-----------------------------------
+No two clues may point to the same answer or the same real-world entity.
+
+Before finalizing:
+- Ensure each clue uniquely identifies its answer
+- Ensure no clue could reasonably be answered by another entry in the set
+
+If two clues could lead to the same answer:
+- Rewrite or discard one
 
 -----------------------------------
 ANTI-GENERIC GUARD (CRITICAL)

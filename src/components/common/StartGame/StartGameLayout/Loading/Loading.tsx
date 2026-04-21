@@ -61,7 +61,7 @@ const Loading = (props: Props) => {
     return (
         <div className={styles.text}>
             <Spinner name="braille" />
-            { props.dailyGame ? t('daily_game_loading') : t(messages[messageIndex]?.key)}
+            {props.dailyGame ? t('daily_game_loading') : t(messages[messageIndex]?.key)}
         </div>
     )
 }
@@ -73,17 +73,17 @@ export default Loading;
 
 
 function Spinner({ name = 'braille' }: { name: BrailleSpinnerName }) {
-  const [frame, setFrame] = useState(0);
-  const s = spinners[name];
+    const [frame, setFrame] = useState(0);
+    const s = spinners[name];
 
-  useEffect(() => {
-    const timer = setInterval(
-      () => setFrame(f => (f + 1) % s.frames.length),
-      s.interval
-    );
-    return () => clearInterval(timer);
-  }, [name]);
+    useEffect(() => {
+        const timer = setInterval(
+            () => setFrame(f => (f + 1) % s.frames.length),
+            s.interval
+        );
+        return () => clearInterval(timer);
+    }, [name]);
 
-  return <span style={{ fontFamily: 'monospace' }}>{s.frames[frame]} </span>;
+    return <span style={{ fontFamily: 'monospace' }}>{s.frames[frame]} </span>;
 }
 
