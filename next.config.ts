@@ -45,7 +45,7 @@ export default withSentryConfig(withNextIntl(nextConfig), {
 
   org: "mateoblanco",
 
-  project: "javascript-nextjs",
+  project: "pausa-games",
 
   // Only print logs for uploading source maps in CI
   silent: !EnvHelper.runtime.isCi,
@@ -61,7 +61,10 @@ export default withSentryConfig(withNextIntl(nextConfig), {
   // Note: Check that the configured route will not match with your Next.js middleware, otherwise reporting of client-
   // side errors will fail.
   tunnelRoute: "/monitoring",
+  sourcemaps:{
+    disable: EnvHelper.runtime.isCi,
 
+  },
   webpack: {
     // Enables automatic instrumentation of Vercel Cron Monitors. (Does not yet work with App Router route handlers.)
     // See the following for more information:
