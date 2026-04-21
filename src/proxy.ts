@@ -3,9 +3,15 @@ import createMiddleware from "next-intl/middleware";
 import { NextResponse } from "next/server";
 import { routing } from "./i18n/routing";
 import { applySecurityHeaders } from "@/lib/security/http-headers";
+import {
+  getMarkdownBypassParam,
+  getMarkdownRewritePath,
+  shouldServeMarkdown,
+} from "@/lib/agents/markdown";
 
 const intlMiddleware = createMiddleware(routing);
 const sentryTunnelRoute = "/monitoring";
+const markdownRoute = getMarkdownRewritePath();
 const localizedSentryTunnelRoute = new RegExp(
   `^/(?:${routing.locales.join("|")})${sentryTunnelRoute}$`
 );
@@ -19,8 +25,13 @@ const isApiOrTrpcRoute = createRouteMatcher(["/(api|trpc)(.*)"]);
 
 export default clerkMiddleware(async (auth, request) => {
   const { pathname, search } = request.nextUrl;
+  const isMarkdownBypassRequest = request.nextUrl.searchParams.has(getMarkdownBypassParam());
 
   if (pathname === sentryTunnelRoute) {
+    return applySecurityHeaders(NextResponse.next());
+  }
+
+  if (pathname === markdownRoute) {
     return applySecurityHeaders(NextResponse.next());
   }
 
@@ -38,6 +49,16 @@ export default clerkMiddleware(async (auth, request) => {
 
   if (isApiOrTrpcRoute(request)) {
     return applySecurityHeaders(NextResponse.next());
+  }
+
+  if (!isMarkdownBypassRequest && shouldServeMarkdown(request.headers.get("accept"))) {
+    const markdownUrl = request.nextUrl.clone();
+    markdownUrl.pathname = markdownRoute;
+    markdownUrl.search = "";
+    markdownUrl.searchParams.set("pathname", pathname);
+    markdownUrl.searchParams.set("search", search);
+
+    return applySecurityHeaders(NextResponse.rewrite(markdownUrl));
   }
 
   return applySecurityHeaders(intlMiddleware(request));

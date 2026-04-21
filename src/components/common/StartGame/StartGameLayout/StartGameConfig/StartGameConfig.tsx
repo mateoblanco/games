@@ -96,29 +96,29 @@ const PowerUpsConfig = (props: {
 
 
     return (
-        <div>
+        <div className={styles.config_container}>
             <div className={styles.config_item_parent}>
-            <label className={styles.label}>{t('power_ups')}</label>
+                <label className={styles.label}>{t('power_ups')}</label>
 
             </div>
 
             <span className={styles.divider} />
 
-               <div>
-                    {props.gameConfig.powerUps.map((powerUp) => (
-                        <div className={styles.config_item_child} key={powerUp.type}>
-                            <Switch
-                                key={powerUp.type}
-                                label={getPowerUpLabel(powerUp.type)}
-                                checked={powerUp.active}
-                                labelPosition="left"
-                                onChange={(active) => handlePowerUpsConfigChange(powerUp.type, active)}
-                                icon={<PowerUpButton type={powerUp.type} viewMode={true} />}
-                                tooltip={getPowerUpDescription(powerUp.type)}
-                            />
-                        </div>
-                    ))}
-                </div>
+            <div>
+                {props.gameConfig.powerUps.map((powerUp) => (
+                    <div className={styles.config_item_child} key={powerUp.type}>
+                        <Switch
+                            key={powerUp.type}
+                            label={getPowerUpLabel(powerUp.type)}
+                            checked={powerUp.active}
+                            labelPosition="left"
+                            onChange={(active) => handlePowerUpsConfigChange(powerUp.type, active)}
+                            icon={<PowerUpButton type={powerUp.type} viewMode={true} />}
+                            tooltip={getPowerUpDescription(powerUp.type)}
+                        />
+                    </div>
+                ))}
+            </div>
 
         </div>
     )
@@ -164,9 +164,9 @@ const StartGameConfig = (props: Props) => {
     const renderAutoCheckConfig = () => {
         if (!('checkMode' in props.gameConfig)) return null;
         return (
-            <div className={styles.config_item_parent}>
+            <div className={styles.config_item_child}>
                 <div className={styles.config_item_with_label}>
-                    <label className={styles.label}>
+                    <label className={styles.secondary_label}>
                         {t('check_mode_label')}
                         <Popover description={t("check_mode_description")}><InfoIcon width={14} height={14} /></Popover>
                     </label>
@@ -188,31 +188,49 @@ const StartGameConfig = (props: Props) => {
             case TimerMode.COUNTDOWN:
                 return (
                     <>
-                        <div className={styles.config_item_parent}>
+                        <div className={styles.config_item_child}>
                             <Switch label={t('countdown')} checked={props.gameConfig.timer.active} labelPosition="left" onChange={handleTimerConfigChange} />
                         </div>
-                        <span className={styles.divider} />
+                        {/* <span className={styles.divider} /> */}
                         <div className={styles.config_item_child}>
-                            <InputNumber 
-                            label={t('seconds')} 
-                            maxValue={60} 
-                            minValue={5} 
-                            value={props.gameConfig.timer.seconds}
-                             onChange={handleCountdownConfigChange} 
-                             disabled={!props.gameConfig.timer.active}
-                             />
+                            <InputNumber
+                                label={t('seconds')}
+                                maxValue={60}
+                                minValue={5}
+                                value={props.gameConfig.timer.seconds}
+                                onChange={handleCountdownConfigChange}
+                                disabled={!props.gameConfig.timer.active}
+                            />
                         </div>
                     </>
                 )
             case TimerMode.STOPWATCH:
                 return (
-                    <div className={styles.config_item_parent}>
+                    <div className={styles.config_item_child}>
                         <Switch label={t('timer')} checked={props.gameConfig.timer.active} labelPosition="left" onChange={handleTimerConfigChange} />
                     </div>
                 )
             default:
                 return null;
         }
+    }
+
+    const renderPreferencesConfig = () => {
+        return (
+            <div className={styles.config_container}>
+                <div className={styles.config_item_parent}>
+                    <label className={styles.label}>Preferences</label>
+                </div>
+
+                <span className={styles.divider} />
+
+                <div>
+                    {renderTimerConfig()}           
+                    {renderAutoCheckConfig()}
+                </div>
+
+            </div>
+        )
     }
 
     return (
@@ -228,15 +246,9 @@ const StartGameConfig = (props: Props) => {
                 </div>}
 
             </div>
-            <div className={styles.config_container}>
-                {renderTimerConfig()}
-            </div>
-            {props.gameType === GameType.CROSSWORD && <div className={styles.config_container}>
-                {renderAutoCheckConfig()}
-            </div>}
-            <div className={styles.config_container}>
-                <PowerUpsConfig gameType={props.gameType} gameConfig={props.gameConfig} onConfigChange={props.onConfigChange} />
-            </div>
+            {renderPreferencesConfig()}
+
+            <PowerUpsConfig gameType={props.gameType} gameConfig={props.gameConfig} onConfigChange={props.onConfigChange} />
         </div>
     )
 }

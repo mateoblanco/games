@@ -15,7 +15,7 @@
         "game_mode_themed": "Themed",
         "game_mode_daily": "Daily",
         "themed_quota_subtitle":"2 themed games per day for each game during beta",
-        "guest_themed_title": "Sign in to choose a topic",
+        "guest_themed_title": "Log in to choose a topic",
         "guest_themed_description": "Create an account to play custom games and pick your favorite topics.",
         "beta_limit_reached_title": "Beta limit reached",
         "beta_limit_reached_description": "You can create 2 themed games per day for each game during beta.",

@@ -1,4 +1,5 @@
 import { EnvHelper } from "@/utils/EnvHelper";
+import { appendVaryValue } from "@/lib/agents/markdown";
 
 const buildContentSecurityPolicy = () => {
   const directives = [
@@ -23,6 +24,7 @@ const buildContentSecurityPolicy = () => {
 };
 
 export const applySecurityHeaders = <T extends Response>(response: T): T => {
+  response.headers.set("Vary", appendVaryValue(response.headers.get("Vary"), "Accept"));
   response.headers.set("Content-Security-Policy", buildContentSecurityPolicy());
   response.headers.set("X-Content-Type-Options", "nosniff");
   response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");

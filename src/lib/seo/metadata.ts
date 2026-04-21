@@ -138,6 +138,21 @@ export const getMetadataBase = () => new URL(getSiteUrl());
 const getLocalizedPath = (locale: AppLocale, path: PageSeoDefinition["path"]) =>
   path ? `/${locale}${path}` : `/${locale}`;
 
+export const getCanonicalPagePaths = () =>
+  Array.from(
+    new Set(
+      Object.values(pageSeo).flatMap(({ path }) =>
+        routing.locales.map((locale) => getLocalizedPath(locale, path))
+      )
+    )
+  );
+
+export const getCanonicalPageUrls = () => {
+  const metadataBase = getMetadataBase();
+
+  return getCanonicalPagePaths().map((path) => new URL(path, metadataBase).toString());
+};
+
 export const buildPageMetadata = (
   pageKey: keyof typeof pageSeo,
   locale: string

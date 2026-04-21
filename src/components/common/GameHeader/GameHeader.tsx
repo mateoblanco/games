@@ -166,27 +166,6 @@ const GameHeader = (props: Props) => {
                     </div>
                 </div>
 
-                {props.scoreSnapshot && props.isGameFinished && <div className={styles.score_column}>
-                    {props.scoreSnapshot.medal && <div className={styles.score_item}>
-                        {MedalIcon}
-                    </div>}
-                    {props.scoreSnapshot.medal && <div className={styles.divider} />}
-                    <div className={styles.score_item}>
-                        <ResultIcon width={16} height={16} />
-                        <p className={classNames(styles.score_value, styles.result)}>{props.scoreSnapshot.result}</p>
-                    </div>
-                    <div className={styles.divider} />
-                    <div className={styles.score_item}>
-                        <PointsIcon width={16} height={16} />
-                        <p className={classNames(styles.score_value, styles.points)}>{props.scoreSnapshot.powerUpsUsed}</p>
-                    </div>
-                   {props.timeSnapshot && <div className={styles.divider} />}
-                   {props.timeSnapshot && <div className={styles.score_item}>
-                        <TimeIcon width={16} height={16} />
-                        <p className={classNames(styles.score_value, styles.time)}>{props.timeSnapshot}</p>
-                    </div>}
-                </div>}
-
 
                 {((props.timerActive || props.powerUps && props.powerUps.length > 0) && !props.isGameFinished) ?
                     <div className={styles.actions_column}>
@@ -201,7 +180,27 @@ const GameHeader = (props: Props) => {
                         </div>}
 
                     </div>
-                    : null}
+                    : props.scoreSnapshot && props.isGameFinished ? <div className={styles.score_column}>
+                        {props.scoreSnapshot.medal && <div className={styles.score_item}>
+                            {MedalIcon}
+                        </div>}
+                        {props.scoreSnapshot.medal && <div className={styles.divider} />}
+                        <div className={styles.score_item}>
+                            <ResultIcon width={16} height={16} />
+                            <p className={classNames(styles.score_value, styles.result)}>{props.scoreSnapshot.result}</p>
+                        </div>
+                        <div className={styles.divider} />
+                        <div className={styles.score_item}>
+                            <PointsIcon width={16} height={16} />
+                            <p className={classNames(styles.score_value, styles.points)}>{props.scoreSnapshot.powerUpsUsed}</p>
+                        </div>
+                        {props.timeSnapshot && <div className={styles.divider} />}
+                        {props.timeSnapshot && <div className={styles.score_item}>
+                            <TimeIcon width={16} height={16} />
+                            <p className={classNames(styles.score_value, styles.time)}>{props.timeSnapshot}</p>
+                        </div>}
+                    </div>
+                        : <div />}
 
                 {props.menu && <div className={styles.menu_column}>
                     {props.otherActions && <div >
