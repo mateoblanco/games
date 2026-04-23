@@ -482,6 +482,9 @@ const useCellSelection = ({
             }
 
             const upperKey = key.toUpperCase();
+            const currentWord = getWordAtCell(row, col, currentDirection) || activeWord;
+            const nextCell = getNextCell(row, col, currentDirection);
+            const isLastCellInCurrentWord = currentWord ? nextCell === null : false;
             const nextUserInput = [...userInput];
             if (!nextUserInput[row]) {
                 nextUserInput[row] = [];
@@ -501,18 +504,22 @@ const useCellSelection = ({
                 },
             }));
 
-            const currentWord = getWordAtCell(row, col, currentDirection) || activeWord;
-
             if (currentWord) {
                 scheduleAutoCheckForWord(currentWord, nextUserInput);
             }
 
-            if (currentWord && isWordCompleteHelper(nextUserInput, currentWord) && moveToNextIncompleteWord(currentWord, nextUserInput)) {
+            const shouldMoveWithinWord = Boolean(nextCell && !isBlocked(nextCell.row, nextCell.col));
+            const shouldJumpToNextWord = Boolean(
+                currentWord &&
+                isLastCellInCurrentWord &&
+                isWordCompleteHelper(nextUserInput, currentWord),
+            );
+
+            if (shouldJumpToNextWord && moveToNextIncompleteWord(currentWord, nextUserInput)) {
                 return;
             }
 
-            const nextCell = getNextCell(row, col, currentDirection);
-            if (nextCell && !isBlocked(nextCell.row, nextCell.col)) {
+            if (shouldMoveWithinWord && nextCell) {
                 const selection = selectCell(nextCell.row, nextCell.col, "keyboard", {
                     preferredDirection: currentDirection,
                 });
