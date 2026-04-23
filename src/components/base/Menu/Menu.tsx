@@ -32,6 +32,7 @@ type Props = {
     itemsSections: MenuItemSection[];
     onOpenChange?: (open: boolean) => void;
     disabled?: boolean;
+    trackEvent?: () => void;
 }
 
 
@@ -45,6 +46,7 @@ const Menu = (props: Props) => {
     };
     const handleOpenChange = (open: boolean) => {
         setIsOpen(open);
+        props.trackEvent?.();
         props.onOpenChange?.(open);
     };
 

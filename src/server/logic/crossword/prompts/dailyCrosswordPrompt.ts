@@ -196,6 +196,44 @@ HARD:
 - Not cryptic: no anagrams, hidden-word tricks, containers, etc.
 - If it feels obvious on first read, rewrite internally.
 
+
+-----------------------------------
+SET-LEVEL DISCRIMINATION (CRITICAL)
+-----------------------------------
+You must write clues while considering the FULL SET of answers, not each answer in isolation.
+
+For each clue:
+- Ensure it uniquely distinguishes its answer from ALL other answers in the set.
+- The clue must contain at least one identifying element that applies ONLY to that answer.
+- If two answers are similar, their clues must explicitly differentiate them.
+
+If a clue could reasonably fit another answer in the set, it is INVALID and must be rewritten.
+
+-----------------------------------
+SEMANTIC REDUNDANCY BAN (CRITICAL)
+-----------------------------------
+Do NOT include two entries that refer to the same real-world entity, work, event, or concept.
+
+Examples of forbidden redundancy:
+- a title and a generic description of that same title
+- two entries pointing to the same song, character, place, or concept
+- a person’s stage name and birth name, unless they are clearly different trivia targets
+
+One underlying entity = one entry only.
+
+If two candidate entries overlap semantically, keep only the strongest, most canonical one.
+
+-----------------------------------
+CLUE COLLISION RULE (CRITICAL)
+-----------------------------------
+No two clues may plausibly lead to the same answer or the same underlying concept.
+
+Before finalizing the set:
+- compare every clue against all other answers
+- rewrite any clue that could also describe another entry
+- if two entries cannot be clearly distinguished by clueing, remove or replace one
+
+
 -----------------------------------
 COGNITIVE CLUE VALIDATION (CRITICAL)
 -----------------------------------
@@ -235,6 +273,9 @@ Before returning, verify internally:
 - Answers match the target language (except rare fixed proper nouns)
 - At least 15% BLANK clues, each with exactly one "____"
 - No clue contains its own answer (case-insensitive)
+- No two entries refer to the same underlying entity or concept
+- No clue could plausibly match another answer in the set
+- Each clue uniquely identifies its assigned answer relative to all other answers
 ${params.mini5x5 ? '- Most answers should be length 4 or 5 unless extra 3-letter glue is required for packability' : ''}
 
 If any check fails, regenerate the entire output.

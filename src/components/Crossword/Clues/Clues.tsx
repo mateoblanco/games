@@ -10,6 +10,8 @@ import ClueMini from "./ClueMini/ClueMini";
 import { MEDIA_QUERY_CLUES_BREAKPOINT } from "../constants";
 import { useScopedCrosswordAtom } from "../CrosswordModeProvider";
 import { GameType } from "@/store/atoms/common";
+import { trackEvent } from "@/utils/mixpanel/mixpanel";
+import { useUser } from "@/providers/UserProvider";
 
 type Props = {
     crosswordHeight: number;
@@ -27,6 +29,7 @@ const Clues = (props: Props) => {
     const getAnnotationKey = useCallback((annotation: Annotation) => {
         return `${annotation.vertical ? "down" : "across"}-${annotation.index}`;
     }, []);
+    const { isAuthenticated } = useUser();
 
     // Handle clue click - select the word in the grid
     const handleClueClick = useCallback((annotation: Annotation) => {
@@ -36,6 +39,13 @@ const Clues = (props: Props) => {
         const startRow = start.y;
         const startCol = start.x;
         const newDirection = vertical ? Direction.DOWN : Direction.ACROSS;
+
+        trackEvent({
+            eventName: "ClickClue",
+            gameType: GameType.CROSSWORD,
+            isGuest: !isAuthenticated,
+            mode: crosswordData.gameMode,
+        })
 
         setCrosswordData(prev => ({
             ...prev,
@@ -48,7 +58,7 @@ const Clues = (props: Props) => {
             },
         }));
 
-    }, [setCrosswordData, isFinishedGame]);
+    }, [setCrosswordData, isFinishedGame, crosswordData.gameMode, isAuthenticated]);
 
     const sortedAnnotations = useMemo(() => {
         return [...annotations].sort((a, b) => {
@@ -151,10 +161,6 @@ const Clues = (props: Props) => {
     const downClues = useMemo(() => {
         return annotations.filter(annotation => annotation.vertical === true);
     }, [annotations]);
-
-
-
-
 
 
     const getRevealedWordLetters = useCallback((annotation: Annotation) => {

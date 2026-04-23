@@ -6,6 +6,7 @@ import classNames from "classnames";
 import DailyCountdown from "@/components/common/DailyCountdown/DailyCountdown";
 import { SignInButton, SignUpButton } from "@clerk/nextjs";
 import Button from "@/components/base/Button/Button";
+import { trackEvent } from "@/utils/mixpanel/mixpanel";
 
 type Props = {
     gameType: GameType;
@@ -61,7 +62,7 @@ const ThemedMessage = (props: Props) => {
                         <>
                             <h2 className={styles.title}>{t('guest_themed_title')}</h2>
                             <p className={styles.subtitle}>{t('guest_themed_description')}</p>
-                            
+
                         </>
                     ) : (
                         <>
@@ -73,21 +74,31 @@ const ThemedMessage = (props: Props) => {
                     )}
                 </div>
                 {variant === "guest" && <div className={styles.actions}>
-                                <SignInButton mode="modal" oauthFlow="redirect">
-                                    <Button
-                                        type="button"
-                                        variant="secondary"
-                                        label={tMenu("sign_in")}
-                                    />
-                                </SignInButton>
-                                <SignUpButton mode="modal" oauthFlow="redirect">
-                                    <Button
-                                        type="button"
-                                        variant="primary"
-                                        label={tMenu("sign_up")}
-                                    />
-                                </SignUpButton>
-                            </div>}
+                    <SignInButton mode="modal" oauthFlow="redirect">
+                        <Button
+                            type="button"
+                            variant="secondary"
+                            label={tMenu("sign_in")}
+                            onClick={() => {
+                                trackEvent({
+                                    eventName: "Login",
+                                })
+                            }}  
+                        />
+                    </SignInButton>
+                    <SignUpButton mode="modal" oauthFlow="redirect">
+                        <Button
+                            type="button"
+                            variant="primary"
+                            label={tMenu("sign_up")}
+                            onClick={() => {
+                                trackEvent({
+                                    eventName: "Signup",
+                                })
+                            }}
+                        />
+                    </SignUpButton>
+                </div>}
             </motion.div>
         </motion.div>
 

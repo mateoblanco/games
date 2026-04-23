@@ -1,0 +1,234 @@
+import { GameType } from "@prisma/client"
+import { GameMode, PowerUpType } from "@/store/atoms/common"
+import { Difficulty } from "@/server/logic/types"
+
+
+type LoginEvent = {
+    eventName: "Login",
+}
+
+type SignupEvent = {
+    eventName: "Signup",
+}
+
+type LogoutEvent = {
+    eventName: "Logout",
+}
+
+type AccessEvent = {
+    eventName: "AccessEvent",
+    page: "Home" | "CrosswordHome" | "TriviaHome" | "MiniCrosswordHome",
+    isGuest: boolean,
+    device?: "Mobile" | "Tablet" | "Desktop",
+}
+
+type ClickNavEvent = {
+    eventName: "ClickNav",
+    isGuest: boolean,
+}
+
+type ClickAvatarEvent = {
+    eventName: "ClickAvatar",
+}
+
+type ClickProfile = {
+    eventName: "ClickProfile",
+}
+
+type ClickGiveFeedback = {
+    eventName: "ClickGiveFeedback",
+}
+
+type ClickLanguage = {
+    eventName: "ClickLanguage",
+    language: string,
+}
+
+
+type ClickHomeCardEvent = {
+    eventName: "ClickHomeCard",
+    gameType: GameType,
+    isGuest: boolean,
+}
+
+
+
+type ClickSwitchGameModeEvent = {
+    eventName: "ClickSwitchGameMode",
+    gameType: GameType,
+    mode: GameMode,
+    isGuest: boolean,
+}
+
+type FocusPromptEvent = {
+    eventName: "FocusPrompt",
+    gameType: GameType,
+    isGuest: boolean,
+    mode: "themed"
+}
+
+type ChangePromptEvent = {
+    eventName: "ChangePrompt",
+    gameType: GameType,
+    isGuest: boolean,
+    mode: "themed",
+}
+
+type ChangeDifficultyEvent = {
+    eventName: "ChangeDifficulty",
+    gameType: GameType,
+    isGuest: boolean,
+    mode: "themed",
+    difficulty: Difficulty,
+}
+
+type ChangeGameLanguageEvent = {
+    eventName: "ChangeGameLanguage",
+    gameType: GameType,
+    isGuest: boolean,
+    mode: "themed",
+    language: string,
+}
+
+type ClickCreateGameEvent = {
+    eventName: "ClickCreateGame",
+    gameType: GameType,
+    isGuest: boolean,
+    mode: "themed",
+    topic: string,
+    difficulty: Difficulty,
+    language: string,
+}
+
+type ClickDailyGameEvent = {
+    eventName: "ClickDailyGame",
+    gameType: GameType,
+    isGuest: boolean,
+    mode: "daily",
+}
+
+type ChangeGameConfigEvent = {
+    eventName: "ChangeGameConfig",
+    gameType: GameType,
+    isGuest: boolean,
+    mode: GameMode,
+    config: "Timer" | "CheckMode" | "Countdown" | PowerUpType,
+    value: number | boolean | string,
+}
+
+
+type ClickQuitGameEvent = {
+    eventName: "ClickQuitGame",
+    gameType: GameType,
+    isGuest: boolean,
+    mode: GameMode,
+}
+
+type ClickTryAnotherTopicEvent = {
+    eventName: "ClickTryAnotherTopic",
+    gameType: GameType,
+    isGuest: boolean,
+    mode: GameMode,
+}
+
+type ClickPlayAnotherGameEvent = {
+    eventName: "ClickPlayAnotherGame",
+    gameType: GameType,
+    isGuest: boolean,
+    mode: GameMode,
+}
+
+
+
+type ClickWordOnGridEvent = {
+    eventName: "ClickWordOnGrid",
+    gameType: GameType,
+    isGuest: boolean,
+    mode: GameMode,
+}
+
+type ClickClueEvent = {
+    eventName: "ClickClue",
+    gameType: GameType,
+    isGuest: boolean,
+    mode: GameMode,
+}
+
+type ClickOnPowerUpEvent = {
+    eventName: "ClickOnPowerUp",
+    gameType: GameType,
+    isGuest: boolean,
+    mode: GameMode,
+    powerUp: "Letter" | "Word" | "Bomb" | "Repeat" | "Skip",
+}
+
+type KeyDownOnGridEvent = {
+    eventName: "KeyDownOnGrid",
+    gameType: GameType,
+    isGuest: boolean,
+    mode: GameMode,
+}
+
+type ClickCheckAnswersEvent = {
+    eventName: "ClickCheckAnswers",
+    gameType: GameType,
+    isGuest: boolean,
+    mode: GameMode,
+}
+
+type ClickClearGridEvent = {
+    eventName: "ClickClearGrid",
+    gameType: GameType,
+    isGuest: boolean,
+    mode: GameMode,
+}
+
+type ClickGiveFeedbackEvent = {
+    eventName: "ClickGiveFeedback",
+    gameType: GameType,
+    isGuest: boolean,
+    mode: GameMode,
+}
+
+type ClickGiveUpEvent = {
+    eventName: "ClickGiveUp",
+    gameType: GameType,
+    isGuest: boolean,
+    mode: GameMode,
+    resultAnswers: string,
+    resultTime?: number,
+    resultPowerUps: number,
+    resultMedal: "star" | "gold" | "silver" | "bronze" | null,
+}
+
+type FinishGameEvent = {
+    eventName: "FinishGame",
+    gameType: GameType,
+    isGuest: boolean,
+    mode: GameMode,
+    resultAnswers: string,
+    resultTime?: number,
+    resultPowerUps: number,
+    resultMedal: "star" | "gold" | "silver" | "bronze" | null,
+}
+
+
+type ClickAnswerOptionEvent = {
+    eventName: "ClickAnswerOption",
+    gameType: GameType,
+    isGuest: boolean,
+    mode: GameMode,
+}
+
+
+
+
+
+export type CommonEventData = LoginEvent | SignupEvent | LogoutEvent | AccessEvent | ClickNavEvent | ClickAvatarEvent | ClickProfile | ClickGiveFeedback | ClickLanguage;
+export type HomeEventData = ClickHomeCardEvent
+export type CommonGamesEventData = ClickSwitchGameModeEvent | FocusPromptEvent | ChangePromptEvent | ChangeDifficultyEvent | ChangeGameLanguageEvent | ClickCreateGameEvent | ClickDailyGameEvent | ChangeGameConfigEvent | ClickQuitGameEvent | ClickTryAnotherTopicEvent | ClickPlayAnotherGameEvent | FinishGameEvent;
+export type CrosswordEventData = ClickWordOnGridEvent | ClickClueEvent | ClickOnPowerUpEvent | KeyDownOnGridEvent | ClickCheckAnswersEvent | ClickClearGridEvent | ClickGiveFeedbackEvent | ClickGiveUpEvent;
+export type TriviaEventData = ClickAnswerOptionEvent ;
+
+
+export type EventData = CommonEventData | HomeEventData | CrosswordEventData | TriviaEventData | CommonGamesEventData;

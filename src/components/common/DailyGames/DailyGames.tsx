@@ -9,6 +9,7 @@ import Spinner from '@/components/base/Spinner/Spinner';
 import { motion } from 'motion/react';
 import { useUser } from '@/providers/UserProvider';
 import DailyCountdown from '@/components/common/DailyCountdown/DailyCountdown';
+import { trackEvent } from '@/utils/mixpanel/mixpanel';
 
 type Props = {
     onSelectDate: (dateKey: string) => void;
@@ -113,7 +114,15 @@ const DailyGames = (props: Props) => {
                     <motion.button
                         className={dailyGameCardClasses}
                         disabled={isDisabled}
-                        onClick={() => onSelectDate(todayDateKey)}
+                        onClick={() => {
+                            onSelectDate(todayDateKey);
+                            trackEvent({
+                                eventName: "ClickDailyGame",
+                                gameType: props.gameType,
+                                isGuest: !isAuthenticated,
+                                mode: "daily",
+                            })
+                        }}
                         type="button"
                         layoutId='daily-to-start-game'
                         style={{

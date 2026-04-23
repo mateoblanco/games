@@ -15,6 +15,7 @@ import FaceIcon from "@/assets/icons/face.svg";
 import { useDeviceType } from "@/hooks/useDeviceType";
 import FeedbackIcon from "@/assets/icons/feedback.svg";
 import type { MenuItemSection } from "@/components/base/Menu/Menu";
+import { trackEvent } from "@/utils/mixpanel/mixpanel";
 
 type Props = {
     gameType?: GameType;
@@ -32,6 +33,9 @@ const UserMenu = (props: Props) => {
             label: tMenu("profile"),
             icon: <ProfileIcon width={16} height={16} />,
             onClick: () => {
+                trackEvent({
+                    eventName: "ClickProfile",
+                })
                 setUiData(prev => ({ ...prev, userModalOpen: true, userModalTab: UserModalTab.PROFILE }))
             }
         }]
@@ -43,6 +47,9 @@ const UserMenu = (props: Props) => {
             label: tMenu("give_feedback"),
             icon: <FeedbackIcon width={16} height={16} />,
             onClick: () => {
+                trackEvent({
+                    eventName: "ClickGiveFeedback",
+                })
                 setUiData(prev => ({ ...prev, feedbackModalOpen: true }))
             }
         }]
@@ -63,6 +70,9 @@ const UserMenu = (props: Props) => {
             label: tMenu("logout"),
             icon: <LogoutIcon width={16} height={16} />,
             onClick: () => {
+                trackEvent({
+                    eventName: "Logout",
+                })
                 void clerk.signOut();
             },
         }],
@@ -77,6 +87,11 @@ const UserMenu = (props: Props) => {
 
     return (
         <Menu
+            trackEvent={() => {
+                trackEvent({
+                    eventName: "ClickAvatar",
+                })
+            }}
             trigger={<div className={classNames(styles.user_avatar, {
                 [styles.crossword]: props.gameType === GameType.CROSSWORD,
                 [styles.trivia]: props.gameType === GameType.TRIVIA,

@@ -20,6 +20,8 @@ import CheckAnswersIcon from "@/assets/icons/check_answers.svg";
 import Popover from "../base/Popover/Popover";
 import Spinner from "../base/Spinner/Spinner";
 import { uiAtom } from "@/store/atoms/uiAtom";
+import { trackEvent } from "@/utils/mixpanel/mixpanel";
+import { useUser } from "@/providers/UserProvider";
 
 type Props = {
   setStartGame: (start: boolean) => void;
@@ -46,12 +48,23 @@ const Crossword = (props: Props) => {
   const isHeaderActionPending = crosswordActions.isHeaderActionPending;
   const isCheckingManual = crosswordActions.isCheckingManual;
   const isGivingUp = crosswordActions.isGivingUp;
+  const { isAuthenticated } = useUser();
 
   useEffect(() => {
     if (!crosswordData.finishedGame) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setOpenFinishedGameModal(true);
-  }, [crosswordData.finishedGame]);
+    trackEvent({
+      eventName: "FinishGame",
+      gameType: GameType.CROSSWORD,
+      isGuest: !isAuthenticated,
+      mode: crosswordData.gameMode,
+      resultAnswers: crosswordData.game.scoreSnapshot.result,
+      resultTime: crosswordData.gameTime.minutes * 60 + crosswordData.gameTime.seconds,
+      resultPowerUps: crosswordData.game.scoreSnapshot.powerUpsUsed,
+      resultMedal: crosswordData.game.scoreSnapshot.medal,
+    })
+  }, [crosswordData.finishedGame, crosswordData.game.scoreSnapshot.medal, crosswordData.game.scoreSnapshot.powerUpsUsed, crosswordData.game.scoreSnapshot.result, crosswordData.gameMode, crosswordData.gameTime.minutes, crosswordData.gameTime.seconds, isAuthenticated]);
 
   const handleClear = () => {
     if (crosswordData.finishedGame || isHeaderActionPending) return;
@@ -72,6 +85,13 @@ const Crossword = (props: Props) => {
         }
         preservedUserInput[row][col] = currentCellValue;
       });
+
+      trackEvent({
+        eventName: "ClickClearGrid",
+        gameType: GameType.CROSSWORD,
+        isGuest: !isAuthenticated,
+        mode: crosswordData.gameMode,
+      })
 
       const lockedWordIndexes = new Set(
         prev.game.annotations
@@ -95,6 +115,17 @@ const Crossword = (props: Props) => {
   const handleGiveUp = () => {
     const sessionId = crosswordData.game.sessionId;
     if (!sessionId || crosswordData.finishedGame || isHeaderActionPending) return;
+
+    trackEvent({
+      eventName: "ClickGiveUp",
+      gameType: GameType.CROSSWORD,
+      isGuest: !isAuthenticated,
+      mode: crosswordData.gameMode,
+      resultAnswers: crosswordData.game.scoreSnapshot.result,
+      resultTime: crosswordData.gameTime.minutes * 60 + crosswordData.gameTime.seconds,
+      resultPowerUps: crosswordData.game.scoreSnapshot.powerUpsUsed,
+      resultMedal: crosswordData.game.scoreSnapshot.medal,
+    })
 
     void crosswordActions.giveUp({
       mode,
@@ -129,6 +160,13 @@ const Crossword = (props: Props) => {
       crosswordData.game.userInput || []
     );
 
+    trackEvent({
+      eventName: "ClickCheckAnswers",
+      gameType: GameType.CROSSWORD,
+      isGuest: !isAuthenticated,
+      mode: crosswordData.gameMode,
+    })
+
     setCrosswordData((prev) => ({
       ...prev,
       game: {
@@ -157,6 +195,12 @@ const Crossword = (props: Props) => {
   }
 
   const handleFeedbackClick = () => {
+    trackEvent({
+      eventName: "ClickGiveFeedback",
+      gameType: GameType.CROSSWORD,
+      isGuest: !isAuthenticated,
+      mode: crosswordData.gameMode,
+    })
     setUiData(prev => ({ ...prev, feedbackModalOpen: true }));
   }
 
@@ -322,17 +366,17 @@ const Crossword = (props: Props) => {
         ]}
 
         otherActions={
-         crosswordData.gameConfig.checkMode === 'manual' ? <Popover description={t('Header.Menu.check_results_label')}
-         onClick={handleCheckResults}
-         disabled={Boolean(crosswordData.finishedGame) || isHeaderActionPending}
-         >
-          <div className={styles.game_custom_action}>
+          crosswordData.gameConfig.checkMode === 'manual' ? <Popover description={t('Header.Menu.check_results_label')}
+            onClick={handleCheckResults}
+            disabled={Boolean(crosswordData.finishedGame) || isHeaderActionPending}
+          >
+            <div className={styles.game_custom_action}>
 
-          {isCheckingManual ? <Spinner size="small" /> : <CheckAnswersIcon width={14} height={14} />}
-          </div>
-          
-           </Popover>: null
-       }
+              {isCheckingManual ? <Spinner size="small" /> : <CheckAnswersIcon width={14} height={14} />}
+            </div>
+
+          </Popover> : null
+        }
       />
       <div className={styles.container}
         style={{

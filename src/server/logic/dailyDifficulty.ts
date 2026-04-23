@@ -4,17 +4,17 @@ export type DailyDifficultyGameType = "TRIVIA" | "CROSSWORD" | "MINI_CROSSWORD";
 
 const resolveWeekdayDifficulty = (dailyDate: Date): Difficulty => {
   switch (dailyDate.getUTCDay()) {
+    case 0:
     case 1:
     case 3:
     case 4:
-      return Difficulty.MEDIUM;
-    case 0:
+    case 6:
+      return Difficulty.EASY;
     case 2:
     case 5:
-    case 6:
-      return Difficulty.HARD;
-    default:
       return Difficulty.MEDIUM;
+    default:
+      return Difficulty.EASY;
   }
 };
 

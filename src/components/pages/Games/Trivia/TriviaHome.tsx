@@ -21,6 +21,8 @@ import DailyGames from "@/components/common/DailyGames/DailyGames";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import { canGuestAccessGameMode } from "@/config/games";
 import GuestThemedMessage from "@/components/common/ThemedMessage/ThemedMessage";
+import { useDeviceType } from "@/hooks/useDeviceType";
+import { trackEvent } from "@/utils/mixpanel/mixpanel";
 
 const TriviaHome = () => {
   const [uiData, setUiData] = useAtom(uiAtom);
@@ -39,6 +41,17 @@ const TriviaHome = () => {
   const user = useUser();
   const { dailyStatusLoaded, isAuthenticated } = user;
   const [isPromptFocused, setIsPromptFocused] = useState(false);
+
+  const { isMobile, isTablet } = useDeviceType();
+
+  useEffect(() => {
+    trackEvent({
+      eventName: "AccessEvent",
+      page: "TriviaHome",
+      isGuest: !isAuthenticated,
+      device: isMobile ? "Mobile" : isTablet ? "Tablet" : "Desktop",
+    })
+  }, [])
 
   useEffect(() => {
     setUiData(prev => ({ ...prev, gameActive: GameType.TRIVIA, isPlaying: false }));
@@ -91,6 +104,12 @@ const TriviaHome = () => {
   };
 
   const handleGameModeChange = (nextMode: GameMode) => {
+    trackEvent({
+      eventName: "ClickSwitchGameMode",
+      gameType: GameType.TRIVIA,
+      mode: nextMode,
+      isGuest: !isAuthenticated,
+    })
     setMode(nextMode);
     handleStartGameChange(false);
   };
