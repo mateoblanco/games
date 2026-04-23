@@ -5,6 +5,8 @@ import classNames from "classnames";
 import { useSetAtom } from "jotai";
 import { uiAtom } from "@/store/atoms/uiAtom";
 import { motion } from "motion/react";
+import { trackEvent } from "@/utils/mixpanel/mixpanel";
+import { useUser } from "@/providers/UserProvider";
 
 type Props = {
     children: React.ReactNode;
@@ -19,7 +21,7 @@ const MotionLink = motion(Link);
 
 const CardBase = (props: Props) => {
     const setUiData = useSetAtom(uiAtom);
-
+    const { isAuthenticated } = useUser();
 
     const handleMouseEnter = () => {
         setUiData(prev => ({ ...prev, gameActive: props.gameType }));
@@ -58,6 +60,13 @@ const CardBase = (props: Props) => {
             exit={{ opacity: 0, y: 20 }}
             whileHover={{ scale: 0.99, translateY: 1,transition: { duration: 0.1, ease: "easeIn" } }}
             whileTap={{ scale: 0.98, translateY: 2,transition: { duration: 0.1, ease: "easeIn" } }}
+            onClick={() => {
+                trackEvent({
+                    eventName: "ClickHomeCard",
+                    gameType: props.gameType,
+                    isGuest: !isAuthenticated,
+                })
+            }}
         >
             <div className={styles.container}>
                 <div className={gameIconClassName}>

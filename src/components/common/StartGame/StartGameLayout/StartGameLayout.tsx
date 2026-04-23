@@ -108,6 +108,7 @@ const StartGameLayout = (props: Props) => {
                         gameConfig={props.gameConfig}
                         onConfigChange={props.onConfigChange}
                         language={props.language}
+                        gameMode={props.dailyGame ? "daily" : "themed"}
                     />
                 </motion.div>
 

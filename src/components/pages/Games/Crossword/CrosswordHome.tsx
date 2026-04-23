@@ -24,6 +24,8 @@ import styles from './CrosswordHome.module.scss';
 import { uiAtom } from "@/store/atoms/uiAtom";
 import DailyGames from "@/components/common/DailyGames/DailyGames";
 import GuestThemedMessage from "@/components/common/ThemedMessage/ThemedMessage";
+import { useDeviceType } from "@/hooks/useDeviceType";
+import { trackEvent } from "@/utils/mixpanel/mixpanel";
 
 const CrosswordHome = () => {
 
@@ -43,6 +45,17 @@ const CrosswordHome = () => {
   const setCrosswordData = mode === "daily" ? setDailyCrosswordData : setThemedCrosswordData;
   const activeQuery = mode === "daily" ? daily : themed;
   const [isPromptFocused, setIsPromptFocused] = useState(false);
+
+  const { isMobile, isTablet } = useDeviceType();
+
+  useEffect(() => {
+    trackEvent({
+      eventName: "AccessEvent",
+      page: "CrosswordHome",
+      isGuest: !isAuthenticated,
+      device: isMobile ? "Mobile" : isTablet ? "Tablet" : "Desktop",
+    })
+  }, [])
 
 
   useEffect(() => {
@@ -99,6 +112,12 @@ const CrosswordHome = () => {
   };
 
   const handleGameModeChange = (nextMode: GameMode) => {
+    trackEvent({
+      eventName: "ClickSwitchGameMode",
+      gameType: GameType.CROSSWORD,
+      mode: nextMode,
+      isGuest: !isAuthenticated,
+    })
     setMode(nextMode);
     handleStartGameChange(false);
   };

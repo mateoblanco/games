@@ -10,11 +10,25 @@ import MiniCrosswordCard from "./Card/MiniCrosswordCard/MiniCrosswordCard";
 import { useSetAtom } from "jotai";
 import { uiAtom } from "@/store/atoms/uiAtom";
 import Heading from "./Heading/Heading";
+import { trackEvent } from "@/utils/mixpanel/mixpanel";
+import { useUser } from "@/providers/UserProvider";
+import { useDeviceType } from "@/hooks/useDeviceType";
 
 
 const Home = () => {
   const setEmptyData = useSetEmptyData();
   const setUiData = useSetAtom(uiAtom);
+  const { isAuthenticated } = useUser();
+  const { isMobile, isTablet } = useDeviceType();
+
+  useEffect(() => {
+    trackEvent({
+      eventName: "AccessEvent",
+      page: "Home",
+      isGuest: !isAuthenticated,
+      device: isMobile ? "Mobile" : isTablet ? "Tablet" : "Desktop",
+    })
+  }, [])
 
   useEffect(() => {
     setEmptyData("all");
@@ -23,7 +37,7 @@ const Home = () => {
 
   return (
     <div className={styles.container}>
-      <Heading/>
+      <Heading />
       <div className={styles.game_cards_container}>
         <CrosswordCard cardIndex={0} />
         <TriviaCard cardIndex={1} />

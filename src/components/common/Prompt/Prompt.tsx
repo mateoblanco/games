@@ -16,6 +16,7 @@ import WorldIcon from '@/assets/icons/world.svg';
 import { useDeviceType } from '@/hooks/useDeviceType';
 import { motion } from 'motion/react';
 import { useUser } from '@/providers/UserProvider';
+import { trackEvent } from '@/utils/mixpanel/mixpanel';
 
 const FormComponent = motion(Form);
 const FieldComponent = motion(Field.Root);
@@ -74,10 +75,26 @@ const TextArea = (props: Props) => {
         event.preventDefault();
         if (!props.topic) return;
 
+        trackEvent({
+            eventName: "ClickCreateGame",
+            gameType: props.gameType,
+            isGuest: !user.isAuthenticated,
+            mode: "themed",
+            topic: props.topic,
+            difficulty: props.difficulty,
+            language: props.language,
+        })
+
         props.onGenerate();
     }
 
     const handleFocus = () => {
+        trackEvent({
+            eventName: "FocusPrompt",
+            gameType: props.gameType,
+            isGuest: !user.isAuthenticated,
+            mode: "themed",
+        })
         props.setIsFocused?.(true);
     }
 
@@ -93,6 +110,13 @@ const TextArea = (props: Props) => {
 
     const handleDifficultyChange = (value: Difficulty) => {
         props.onSetDifficulty(value);
+        trackEvent({
+            eventName: "ChangeDifficulty",
+            gameType: props.gameType,
+            isGuest: !user.isAuthenticated,
+            mode: "themed",
+            difficulty: value,
+        })
     }
 
     const containerClassName = classNames(styles.container, {
@@ -152,7 +176,15 @@ const TextArea = (props: Props) => {
                         value={props.topic}
                         onInput={(e) => resizeTextarea(e.currentTarget)}
                         onKeyDown={handleTextareaKeyDown}
-                        onChange={(e) => props.onSetTopic(e.target.value)}
+                        onChange={(e) => {
+                            props.onSetTopic(e.target.value);
+                            trackEvent({
+                                eventName: "ChangePrompt",
+                                gameType: props.gameType,
+                                isGuest: !user.isAuthenticated,
+                                mode: "themed",
+                            })
+                        }}
                     />
                 </FieldComponent>
 
@@ -185,7 +217,16 @@ const TextArea = (props: Props) => {
                                 }
                             ]}
                             value={props.language}
-                            onValueChange={props.onSetLanguage}
+                            onValueChange={(value) => {
+                                props.onSetLanguage(value);
+                                trackEvent({
+                                    eventName: "ChangeGameLanguage",
+                                    gameType: props.gameType,
+                                    isGuest: !user.isAuthenticated,
+                                    mode: "themed",
+                                    language: value,
+                                })
+                            }}
                             config={{
                                 icon: isMobile ? null : WorldIcon,
                                 align: 'start',

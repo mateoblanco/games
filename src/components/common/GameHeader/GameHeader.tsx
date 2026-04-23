@@ -20,6 +20,8 @@ import TimeIcon from "@/assets/icons/time_insight.svg";
 import ResultIcon from "@/assets/icons/result_insight.svg";
 import PointsIcon from "@/assets/icons/points_insight.svg";
 import classNames from "classnames";
+import { trackEvent } from "@/utils/mixpanel/mixpanel";
+import { useUser } from "@/providers/UserProvider";
 
 
 type Props = {
@@ -49,7 +51,8 @@ const GameHeader = (props: Props) => {
     const [isQuitting, setIsQuitting] = useState(false);
     const setEmptyData = useSetEmptyData();
     const { label: dailyGameLabel, miniDate: dailyGameMiniDate } = useDailyGameLabel({ gameType: props.gameType });
-
+    const { isAuthenticated } = useUser();
+    
     const handleGoBack = () => {
         if (props.disableNavigation) {
             return;
@@ -99,6 +102,12 @@ const GameHeader = (props: Props) => {
         try {
             if (props.onQuit) {
                 try {
+                    trackEvent({
+                        eventName: "ClickQuitGame",
+                        gameType: props.gameType,
+                        isGuest: !isAuthenticated,
+                        mode: props.gameMode,
+                    })
                     await props.onQuit();
                 } catch {
                     return;

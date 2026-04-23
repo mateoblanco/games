@@ -17,6 +17,8 @@ import useDailyGameLabel from "../helpers/useDailyGameLabel";
 import { AnimatePresence, motion } from "motion/react";
 import StarDecorationIcon from "@/assets/icons/star_deco.svg";
 import CircleDecorationIcon from "@/assets/icons/circle_deco.svg";
+import { trackEvent } from "@/utils/mixpanel/mixpanel";
+import { useUser } from "@/providers/UserProvider";
 
 
 type Props = {
@@ -47,6 +49,7 @@ type Props = {
 
 const EndGameModal = (props: Props) => {
     const t = useTranslations('Games.Common.EndGameModal');
+    const { isAuthenticated } = useUser();
     const { label: dailyGameLabel, miniDate: dailyGameMiniDate } = useDailyGameLabel({ gameType: props.gameType });
     const wrapperClasses = classNames(styles.wrapper, {
         [styles.crossword]: props.gameType === GameType.CROSSWORD,
@@ -180,7 +183,15 @@ const EndGameModal = (props: Props) => {
                             label={props.onPlayAnotherGameButton.label}
                             type="button"
                             variant={props.gameType}
-                            onClick={props.onPlayAnotherGameButton.onClick}
+                            onClick={()=>{
+                                trackEvent({
+                                    eventName: "ClickPlayAnotherGame",
+                                    gameType: props.gameType,
+                                    isGuest: !isAuthenticated,
+                                    mode: props.gameMode,
+                                })
+                                props.onPlayAnotherGameButton.onClick();
+                            }}
                         />
                     </>}
 
@@ -188,13 +199,29 @@ const EndGameModal = (props: Props) => {
                         <Button
                             label={props.onTryAnotherTopicButton.label}
                             type="button" variant={props.gameType}
-                            onClick={props.onTryAnotherTopicButton.onClick}
+                            onClick={()=>{
+                                props.onTryAnotherTopicButton.onClick();
+                                trackEvent({
+                                    eventName: "ClickTryAnotherTopic",
+                                    gameType: props.gameType,
+                                    isGuest: !isAuthenticated,
+                                    mode: props.gameMode,
+                                })
+                            }}
                         />
                         <Button
                             label={props.onPlayAnotherGameButton.label}
                             type="button"
                             variant="secondary"
-                            onClick={props.onPlayAnotherGameButton.onClick}
+                            onClick={()=>{
+                                props.onPlayAnotherGameButton.onClick();
+                                trackEvent({
+                                    eventName: "ClickPlayAnotherGame",
+                                    gameType: props.gameType,
+                                    isGuest: !isAuthenticated,
+                                    mode: props.gameMode,
+                                })
+                            }}
                         />
                     </>}
 

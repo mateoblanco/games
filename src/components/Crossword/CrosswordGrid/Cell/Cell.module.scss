@@ -24,9 +24,16 @@
 
     &.blocked {
         background-color: var(--color-crossword-grid-blocked-background);
+        background-image: repeating-linear-gradient(
+            -38deg,
+            transparent,
+            transparent 5px,
+            var(--color-crossword-grid-blocked-border) 5px,
+            var(--color-crossword-grid-blocked-border) 6px
+        );
         border: 1px dashed var(--color-crossword-grid-blocked-border);
         border-style: dashed;
-        opacity: 0.8;
+        opacity: 0.5;
     }
 
    
@@ -60,10 +67,6 @@
 
     @include tablet {
         border: 2px solid var(--color-crossword-grid-cell-border);
-
-        &.blocked {
-            opacity: 1;
-        }
     }
 }
 

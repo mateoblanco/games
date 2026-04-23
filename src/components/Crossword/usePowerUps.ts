@@ -1,7 +1,9 @@
 import { useAtomValue } from "jotai";
 import { useRef, useState } from "react";
 import { useScopedCrosswordAtom, useScopedCrosswordMode } from "./CrosswordModeProvider";
-import { GameMode } from "@/store/atoms/common";
+import { GameMode, GameType } from "@/store/atoms/common";
+import { trackEvent } from "@/utils/mixpanel/mixpanel";
+import { useUser } from "@/providers/UserProvider";
 
 type CrosswordPowerUpActions = {
     applyLetterPowerUp: (params: {
@@ -24,6 +26,7 @@ export const usePowerUps = (crosswordActions: CrosswordPowerUpActions) => {
     const crosswordData = useAtomValue(crosswordAtom);
     const [isApplyingPowerUp, setIsApplyingPowerUp] = useState(false);
     const isApplyingPowerUpRef = useRef(false);
+    const { isAuthenticated } = useUser();
 
     const handleLetterPowerUp = async () => {
         const activeCell = crosswordData.game.activeCell;
@@ -32,6 +35,14 @@ export const usePowerUps = (crosswordActions: CrosswordPowerUpActions) => {
 
         isApplyingPowerUpRef.current = true;
         setIsApplyingPowerUp(true);
+
+        trackEvent({
+            eventName: "ClickOnPowerUp",
+            gameType: GameType.CROSSWORD,
+            isGuest: !isAuthenticated,
+            mode: mode,
+            powerUp: "Letter",
+        })
 
         try {
             await crosswordActions.applyLetterPowerUp({
@@ -53,6 +64,14 @@ export const usePowerUps = (crosswordActions: CrosswordPowerUpActions) => {
 
         isApplyingPowerUpRef.current = true;
         setIsApplyingPowerUp(true);
+
+        trackEvent({
+            eventName: "ClickOnPowerUp",
+            gameType: GameType.CROSSWORD,
+            isGuest: !isAuthenticated,
+            mode: mode,
+            powerUp: "Word",
+        })
 
         try {
             await crosswordActions.applyWordPowerUp({

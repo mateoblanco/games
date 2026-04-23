@@ -10,6 +10,8 @@ import { useScopedTriviaAtom, useScopedTriviaMode } from "./TriviaModeProvider";
 import { useTriviaQueries } from "@/hooks/GameQueries/useTriviaQueries";
 import type { TopicCategory } from "@/server/logic/types";
 import { uiAtom } from "@/store/atoms/uiAtom";
+import { useUser } from "@/providers/UserProvider";
+import { trackEvent } from "@/utils/mixpanel/mixpanel";
 
 type Props = {
   setStartGame: (start: boolean) => void;
@@ -32,8 +34,8 @@ const Trivia = (props: Props) => {
   } | null>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isApplyingPowerUpRef = useRef(false);
-
-  const t = useTranslations("Games.Trivia");
+  const { isAuthenticated } = useUser();
+  // const t = useTranslations("Games.Trivia");
   const tCommon = useTranslations('Games.Common');
   const setUiData = useSetAtom(uiAtom);
 
@@ -57,8 +59,17 @@ const Trivia = (props: Props) => {
 
   useEffect(() => {
     if (!triviaData.finishedGame) return;
+    trackEvent({
+      eventName: "FinishGame",
+      gameType: GameType.TRIVIA,
+      isGuest: !isAuthenticated,
+      mode: mode,
+      resultAnswers: triviaData.scoreSnapshot.result,
+      resultPowerUps: triviaData.scoreSnapshot.powerUpsUsed,
+      resultMedal: triviaData.scoreSnapshot.medal,
+    })
     setOpenFinishedGameModal(true);
-  }, [triviaData.finishedGame]);
+  }, [triviaData.finishedGame, triviaData.scoreSnapshot.result, triviaData.scoreSnapshot.powerUpsUsed, triviaData.scoreSnapshot.medal, mode, isAuthenticated]);
 
   const applyProgressWithOptionalDelay = useCallback(
     (payload: {
@@ -133,6 +144,14 @@ const Trivia = (props: Props) => {
 
   const handleSelectAnswer = useCallback(
     async (answerId: string) => {
+
+      trackEvent({
+        eventName: "ClickAnswerOption",
+        gameType: GameType.TRIVIA,
+        isGuest: !isAuthenticated,
+        mode: mode,
+      })
+
       if (
         !sessionId ||
         !currentQuestion ||
@@ -258,6 +277,16 @@ const Trivia = (props: Props) => {
     setPendingAnswerSelection(null);
     triviaActions.setTriviaSubmitting(mode, true);
 
+    trackEvent({
+      eventName: "ClickGiveUp",
+      gameType: GameType.TRIVIA,
+      isGuest: !isAuthenticated,
+      mode: mode,
+      resultAnswers: triviaData.scoreSnapshot.result,
+      resultPowerUps: triviaData.scoreSnapshot.powerUpsUsed,
+      resultMedal: triviaData.scoreSnapshot.medal,
+    })
+
     try {
       const response = await triviaActions.giveUp({ sessionId });
       clearPendingAdvance();
@@ -293,10 +322,16 @@ const Trivia = (props: Props) => {
   }, [clearPendingAdvance, mode, sessionId, setStartGame, triviaActions, triviaData.finishedGame, triviaData.isSubmitting]);
 
   const handleFeedbackClick = () => {
+    trackEvent({
+      eventName: "ClickGiveFeedback",
+      gameType: GameType.TRIVIA,
+      isGuest: !isAuthenticated,
+      mode: mode,
+    })
     setUiData(prev => ({ ...prev, feedbackModalOpen: true }));
   }
 
-  
+
   const renderPowerUp = (powerUp: PowerUp) => {
     const disabled =
       powerUp.uses <= 0 ||

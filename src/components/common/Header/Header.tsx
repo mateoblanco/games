@@ -10,11 +10,13 @@ import Button from "@/components/base/Button/Button";
 import Menu from "@/components/base/Menu/Menu";
 import MenuIcon from "@/assets/icons/menu.svg";
 import CloseIcon from "@/assets/icons/close.svg";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useRouter } from "@/i18n/navigation";
 import FeedbackIcon from "@/assets/icons/feedback.svg";
 import { uiAtom } from "@/store/atoms/uiAtom";
 import { useSetAtom } from "jotai";
+import { trackEvent } from "@/utils/mixpanel/mixpanel";
+import { useUser } from "@/providers/UserProvider";
 
 type Props = {
     showNav?: boolean;
@@ -33,11 +35,19 @@ const Header = (props: Props) => {
         [styles.crossword]: props.gameType === GameType.CROSSWORD,
         [styles.mini_crossword]: props.gameType === GameType.MINI_CROSSWORD,
     });
+    const { isAuthenticated } = useUser();
 
 
     const handleFeedbackClick = () => {
         setFeedbackModalOpen((prev) => ({ ...prev, feedbackModalOpen: true }));
     }
+
+    const handleTrackNavClick = useCallback(() => {
+        trackEvent({
+            eventName: "ClickNav",
+            isGuest: !isAuthenticated,
+        })
+    }, [isAuthenticated])
 
     const navItems = useMemo(() => [
         {
@@ -45,14 +55,17 @@ const Header = (props: Props) => {
             href: `/${locale}/crossword`,
             gameType: GameType.CROSSWORD,
             onClick: () => {
+                handleTrackNavClick();
                 router.push(`/crossword`);
             }
+
         },
         {
             label: t('game_name_trivia'),
             href: `/${locale}/trivia`,
             gameType: GameType.TRIVIA,
             onClick: () => {
+                handleTrackNavClick();
                 router.push(`/trivia`);
             }
         },
@@ -61,10 +74,11 @@ const Header = (props: Props) => {
             href: `/${locale}/mini-crossword`,
             gameType: GameType.MINI_CROSSWORD,
             onClick: () => {
+                handleTrackNavClick();
                 router.push(`/mini-crossword`);
             }
         }
-    ], [locale, router, t]);
+    ], [locale, router, t, handleTrackNavClick]);
 
     return (
         <header className={styles.header}>
@@ -110,7 +124,7 @@ const Header = (props: Props) => {
                                 [styles.mini_crossword]: item.gameType === GameType.MINI_CROSSWORD,
                             })}
                             >
-                                <Link href={item.href} className={styles.nav_link}>{item.label}</Link>
+                                <Link href={item.href} className={styles.nav_link} onClick={handleTrackNavClick}>{item.label}</Link>
                             </li>
                         ))}
 
@@ -119,11 +133,16 @@ const Header = (props: Props) => {
             </div>
             <div className={styles.auth_actions}>
                 <Show when="signed-out">
-                    <SignInButton mode="modal" oauthFlow="redirect">
+                    <SignInButton mode="modal" oauthFlow="redirect" >
                         <Button
                             type="button"
                             variant="secondary"
                             label={tMenu("sign_in")}
+                            onClick={() => {
+                                trackEvent({
+                                    eventName: "Login",
+                                })
+                            }}
                         />
                     </SignInButton>
                     <SignUpButton mode="modal" oauthFlow="redirect">
@@ -131,6 +150,11 @@ const Header = (props: Props) => {
                             type="button"
                             variant="primary"
                             label={tMenu("sign_up")}
+                            onClick={() => {
+                                trackEvent({
+                                    eventName: "Signup",
+                                })
+                            }}
                         />
                     </SignUpButton>
                 </Show>

@@ -15,6 +15,9 @@ import {
     getWordKey,
     isWordComplete as isWordCompleteHelper,
 } from "./helpers";
+import { trackEvent } from "@/utils/mixpanel/mixpanel";
+import { GameType } from "@/store/atoms/common";
+import { useUser } from "@/providers/UserProvider";
 
 type SelectionSource = "click" | "focus" | "keyboard" | "redirect";
 type CellPosition = { row: number; col: number };
@@ -84,6 +87,7 @@ const useCellSelection = ({
     bumpActiveWordHighlightWave,
 }: UseCellSelectionParams) => {
     const skipNextFocusSelectionRef = useRef<string | null>(null);
+    const { isAuthenticated } = useUser();
 
     const sortedAnnotations = useMemo(() => {
         return [...crosswordData.game.annotations].sort((a, b) => {
@@ -410,15 +414,24 @@ const useCellSelection = ({
             return;
         }
 
+        trackEvent({
+            eventName: "ClickWordOnGrid",
+            gameType: GameType.CROSSWORD,
+            isGuest: !isAuthenticated,
+            mode: crosswordData.gameMode,
+        })
+
         focusCell(selection.row, selection.col, {
             skipSelectionOnFocus: true,
         });
+
+
 
         const finalWordKey = selection.word ? getWordKey(selection.word) : null;
         if (priorWordKey && finalWordKey === priorWordKey) {
             bumpActiveWordHighlightWave();
         }
-    }, [activeWord, bumpActiveWordHighlightWave, col, focusCell, row, selectCell]);
+    }, [activeWord, bumpActiveWordHighlightWave, col, focusCell, row, selectCell, crosswordData.gameMode, isAuthenticated]);
 
     const handleFocus = useCallback(() => {
         if (shouldSkipFocusSelection(row, col)) {
@@ -434,9 +447,18 @@ const useCellSelection = ({
     }, [col, focusCell, row, selectCell, shouldSkipFocusSelection]);
 
     const handleKeyDown = useCallback((event: ReactKeyboardEvent<HTMLInputElement>) => {
+       
+
         if (isBlocked(row, col)) {
             return;
         }
+
+        trackEvent({
+            eventName: "KeyDownOnGrid",
+            gameType: GameType.CROSSWORD,
+            isGuest: !isAuthenticated,
+            mode: crosswordData.gameMode,
+        })
 
         const key = event.key;
         const isLetter = /^[a-zA-Z]$/.test(key);
@@ -460,6 +482,9 @@ const useCellSelection = ({
             }
 
             const upperKey = key.toUpperCase();
+            const currentWord = getWordAtCell(row, col, currentDirection) || activeWord;
+            const nextCell = getNextCell(row, col, currentDirection);
+            const isLastCellInCurrentWord = currentWord ? nextCell === null : false;
             const nextUserInput = [...userInput];
             if (!nextUserInput[row]) {
                 nextUserInput[row] = [];
@@ -479,18 +504,22 @@ const useCellSelection = ({
                 },
             }));
 
-            const currentWord = getWordAtCell(row, col, currentDirection) || activeWord;
-
             if (currentWord) {
                 scheduleAutoCheckForWord(currentWord, nextUserInput);
             }
 
-            if (currentWord && isWordCompleteHelper(nextUserInput, currentWord) && moveToNextIncompleteWord(currentWord, nextUserInput)) {
+            const shouldMoveWithinWord = Boolean(nextCell && !isBlocked(nextCell.row, nextCell.col));
+            const shouldJumpToNextWord = Boolean(
+                currentWord &&
+                isLastCellInCurrentWord &&
+                isWordCompleteHelper(nextUserInput, currentWord),
+            );
+
+            if (shouldJumpToNextWord && moveToNextIncompleteWord(currentWord, nextUserInput)) {
                 return;
             }
 
-            const nextCell = getNextCell(row, col, currentDirection);
-            if (nextCell && !isBlocked(nextCell.row, nextCell.col)) {
+            if (shouldMoveWithinWord && nextCell) {
                 const selection = selectCell(nextCell.row, nextCell.col, "keyboard", {
                     preferredDirection: currentDirection,
                 });
@@ -645,6 +674,8 @@ const useCellSelection = ({
         selectCell,
         setCrosswordData,
         userInput,
+        crosswordData.gameMode,
+        isAuthenticated,
     ]);
 
     useLayoutEffect(() => {
