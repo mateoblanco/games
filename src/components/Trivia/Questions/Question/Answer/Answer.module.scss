@@ -29,7 +29,7 @@
     user-select: none;
     transition: transform 0.1s ease-in-out, background-color 0.1s ease-in-out, color 0.1s ease-in-out, border 0.1s ease-in-out;
     width: 100%;
-
+    line-height: 1.2;
     color: var(--color-trivia-answer-text);
     border: 2px solid var(--color-trivia-answer-border);
     background-color: var(--color-trivia-answer-background);
