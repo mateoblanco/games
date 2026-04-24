@@ -8,10 +8,10 @@
     justify-content: flex-start;
     height: 100%;
     width: 100%;
-    padding: 5vh 16px 16px 16px;
+    padding: 3vh 16px 16px 16px;
 
     @include tablet {
-        padding: 5vh 0px 0px 0px;
+        padding: 3vh 0px 0px 0px;
     }
 }
 

@@ -35,6 +35,7 @@ const Cell = (props: Props) => {
     const activeCell = crosswordData.game.activeCell || null;
     const activeWord = crosswordData.game.activeWord || null;
     const solvedWordKeys = useMemo(() => crosswordData.game.solvedWordKeys || [], [crosswordData.game.solvedWordKeys]);
+    const solvedWordKeySet = useMemo(() => new Set(solvedWordKeys), [solvedWordKeys]);
     const pendingWordKeys = useMemo(() => crosswordData.game.pendingWordKeys || [], [crosswordData.game.pendingWordKeys]);
     const pendingCellKeys = useMemo(() => crosswordData.game.pendingCellKeys || [], [crosswordData.game.pendingCellKeys]);
     const pendingWordKeySet = useMemo(() => new Set(pendingWordKeys), [pendingWordKeys]);
@@ -73,6 +74,21 @@ const Cell = (props: Props) => {
         if (!shouldCheck) return false;
         return isInCompleteCorrectWord(row, col);
     }, [isCellLocked, shouldCheck, isInCompleteCorrectWord]);
+
+    const isCellSelectable = useCallback((row: number, col: number) => {
+        if (isBlocked(row, col)) return false;
+
+        const wordsAtCell = getWordsAtCell(row, col);
+        if (!wordsAtCell.length) return false;
+
+        const hasIncompleteWord = wordsAtCell.some((word) => !solvedWordKeySet.has(getWordKey(word)));
+        if (hasIncompleteWord) return true;
+
+        if (isCellLocked(row, col)) return false;
+        if (!shouldCheck) return true;
+
+        return !isInCompleteCorrectWord(row, col);
+    }, [getWordsAtCell, isBlocked, isCellLocked, isInCompleteCorrectWord, shouldCheck, solvedWordKeySet]);
 
     const getCellKey = useCallback((row: number, col: number) => `${row}-${col}`, []);
     const clearPowerUpMarksAtCell = useCallback((
@@ -155,6 +171,7 @@ const Cell = (props: Props) => {
         getPrevCell,
         isBlocked,
         isCellProtected,
+        isCellSelectable,
         clearPowerUpMarksAtCell,
         resetAutoCheckCacheAtCell,
         scheduleAutoCheckForWord,

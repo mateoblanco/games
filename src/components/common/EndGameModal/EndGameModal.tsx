@@ -19,6 +19,7 @@ import StarDecorationIcon from "@/assets/icons/star_deco.svg";
 import CircleDecorationIcon from "@/assets/icons/circle_deco.svg";
 import { trackEvent } from "@/utils/mixpanel/mixpanel";
 import { useUser } from "@/providers/UserProvider";
+import CloseIcon from "@/assets/icons/close.svg";
 
 
 type Props = {
@@ -96,6 +97,10 @@ const EndGameModal = (props: Props) => {
         <Modal open={props.openModal} onOpenChange={props.onOpenChange} withoutBorder={true}>
             <div className={wrapperClasses}>
                 <div className={headingClasses}>
+                    <div className={styles.close_button}>
+                        <Button ariaLabel={"Close"} icon={<CloseIcon width={14} height={14} />} onClick={() => props.onOpenChange(false)} type="button" variant="ghost" />
+                    </div>
+
                     <p className={topicClasses}>
                         {props.gameMode === "daily" ? dailyGameLabel : props.topic}
                     </p>
@@ -111,11 +116,11 @@ const EndGameModal = (props: Props) => {
                                 transition={{ duration: 0.2, delay: 0.2 }}
                             >
                                 {MedalIcon}
-                                <motion.span className={styles.deco} style={{ top: "20%", left: "-5%"}}
-                                initial={{ opacity: 0, scale: 0.5 }}
-                                animate={{ opacity: [0.8, 1, 0.8], scale: [0.8, 1.2, 0.8],rotate: [0,10,0]}}
-                                exit={{ opacity: 0, scale: 0.5 }}
-                                transition={{ repeat: Infinity, duration: 3, ease: "easeInOut",delay: 0.2 }}
+                                <motion.span className={styles.deco} style={{ top: "20%", left: "-5%" }}
+                                    initial={{ opacity: 0, scale: 0.5 }}
+                                    animate={{ opacity: [0.8, 1, 0.8], scale: [0.8, 1.2, 0.8], rotate: [0, 10, 0] }}
+                                    exit={{ opacity: 0, scale: 0.5 }}
+                                    transition={{ repeat: Infinity, duration: 3, ease: "easeInOut", delay: 0.2 }}
                                 >
                                     <StarDecorationIcon width={16} height={16} />
                                 </motion.span>
@@ -127,20 +132,20 @@ const EndGameModal = (props: Props) => {
                                 >
                                     <CircleDecorationIcon width={8} height={8} />
                                 </motion.span>
-                                <motion.span className={styles.deco} style={{ bottom: "30%", right: "-5%"}}
-                                initial={{ opacity: 0, scale: 0.5 }}
-                                animate={{ opacity: [0.8, 1, 0.8], scale: [0.9, 1.3, 0.9],rotate:[0,-10,0]}}
-                                exit={{ opacity: 0, scale: 0.5 }}
-                                transition={{ repeat: Infinity, duration: 2, ease: "easeInOut",delay: 0.4 }}
+                                <motion.span className={styles.deco} style={{ bottom: "30%", right: "-5%" }}
+                                    initial={{ opacity: 0, scale: 0.5 }}
+                                    animate={{ opacity: [0.8, 1, 0.8], scale: [0.9, 1.3, 0.9], rotate: [0, -10, 0] }}
+                                    exit={{ opacity: 0, scale: 0.5 }}
+                                    transition={{ repeat: Infinity, duration: 2, ease: "easeInOut", delay: 0.4 }}
                                 >
                                     <StarDecorationIcon width={16} height={16} />
 
                                 </motion.span>
                                 <motion.span className={styles.deco} style={{ top: "10%", right: "5%" }}
-                                initial={{ opacity: 0, scale: 0.5 }}
-                                animate={{ opacity: [0.6, 1, 0.6], scale: [0.8, 1.2, 0.8]}}
-                                exit={{ opacity: 0, scale: 0.5 }}
-                                transition={{ repeat: Infinity, duration: 2, ease: "easeInOut",delay: 0.8 }}
+                                    initial={{ opacity: 0, scale: 0.5 }}
+                                    animate={{ opacity: [0.6, 1, 0.6], scale: [0.8, 1.2, 0.8] }}
+                                    exit={{ opacity: 0, scale: 0.5 }}
+                                    transition={{ repeat: Infinity, duration: 2, ease: "easeInOut", delay: 0.8 }}
                                 >
                                     <CircleDecorationIcon width={10} height={10} />
                                 </motion.span>
@@ -183,7 +188,7 @@ const EndGameModal = (props: Props) => {
                             label={props.onPlayAnotherGameButton.label}
                             type="button"
                             variant={props.gameType}
-                            onClick={()=>{
+                            onClick={() => {
                                 trackEvent({
                                     eventName: "ClickPlayAnotherGame",
                                     gameType: props.gameType,
@@ -199,7 +204,7 @@ const EndGameModal = (props: Props) => {
                         <Button
                             label={props.onTryAnotherTopicButton.label}
                             type="button" variant={props.gameType}
-                            onClick={()=>{
+                            onClick={() => {
                                 props.onTryAnotherTopicButton.onClick();
                                 trackEvent({
                                     eventName: "ClickTryAnotherTopic",
@@ -213,7 +218,7 @@ const EndGameModal = (props: Props) => {
                             label={props.onPlayAnotherGameButton.label}
                             type="button"
                             variant="secondary"
-                            onClick={()=>{
+                            onClick={() => {
                                 props.onPlayAnotherGameButton.onClick();
                                 trackEvent({
                                     eventName: "ClickPlayAnotherGame",

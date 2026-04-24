@@ -54,6 +54,7 @@ type UseCellSelectionParams = {
     getPrevCell: (row: number, col: number, direction: Direction) => CellPosition | null;
     isBlocked: (row: number, col: number) => boolean;
     isCellProtected: (row: number, col: number) => boolean;
+    isCellSelectable: (row: number, col: number) => boolean;
     clearPowerUpMarksAtCell: (prevData: CrosswordData, row: number, col: number) => ClearedPowerUpMarks;
     resetAutoCheckCacheAtCell: (row: number, col: number) => void;
     scheduleAutoCheckForWord: (annotation: Annotation, nextUserInput: string[][]) => void;
@@ -81,6 +82,7 @@ const useCellSelection = ({
     getPrevCell,
     isBlocked,
     isCellProtected,
+    isCellSelectable,
     clearPowerUpMarksAtCell,
     resetAutoCheckCacheAtCell,
     scheduleAutoCheckForWord,
@@ -88,6 +90,7 @@ const useCellSelection = ({
 }: UseCellSelectionParams) => {
     const skipNextFocusSelectionRef = useRef<string | null>(null);
     const { isAuthenticated } = useUser();
+    const solvedWordKeySet = useMemo(() => new Set(solvedWordKeys), [solvedWordKeys]);
 
     const sortedAnnotations = useMemo(() => {
         return [...crosswordData.game.annotations].sort((a, b) => {
@@ -191,6 +194,44 @@ const useCellSelection = ({
         };
     }, [getWordAtCell, getWordsAtCell]);
 
+    const resolveSelectableWordSelection = useCallback((
+        nextRow: number,
+        nextCol: number,
+        preferredDirection: Direction,
+        source: SelectionSource,
+        isSameActiveCell: boolean,
+    ): { direction: Direction; word: Annotation | null } => {
+        const wordsAtCell = getWordsAtCell(nextRow, nextCol);
+        const acrossWord = wordsAtCell.find((word) => !word.vertical) || null;
+        const downWord = wordsAtCell.find((word) => word.vertical) || null;
+
+        if (acrossWord && downWord) {
+            const acrossSolved = solvedWordKeySet.has(getWordKey(acrossWord));
+            const downSolved = solvedWordKeySet.has(getWordKey(downWord));
+
+            if (acrossSolved !== downSolved) {
+                const prioritizedWord = acrossSolved ? downWord : acrossWord;
+
+                return {
+                    direction: prioritizedWord.vertical ? Direction.DOWN : Direction.ACROSS,
+                    word: prioritizedWord,
+                };
+            }
+
+            if (source === "click" && isSameActiveCell) {
+                const toggledDirection =
+                    currentDirection === Direction.ACROSS ? Direction.DOWN : Direction.ACROSS;
+
+                return {
+                    direction: toggledDirection,
+                    word: toggledDirection === Direction.ACROSS ? acrossWord : downWord,
+                };
+            }
+        }
+
+        return resolveWordSelection(nextRow, nextCol, preferredDirection);
+    }, [currentDirection, getWordsAtCell, resolveWordSelection, solvedWordKeySet]);
+
     const applyActiveSelection = useCallback((
         nextRow: number,
         nextCol: number,
@@ -216,8 +257,55 @@ const useCellSelection = ({
     ): SelectionResult | null => {
         const preferredDirection = options.preferredDirection ?? currentDirection;
         const isSameActiveCell = activeCell?.row === nextRow && activeCell?.col === nextCol;
+        const canSelectCurrentCell =
+            (source === "click" || source === "focus") && isCellSelectable(nextRow, nextCol);
+
+        if (canSelectCurrentCell) {
+            const nextSelection = resolveSelectableWordSelection(
+                nextRow,
+                nextCol,
+                preferredDirection,
+                source,
+                isSameActiveCell,
+            );
+
+            if (isCellProtected(nextRow, nextCol)) {
+                const editableCell = findNearestEditableCell(nextRow, nextCol, nextSelection.direction);
+
+                if (editableCell) {
+                    applyActiveSelection(
+                        editableCell.row,
+                        editableCell.col,
+                        nextSelection.direction,
+                        nextSelection.word,
+                    );
+
+                    return {
+                        row: editableCell.row,
+                        col: editableCell.col,
+                        direction: nextSelection.direction,
+                        word: nextSelection.word,
+                        redirected: true,
+                    };
+                }
+            }
+
+            applyActiveSelection(nextRow, nextCol, nextSelection.direction, nextSelection.word);
+
+            return {
+                row: nextRow,
+                col: nextCol,
+                direction: nextSelection.direction,
+                word: nextSelection.word,
+                redirected: false,
+            };
+        }
 
         if (isCellProtected(nextRow, nextCol)) {
+            if (source === "click" || source === "focus") {
+                return null;
+            }
+
             const editableCell = findNearestEditableCell(nextRow, nextCol, preferredDirection);
             if (!editableCell) {
                 return null;
@@ -245,23 +333,7 @@ const useCellSelection = ({
             };
         }
 
-        const wordsAtCell = getWordsAtCell(nextRow, nextCol);
-        const acrossWord = wordsAtCell.find((word) => !word.vertical) || null;
-        const downWord = wordsAtCell.find((word) => word.vertical) || null;
-        const hasCrossingWords = Boolean(acrossWord && downWord);
-
-        let nextSelection: { direction: Direction; word: Annotation | null };
-
-        if (source === "click" && isSameActiveCell && hasCrossingWords) {
-            const toggledDirection =
-                currentDirection === Direction.ACROSS ? Direction.DOWN : Direction.ACROSS;
-            nextSelection = {
-                direction: toggledDirection,
-                word: toggledDirection === Direction.ACROSS ? acrossWord : downWord,
-            };
-        } else {
-            nextSelection = resolveWordSelection(nextRow, nextCol, preferredDirection);
-        }
+        const nextSelection = resolveWordSelection(nextRow, nextCol, preferredDirection);
 
         applyActiveSelection(nextRow, nextCol, nextSelection.direction, nextSelection.word);
 
@@ -277,8 +349,9 @@ const useCellSelection = ({
         applyActiveSelection,
         currentDirection,
         findNearestEditableCell,
-        getWordsAtCell,
+        isCellSelectable,
         isCellProtected,
+        resolveSelectableWordSelection,
         resolveWordSelection,
     ]);
 
