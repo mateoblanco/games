@@ -11,7 +11,7 @@ const RATE_LIMIT_WINDOW_SECONDS = 60;
 export type TriviaSessionStatus = "active" | "finished" | "gave_up";
 export type TriviaQuestionStatus = "idle" | "answered" | "timed_out" | "advancing";
 export type TriviaPowerUp = "bomb" | "repeat" | "skip";
-export type TriviaSessionMode = "daily" | "themed";
+export type TriviaSessionMode = "daily" | "themed" | "starter";
 
 export type TriviaSessionPowerUpsState = {
   bomb: {

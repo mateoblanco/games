@@ -2,9 +2,9 @@
     "Prompt": {
         "heading_crossword": "Elegí el tema de tu crucigrama",
         "heading_trivia": "Elegí el tema de tu trivia",
-        "heading_daily_crossword": "Juega un crucigrama diario",
-        "heading_daily_trivia": "Juega una trivia diaria",
-        "heading_daily_mini_crossword": "Juega un mini crucigrama diario",
+        "heading_daily_crossword": "Jugá un crucigrama diario",
+        "heading_daily_trivia": "Jugá una trivia diaria",
+        "heading_daily_mini_crossword": "Jugá un mini crucigrama diario",
         "placeholder": "Escribí uno o más temas",
         "trigger_label": "Crear juego",
         "explore_heading": "Explorar temas",
@@ -12,9 +12,10 @@
         "daily_trivia": "Trivia diaria",
         "daily_mini_crossword": "Mini diario",
         "daily_topic": "Tema del día: {topic}",
-        "game_mode_themed": "Tematico",
+        "game_mode_themed": "Temático",
         "game_mode_daily": "Diario",
-        "themed_quota_subtitle":"2 juegos temáticos por día para cada juego durante la beta",
+        "themed_quota_subtitle": "Te quedan {remaining, plural, =0 {0 juegos temáticos disponibles hoy} one {# juego temático disponible hoy} other {# juegos temáticos disponibles hoy}} para este juego durante la beta",
+        "themed_quota_subtitle_unlimited": "Tenés juegos temáticos ilimitados para este juego.",
         "guest_themed_title": "Iniciá sesión para elegir un tema",
         "guest_themed_description": "Creá una cuenta para jugar partidas personalizadas y elegir tus temas favoritos.",
         "beta_limit_reached_title": "Límite beta alcanzado",
@@ -22,17 +23,23 @@
         "beta_limit_reached_hint": "Los juegos diarios siempre están disponibles.",
         "beta_limit_reached_next_available": "Próximo juego en"
     },
+    "NotFound": {
+        "title": "Página no encontrada",
+        "description": "La página que estás buscando no existe.",
+        "go_home": "Volver a la página principal"
+    },
     "Error": {
         "title": "¡Ups!",
         "message": "Algo salió mal. Por favor, intentá de nuevo.",
         "authRequired": "Tenés que iniciar sesión para hacer eso.",
+        "forbidden": "No tenés permiso para hacer eso.",
         "gamePreparing": "Tu juego todavía se está preparando. Probá de nuevo en un momento.",
         "sessionNotFound": "La partida expiró o ya no existe.",
         "sessionNotActive": "Esta partida ya terminó.",
         "sessionNotOwned": "No tenés acceso a esta partida.",
         "rateLimitExceeded": "Estás haciendo demasiados intentos. Probá de nuevo en un momento.",
         "planLimitReached": "Ya usaste la cuota de juegos temáticos de hoy para este juego.",
-        "invalidTopic":"Probá con un tema más claro, como una persona, lugar o cosa"
+        "invalidTopic": "Probá con un tema más claro, como una persona, lugar o cosa"
     },
     "UserMenu": {
         "profile": "Perfil",
@@ -72,7 +79,7 @@
         "cancel_label": "Cancelar",
         "placeholder": "Tu feedback..."
     },
-    "Home":{
+    "Home": {
         "heading": "Elegí un juego. Tomate una Pausa."
     },
     "Games": {
@@ -86,6 +93,8 @@
             "difficulty_easy": "Fácil",
             "difficulty_medium": "Medio",
             "difficulty_hard": "Difícil",
+            "save_starter_label": "Guardar starter",
+            "saved_starter_label": "Guardado",
             "TopicCategories": {
                 "movies_tv": "Películas y TV",
                 "pop_culture": "Cultura pop",
@@ -125,7 +134,6 @@
                 "cancel_label": "Cancelar",
                 "play_label": "Jugar",
                 "disclaimer": "Este juego está generado con IA y puede contener errores ocasionales",
-               
                 "countdown": "Cuenta regresiva",
                 "seconds": "Segundos",
                 "timer": "Mostrar tiempo",
@@ -135,6 +143,7 @@
                 "manual_check_mode_label": "Manual",
                 "language_label": "Idioma",
                 "difficulty_label": "Dificultad",
+                "preferences_label": "Preferencias",
                 "check_mode_description": "Si auto está habilitado, las respuestas se verificarán automáticamente después de completar cada palabra en la grilla. Si manual está habilitado, necesitarás verificar las respuestas manualmente haciendo click en el botón de verificación en el menú"
             },
             "Loading": {
@@ -149,16 +158,25 @@
             "EndGameModal": {
                 "result": "Resultado",
                 "time": "Tiempo",
-                "power_ups": "Poderes"
+                "power_ups": "Poderes",
+                "play_your_own_theme_label": "Jugar tu propio tema"
             },
             "Header": {
                 "Menu": {
                     "give_up_label": "Rendirse",
                     "give_feedback_label": "Feedback"
                 }
+            },
+            "OnBoardingGames": {
+                "play_your_own_theme_label": "Jugar tu propio tema",
+                "loading_message": "Obteniendo juegos"
             }
         },
         "Trivia": {
+            "OnBoardingGames": {
+                "heading": "Bienvenido a la trivia",
+                "subtitle": "Jugá un conjunto limitado de juegos, o registrate para crear tus propios juegos y desbloquear la experiencia completa."
+            },
             "FinishedGameModal": {
                 "star_medal_title_1": "Sos un genio",
                 "star_medal_title_2": "Modo experto",
@@ -179,14 +197,18 @@
             },
             "PowerUps": {
                 "bomb_label": "Bomba",
-                "bomb_description": "Elimina una de las opciones incorrectas.",
+                "bomb_description": "Eliminá una de las opciones incorrectas.",
                 "repeat_label": "Repetir",
                 "repeat_description": "Si fallas, te permite intentarlo una vez más en la misma pregunta.",
                 "skip_label": "Saltar",
-                "skip_description": "Salta esta pregunta sin responderla y continúa con la siguiente."
+                "skip_description": "Saltá esta pregunta sin responderla y continuá con la siguiente."
             }
         },
         "Crossword": {
+            "OnBoardingGames": {
+                "heading": "Bienvenido al crucigrama",
+                "subtitle": "Jugá un conjunto limitado de juegos, o registrate para crear tus propios juegos y desbloquear la experiencia completa."
+            },
             "Header": {
                 "Menu": {
                     "check_results_label": "Verificar resultados",
@@ -220,9 +242,9 @@
             },
             "PowerUps": {
                 "letter_label": "Adivinar letra",
-                "letter_description": "Revela una letra correcta en una palabra que elijas.",
+                "letter_description": "Revelá una letra correcta en una palabra que elijas.",
                 "word_label": "Adivinar palabra",
-                "word_description": "Completa automáticamente una palabra entera del tablero."
+                "word_description": "Completá automáticamente una palabra entera del tablero."
             }
         }
     }

@@ -20,6 +20,7 @@ import CircleDecorationIcon from "@/assets/icons/circle_deco.svg";
 import { trackEvent } from "@/utils/mixpanel/mixpanel";
 import { useUser } from "@/providers/UserProvider";
 import CloseIcon from "@/assets/icons/close.svg";
+import { SignUpButton } from "@clerk/nextjs";
 
 
 type Props = {
@@ -46,6 +47,7 @@ type Props = {
     topic: string,
     difficulty: Difficulty,
     gameMode: GameMode,
+
 }
 
 const EndGameModal = (props: Props) => {
@@ -57,6 +59,7 @@ const EndGameModal = (props: Props) => {
         [styles.trivia]: props.gameType === GameType.TRIVIA,
         [styles.mini_crossword]: props.gameType === GameType.MINI_CROSSWORD,
     });
+
 
     const headingClasses = classNames(styles.modal_heading, {
         [styles.crossword]: props.gameType === GameType.CROSSWORD,
@@ -201,7 +204,7 @@ const EndGameModal = (props: Props) => {
                     </>}
 
                     {props.gameMode === "themed" && <>
-                        <Button
+                        {isAuthenticated ? <Button
                             label={props.onTryAnotherTopicButton.label}
                             type="button" variant={props.gameType}
                             onClick={() => {
@@ -213,7 +216,20 @@ const EndGameModal = (props: Props) => {
                                     mode: props.gameMode,
                                 })
                             }}
-                        />
+                        /> : <SignUpButton mode="modal" oauthFlow="redirect">
+                            <Button
+                                label={t('play_your_own_theme_label')}
+                                type="button" variant={props.gameType}
+                                onClick={() => {
+                                    trackEvent({
+                                        eventName: "ClickPlayYourOwnTheme",
+                                        gameType: props.gameType,
+                                        isGuest: !isAuthenticated,
+                                        mode: props.gameMode,
+                                    })
+                                }}
+                            />
+                        </SignUpButton>}
                         <Button
                             label={props.onPlayAnotherGameButton.label}
                             type="button"

@@ -120,17 +120,19 @@ export const computeUserStatsFromSessions = (
     if (session.gameType === GameType.CROSSWORD) {
       if (session.mode === GameMode.DAILY) {
         crosswordDailyCount += 1;
-      } else {
+      } else if (session.mode === GameMode.THEMED) {
         crosswordThemedCount += 1;
       }
     } else if (session.gameType === GameType.MINI_CROSSWORD) {
       if (session.mode === GameMode.DAILY) {
         miniCrosswordDailyCount += 1;
       }
-    } else if (session.mode === GameMode.DAILY) {
-      triviaDailyCount += 1;
     } else {
-      triviaThemedCount += 1;
+      if (session.mode === GameMode.DAILY) {
+        triviaDailyCount += 1;
+      } else if (session.mode === GameMode.THEMED) {
+        triviaThemedCount += 1;
+      }
     }
 
     const medal = getMedalFromScoreJson(session.scoreJson);

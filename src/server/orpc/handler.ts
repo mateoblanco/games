@@ -26,6 +26,9 @@ type ORPCRequestContext = {
 };
 
 const GUEST_ROUTE_PATHS = new Set([
+  "/api/starter_games",
+  "/api/starter_trivia",
+  "/api/starter_crossword",
   "/api/daily_trivia",
   "/api/daily_crossword",
   "/api/daily_mini_crossword",

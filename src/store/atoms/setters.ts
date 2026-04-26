@@ -22,6 +22,7 @@ export type ResetScope = TriviaScope | CrosswordScope | "all";
 
 const resetCrosswordDaily = (prev: typeof emptyCrosswordDailyData) => ({
     ...emptyCrosswordDailyData,
+    language: prev.language,
     exploreTopics: prev.exploreTopics,
     dailyAlreadyPlayed: prev.dailyAlreadyPlayed,
     dailyAvailability: prev.dailyAvailability,
@@ -31,11 +32,13 @@ const resetCrosswordDaily = (prev: typeof emptyCrosswordDailyData) => ({
 
 const resetCrosswordThemed = (prev: typeof emptyCrosswordThemedData) => ({
     ...emptyCrosswordThemedData,
+    language: prev.language,
     exploreTopics: prev.exploreTopics,
 });
 
 const resetMiniCrosswordDaily = (prev: typeof emptyMiniCrosswordDailyData) => ({
     ...emptyMiniCrosswordDailyData,
+    language: prev.language,
     exploreTopics: prev.exploreTopics,
     dailyAlreadyPlayed: prev.dailyAlreadyPlayed,
     dailyAvailability: prev.dailyAvailability,
@@ -45,6 +48,7 @@ const resetMiniCrosswordDaily = (prev: typeof emptyMiniCrosswordDailyData) => ({
 
 const resetTriviaDaily = (prev: typeof emptyTriviaDailyData) => ({
     ...emptyTriviaDailyData,
+    language: prev.language,
     exploreTopics: prev.exploreTopics,
     dailyAlreadyPlayed: prev.dailyAlreadyPlayed,
     dailyAvailability: prev.dailyAvailability,
@@ -54,6 +58,7 @@ const resetTriviaDaily = (prev: typeof emptyTriviaDailyData) => ({
 
 const resetTriviaThemed = (prev: typeof emptyTriviaThemedData) => ({
     ...emptyTriviaThemedData,
+    language: prev.language,
     exploreTopics: prev.exploreTopics,
 });
 

@@ -53,13 +53,18 @@ Examples of VALID broad topics:
 - Food
 - Science
 - Movies
+- General Knowledge
+- Cultura general
 
 Do NOT mark a topic invalid just because it is broad.
 Broad but interpretable topics should be accepted and preserved.
+Explicit broad aliases such as "General Knowledge" and "Cultura general" are valid and should be preserved as canonical topics.
 
 Examples:
 - "space stuff" → valid, normalizedTopic: "Space"
 - "leo messi argentina player" → valid, normalizedTopic: "Lionel Messi"
+- "general knowledge" → valid, normalizedTopic: "General Knowledge"
+- "  cultura   general  " → valid, normalizedTopic: "Cultura general"
 - "random things" → invalid
 - "asdasd" → invalid
 - "123123" → invalid
@@ -144,6 +149,8 @@ Examples:
 - input: "messi" → normalizedTopic: "Lionel Messi"
 - input: "harry potter movies" → normalizedTopic: "Harry Potter"
 - input: "space stuff" → normalizedTopic: "Space"
+- input: "general knowledge" → normalizedTopic: "General Knowledge"
+- input: "cultura general" → normalizedTopic: "Cultura general"
 - input: "asdasd" → normalizedTopic: null
 
 If the input is already a clear broad topic, preserve it as-is or with minimal cleanup.
@@ -151,6 +158,8 @@ Examples:
 - "cats" → "Cats"
 - "history" → "History"
 - "space" → "Space"
+- "general knowledge" → "General Knowledge"
+- "cultura general" → "Cultura general"
 
 -----------------------------------
 WHATITIS (MANDATORY)

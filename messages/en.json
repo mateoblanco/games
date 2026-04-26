@@ -14,7 +14,8 @@
         "daily_topic": "Today's topic: {topic}",
         "game_mode_themed": "Themed",
         "game_mode_daily": "Daily",
-        "themed_quota_subtitle":"2 themed games per day for each game during beta",
+        "themed_quota_subtitle":"You have {remaining, plural, =0 {0 themed games available today} one {# themed game available today} other {# themed games available today}} for this game during beta",
+        "themed_quota_subtitle_unlimited":"You have unlimited themed games for this game.",
         "guest_themed_title": "Log in to choose a topic",
         "guest_themed_description": "Create an account to play custom games and pick your favorite topics.",
         "beta_limit_reached_title": "Beta limit reached",
@@ -22,10 +23,16 @@
         "beta_limit_reached_hint": "Daily games are always available.",
         "beta_limit_reached_next_available": "Next game in"
     },
+    "NotFound": {
+        "title": "Page not found",
+        "description": "The page you are looking for does not exist.",
+        "go_home": "Go home"
+    },
     "Error": {
         "title": "Oops!",
         "message": "Something went wrong. Please try again.",
         "authRequired": "You need to log in to do that.",
+        "forbidden": "You do not have permission to do that.",
         "gamePreparing": "Your game is still being prepared. Please try again shortly.",
         "sessionNotFound": "This game expired or no longer exists.",
         "sessionNotActive": "This game has already ended.",
@@ -86,6 +93,8 @@
             "difficulty_easy": "Easy",
             "difficulty_medium": "Medium",
             "difficulty_hard": "Hard",
+            "save_starter_label": "Save starter",
+            "saved_starter_label": "Saved",
             "TopicCategories": {
                 "movies_tv": "Movies & TV",
                 "pop_culture": "Pop Culture",
@@ -135,6 +144,7 @@
                 "manual_check_mode_label": "Manual",
                 "language_label": "Language",
                 "difficulty_label": "Difficulty",
+                "preferences_label": "Preferences",
                 "check_mode_description": "If auto is enabled, the answers will be checked automatically after you complete each word on the grid. If manual is enabled, you will need to check the answers manually by clicking the check button on the menu"
             },
             "Loading": {
@@ -149,17 +159,25 @@
             "EndGameModal": {
                 "result": "Result",
                 "time": "Time",
-                "power_ups": "Power ups"
+                "power_ups": "Power ups",
+                "play_your_own_theme_label": "Play your own theme"
             },
             "Header":{
                 "Menu": {
                     "give_feedback_label": "Give Feedback",
                     "give_up_label": "Give Up"
                 }
+            },
+            "OnBoardingGames": {
+                "play_your_own_theme_label": "Create your own",
+                "loading_message": "Getting curated games"
             }
-           
         },
         "Trivia": {
+            "OnBoardingGames": {
+                "heading": "Welcome to the trivia",
+                "subtitle": "Play a limited set of curated games, or sign in to create your own and unlock the full experience."
+            },
             "FinishedGameModal": {
                 "star_medal_title_1": "Quiz Master",
                 "star_medal_title_2": "All Skill",
@@ -188,6 +206,11 @@
             }
         },
         "Crossword": {
+            "OnBoardingGames": {
+                "heading": "Welcome to the crossword",
+                "subtitle": "Play a limited set of curated games, or sign in to create your own and unlock the full experience."
+
+            },
             "Header": {
                 "Menu": {
                     "check_results_label": "Check results",

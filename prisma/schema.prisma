@@ -15,6 +15,7 @@ enum GameType {
 enum GameMode {
   DAILY
   THEMED
+  STARTER
 }
 
 enum SessionStatus {
@@ -45,6 +46,7 @@ enum PlanTier {
 model User {
   id              String        @id @default(uuid())
   clerkUserId     String        @unique
+  isAdmin         Boolean       @default(false)
   planTier        PlanTier      @default(FREE)
   email           String?
   name            String?
@@ -79,6 +81,7 @@ model GameSession {
   mode              GameMode
   locale            String
   dailyGameId       String?
+  starterGameId     String?
   topic             String?
   contentMetadataJson Json?
   status            SessionStatus
@@ -97,13 +100,37 @@ model GameSession {
   createdAt         DateTime      @default(now())
   updatedAt         DateTime      @updatedAt
   dailyGame         DailyGame?    @relation(fields: [dailyGameId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  starterGame       StarterGame?  @relation(fields: [starterGameId], references: [id], onDelete: SetNull, onUpdate: Cascade)
   user              User          @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   gameEvents        GameEvent[]
 
   @@index([userId, startedAt(sort: Desc)])
   @@index([dailyGameId])
+  @@index([starterGameId])
   @@index([gameType, mode, startedAt(sort: Desc)])
   @@unique([userId, dailyGameId])
+}
+
+model StarterGame {
+  id           String        @id @default(uuid())
+  gameType     GameType
+  mode         GameMode      @default(STARTER)
+  locale       String
+  slug         String
+  title        String
+  topic        String
+  category     String?
+  difficulty   String
+  payloadJson  Json
+  metadataJson Json
+  sortOrder    Int           @default(0)
+  isPublished  Boolean       @default(false)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  gameSessions GameSession[]
+
+  @@unique([gameType, locale, slug])
+  @@index([gameType, locale, isPublished, sortOrder])
 }
 
 model GameEvent {

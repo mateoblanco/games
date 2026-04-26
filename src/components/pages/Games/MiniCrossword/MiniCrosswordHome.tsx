@@ -113,28 +113,11 @@ const MiniCrosswordHome = () => {
           {((!uiData.isPlaying && !gameShouldBeShown)) && <div className={styles.content}>
 
             {dailyGamesShouldBeShown && <motion.div className={styles.daily_games_container}>
-              <motion.div className={styles.heading_container}
-                initial={{
-                  opacity: 0,
-                  y: 20,
-                }}
-                animate={{
-                  opacity: 1,
-                  y: 0,
-                }}
-                exit={{
-                  opacity: 0,
-                  y: 20,
-                }}
-                transition={{
-                  delay: 0.1,
-                }}
-              >
-                <h1 className={styles.heading}>{t('heading_daily_mini_crossword')}</h1>
-              </motion.div>
+             
 
               <DailyGames
                 gameType={GameType.MINI_CROSSWORD}
+                heading={t('heading_daily_mini_crossword')}
                 dailyStatusLoaded={dailyStatusLoaded}
                 dailyAvailability={dailyCrosswordData.dailyAvailability}
                 playedByDateLocale={dailyCrosswordData.dailyPlayedByDateLocale}

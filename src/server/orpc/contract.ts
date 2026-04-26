@@ -6,6 +6,7 @@ import { API_ERROR_CODES } from "@/lib/api-error-contract";
 
 const localeSchema = z.string().min(2).max(10);
 const { answerCount, questionCount } = gamesConfig.trivia.generation;
+const starterGameTypeSchema = z.enum(["TRIVIA", "CROSSWORD"]);
 
 const crosswordPublicAnnotationSchema = z.object({
   index: z.number(),
@@ -198,8 +199,24 @@ const apiErrorPayloadSchema = z.object({
   message: z.string().optional(),
 });
 
+const starterGameSummarySchema = z.object({
+  id: z.string(),
+  gameType: starterGameTypeSchema,
+  locale: localeSchema,
+  slug: z.string().min(1),
+  title: z.string().min(1),
+  topic: z.string().min(1),
+  category: z.nativeEnum(TopicCategory).nullable(),
+  difficulty: z.nativeEnum(Difficulty),
+  sortOrder: z.number().int(),
+  isPublished: z.boolean(),
+});
+
 const protectedErrors = {
   UNAUTHORIZED: {
+    data: apiErrorPayloadSchema,
+  },
+  FORBIDDEN: {
     data: apiErrorPayloadSchema,
   },
   NOT_FOUND: {
@@ -214,6 +231,77 @@ const protectedErrors = {
 };
 
 export const apiContract = {
+  starterGames: oc
+    .route({
+      method: "GET",
+      path: "/starter_games",
+      tags: ["starter"],
+    })
+    .input(
+      z.object({
+        gameType: starterGameTypeSchema,
+        locale: localeSchema,
+      })
+    )
+    .output(z.object({
+      games: z.array(starterGameSummarySchema),
+    }))
+    .errors({
+      UNAUTHORIZED: {
+        data: apiErrorPayloadSchema,
+      },
+    }),
+  starterTrivia: oc
+    .route({
+      method: "POST",
+      path: "/starter_trivia",
+      tags: ["starter", "trivia"],
+    })
+    .input(
+      z.object({
+        slug: z.string().trim().min(1),
+        locale: localeSchema,
+        powerUps: triviaGenerationPowerUpsInputSchema,
+      })
+    )
+    .output(triviaGameSnapshotSchema)
+    .errors(protectedErrors),
+  starterCrossword: oc
+    .route({
+      method: "POST",
+      path: "/starter_crossword",
+      tags: ["starter", "crossword"],
+    })
+    .input(
+      z.object({
+        slug: z.string().trim().min(1),
+        locale: localeSchema,
+        isMobile: z.boolean(),
+        powerUps: generationPowerUpsInputSchema,
+      })
+    )
+    .output(crosswordGenerationResponseSchema)
+    .errors(protectedErrors),
+  publishStarterFromSession: oc
+    .route({
+      method: "POST",
+      path: "/publish_starter_from_session",
+      tags: ["starter"],
+    })
+    .input(
+      z.object({
+        gameType: starterGameTypeSchema,
+        sessionId: z.string().min(1),
+        slug: z.string().trim().min(1),
+        title: z.string().trim().min(1),
+        topic: z.string().trim().min(1),
+        difficulty: z.nativeEnum(Difficulty),
+        sortOrder: z.number().int().optional(),
+        isPublished: z.boolean().optional(),
+      })
+    )
+    .output(starterGameSummarySchema)
+    .errors(protectedErrors),
   dailyTrivia: oc
     .route({
       method: "POST",

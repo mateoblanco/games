@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { Provider as JotaiProvider } from 'jotai'
 import { NextIntlClientProvider } from 'next-intl'
 import { useState } from 'react'
+import type { AbstractIntlMessages } from 'next-intl'
 import { createAppORPC } from '@/lib/orpc/client'
 import { OrpcProvider } from './OrpcProvider'
 import { UserProvider } from './UserProvider'
@@ -13,7 +14,7 @@ import type { UserProfileSnapshot } from '@/lib/user-profile'
 type ProvidersProps = {
   children: React.ReactNode
   locale: string
-  messages: Record<string, string>
+  messages: AbstractIntlMessages
   initialUserProfile?: UserProfileSnapshot | null
   initialUserProfileClerkId?: string | null
 }

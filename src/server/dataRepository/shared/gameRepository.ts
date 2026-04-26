@@ -4,17 +4,25 @@ import {
   countCreatedThemedGameSessionsInRange,
   createDailyGameIfMissing,
   createGameSession,
+  getUserByClerkUserId,
+  getStarterGameBySlug,
   countSuccessfulThemedGameSessionsInRange,
   DailyGameAlreadyPlayedError as PersistenceDailyGameAlreadyPlayedError,
   finishGameSessionAndUpdateStats,
   getDailyGameByKey,
   getRecentDailyGameMetadata,
   getRecentThemedSessionMetadata,
+  getPersistedGameSessionMetadata,
   hasUserPlayedDailyGame,
+  listStarterGames,
+  upsertStarterGame,
   upsertUserFromClerk,
   type CreateDailyGameIfMissingInput,
   type CreateGameSessionInput,
   type GetDailyGameByKeyInput,
+  type GetStarterGameBySlugInput,
+  type ListStarterGamesInput,
+  type UpsertStarterGameInput,
   type UpsertUserFromClerkInput,
 } from '@/server/persistence';
 import { DailyAlreadyPlayedDomainError } from '@/server/domain/errors';
@@ -43,6 +51,8 @@ export const getTodayUtcDate = (): Date => toUtcDateOnly(new Date());
 
 export const upsertUser = (input: UpsertUserFromClerkInput) => upsertUserFromClerk(input);
 
+export const findUserByClerkUserId = (clerkUserId: string) => getUserByClerkUserId(clerkUserId);
+
 export const findDailyGameByKey = (input: GetDailyGameByKeyInput) => getDailyGameByKey(input);
 
 export const createDailyGame = (input: CreateDailyGameIfMissingInput) => createDailyGameIfMissing(input);
@@ -61,6 +71,14 @@ export const findRecentThemedSessionMetadata = (params: {
   topic: string;
   limit?: number;
 }) => getRecentThemedSessionMetadata(params);
+
+export const findPersistedSessionMetadata = (sessionId: string) => getPersistedGameSessionMetadata(sessionId);
+
+export const findStarterGames = (params: ListStarterGamesInput) => listStarterGames(params);
+
+export const findStarterGameBySlug = (params: GetStarterGameBySlugInput) => getStarterGameBySlug(params);
+
+export const createOrUpdateStarterGame = (params: UpsertStarterGameInput) => upsertStarterGame(params);
 
 export const hasUserPlayedDaily = (params: { userId: string; dailyGameId: string }) => hasUserPlayedDailyGame(params);
 

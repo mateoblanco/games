@@ -21,6 +21,7 @@ type Props = {
     onStart: () => void;
     onCancel: () => void;
     onConfigChange: (config: GameConfig) => void;
+    starterGame?:boolean,
 } & ({
     dailyGame: true,
     dailyStatusLoaded: boolean;
@@ -38,8 +39,16 @@ const StartGameLayout = (props: Props) => {
         // [styles.loading]: props.isLoading,
     });
 
-    const containerLayoutId = props.dailyGame ? 'daily-to-start-game' : 'prompt-to-start-game';
-    const containerInnerLayoutId = props.dailyGame ? 'daily-to-start-game-inner' : 'prompt-to-start-game-inner';
+    const containerLayoutId = props.dailyGame
+        ? 'daily-to-start-game'
+        : props.starterGame
+            ? 'on-boarding-games'
+            : 'prompt-to-start-game';
+    const containerInnerLayoutId = props.dailyGame
+        ? 'daily-to-start-game-inner'
+        : props.starterGame
+            ? 'on-boarding-games-inner'
+            : 'prompt-to-start-game-inner';
 
     return (
 

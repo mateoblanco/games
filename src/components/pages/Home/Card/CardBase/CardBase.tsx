@@ -17,7 +17,7 @@ type Props = {
     cardIndex: number;
 }
 
-const MotionLink = motion(Link);
+const MotionLink = motion.create(Link);
 
 const CardBase = (props: Props) => {
     const setUiData = useSetAtom(uiAtom);

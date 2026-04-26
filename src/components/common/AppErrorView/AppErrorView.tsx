@@ -1,3 +1,5 @@
+import Button from "@/components/base/Button/Button";
+
 type Locale = 'en' | 'es';
 
 type AppErrorViewProps = {
@@ -36,12 +38,28 @@ export default function AppErrorView({
         textAlign: 'center',
       }}
     >
-      <div>
-        <h1>{copy.title}</h1>
-        <p>{copy.description}</p>
-        <button type="button" onClick={onRetry}>
-          {copy.retry}
-        </button>
+      <div style={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: '24px',
+        textAlign: 'center',
+      }}>
+        <div style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: '8px',
+          textAlign: 'center',
+        }}>
+
+          <h1>{copy.title}</h1>
+          <p>{copy.description}</p>
+        </div>
+
+        <Button variant="primary" label={copy.retry} type="button" onClick={onRetry} />
       </div>
     </main>
   );

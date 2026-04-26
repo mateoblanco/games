@@ -70,7 +70,7 @@ export const POP_CULTURE_TOPICS: Topic[] = [
     { es: "James Bond", en: "James Bond", category: TopicCategory.POP_CULTURE },
     { es: "Misión Imposible", en: "Mission Impossible", category: TopicCategory.POP_CULTURE },
   
-    { es: "Influencers", en: "Internet Influencers", category: TopicCategory.POP_CULTURE },
+    // { es: "Influencers", en: "Internet Influencers", category: TopicCategory.POP_CULTURE },
   
     { es: "Villanos famosos", en: "Famous Villains", category: TopicCategory.POP_CULTURE },
     { es: "Superhéroes", en: "Superheroes", category: TopicCategory.POP_CULTURE },
@@ -218,16 +218,14 @@ export const PSYCHOLOGY_AND_SOCIETY_TOPICS: Topic[] = [
     { es: "Sociología", en: "Sociology", category: TopicCategory.PSYCHOLOGY_AND_SOCIETY },
     { es: "Comportamiento humano", en: "Human Behavior", category: TopicCategory.PSYCHOLOGY_AND_SOCIETY },
   
-    { es: "Salud mental", en: "Mental Health", category: TopicCategory.PSYCHOLOGY_AND_SOCIETY },
-    { es: "Emociones", en: "Emotions", category: TopicCategory.PSYCHOLOGY_AND_SOCIETY },
-    { es: "Personalidad", en: "Personality", category: TopicCategory.PSYCHOLOGY_AND_SOCIETY },
-    { es: "Memoria", en: "Memory", category: TopicCategory.PSYCHOLOGY_AND_SOCIETY },
-    { es: "Inteligencia", en: "Intelligence", category: TopicCategory.PSYCHOLOGY_AND_SOCIETY },
+    // { es: "Personalidad", en: "Personality", category: TopicCategory.PSYCHOLOGY_AND_SOCIETY },
+    // { es: "Memoria", en: "Memory", category: TopicCategory.PSYCHOLOGY_AND_SOCIETY },
+    // { es: "Inteligencia", en: "Intelligence", category: TopicCategory.PSYCHOLOGY_AND_SOCIETY },
   
-    { es: "Sesgos cognitivos", en: "Cognitive Biases", category: TopicCategory.PSYCHOLOGY_AND_SOCIETY },
-    { es: "Lenguaje corporal", en: "Body Language", category: TopicCategory.PSYCHOLOGY_AND_SOCIETY },
-    { es: "Motivación", en: "Motivation", category: TopicCategory.PSYCHOLOGY_AND_SOCIETY },
-    { es: "Felicidad", en: "Happiness", category: TopicCategory.PSYCHOLOGY_AND_SOCIETY },
+    // { es: "Sesgos cognitivos", en: "Cognitive Biases", category: TopicCategory.PSYCHOLOGY_AND_SOCIETY },
+    // { es: "Lenguaje corporal", en: "Body Language", category: TopicCategory.PSYCHOLOGY_AND_SOCIETY },
+    // { es: "Motivación", en: "Motivation", category: TopicCategory.PSYCHOLOGY_AND_SOCIETY },
+    // { es: "Felicidad", en: "Happiness", category: TopicCategory.PSYCHOLOGY_AND_SOCIETY },
   
     { es: "Psicología social", en: "Social Psychology", category: TopicCategory.PSYCHOLOGY_AND_SOCIETY },
     { es: "Comportamiento grupal", en: "Group Behavior", category: TopicCategory.PSYCHOLOGY_AND_SOCIETY },

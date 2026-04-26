@@ -22,6 +22,12 @@ import Spinner from "../base/Spinner/Spinner";
 import { uiAtom } from "@/store/atoms/uiAtom";
 import { trackEvent } from "@/utils/mixpanel/mixpanel";
 import { useUser } from "@/providers/UserProvider";
+import { useMutation } from "@tanstack/react-query";
+import { useOrpc } from "@/providers/OrpcProvider";
+import { useAddErrorToast } from "@/hooks/GameQueries/useAddErrorToast";
+import Button from "../base/Button/Button";
+import { EnvHelper } from "@/utils/EnvHelper";
+import { Difficulty } from "@/server/logic/types";
 
 type Props = {
   setStartGame: (start: boolean) => void;
@@ -48,7 +54,70 @@ const Crossword = (props: Props) => {
   const isHeaderActionPending = crosswordActions.isHeaderActionPending;
   const isCheckingManual = crosswordActions.isCheckingManual;
   const isGivingUp = crosswordActions.isGivingUp;
-  const { isAuthenticated } = useUser();
+  const { isAuthenticated, isAdmin } = useUser();
+  const { client } = useOrpc();
+  const addErrorToast = useAddErrorToast();
+  const [lastPublishedStarter, setLastPublishedStarter] = useState<{
+    sessionId: string;
+    slug: string;
+  } | null>(null);
+
+  const canPublishStarter =
+    EnvHelper.public.enableStarterPublishing
+    && props.gameType === GameType.CROSSWORD
+    && mode === "themed"
+    && isAuthenticated
+    && isAdmin
+    && Boolean(crosswordData.game.sessionId)
+    && Boolean(crosswordData.topic.trim());
+
+  const createStarterSlug = useCallback((topic: string, difficulty: Difficulty) => {
+    const normalizedTopic = topic
+      .trim()
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/\p{Diacritic}/gu, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+
+    return [normalizedTopic, difficulty.toLowerCase()]
+      .filter(Boolean)
+      .join("-");
+  }, []);
+
+  const { mutateAsync: publishStarterAsync, isPending: isPublishingStarter } = useMutation({
+    mutationFn: async () => {
+      const sessionId = crosswordData.game.sessionId;
+      const topic = crosswordData.topic.trim();
+      if (!sessionId || !topic) {
+        throw new Error("Missing session or topic");
+      }
+
+      const slug = createStarterSlug(topic, crosswordData.difficulty);
+
+      const response = await client.publishStarterFromSession({
+        gameType: "CROSSWORD",
+        sessionId,
+        slug,
+        title: topic,
+        topic,
+        difficulty: crosswordData.difficulty,
+        isPublished: true,
+      });
+
+      return {
+        sessionId,
+        slug: response.slug,
+      };
+    },
+    onSuccess: (data) => {
+      setLastPublishedStarter(data);
+    },
+    onError: (error) => {
+      console.error("Publish starter crossword failed", error);
+      addErrorToast();
+    },
+  });
 
   useEffect(() => {
     if (!crosswordData.finishedGame) return;
@@ -204,6 +273,14 @@ const Crossword = (props: Props) => {
     setUiData(prev => ({ ...prev, feedbackModalOpen: true }));
   }
 
+  const handlePublishStarter = () => {
+    if (!canPublishStarter || isPublishingStarter) {
+      return;
+    }
+
+    void publishStarterAsync();
+  };
+
   const headerMenuOptions: MenuItemSection[] = [
 
     {
@@ -332,6 +409,15 @@ const Crossword = (props: Props) => {
   }
 
   const timeMessage = `${String(crosswordData.gameTime?.minutes).padStart(2, "0")}:${String(crosswordData.gameTime?.seconds).padStart(2, "0")}`
+  const currentStarterSlug = crosswordData.topic.trim()
+    ? createStarterSlug(crosswordData.topic, crosswordData.difficulty)
+    : null;
+  const isStarterSaved = Boolean(
+    currentStarterSlug
+    && crosswordData.game.sessionId
+    && lastPublishedStarter?.sessionId === crosswordData.game.sessionId
+    && lastPublishedStarter.slug === currentStarterSlug
+  );
 
 
   return (
@@ -366,16 +452,29 @@ const Crossword = (props: Props) => {
         ]}
 
         otherActions={
-          crosswordData.gameConfig.checkMode === 'manual' ? <Popover description={t('Header.Menu.check_results_label')}
-            onClick={handleCheckResults}
-            disabled={Boolean(crosswordData.finishedGame) || isHeaderActionPending}
-          >
-            <div className={styles.game_custom_action}>
+          <div className={styles.header_actions}>
+            {canPublishStarter && (
+              <Button
+                type="button"
+                variant="secondary"
+                label={isStarterSaved ? tCommon("saved_starter_label") : tCommon("save_starter_label")}
+                onClick={handlePublishStarter}
+                isLoading={isPublishingStarter}
+                disabled={Boolean(crosswordData.finishedGame) || isHeaderActionPending}
+              />
+            )}
 
-              {isCheckingManual ? <Spinner size="small" /> : <CheckAnswersIcon width={14} height={14} />}
-            </div>
+            {crosswordData.gameConfig.checkMode === 'manual' ? <Popover description={t('Header.Menu.check_results_label')}
+              onClick={handleCheckResults}
+              disabled={Boolean(crosswordData.finishedGame) || isHeaderActionPending}
+            >
+              <div className={styles.game_custom_action}>
 
-          </Popover> : null
+                {isCheckingManual ? <Spinner size="small" /> : <CheckAnswersIcon width={14} height={14} />}
+              </div>
+
+            </Popover> : null}
+          </div>
         }
       />
       <div className={styles.container}

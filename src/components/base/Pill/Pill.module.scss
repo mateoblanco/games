@@ -19,7 +19,7 @@
   border: 1px solid var(--color-pill-border);
   background-color: var(--color-pill-background);
 
- 
+
 
   @media (hover: hover) {
     &:hover:not([data-disabled]) {
@@ -40,8 +40,8 @@
     // background-color: var(--color-pill-crossword-background);
 
     @media (hover: hover) {
-     
-      
+
+
       &:hover:not([data-disabled]) {
         color: var(--color-pill-crossword-text-hover);
         border-color: var(--color-pill-crossword-border-hover);
@@ -67,9 +67,26 @@
     }
   }
 
-  &:focus-visible {
-    outline: 2px solid var(--color-focus-outline);
-    outline-offset: -1px;
-  }
+  &.highlight {
+    border-style: dashed;
+    border-width: 2px;
 
+    &.crossword {
+      border-color: var(--color-pill-crossword-border);
+      color: var(--color-pill-crossword-text);
+      background-color: var(--color-pill-crossword-background);
+    }
+
+    &.trivia {
+      border-color: var(--color-pill-trivia-border);
+      color: var(--color-pill-trivia-text);
+      background-color: var(--color-pill-trivia-background);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-focus-outline);
+      outline-offset: -1px;
+    }
+
+  }
 }

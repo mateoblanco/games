@@ -15,6 +15,7 @@ export type UserProfileStats = {
 };
 
 export type UserProfileSnapshot = {
+  isAdmin: boolean;
   planTier: PlanTier;
   themedGenerationLimits: {
     crossword: ThemedGenerationQuotaStatus;

@@ -68,7 +68,7 @@ const PowerUpsConfig = (props: {
     }
 
     const getPowerUpDescription = (powerUpType: PowerUpType) => {
-        if (props.gameType === GameType.CROSSWORD) {
+        if (props.gameType === GameType.CROSSWORD || props.gameType === GameType.MINI_CROSSWORD) {
             switch (powerUpType) {
                 case 'letter':
                     return tCrosswordPowerUps('letter_description');
@@ -260,7 +260,7 @@ const StartGameConfig = (props: Props) => {
         return (
             <div className={styles.config_container}>
                 <div className={styles.config_item_parent}>
-                    <label className={styles.label}>Preferences</label>
+                    <label className={styles.label}>{t('preferences_label')}</label>
                 </div>
 
                 <span className={styles.divider} />

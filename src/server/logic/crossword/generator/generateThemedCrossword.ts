@@ -575,6 +575,7 @@ export const generateThemedCrossword = async (
     };
   
     return {
+      category: brief.category,
       grid: bestCrossword.grid,
       annotations,
       puzzleDensity: bestCrossword.puzzleDensity,

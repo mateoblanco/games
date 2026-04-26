@@ -133,6 +133,7 @@ const Header = (props: Props) => {
             </div>
             <div className={styles.auth_actions}>
                 <Show when="signed-out">
+
                     <SignInButton mode="modal" oauthFlow="redirect" >
                         <Button
                             type="button"

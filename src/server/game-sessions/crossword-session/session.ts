@@ -9,7 +9,7 @@ export const CROSSWORD_SESSION_TTL_SECONDS = 60 * 60 * 24;
 const RATE_LIMIT_WINDOW_SECONDS = 60;
 
 export type CrosswordSessionStatus = "active" | "won" | "gave_up";
-export type CrosswordSessionMode = "daily" | "themed";
+export type CrosswordSessionMode = "daily" | "themed" | "starter";
 
 export type CrosswordSessionAnnotation = {
   index: number;

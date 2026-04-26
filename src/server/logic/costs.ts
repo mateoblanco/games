@@ -33,6 +33,7 @@ const MODEL_COSTS: Record<string, ModelCost> = {
   "openai/gpt-4o": { input: 2.5, output: 10 },
   "openai/gpt-4o-mini": { input: 0.15, output: 0.6 },
   "openai/gpt-5.2": { input: 1.75, output: 14 },
+  "openai/gpt-5.4": { input: 2.5, output: 15 },
 };
 
 const ZERO_COST_USD = "0.00000000";

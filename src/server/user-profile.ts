@@ -56,6 +56,7 @@ export const getCurrentUserProfileSnapshot = async (): Promise<{
   return {
     clerkUserId: userId,
     profile: {
+      isAdmin: user.isAdmin,
       planTier,
       themedGenerationLimits,
       stats: {

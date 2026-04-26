@@ -1,8 +1,16 @@
 import * as Sentry from "@sentry/nextjs";
+import { Prisma } from "@prisma/client";
+import z from "zod";
 import { CrosswordSessionRepository, SharedGameRepository } from "@/server/dataRepository";
-import { ConflictDomainError, DailyAlreadyPlayedDomainError, InternalDomainError } from "@/server/domain/errors";
+import {
+  ConflictDomainError,
+  DailyAlreadyPlayedDomainError,
+  InternalDomainError,
+  NotFoundDomainError,
+  SessionNotOwnedDomainError,
+} from "@/server/domain/errors";
 import { gamesConfig } from "@/config/games";
-import { Difficulty } from "../types";
+import { Difficulty, TopicCategory } from "../types";
 import { type DailyCrosswordVariant } from "./generator/generateDailyCrossword";
 import { generateDailyClassicCrossword } from "./generator/generateDailyClassicCrossword";
 import { generateDailyMiniCrossword } from "./generator/generateDailyMiniCrossword";
@@ -16,6 +24,8 @@ import { Config } from "./config";
 import { createDailySeed } from "../seed";
 import { isGuestActorId } from "@/server/auth/guest";
 import { assertThemedGenerationQuota } from "../common/planQuota";
+import { normalizeTopicAlias } from "../common/topicBrief/topicAliases";
+import { EnvHelper } from "@/utils/EnvHelper";
 import {
   buildDailyGenerationGateKey,
   buildThemedGenerationGateKey,
@@ -360,7 +370,7 @@ const getThemedCrossword = async (params: {
   isMobile: boolean;
   powerUps: CrosswordSessionRepository.CrosswordPowerUpsState;
 }) => {
-  const normalizedTopic = params.topic.trim();
+  const normalizedTopic = normalizeTopicAlias(params.topic);
 
   if (!normalizedTopic) {
     throw new ConflictDomainError("Invalid topic provided", "INVALID_TOPIC");
@@ -430,6 +440,7 @@ const getThemedCrossword = async (params: {
         const contentMetadata = buildCrosswordContentMetadata({
           model: String(Config.aiConfig.model),
           difficulty: params.difficulty,
+          category: crossword.category as TopicCategory,
           grid: crossword.grid ?? [],
           annotations: crossword.annotations ?? [],
           puzzleDensity: crossword.puzzleDensity,
@@ -475,6 +486,159 @@ const getThemedCrossword = async (params: {
   });
 };
 
+const getStarterCrossword = async (params: {
+  userId: string;
+  slug: string;
+  locale: string;
+  isMobile: boolean;
+  powerUps: CrosswordSessionRepository.CrosswordPowerUpsState;
+}) => {
+  void params.isMobile;
+
+  const starterGame = await SharedGameRepository.findStarterGameBySlug({
+    gameType: "CROSSWORD",
+    locale: params.locale,
+    slug: params.slug,
+  });
+
+  if (!starterGame) {
+    throw new NotFoundDomainError("Starter crossword game not found");
+  }
+
+  const parsedDifficulty = z.nativeEnum(Difficulty).safeParse(starterGame.difficulty);
+  if (!parsedDifficulty.success) {
+    throw new InternalDomainError("Invalid starter crossword difficulty");
+  }
+
+  const parsedCrossword = dailyCrosswordPayloadSchema.safeParse(starterGame.payloadJson);
+  if (!parsedCrossword.success) {
+    throw new InternalDomainError("Invalid starter crossword payload");
+  }
+
+  const annotations = toSessionAnnotations(parsedCrossword.data.annotations ?? []);
+  const { sessionId, session } = await CrosswordSessionRepository.createSession({
+    userId: params.userId,
+    locale: params.locale,
+    mode: "starter",
+    gridSolution: parsedCrossword.data.grid ?? [],
+    annotations,
+    powerUps: params.powerUps,
+  });
+
+  if (!isGuestActorId(params.userId)) {
+    const persistentUser = await SharedGameRepository.upsertUser({
+      clerkUserId: params.userId,
+      preferredLocale: params.locale,
+    });
+
+    await SharedGameRepository.createPersistentSession({
+      sessionId,
+      userId: persistentUser.id,
+      gameType: "CROSSWORD",
+      mode: "STARTER",
+      locale: params.locale,
+      starterGameId: starterGame.id,
+      topic: starterGame.topic,
+      contentMetadataJson: starterGame.metadataJson as Prisma.InputJsonValue,
+    });
+  }
+
+  return {
+    sessionId,
+    gridMask: session.gridMask,
+    annotations: CrosswordSessionRepository.toPublicSessionAnnotations(session.annotations),
+    puzzleDensity: parsedCrossword.data.puzzleDensity,
+    placementStats: parsedCrossword.data.placementStats,
+    difficulty: parsedDifficulty.data,
+    powerUpsState: toPowerUpsState(session.powerUps),
+  };
+};
+
+const publishStarterCrosswordFromSession = async (params: {
+  userId: string;
+  sessionId: string;
+  slug: string;
+  title: string;
+  topic: string;
+  difficulty: Difficulty;
+  sortOrder?: number;
+  isPublished?: boolean;
+}) => {
+  if (!EnvHelper.flags.enableStarterPublishing) {
+    throw new NotFoundDomainError("Starter publishing is disabled");
+  }
+
+  const session = await CrosswordSessionRepository.getSession(params.sessionId);
+  if (!session) {
+    throw new NotFoundDomainError("Crossword session not found");
+  }
+
+  if (!CrosswordSessionRepository.isOwnedByUser(session, params.userId)) {
+    throw new SessionNotOwnedDomainError("This crossword session does not belong to the current user");
+  }
+
+  const payload = {
+    grid: session.gridSolution,
+    annotations: session.annotations.map((annotation) => ({
+      index: annotation.index,
+      vertical: annotation.vertical,
+      word: annotation.answer,
+      start: annotation.start,
+      clue: annotation.clue,
+    })),
+    puzzleDensity: null,
+  };
+
+  const parsedPayload = dailyCrosswordPayloadSchema.safeParse(payload);
+  if (!parsedPayload.success) {
+    throw new InternalDomainError("Unable to publish starter crossword from the current session");
+  }
+
+  const persistedSession = await SharedGameRepository.findPersistedSessionMetadata(params.sessionId);
+  const starterCategory = readCrosswordContentMetadata(persistedSession?.contentMetadataJson).category ?? null;
+
+  const metadata = buildCrosswordContentMetadata({
+    model: "starter_session_publish",
+    difficulty: params.difficulty,
+    category: starterCategory,
+    grid: parsedPayload.data.grid,
+    annotations: parsedPayload.data.annotations,
+    puzzleDensity: parsedPayload.data.puzzleDensity,
+  });
+
+  const starterGame = await SharedGameRepository.createOrUpdateStarterGame({
+    gameType: "CROSSWORD",
+    locale: session.locale,
+    slug: params.slug,
+    title: params.title,
+    topic: params.topic,
+    category: starterCategory,
+    difficulty: params.difficulty,
+    payloadJson: parsedPayload.data,
+    metadataJson: {
+      source: "session_publish",
+      publishedFromSessionId: params.sessionId,
+      publishedAt: new Date().toISOString(),
+      ...metadata,
+    },
+    sortOrder: params.sortOrder,
+    isPublished: params.isPublished ?? true,
+  });
+
+  return {
+    id: starterGame.id,
+    gameType: "CROSSWORD" as const,
+    locale: starterGame.locale,
+    slug: starterGame.slug,
+    title: starterGame.title,
+    topic: starterGame.topic,
+    category: starterCategory,
+    difficulty: params.difficulty,
+    sortOrder: starterGame.sortOrder,
+    isPublished: starterGame.isPublished,
+  };
+};
+
 const CrosswordGameLogic = createCrosswordGameLogic();
 
 export const CrosswordLogic = {
@@ -482,5 +646,7 @@ export const CrosswordLogic = {
   getDailyCrossword,
   getDailyMiniCrossword,
   getThemedCrossword,
+  getStarterCrossword,
+  publishStarterCrosswordFromSession,
   ...CrosswordGameLogic,
 };
