@@ -34,7 +34,7 @@ export const Providers = ({
 
   return (
     <OrpcProvider value={orpc}>
-      <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
+      <NextIntlClientProvider key={locale} locale={locale} messages={messages} timeZone="UTC">
         <QueryClientProvider client={queryClient}>
           <JotaiProvider>
             <UserProvider
