@@ -12,6 +12,7 @@ type Props = {
     difficulty: Difficulty;
     language: string;
     topic: string;
+    starterGame?:boolean,
 };
 
 const StartThemedGame = (props: Props) => {
@@ -27,6 +28,7 @@ const StartThemedGame = (props: Props) => {
             title={props.topic}
             onConfigChange={props.onConfigChange}
             dailyGame={false}
+            starterGame={props.starterGame}
         />
     )
 

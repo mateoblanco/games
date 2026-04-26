@@ -26,6 +26,8 @@ import DailyGames from "@/components/common/DailyGames/DailyGames";
 import GuestThemedMessage from "@/components/common/ThemedMessage/ThemedMessage";
 import { useDeviceType } from "@/hooks/useDeviceType";
 import { trackEvent } from "@/utils/mixpanel/mixpanel";
+import OnBoardingGames from "@/components/common/OnBoardingGames/OnBoardingGames";
+import Spinner from "@/components/base/Spinner/Spinner";
 
 const CrosswordHome = () => {
 
@@ -37,6 +39,7 @@ const CrosswordHome = () => {
   const [dailyCrosswordData, setDailyCrosswordData] = useAtom(crosswordDailyAtom);
   const [mode, setMode] = useState<GameMode>("themed");
   const t = useTranslations('Prompt');
+  const tOnBoardingGames = useTranslations("Games.Crossword.OnBoardingGames");
   const setEmptyData = useSetEmptyData();
 
   const { themed, daily } = useCrosswordQueries();
@@ -47,6 +50,7 @@ const CrosswordHome = () => {
   const [isPromptFocused, setIsPromptFocused] = useState(false);
 
   const { isMobile, isTablet } = useDeviceType();
+
 
   useEffect(() => {
     trackEvent({
@@ -135,6 +139,7 @@ const CrosswordHome = () => {
 
     return (
       <StartThemedGame
+        starterGame={!isAuthenticated && user.authLoaded}
         isLoading={themed.isLoading}
         onStart={handleStart}
         onCancel={handleCancel}
@@ -173,18 +178,18 @@ const CrosswordHome = () => {
     );
   };
 
-  const canCurrentUserAccessMode = isAuthenticated || canGuestAccessGameMode(GameType.CROSSWORD, mode);
   const themedLimitReached = isAuthenticated
     && user.themedGenerationLimits.crossword.remaining !== null
     && user.themedGenerationLimits.crossword.remaining <= 0;
   const hasGeneratedCrossword = Boolean(crosswordData.game.grid?.length) && crosswordData.game.annotations.length > 0;
   const gameShouldBeShown = activeQuery.isLoading || hasGeneratedCrossword;
-  const guestThemedMessageShouldBeShown = mode === "themed" && !canCurrentUserAccessMode && isPromptFocused;
   const limitReachedMessageShouldBeShown = mode === "themed" && themedLimitReached && !gameShouldBeShown;
-  
+  const authLoadingShouldBeShown =
+    mode === "themed" && !gameShouldBeShown && !limitReachedMessageShouldBeShown && !user.authLoaded;
   const promptShouldBeShown =
-    mode === "themed" && !gameShouldBeShown && !guestThemedMessageShouldBeShown && !limitReachedMessageShouldBeShown;
-
+    mode === "themed" && !gameShouldBeShown && !limitReachedMessageShouldBeShown && isAuthenticated && user.authLoaded;
+  const onBoardingGamesShouldBeShown =
+    mode === "themed" && !gameShouldBeShown && !limitReachedMessageShouldBeShown && !isAuthenticated && user.authLoaded;
   const dailyGamesShouldBeShown = mode === "daily" && !gameShouldBeShown;
 
   return (
@@ -223,43 +228,30 @@ const CrosswordHome = () => {
               </motion.div>
             )}
 
-            {guestThemedMessageShouldBeShown
-              && <motion.div className={styles.prompt_container}>
-                <GuestThemedMessage gameType={GameType.CROSSWORD} />
-              </motion.div>
-            }
-
             {limitReachedMessageShouldBeShown
               && <motion.div className={styles.prompt_container}>
                 <GuestThemedMessage gameType={GameType.CROSSWORD} variant="limit-reached" />
               </motion.div>
             }
 
+            {authLoadingShouldBeShown && (
+              <motion.div className={styles.prompt_container}>
+                <Spinner variant={GameType.CROSSWORD} size="large" />
+              </motion.div>
+            )}
 
+            {onBoardingGamesShouldBeShown && <motion.div className={styles.prompt_container}>
+              <OnBoardingGames
+                gameType="CROSSWORD"
+                onGetStarter={themed.onGetStarter}
+                title={tOnBoardingGames('heading')}
+                subtitle={tOnBoardingGames('subtitle')}
+              />
+            </motion.div>
+            }
 
             {promptShouldBeShown && (
               <motion.div className={styles.prompt_container}>
-                <motion.div className={styles.heading_container}
-                  initial={{
-                    opacity: 0,
-                    y: 20,
-                  }}
-                  animate={{
-                    opacity: 1,
-                    y: 0,
-                  }}
-                  exit={{
-                    opacity: 0,
-                    y: 20,
-                  }}
-                  transition={{
-                    delay: 0.1,
-                  }}
-                >
-                  <h1 className={styles.heading}>{t('heading_crossword')}</h1>
-                  {isAuthenticated && <p className={styles.subtitle}>{t('themed_quota_subtitle')}</p>}
-                </motion.div>
-
                 <Prompt
                   onGenerate={themed.onGenerate}
                   onSetTopic={handleTopicChange}
@@ -272,6 +264,7 @@ const CrosswordHome = () => {
                   exploreTopics={themedCrosswordData.exploreTopics.topics || []}
                   isFocused={isPromptFocused}
                   setIsFocused={setIsPromptFocused}
+                  heading={t('heading_crossword')}
                 />
 
               </motion.div>
@@ -279,26 +272,9 @@ const CrosswordHome = () => {
 
             {dailyGamesShouldBeShown && (
               <motion.div className={styles.prompt_container}>
-                <motion.div className={styles.heading_container}
-                  initial={{
-                    opacity: 0,
-                    y: 20,
-                  }}
-                  animate={{
-                    opacity: 1,
-                    y: 0,
-                  }}
-                  exit={{
-                    opacity: 0,
-                    y: 20,
-                  }}
-                  transition={{
-                    delay: 0.1,
-                  }}
-                >
-                  <h1 className={styles.heading}>{t('heading_daily_crossword')}</h1>
-                </motion.div>
+
                 <DailyGames
+                  heading={t('heading_daily_crossword')}
                   gameType={GameType.CROSSWORD}
                   dailyStatusLoaded={dailyStatusLoaded}
                   dailyAvailability={dailyCrosswordData.dailyAvailability}

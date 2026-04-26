@@ -1,6 +1,8 @@
 import { generateText, Output } from 'ai';
+import { Prisma } from '@prisma/client';
+import z from 'zod';
 import { gamesConfig } from '@/config/games';
-import { Difficulty, Language, TopicCategorySchema } from "../types";
+import { Difficulty, Language, TopicCategory, TopicCategorySchema } from "../types";
 import { createGenerateTextConfig } from '../helpers';
 import { createAiUsageTracker, createEmptyAiUsageSnapshot, type AiUsageTracker } from '../costs';
 import { Config } from './config';
@@ -10,14 +12,22 @@ import { BRIEF_PROMPT } from '@/server/logic/common/topicBrief/briefPrompt';
 import { GeneratedTriviaQuestionsSchema, GeneratedTriviaQuestionsType, TriviaBrief, TriviaBriefSchema, TriviaQuestionsSchema, TriviaQuestionsType } from './types';
 import { createTriviaGameLogic } from './triviaGameLogic';
 import { SharedGameRepository, TriviaSessionRepository } from '@/server/dataRepository';
-import { ConflictDomainError, DailyAlreadyPlayedDomainError, InternalDomainError } from '@/server/domain/errors';
+import {
+    ConflictDomainError,
+    DailyAlreadyPlayedDomainError,
+    InternalDomainError,
+    NotFoundDomainError,
+    SessionNotOwnedDomainError,
+} from '@/server/domain/errors';
 import { toTriviaSnapshot } from './utils';
 import { resolveDailyDifficulty } from '@/server/logic/dailyDifficulty';
 import { containsBannedWord } from '../common/topicBrief/badWordsChecker';
+import { normalizeTopicAlias } from '../common/topicBrief/topicAliases';
 import { buildTriviaContentMetadata, readTriviaContentMetadata } from '../contentMetadata';
 import { createDailySeed, shuffleWithSeed } from '../seed';
 import { isGuestActorId } from '@/server/auth/guest';
 import { assertThemedGenerationQuota } from '../common/planQuota';
+import { EnvHelper } from '@/utils/EnvHelper';
 import {
     buildDailyGenerationGateKey,
     buildThemedGenerationGateKey,
@@ -337,7 +347,7 @@ const getThemedTrivia = async (params: {
     locale: string;
     powerUps: TriviaSessionRepository.TriviaSessionPowerUpsState;
   }) => {
-    const normalizedTopic = params.topic.trim();
+    const normalizedTopic = normalizeTopicAlias(params.topic);
 
     if (!normalizedTopic) {
         throw new ConflictDomainError("Invalid topic provided", "INVALID_TOPIC");
@@ -419,6 +429,7 @@ const getThemedTrivia = async (params: {
           const contentMetadata = buildTriviaContentMetadata({
             model: String(Config.aiConfig.model),
             difficulty: params.difficulty,
+            category: brief.category as TopicCategory,
             questions: trivia.questions,
           });
 
@@ -452,6 +463,148 @@ const getThemedTrivia = async (params: {
       },
     });
   };
+
+const getStarterTrivia = async (params: {
+    userId: string;
+    slug: string;
+    locale: string;
+    powerUps: TriviaSessionRepository.TriviaSessionPowerUpsState;
+}) => {
+    const starterGame = await SharedGameRepository.findStarterGameBySlug({
+      gameType: "TRIVIA",
+      locale: params.locale,
+      slug: params.slug,
+    });
+
+    if (!starterGame) {
+      throw new NotFoundDomainError("Starter trivia game not found");
+    }
+
+    const parsedDifficulty = z.nativeEnum(Difficulty).safeParse(starterGame.difficulty);
+    if (!parsedDifficulty.success) {
+      throw new InternalDomainError("Invalid starter trivia difficulty");
+    }
+
+    const parsedTrivia = TriviaQuestionsSchema.safeParse(starterGame.payloadJson);
+    if (!parsedTrivia.success) {
+      throw new InternalDomainError("Invalid starter trivia payload");
+    }
+
+    const { sessionId, session } = await TriviaSessionRepository.createSession({
+      userId: params.userId,
+      locale: params.locale,
+      mode: "starter",
+      questions: parsedTrivia.data.questions,
+      powerUps: params.powerUps,
+    });
+
+    if (!isGuestActorId(params.userId)) {
+      const persistentUser = await SharedGameRepository.upsertUser({
+        clerkUserId: params.userId,
+        preferredLocale: params.locale,
+      });
+
+      await SharedGameRepository.createPersistentSession({
+        sessionId,
+        userId: persistentUser.id,
+        gameType: "TRIVIA",
+        mode: "STARTER",
+        locale: params.locale,
+        starterGameId: starterGame.id,
+        topic: starterGame.topic,
+        contentMetadataJson: starterGame.metadataJson as Prisma.InputJsonValue,
+      });
+    }
+
+    return {
+      ...toTriviaSnapshot(sessionId, session),
+      difficulty: parsedDifficulty.data,
+    };
+};
+
+const publishStarterTriviaFromSession = async (params: {
+    userId: string;
+    sessionId: string;
+    slug: string;
+    title: string;
+    topic: string;
+    difficulty: Difficulty;
+    sortOrder?: number;
+    isPublished?: boolean;
+}) => {
+    if (!EnvHelper.flags.enableStarterPublishing) {
+      throw new NotFoundDomainError("Starter publishing is disabled");
+    }
+
+    const session = await TriviaSessionRepository.getSession(params.sessionId);
+    if (!session) {
+      throw new NotFoundDomainError("Trivia session not found");
+    }
+
+    if (!TriviaSessionRepository.isSessionOwnedByUser(session, params.userId)) {
+      throw new SessionNotOwnedDomainError("This trivia session does not belong to the current user");
+    }
+
+    const payload = {
+      questions: session.questions.map((question) => ({
+        id: question.id,
+        category: question.category,
+        question: question.question,
+        answers: question.answers.map((answer) => ({
+          id: answer.id,
+          answer: answer.answer,
+          isCorrect: answer.id === question.correctAnswerId,
+        })),
+      })),
+    };
+
+    const parsedPayload = TriviaQuestionsSchema.safeParse(payload);
+    if (!parsedPayload.success) {
+      throw new InternalDomainError("Unable to publish starter trivia from the current session");
+    }
+
+    const persistedSession = await SharedGameRepository.findPersistedSessionMetadata(params.sessionId);
+    const starterCategory = readTriviaContentMetadata(persistedSession?.contentMetadataJson).category ?? null;
+
+    const metadata = buildTriviaContentMetadata({
+      model: "starter_session_publish",
+      difficulty: params.difficulty,
+      category: starterCategory,
+      questions: parsedPayload.data.questions,
+    });
+
+    const starterGame = await SharedGameRepository.createOrUpdateStarterGame({
+      gameType: "TRIVIA",
+      locale: session.locale,
+      slug: params.slug,
+      title: params.title,
+      topic: params.topic,
+      category: starterCategory,
+      difficulty: params.difficulty,
+      payloadJson: parsedPayload.data,
+      metadataJson: {
+        source: "session_publish",
+        publishedFromSessionId: params.sessionId,
+        publishedAt: new Date().toISOString(),
+        ...metadata,
+      },
+      sortOrder: params.sortOrder,
+      isPublished: params.isPublished ?? true,
+    });
+
+    return {
+      id: starterGame.id,
+      gameType: "TRIVIA" as const,
+      locale: starterGame.locale,
+      slug: starterGame.slug,
+      title: starterGame.title,
+      topic: starterGame.topic,
+      category: starterCategory,
+      difficulty: params.difficulty,
+      sortOrder: starterGame.sortOrder,
+      isPublished: starterGame.isPublished,
+    };
+};
 
 
 
@@ -662,5 +815,7 @@ export const TriviaLogic = {
     ensureDailyTriviaGame,
     getDailyTrivia,
     getThemedTrivia,
+    getStarterTrivia,
+    publishStarterTriviaFromSession,
     ...TriviaGameLogic,
 }

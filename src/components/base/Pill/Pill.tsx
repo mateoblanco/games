@@ -7,6 +7,7 @@ type Props = {
     label: string,
     onClick: () => void,
     variant?: GameType,
+    highlight?: boolean,
     icon?: React.ReactNode,
 }
 
@@ -15,6 +16,7 @@ const Pill = (props: Props) => {
     const pillStyles = classNames(styles.pill, {
         [styles.crossword]: props.variant === GameType.CROSSWORD,
         [styles.trivia]: props.variant === GameType.TRIVIA,
+        [styles.highlight]: props.highlight,
     });
 
     return (

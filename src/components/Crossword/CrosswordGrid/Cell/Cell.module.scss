@@ -184,6 +184,10 @@
     margin: 0;
     cursor: pointer;
 
+    &.big_font{
+        font-size: 20px;
+    }
+
     &:disabled {
         cursor: default;
     }

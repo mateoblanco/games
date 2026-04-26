@@ -8,10 +8,15 @@ import TriviaEndGameModal from "./TriviaEndGameModal";
 import PowerUpButton from "../common/PowerUpButton/PowerUpButton";
 import { useScopedTriviaAtom, useScopedTriviaMode } from "./TriviaModeProvider";
 import { useTriviaQueries } from "@/hooks/GameQueries/useTriviaQueries";
-import type { TopicCategory } from "@/server/logic/types";
+import { Difficulty, type TopicCategory } from "@/server/logic/types";
 import { uiAtom } from "@/store/atoms/uiAtom";
 import { useUser } from "@/providers/UserProvider";
 import { trackEvent } from "@/utils/mixpanel/mixpanel";
+import { useMutation } from "@tanstack/react-query";
+import { useOrpc } from "@/providers/OrpcProvider";
+import { useAddErrorToast } from "@/hooks/GameQueries/useAddErrorToast";
+import Button from "../base/Button/Button";
+import { EnvHelper } from "@/utils/EnvHelper";
 
 type Props = {
   setStartGame: (start: boolean) => void;
@@ -34,15 +39,28 @@ const Trivia = (props: Props) => {
   } | null>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isApplyingPowerUpRef = useRef(false);
-  const { isAuthenticated } = useUser();
+  const { isAuthenticated, isAdmin } = useUser();
   // const t = useTranslations("Games.Trivia");
   const tCommon = useTranslations('Games.Common');
   const setUiData = useSetAtom(uiAtom);
+  const { client } = useOrpc();
+  const addErrorToast = useAddErrorToast();
+  const [lastPublishedStarter, setLastPublishedStarter] = useState<{
+    sessionId: string;
+    slug: string;
+  } | null>(null);
 
   const { triviaActions } = useTriviaQueries();
 
   const currentQuestion = triviaData.questions[triviaData.currentQuestionIndex] ?? null;
   const sessionId = triviaData.sessionId;
+  const canPublishStarter =
+    EnvHelper.public.enableStarterPublishing
+    && mode === "themed"
+    && isAuthenticated
+    && isAdmin
+    && Boolean(sessionId)
+    && Boolean(triviaData.topic.trim());
 
   const clearPendingAdvance = useCallback(() => {
     if (timeoutRef.current) {
@@ -70,6 +88,53 @@ const Trivia = (props: Props) => {
     })
     setOpenFinishedGameModal(true);
   }, [triviaData.finishedGame, triviaData.scoreSnapshot.result, triviaData.scoreSnapshot.powerUpsUsed, triviaData.scoreSnapshot.medal, mode, isAuthenticated]);
+
+  const createStarterSlug = useCallback((topic: string, difficulty: Difficulty) => {
+    const normalizedTopic = topic
+      .trim()
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/\p{Diacritic}/gu, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+
+    return [normalizedTopic, difficulty.toLowerCase()]
+      .filter(Boolean)
+      .join("-");
+  }, []);
+
+  const { mutateAsync: publishStarterAsync, isPending: isPublishingStarter } = useMutation({
+    mutationFn: async () => {
+      const topic = triviaData.topic.trim();
+      if (!sessionId || !topic) {
+        throw new Error("Missing session or topic");
+      }
+
+      const slug = createStarterSlug(topic, triviaData.difficulty);
+
+      const response = await client.publishStarterFromSession({
+        gameType: "TRIVIA",
+        sessionId,
+        slug,
+        title: topic,
+        topic,
+        difficulty: triviaData.difficulty,
+        isPublished: true,
+      });
+
+      return {
+        sessionId,
+        slug: response.slug,
+      };
+    },
+    onSuccess: (data) => {
+      setLastPublishedStarter(data);
+    },
+    onError: (error) => {
+      console.error("Publish starter trivia failed", error);
+      addErrorToast();
+    },
+  });
 
   const applyProgressWithOptionalDelay = useCallback(
     (payload: {
@@ -331,6 +396,14 @@ const Trivia = (props: Props) => {
     setUiData(prev => ({ ...prev, feedbackModalOpen: true }));
   }
 
+  const handlePublishStarter = useCallback(() => {
+    if (!canPublishStarter || isPublishingStarter) {
+      return;
+    }
+
+    void publishStarterAsync();
+  }, [canPublishStarter, isPublishingStarter, publishStarterAsync]);
+
 
   const renderPowerUp = (powerUp: PowerUp) => {
     const disabled =
@@ -378,6 +451,16 @@ const Trivia = (props: Props) => {
     }
   };
 
+  const currentStarterSlug = triviaData.topic.trim()
+    ? createStarterSlug(triviaData.topic, triviaData.difficulty)
+    : null;
+  const isStarterSaved = Boolean(
+    currentStarterSlug
+    && sessionId
+    && lastPublishedStarter?.sessionId === sessionId
+    && lastPublishedStarter.slug === currentStarterSlug
+  );
+
   return (
     <>
       <GameHeader
@@ -422,6 +505,18 @@ const Trivia = (props: Props) => {
           ],
         }}
         timerActive={triviaData.gameConfig.timer.active}
+        otherActions={
+          canPublishStarter ? (
+            <Button
+              type="button"
+              variant="secondary"
+              label={isStarterSaved ? tCommon("saved_starter_label") : tCommon("save_starter_label")}
+              onClick={handlePublishStarter}
+              isLoading={isPublishingStarter}
+              disabled={Boolean(triviaData.finishedGame) || triviaData.isSubmitting}
+            />
+          ) : null
+        }
         powerUps={[
           ...triviaData.gameConfig.powerUps
             .filter((powerUp) => powerUp.active)

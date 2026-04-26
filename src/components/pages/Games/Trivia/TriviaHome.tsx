@@ -19,10 +19,11 @@ import { uiAtom } from "@/store/atoms/uiAtom";
 import { useUser } from "@/providers/UserProvider";
 import DailyGames from "@/components/common/DailyGames/DailyGames";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
-import { canGuestAccessGameMode } from "@/config/games";
 import GuestThemedMessage from "@/components/common/ThemedMessage/ThemedMessage";
 import { useDeviceType } from "@/hooks/useDeviceType";
 import { trackEvent } from "@/utils/mixpanel/mixpanel";
+import OnBoardingGames from "@/components/common/OnBoardingGames/OnBoardingGames";
+import Spinner from "@/components/base/Spinner/Spinner";
 
 const TriviaHome = () => {
   const [uiData, setUiData] = useAtom(uiAtom);
@@ -31,6 +32,7 @@ const TriviaHome = () => {
   const [dailyTriviaData, setDailyTriviaData] = useAtom(triviaDailyAtom);
   const [mode, setMode] = useState<GameMode>("themed");
   const t = useTranslations("Prompt");
+  const tOnBoardingGames = useTranslations("Games.Trivia.OnBoardingGames");
   const setEmptyData = useSetEmptyData();
 
   const { themed, daily } = useTriviaQueries();
@@ -125,6 +127,7 @@ const TriviaHome = () => {
 
     return (
       <StartThemedGame
+        starterGame={!isAuthenticated && user.authLoaded}
         isLoading={themed.isLoading}
         onStart={handleStart}
         onCancel={handleCancel}
@@ -161,15 +164,18 @@ const TriviaHome = () => {
     );
   };
 
-  const canCurrentUserAccessMode = isAuthenticated || canGuestAccessGameMode(GameType.TRIVIA, mode);
   const themedLimitReached = isAuthenticated
     && user.themedGenerationLimits.trivia.remaining !== null
     && user.themedGenerationLimits.trivia.remaining <= 0;
   const hasGeneratedTrivia = triviaData.questions.length > 0;
   const gameShouldBeShown = activeQuery.isLoading || hasGeneratedTrivia;
-  const guestThemedMessageShouldBeShown = mode === "themed" && !canCurrentUserAccessMode && isPromptFocused;
   const limitReachedMessageShouldBeShown = mode === "themed" && themedLimitReached && !gameShouldBeShown;
-  const promptShouldBeShown = mode === "themed" && !gameShouldBeShown && !guestThemedMessageShouldBeShown && !limitReachedMessageShouldBeShown;
+  const authLoadingShouldBeShown =
+    mode === "themed" && !gameShouldBeShown && !limitReachedMessageShouldBeShown && !user.authLoaded;
+  const promptShouldBeShown =
+    mode === "themed" && !gameShouldBeShown && !limitReachedMessageShouldBeShown && isAuthenticated && user.authLoaded;
+  const onBoardingGamesShouldBeShown =
+    mode === "themed" && !gameShouldBeShown && !limitReachedMessageShouldBeShown && !isAuthenticated && user.authLoaded;
   const dailyGamesShouldBeShown = mode === "daily" && !gameShouldBeShown;
 
   return (
@@ -208,11 +214,11 @@ const TriviaHome = () => {
               </motion.div>
             )}
 
-            {guestThemedMessageShouldBeShown && (
+            {/* {guestThemedMessageShouldBeShown && (
               <motion.div className={styles.prompt_container}>
                 <GuestThemedMessage gameType={GameType.TRIVIA} />
               </motion.div>
-            )}
+            )} */}
 
             {limitReachedMessageShouldBeShown && (
               <motion.div className={styles.prompt_container}>
@@ -220,32 +226,28 @@ const TriviaHome = () => {
               </motion.div>
             )}
 
+            {authLoadingShouldBeShown && (
+              <motion.div className={styles.prompt_container}>
+                <Spinner variant={GameType.TRIVIA} size="large" />
+              </motion.div>
+            )}
+
+            {onBoardingGamesShouldBeShown && <motion.div className={styles.prompt_container}>
+              <OnBoardingGames
+                gameType="TRIVIA"
+                onGetStarter={themed.onGetStarter}
+                title={tOnBoardingGames('heading')}
+                subtitle={tOnBoardingGames('subtitle')}
+              />
+            </motion.div>
+            }
+
             {promptShouldBeShown && (
               <motion.div className={styles.prompt_container}>
-                <motion.div className={styles.heading_container}
-
-                  initial={{
-                    opacity: 0,
-                    y: 20,
-                  }}
-                  animate={{
-                    opacity: 1,
-                    y: 0,
-                  }}
-                  exit={{
-                    opacity: 0,
-                    y: 20,
-                  }}
-                  transition={{
-                    delay: 0.1,
-                  }}
-                >
-                  <h1 className={styles.heading}>{t('heading_trivia')}</h1>
-                  {isAuthenticated && <p className={styles.subtitle}>{t('themed_quota_subtitle')}</p>}
-                </motion.div>
 
                 <Prompt
                   onGenerate={themed.onGenerate}
+                  heading={t('heading_trivia')}
                   onSetTopic={handleTopicChange}
                   onSetDifficulty={handleDifficultyChange}
                   onSetLanguage={handleLanguageChange}
@@ -262,25 +264,9 @@ const TriviaHome = () => {
 
             {dailyGamesShouldBeShown && (
               <motion.div className={styles.prompt_container}>
-                <motion.div className={styles.heading_container}
-                  initial={{
-                    opacity: 0,
-                    y: 20,
-                  }}
-                  animate={{
-                    opacity: 1,
-                    y: 0,
-                  }}
-                  exit={{
-                    opacity: 0,
-                    y: 20,
-                  }}
-                  transition={{
-                    delay: 0.1,
-                  }}>
-                  <h1 className={styles.heading}>{t('heading_daily_trivia')}</h1>
-                </motion.div>
+
                 <DailyGames
+                  heading={t('heading_daily_trivia')}
                   gameType={GameType.TRIVIA}
                   dailyStatusLoaded={dailyStatusLoaded}
                   dailyAvailability={dailyTriviaData.dailyAvailability}

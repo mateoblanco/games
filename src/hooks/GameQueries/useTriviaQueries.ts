@@ -393,6 +393,52 @@ export const useTriviaQueries = () => {
   });
 
   const {
+    mutateAsync: mutateStarterAsync,
+    isPending: starterIsPending,
+  } = useMutation({
+    mutationFn: async (variables: {
+      slug: string;
+      locale: string;
+      topic: string;
+      difficulty: typeof themedTriviaData.difficulty;
+      powerUps: {
+        bomb: { enabled: boolean; remaining: number };
+        repeat: { enabled: boolean; remaining: number };
+        skip: { enabled: boolean; remaining: number };
+      };
+    }) => {
+      return client.starterTrivia({
+        slug: variables.slug,
+        locale: variables.locale,
+        powerUps: variables.powerUps,
+      });
+    },
+    mutationKey: ["fetchStarterTrivia", themedTriviaData.language],
+    onSuccess: (data, variables) => {
+      setThemedTriviaData((prev) => ({
+        ...prev,
+        topic: variables.topic,
+        difficulty: variables.difficulty,
+        language: variables.locale,
+        sessionId: data.sessionId,
+        localEvents: [],
+        questions: data.questions.map(mapServerQuestion),
+        currentQuestionIndex: data.currentQuestionIndex,
+        isSubmitting: false,
+        finishedGame: toFinishedGame(data.finishedGame),
+        scoreSnapshot: data.scoreSnapshot,
+        gameConfig: {
+          ...prev.gameConfig,
+          powerUps: syncTriviaPowerUps(prev.gameConfig.powerUps, data.powerUpsState),
+        },
+      }));
+    },
+    onError: (error) => {
+      handleError(error, "Generate starter trivia");
+    },
+  });
+
+  const {
     mutateAsync: mutateDailyAsync,
     isPending: dailyIsPending,
     error: dailyError,
@@ -621,6 +667,41 @@ export const useTriviaQueries = () => {
     }
   }, [dailyTriviaData.gameConfig.powerUps, dailyTriviaData.language, mutateDailyAsync]);
 
+  const onGetStarterTrivia = useCallback(async (params: {
+    slug: string;
+    locale: string;
+    topic: string;
+    difficulty: typeof themedTriviaData.difficulty;
+  }) => {
+    setThemedTriviaData((prev) => ({
+      ...prev,
+      topic: params.topic,
+      difficulty: params.difficulty,
+      language: params.locale,
+    }));
+
+    await mutateStarterAsync({
+      slug: params.slug,
+      locale: params.locale,
+      topic: params.topic,
+      difficulty: params.difficulty,
+      powerUps: {
+        bomb: {
+          enabled: themedTriviaData.gameConfig.powerUps.some((powerUp) => powerUp.type === "bomb" && powerUp.active),
+          remaining: themedTriviaData.gameConfig.powerUps.find((powerUp) => powerUp.type === "bomb")?.uses ?? 0,
+        },
+        repeat: {
+          enabled: themedTriviaData.gameConfig.powerUps.some((powerUp) => powerUp.type === "repeat" && powerUp.active),
+          remaining: themedTriviaData.gameConfig.powerUps.find((powerUp) => powerUp.type === "repeat")?.uses ?? 0,
+        },
+        skip: {
+          enabled: themedTriviaData.gameConfig.powerUps.some((powerUp) => powerUp.type === "skip" && powerUp.active),
+          remaining: themedTriviaData.gameConfig.powerUps.find((powerUp) => powerUp.type === "skip")?.uses ?? 0,
+        },
+      },
+    });
+  }, [mutateStarterAsync, setThemedTriviaData, themedTriviaData.difficulty, themedTriviaData.gameConfig.powerUps]);
+
   const cancelThemedRequest = useCallback(() => {
     themedRequestControllerRef.current?.abort();
     themedRequestControllerRef.current = null;
@@ -743,8 +824,9 @@ export const useTriviaQueries = () => {
 
   return {
     themed: {
-      isLoading: themedIsPending,
+      isLoading: themedIsPending || starterIsPending,
       onGenerate: onGenerateThemedTrivia,
+      onGetStarter: onGetStarterTrivia,
       cancel: cancelThemedRequest,
       error: themedError,
     },

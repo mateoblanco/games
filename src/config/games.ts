@@ -1,4 +1,4 @@
-export type GameModeKey = "daily" | "themed";
+export type GameModeKey = "daily" | "themed" | "starter";
 
 export type PlayableGameKey = "crossword" | "miniCrossword" | "trivia";
 export type GameKey = PlayableGameKey | "topics";
@@ -119,8 +119,8 @@ export const gamesConfig = {
       dailyQuestionsPerCategory: 3,
     },
     access: {
-      enabledModes: ["daily", "themed"],
-      guestAllowedModes: ["daily"],
+      enabledModes: ["daily", "themed", "starter"],
+      guestAllowedModes: ["daily", "starter"],
       authenticatedRequiredModes: ["themed"],
       guestDailyUnavailableWhenMissingContent: true,
     },
@@ -169,8 +169,8 @@ export const gamesConfig = {
       },
     },
     access: {
-      enabledModes: ["daily", "themed"],
-      guestAllowedModes: ["daily"],
+      enabledModes: ["daily", "themed", "starter"],
+      guestAllowedModes: ["daily", "starter"],
       authenticatedRequiredModes: ["themed"],
       guestDailyUnavailableWhenMissingContent: true,
     },

@@ -4,7 +4,7 @@ import { TOPICS } from '@/components/pages/Topics';
 import { triviaDailyAtom, triviaThemedAtom } from '@/store/atoms/triviaAtom';
 import { crosswordDailyAtom, crosswordThemedAtom } from '@/store/atoms/crosswordAtom';
 import { useSetAtom } from 'jotai';
-import { useEffect, useMemo } from 'react';
+import { useLayoutEffect, useMemo } from 'react';
 import { useLocale } from 'next-intl';
 
 type GameAtomHydratorProps = {
@@ -24,6 +24,13 @@ const areStringArraysEqual = (a: string[] | null, b: string[] | null) => {
 };
 
 const TOPICS_PER_GAME = 10;
+const SUPPORTED_GAME_LANGUAGES = ['en', 'es'] as const;
+
+const normalizeGameLanguage = (locale: string) => (locale.startsWith('es') ? 'es' : 'en');
+
+const isSupportedGameLanguage = (language: string) =>
+  SUPPORTED_GAME_LANGUAGES.includes(language as (typeof SUPPORTED_GAME_LANGUAGES)[number]);
+
 const getRandomTopics = (topicNames: string[], count: number): string[] => {
   const shuffledTopics = [...topicNames];
 
@@ -42,21 +49,22 @@ const GameAtomHydrator = ({ children }: GameAtomHydratorProps) => {
   const setDailyTriviaData = useSetAtom(triviaDailyAtom);
 
   const locale = useLocale();
+  const gameLanguage = useMemo(() => normalizeGameLanguage(locale), [locale]);
   const topicNames = useMemo(
     () =>
       Array.from(
         new Set(
-          TOPICS.map((topic) => (locale.startsWith('es') ? topic.es : topic.en)).filter(
+          TOPICS.map((topic) => (gameLanguage === 'es' ? topic.es : topic.en)).filter(
             (name) => name.length > 0
           )
         )
       ),
-    [locale]
+    [gameLanguage]
   );
   const crosswordTopics = useMemo(() => getRandomTopics(topicNames, TOPICS_PER_GAME), [topicNames]);
   const triviaTopics = useMemo(() => getRandomTopics(topicNames, TOPICS_PER_GAME), [topicNames]);
   
-  useEffect(() => {
+  useLayoutEffect(() => {
     const updateCrosswordTopics = (setCrosswordState: typeof setThemedCrosswordData) => {
       setCrosswordState((prev) => {
         const loadedChanged = prev.exploreTopics.loaded !== true;
@@ -64,14 +72,15 @@ const GameAtomHydrator = ({ children }: GameAtomHydratorProps) => {
           prev.exploreTopics.topics,
           crosswordTopics
         );
+        const shouldInitializeLanguage = loadedChanged || !isSupportedGameLanguage(prev.language);
 
-        if (!loadedChanged && !exploreCrosswordTopicsChanged) {
+        if (!loadedChanged && !exploreCrosswordTopicsChanged && !shouldInitializeLanguage) {
           return prev;
         }
 
         return {
           ...prev,
-          language: locale,
+          language: shouldInitializeLanguage ? gameLanguage : prev.language,
           exploreTopics: {
             loaded: true,
             topics: crosswordTopics,
@@ -90,14 +99,15 @@ const GameAtomHydrator = ({ children }: GameAtomHydratorProps) => {
           prev.exploreTopics.topics,
           triviaTopics
         );
+        const shouldInitializeLanguage = loadedChanged || !isSupportedGameLanguage(prev.language);
 
-        if (!loadedChanged && !exploreTriviaTopicsChanged) {
+        if (!loadedChanged && !exploreTriviaTopicsChanged && !shouldInitializeLanguage) {
           return prev;
         }
 
         return {
           ...prev,
-          language: locale,
+          language: shouldInitializeLanguage ? gameLanguage : prev.language,
           exploreTopics: {
             loaded: true,
             topics: triviaTopics,
@@ -115,7 +125,7 @@ const GameAtomHydrator = ({ children }: GameAtomHydratorProps) => {
     setDailyTriviaData,
     setThemedCrosswordData,
     setThemedTriviaData,
-    locale,
+    gameLanguage,
   ]);
 
   return children;

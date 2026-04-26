@@ -130,6 +130,12 @@ type ClickTryAnotherTopicEvent = {
     isGuest: boolean,
     mode: GameMode,
 }
+type ClickPlayYourOwnThemeEvent = {
+    eventName: "ClickPlayYourOwnTheme",
+    gameType: GameType,
+    isGuest: boolean,
+    mode: GameMode,
+}
 
 type ClickPlayAnotherGameEvent = {
     eventName: "ClickPlayAnotherGame",
@@ -221,12 +227,25 @@ type ClickAnswerOptionEvent = {
 }
 
 
+type ClickOnBoardingGameEvent = {
+    eventName: "ClickOnBoardingGame",
+    gameType: GameType,
+    isGuest: boolean,
+    topic: string,
+}
 
+type ClickLoginFromOnBoardingGamesEvent = {
+    eventName: "ClickLoginFromOnBoardingGames",
+    gameType: GameType,
+    isGuest: boolean,
+}
 
 
 export type CommonEventData = LoginEvent | SignupEvent | LogoutEvent | AccessEvent | ClickNavEvent | ClickAvatarEvent | ClickProfile | ClickGiveFeedback | ClickLanguage;
 export type HomeEventData = ClickHomeCardEvent
-export type CommonGamesEventData = ClickSwitchGameModeEvent | FocusPromptEvent | ChangePromptEvent | ChangeDifficultyEvent | ChangeGameLanguageEvent | ClickCreateGameEvent | ClickDailyGameEvent | ChangeGameConfigEvent | ClickQuitGameEvent | ClickTryAnotherTopicEvent | ClickPlayAnotherGameEvent | FinishGameEvent;
+export type CommonGamesEventData = ClickSwitchGameModeEvent | FocusPromptEvent | ChangePromptEvent | ChangeDifficultyEvent
+ | ChangeGameLanguageEvent | ClickCreateGameEvent | ClickDailyGameEvent | ChangeGameConfigEvent | ClickQuitGameEvent | ClickTryAnotherTopicEvent
+  | ClickPlayAnotherGameEvent | FinishGameEvent | ClickPlayYourOwnThemeEvent | ClickOnBoardingGameEvent | ClickLoginFromOnBoardingGamesEvent
 export type CrosswordEventData = ClickWordOnGridEvent | ClickClueEvent | ClickOnPowerUpEvent | KeyDownOnGridEvent | ClickCheckAnswersEvent | ClickClearGridEvent | ClickGiveFeedbackEvent | ClickGiveUpEvent;
 export type TriviaEventData = ClickAnswerOptionEvent ;
 

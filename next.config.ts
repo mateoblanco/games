@@ -2,6 +2,7 @@ import { withSentryConfig } from '@sentry/nextjs';
 import type { NextConfig } from "next";
 import createNextIntlPlugin from 'next-intl/plugin';
 import { EnvHelper } from "./src/utils/EnvHelper";
+import { isSentryEnabled } from "./src/utils/sentry";
 
 const nextConfig: NextConfig = {
   /* config options here */
@@ -39,7 +40,9 @@ const nextConfig: NextConfig = {
 
 const withNextIntl = createNextIntlPlugin();
 
-export default withSentryConfig(withNextIntl(nextConfig), {
+const config = withNextIntl(nextConfig);
+
+export default isSentryEnabled ? withSentryConfig(config, {
   // For all available options, see:
   // https://www.npmjs.com/package/@sentry/webpack-plugin#options
 
@@ -78,4 +81,4 @@ export default withSentryConfig(withNextIntl(nextConfig), {
       removeDebugLogging: true,
     },
   },
-});
+}) : config;

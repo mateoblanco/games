@@ -376,6 +376,77 @@ export const useCrosswordQueries = () => {
     });
 
     const {
+        mutateAsync: mutateStarterAsync,
+        isPending: starterIsPending,
+    } = useMutation({
+        mutationFn: async (variables: {
+            slug: string;
+            locale: string;
+            isMobile: boolean;
+            topic: string;
+            difficulty: typeof themedCrosswordData.difficulty;
+            powerUps: {
+                letter: { enabled: boolean; remaining: number };
+                word: { enabled: boolean; remaining: number };
+            };
+        }) => {
+            return client.starterCrossword({
+                slug: variables.slug,
+                locale: variables.locale,
+                isMobile: variables.isMobile,
+                powerUps: variables.powerUps,
+            });
+        },
+        mutationKey: ["fetchStarterCrossword", themedCrosswordData.language, isMobile],
+        onSuccess: (data, variables) => {
+            setThemedCrosswordData(prev => ({
+                ...prev,
+                topic: variables.topic,
+                difficulty: variables.difficulty,
+                language: variables.locale,
+                localEvents: [],
+                finishedGame: null,
+                gameTime: { minutes: 0, seconds: 0 },
+                gameConfig: {
+                    ...prev.gameConfig,
+                    powerUps: syncCrosswordPowerUps(prev.gameConfig.powerUps, data.powerUpsState),
+                },
+                game: {
+                    ...prev.game,
+                    sessionId: data.sessionId,
+                    grid: data.gridMask,
+                    solutionGrid: null,
+                    annotations: data.annotations,
+                    puzzleDensity: data.puzzleDensity ?? null,
+                    solvedWordKeys: [],
+                    lockedCellKeys: [],
+                    pendingCellKeys: [],
+                    pendingWordKeys: [],
+                    scoreSnapshot: {
+                        correctWords: 0,
+                        totalWords: data.annotations.length,
+                        points: 0,
+                        result: `0/${data.annotations.length}`,
+                        medal: null,
+                        powerUpsUsed: 0,
+                    },
+                    userInput: [],
+                    activeCell: null,
+                    activeWord: null,
+                    usedPowerUps: [],
+                    powerUpLetterCells: [],
+                    powerUpWordIndexes: [],
+                    manualCheckActive: false,
+                    clickFromClues: false,
+                },
+            }));
+        },
+        onError: (error) => {
+            handleError(error, "Generate starter crossword");
+        },
+    });
+
+    const {
         mutateAsync: mutateDailyAsync,
         isPending: dailyIsPending,
         error: dailyError,
@@ -794,6 +865,37 @@ export const useCrosswordQueries = () => {
         }
     }, [dailyCrosswordData.gameConfig.powerUps, isMobile, dailyCrosswordData.language, mutateDailyAsync]);
 
+    const onGetStarterCrossword = useCallback(async (params: {
+        slug: string;
+        locale: string;
+        topic: string;
+        difficulty: typeof themedCrosswordData.difficulty;
+    }) => {
+        setThemedCrosswordData((prev) => ({
+            ...prev,
+            topic: params.topic,
+            difficulty: params.difficulty,
+        }));
+
+        await mutateStarterAsync({
+            slug: params.slug,
+            locale: params.locale,
+            topic: params.topic,
+            difficulty: params.difficulty,
+            isMobile,
+            powerUps: {
+                letter: {
+                    enabled: themedCrosswordData.gameConfig.powerUps.some((powerUp) => powerUp.type === "letter" && powerUp.active),
+                    remaining: themedCrosswordData.gameConfig.powerUps.find((powerUp) => powerUp.type === "letter")?.uses ?? 0,
+                },
+                word: {
+                    enabled: themedCrosswordData.gameConfig.powerUps.some((powerUp) => powerUp.type === "word" && powerUp.active),
+                    remaining: themedCrosswordData.gameConfig.powerUps.find((powerUp) => powerUp.type === "word")?.uses ?? 0,
+                },
+            },
+        });
+    }, [isMobile, mutateStarterAsync, setThemedCrosswordData, themedCrosswordData.gameConfig.powerUps]);
+
     const cancelThemedRequest = useCallback(() => {
         themedRequestControllerRef.current?.abort();
         themedRequestControllerRef.current = null;
@@ -925,8 +1027,9 @@ export const useCrosswordQueries = () => {
 
     return {
         themed: {
-            isLoading: themedIsPending,
+            isLoading: themedIsPending || starterIsPending,
             onGenerate: onGenerateThemedCrossword,
+            onGetStarter: onGetStarterCrossword,
             cancel: cancelThemedRequest,
             error: themedError,
         },

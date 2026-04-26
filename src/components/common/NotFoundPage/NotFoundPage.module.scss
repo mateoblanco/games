@@ -1,0 +1,76 @@
+@use '../../../styles/utils.scss' as *;
+
+.wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+    width: 100vw;
+    background-color: var(--color-background);
+    padding: 8px;
+    transition: background-color 0.2s ease-in-out;
+    position: relative;
+
+    @include tablet {
+        padding: 16px;
+    }
+
+    @include desktop_md {
+        padding: 24px;
+    }
+}
+
+.container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    height: 100%;
+    min-height: calc(100vh - (8px * 2));
+
+    width: 100%;
+    margin: 0 auto;
+    background-color: var(--color-background-content);
+    border: 1px solid var(--color-border-content);
+    border-radius: 16px;
+    transition: border-color 0.2s ease-in-out;
+    position: relative;
+    padding: 88px 16px 0 16px;
+
+
+    @include tablet {
+        border: 3px solid var(--color-border-content);
+        min-height: calc(100vh - (16px * 2));
+        padding: 88px 24px 0 24px;
+    }
+
+    @include desktop_md {
+        min-height: calc(100vh - (24px * 2));
+
+    }
+
+}
+
+
+.content{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    margin-top: 6vh;
+}
+.heading_content{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+}

@@ -1,3 +1,4 @@
+import { SharedGameRepository } from "@/server/dataRepository";
 import { DomainError } from "@/server/domain/errors";
 import { GameModeKey, requiresAuthenticatedGameMode } from "@/config/games";
 import { apiContract } from "./contract";
@@ -22,6 +23,22 @@ export const assertAuthenticated = (context: ORPCContext): string => {
   }
 
   return context.userId;
+};
+
+export const assertAdmin = async (context: ORPCContext): Promise<string> => {
+  const clerkUserId = assertAuthenticated(context);
+  const user = await SharedGameRepository.findUserByClerkUserId(clerkUserId);
+
+  if (!user?.isAdmin) {
+    throw new ORPCError("FORBIDDEN", {
+      data: {
+        code: "FORBIDDEN",
+        message: "You do not have permission to perform this action",
+      },
+    });
+  }
+
+  return clerkUserId;
 };
 
 export const assertActor = (context: ORPCContext): string => {

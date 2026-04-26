@@ -5,6 +5,9 @@ export const EnvHelper = {
     appUrl: process.env.NEXT_PUBLIC_APP_URL?.trim().replace(/\/$/, ""),
     formspreeProjectId: process.env.NEXT_PUBLIC_FORMSPREE_PROJECT_ID ?? "",
     mixpanelToken: process.env.NEXT_PUBLIC_MIXPANEL_TOKEN ?? "",
+    enableStarterPublishing:
+      process.env.NEXT_PUBLIC_ENABLE_STARTER_PUBLISHING === "true"
+      || process.env.ENABLE_STARTER_PUBLISHING === "true",
   },
   runtime: {
     nodeEnv,
@@ -19,6 +22,9 @@ export const EnvHelper = {
     disableGameRateLimit: process.env.DISABLE_GAME_RATE_LIMIT === "true",
     disableDailyGenerationGate: process.env.DISABLE_DAILY_GENERATION_GATE === "true",
     disableThemedDailyLimits: process.env.DISABLE_THEMED_DAILY_LIMITS === "true",
+    enableStarterPublishing:
+      process.env.ENABLE_STARTER_PUBLISHING === "true"
+      || process.env.NEXT_PUBLIC_ENABLE_STARTER_PUBLISHING === "true",
   },
   server: {
     databaseUrl: process.env.DATABASE_URL!,

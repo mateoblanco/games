@@ -17,6 +17,7 @@ type Props = {
     dailyStatusLoaded: boolean;
     dailyAvailability: "unknown" | "available" | "unavailable";
     gameType: GameType;
+    heading: string;
 }
 
 const DailyGames = (props: Props) => {
@@ -100,13 +101,13 @@ const DailyGames = (props: Props) => {
                     borderRadius: 24,
                 }}>
                     <div className={innerContainerClasses} style={{
-                    borderRadius: 22,
-                }} />
-                <div className={styles.content}>
+                        borderRadius: 22,
+                    }} />
+                    <div className={styles.content}>
 
-                    <p className={alreadyPlayedMessageClasses}>{t('daily_already_played_2')}</p>
-                    <DailyCountdown gameType={props.gameType} />
-                </div>
+                        <p className={alreadyPlayedMessageClasses}>{t('daily_already_played_2')}</p>
+                        <DailyCountdown gameType={props.gameType} />
+                    </div>
                 </div>
                 )
             } else {
@@ -162,9 +163,30 @@ const DailyGames = (props: Props) => {
     }
 
     return (
-        <div className={styles.cards_container}>
-            {renderContent()}
-        </div>
+        <>
+            <motion.div className={styles.heading_container}
+                initial={{
+                    opacity: 0,
+                    y: 20,
+                }}
+                animate={{
+                    opacity: 1,
+                    y: 0,
+                }}
+                exit={{
+                    opacity: 0,
+                    y: 20,
+                }}
+                transition={{
+                    delay: 0.1,
+                }}
+            >
+                <h1 className={styles.heading}>{props.heading}</h1>
+            </motion.div>
+            <div className={styles.cards_container}>
+                {renderContent()}
+            </div>
+        </>
     )
 }
 

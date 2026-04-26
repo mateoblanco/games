@@ -1,8 +1,78 @@
 import { CrosswordLogic } from '@/server/logic/crossword/crosswordLogic';
 import { TriviaLogic } from '@/server/logic/trivia/triviaLogic';
-import { assertActor, assertGameModeAccess, os, withDomainErrorMapping, getRateLimitIdentifier } from './helpers';
+import { SharedGameRepository } from '@/server/dataRepository';
+import {
+  assertActor,
+  assertAdmin,
+  assertGameModeAccess,
+  os,
+  withDomainErrorMapping,
+  getRateLimitIdentifier,
+} from './helpers';
 
 export const apiRouter = {
+  starterGames: os.starterGames.handler(async ({ input }) => {
+    return withDomainErrorMapping(async () => ({
+      games: await SharedGameRepository.findStarterGames({
+        gameType: input.gameType,
+        locale: input.locale,
+      }),
+    }));
+  }),
+  starterTrivia: os.starterTrivia.handler(async ({ input, context }) => {
+    const userId = assertGameModeAccess(context, "TRIVIA", "starter");
+
+    return withDomainErrorMapping(() =>
+      TriviaLogic.getStarterTrivia({
+        userId,
+        slug: input.slug,
+        locale: input.locale,
+        powerUps: input.powerUps,
+      })
+    );
+  }),
+  starterCrossword: os.starterCrossword.handler(async ({ input, context }) => {
+    const userId = assertGameModeAccess(context, "CROSSWORD", "starter");
+
+    return withDomainErrorMapping(() =>
+      CrosswordLogic.getStarterCrossword({
+        userId,
+        slug: input.slug,
+        locale: input.locale,
+        isMobile: input.isMobile,
+        powerUps: input.powerUps,
+      })
+    );
+  }),
+  publishStarterFromSession: os.publishStarterFromSession.handler(async ({ input, context }) => {
+    const userId = await assertAdmin(context);
+
+    return withDomainErrorMapping(async () => {
+      if (input.gameType === "TRIVIA") {
+        return await TriviaLogic.publishStarterTriviaFromSession({
+          userId,
+          sessionId: input.sessionId,
+          slug: input.slug,
+          title: input.title,
+          topic: input.topic,
+          difficulty: input.difficulty,
+          sortOrder: input.sortOrder,
+          isPublished: input.isPublished,
+        });
+      }
+
+      return await CrosswordLogic.publishStarterCrosswordFromSession({
+        userId,
+        sessionId: input.sessionId,
+        slug: input.slug,
+        title: input.title,
+        topic: input.topic,
+        difficulty: input.difficulty,
+        sortOrder: input.sortOrder,
+        isPublished: input.isPublished,
+      });
+    });
+  }),
   dailyTrivia: os.dailyTrivia.handler(async ({ input, context }) => {
     const actorId = assertGameModeAccess(context, "TRIVIA", "daily");
 

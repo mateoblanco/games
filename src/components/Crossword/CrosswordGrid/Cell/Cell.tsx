@@ -195,6 +195,10 @@ const Cell = (props: Props) => {
         [styles.disabled]: isFinishedGame,
     });
 
+    const inputClasses = classNames(styles.input, {
+        [styles.big_font]: props.gameType === GameType.MINI_CROSSWORD,
+    });
+
     const cellInner = (
         <>
             {wordStartLabel !== null && (
@@ -221,7 +225,7 @@ const Cell = (props: Props) => {
                     onKeyDown={handleKeyDown}
                     onClick={handleCellClick}
                     onFocus={handleFocus}
-                    className={styles.input}
+                    className={inputClasses}
                     maxLength={1}
                 />
             )}

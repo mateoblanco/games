@@ -15,6 +15,8 @@ export type UserContextType = UserStats & {
     id: string;
     name: string;
     email: string;
+    isAdmin: boolean;
+    authLoaded: boolean;
     isAuthenticated: boolean;
     joinedDateISOString: string;
     refreshStats: () => Promise<void>;
@@ -25,6 +27,8 @@ const ANONYMOUS_USER: UserContextType = {
     id: "",
     name: "Guest",
     email: "",
+    isAdmin: false,
+    authLoaded: false,
     isAuthenticated: false,
     joinedDateISOString: new Date().toISOString(),
     refreshStats: async () => { },
@@ -204,6 +208,7 @@ export const UserProvider = ({
 
             return {
                 stats: payload.stats,
+                isAdmin: payload.isAdmin === true,
                 planTier: payload.planTier,
                 themedGenerationLimits: payload.themedGenerationLimits,
             } satisfies UserProfileSnapshot;
@@ -289,6 +294,7 @@ export const UserProvider = ({
         if (!user) {
             return {
                 ...ANONYMOUS_USER,
+                authLoaded: isLoaded,
                 refreshStats,
                 dailyStatusLoaded,
             };
@@ -324,6 +330,8 @@ export const UserProvider = ({
             id: user.id,
             name: fullName,
             email: user.primaryEmailAddress?.emailAddress ?? "",
+            isAdmin: backendProfile?.isAdmin ?? false,
+            authLoaded: isLoaded,
             isAuthenticated: true,
             joinedDateISOString: user.createdAt
                 ? new Date(user.createdAt).toISOString()
@@ -331,7 +339,7 @@ export const UserProvider = ({
             refreshStats,
             dailyStatusLoaded,
         };
-    }, [backendProfile, dailyStatusLoaded, refreshStats, user]);
+    }, [backendProfile, dailyStatusLoaded, isLoaded, refreshStats, user]);
 
     return (
         <UserContext.Provider value={value}>

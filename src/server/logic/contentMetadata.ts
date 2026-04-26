@@ -1,11 +1,12 @@
 import { createHash } from "node:crypto";
-import type { Difficulty } from "@/server/logic/types";
+import { TopicCategory, TopicCategorySchema, type Difficulty } from "@/server/logic/types";
 import type { TriviaQuestionsType } from "@/server/logic/trivia/types";
 
 type CommonContentMetadata = {
   model: string;
   difficulty: Difficulty;
   contentFingerprint: string;
+  category: TopicCategory | null;
 };
 
 export type TriviaContentMetadata = CommonContentMetadata & {
@@ -43,6 +44,11 @@ const readStringArray = (value: unknown): string[] => {
   return value.filter((item): item is string => typeof item === "string");
 };
 
+const readCategory = (value: unknown): TopicCategory | null => {
+  const parsedCategory = TopicCategorySchema.safeParse(value);
+  return parsedCategory.success ? parsedCategory.data as TopicCategory : null;
+};
+
 const stableDisplayStrings = (values: string[]): string[] => {
   const byNormalized = new Map<string, string>();
 
@@ -58,6 +64,7 @@ const stableDisplayStrings = (values: string[]): string[] => {
 export const buildTriviaContentMetadata = (params: {
   model: string;
   difficulty: Difficulty;
+  category?: TopicCategory | null;
   questions: TriviaQuestionsType["questions"];
 }): TriviaContentMetadata => {
   const categories = Array.from(new Set(params.questions.map((question) => question.category))).sort();
@@ -83,6 +90,7 @@ export const buildTriviaContentMetadata = (params: {
     model: params.model,
     difficulty: params.difficulty,
     contentFingerprint: createContentFingerprint(questionFingerprints),
+    category: params.category ?? null,
     categories,
     questionFingerprints,
     correctAnswers,
@@ -92,6 +100,7 @@ export const buildTriviaContentMetadata = (params: {
 export const buildCrosswordContentMetadata = (params: {
   model: string;
   difficulty: Difficulty;
+  category?: TopicCategory | null;
   grid: string[];
   annotations: Array<{ word: string }>;
   puzzleDensity?: number | null;
@@ -114,6 +123,7 @@ export const buildCrosswordContentMetadata = (params: {
     model: params.model,
     difficulty: params.difficulty,
     contentFingerprint: createContentFingerprint(entryWords),
+    category: params.category ?? null,
     entryWords,
     gridSize: params.grid.length,
     puzzleDensity: params.puzzleDensity ?? null,
@@ -126,6 +136,7 @@ export const readTriviaContentMetadata = (value: unknown): Partial<TriviaContent
   if (!record) return {};
 
   return {
+    category: readCategory(record.category),
     categories: readStringArray(record.categories),
     questionFingerprints: readStringArray(record.questionFingerprints),
     correctAnswers: readStringArray(record.correctAnswers),
@@ -147,6 +158,7 @@ export const readCrosswordContentMetadata = (value: unknown): Partial<CrosswordC
     : undefined;
 
   return {
+    category: readCategory(record.category),
     entryWords,
     gridSize,
     puzzleDensity,

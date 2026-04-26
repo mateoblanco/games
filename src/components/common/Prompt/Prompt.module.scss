@@ -146,26 +146,31 @@
   gap: 8px;
 }
 
-.quota {
-  width: 100%;
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  color: var(--color-input-placeholder);
-  font-size: 13px;
-  line-height: 1.4;
 
-  @include mobile {
-    flex-direction: column;
-    gap: 4px;
+.heading_container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.heading {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--color-text);
+  text-align: center;
+  font-family: var(--font-bricolage-grotesque);
+  user-select: none;
+  
+  @include tablet {
+      font-size: 32px;
   }
 }
 
-.quota_label {
-  font-weight: 600;
-}
-
-.quota_reset {
-  text-align: right;
+.subtitle {
+  font-size: 14px;
+  color: var(--color-input-placeholder);
+  text-align: center;
+  line-height: 1.4;
 }

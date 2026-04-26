@@ -4,6 +4,7 @@ import { API_ERROR_CODES, type ApiErrorCode, type ApiErrorPayload } from "./api-
 export type ErrorDescriptionKey =
   | "message"
   | "authRequired"
+  | "forbidden"
   | "gamePreparing"
   | "sessionNotFound"
   | "sessionNotActive"
@@ -28,6 +29,7 @@ const API_ERROR_CODE_SET = new Set<ApiErrorCode>(API_ERROR_CODES);
 
 const DEFAULT_CODE_BY_STATUS: Record<number, ApiErrorCode> = {
   401: "AUTH_REQUIRED",
+  403: "FORBIDDEN",
   404: "NOT_FOUND",
   409: "CONFLICT",
   429: "RATE_LIMIT_EXCEEDED",
@@ -129,6 +131,12 @@ export const resolveErrorPresentation = (params: {
         action: "toast",
         code: params.code,
         descriptionKey: "authRequired",
+      };
+    case "FORBIDDEN":
+      return {
+        action: "toast",
+        code: params.code,
+        descriptionKey: "forbidden",
       };
     case "GAME_PREPARING":
       return {
