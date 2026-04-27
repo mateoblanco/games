@@ -28,6 +28,7 @@ import { useAddErrorToast } from "@/hooks/GameQueries/useAddErrorToast";
 import Button from "../base/Button/Button";
 import { EnvHelper } from "@/utils/EnvHelper";
 import { Difficulty } from "@/server/logic/types";
+import { createStarterGameSlug } from "@/lib/crosswordText";
 
 type Props = {
   setStartGame: (start: boolean) => void;
@@ -71,20 +72,9 @@ const Crossword = (props: Props) => {
     && Boolean(crosswordData.game.sessionId)
     && Boolean(crosswordData.topic.trim());
 
-  const createStarterSlug = useCallback((topic: string, difficulty: Difficulty) => {
-    const normalizedTopic = topic
-      .trim()
-      .toUpperCase()
-      .replace(/Ñ/g, "__Ñ__")
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .replace(/__Ñ__/g, "Ñ")
-      .replace(/[^A-ZÑ]/g, "");
-
-    return [normalizedTopic, difficulty.toLowerCase()]
-      .filter(Boolean)
-      .join("-");
-  }, []);
+  const createStarterSlug = useCallback((topic: string, difficulty: Difficulty) => (
+    createStarterGameSlug(topic, difficulty)
+  ), []);
 
   const { mutateAsync: publishStarterAsync, isPending: isPublishingStarter } = useMutation({
     mutationFn: async () => {

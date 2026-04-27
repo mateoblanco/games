@@ -355,8 +355,8 @@ const getDailyWordCandidates = async (params: {
     try {
       const minCount = params.minCount ?? params.profile.min;
       const maxCount = params.maxCount ?? params.profile.max;
-      const coreEntries = normalizeWords(params.coreEntries ?? []);
-      const recentAvoidWords = normalizeWords(params.recentAvoidWords ?? []).slice(0, 60);
+      const coreEntries = normalizeWords(params.coreEntries ?? [], params.language);
+      const recentAvoidWords = normalizeWords(params.recentAvoidWords ?? [], params.language).slice(0, 60);
   
       const prompt = [
         'Topic: Daily General Crossword',
@@ -402,7 +402,7 @@ const getDailyWordCandidates = async (params: {
           params.usageTracker?.record(usageTag, Config.aiConfig.model, response.usage);
           return normalizeEntries(
             response.output.entries.map((entry) => ({ ...entry, source: 'theme' as EntrySource }))
-          );
+          , params.language);
         } catch (error) {
           console.warn({
             event: 'daily_candidates_request_failed',
@@ -476,7 +476,7 @@ const getDailyWordCandidates = async (params: {
           mergedEntries = normalizeEntries([
             ...mergedEntries,
             ...topUpResponse.output.entries.map((entry) => ({ ...entry, source: 'theme' as EntrySource })),
-          ]);
+          ], params.language);
         } catch (error) {
           console.warn({
             event: 'daily_candidates_topup_failed',
@@ -532,7 +532,8 @@ export const generateDailyCrosswordInternal = async (params: {
   const profile = variant === 'mini' ? MINI_DAILY_GENERATION_PROFILE : DAILY_GENERATION_PROFILE;
   const isMini = variant === 'mini';
   const dailyDifficulty = params.difficulty;
-  const recentAvoidWords = normalizeWords(params.recentAvoidWords ?? []);
+  const language = params.locale.startsWith('es') ? Language.Spanish : Language.English;
+  const recentAvoidWords = normalizeWords(params.recentAvoidWords ?? [], language);
   const miniMinPlacedWords = isMini
     ? Math.max(profile.minPlacedEntries, MINI_MIN_PLACED_WORDS)
     : profile.minPlacedEntries;
@@ -541,7 +542,6 @@ export const generateDailyCrosswordInternal = async (params: {
     : profile.targetMaxPlacedEntries;
   const deadlineAt = startedAt + (isMini ? MINI_TOTAL_BUDGET_MS : TOTAL_DENSITY_BUDGET_MS);
 
-  const language = params.locale === 'es' ? Language.Spanish : Language.English;
   const gridSize = isMini
     ? gamesConfig.miniCrossword.generation.gridSize
     : (params.isMobile ? Config.mobileMaxWordLength : Config.desktopMaxWordLength);
@@ -607,7 +607,7 @@ export const generateDailyCrosswordInternal = async (params: {
             usageTracker: params.usageTracker,
           }),
         ]);
-        return { entries: normalizeEntries([...fiveLetterResult.entries, ...shortResult.entries]) };
+        return { entries: normalizeEntries([...fiveLetterResult.entries, ...shortResult.entries], language) };
       })()
     : await getDailyWordCandidates({
         difficulty: dailyDifficulty,
@@ -626,7 +626,7 @@ export const generateDailyCrosswordInternal = async (params: {
   });
 
   const initialEntries = filterEntriesForGrid(
-    normalizeEntries(initialCandidates.entries),
+    normalizeEntries(initialCandidates.entries, language),
     gridSize,
     isMini ? MINI_MAX_WORD_LENGTH : gridSize
   );
@@ -768,7 +768,7 @@ export const generateDailyCrosswordInternal = async (params: {
     });
   
     const filteredNewEntries = filterEntriesForGrid(
-      normalizeEntries(phaseCandidates.entries),
+      normalizeEntries(phaseCandidates.entries, language),
       gridSize,
       isMini ? MINI_MAX_WORD_LENGTH : gridSize
     );
@@ -779,8 +779,8 @@ export const generateDailyCrosswordInternal = async (params: {
     if (isMini && filteredNewEntries.length === 0) continue;
 
     candidateEntries = isMini
-      ? rebalanceMiniEntriesForCoverage(normalizeEntries([...candidateEntries, ...filteredNewEntries]), gridSize)
-      : rebalanceEntriesForPacking(normalizeEntries([...candidateEntries, ...filteredNewEntries]), gridSize);
+      ? rebalanceMiniEntriesForCoverage(normalizeEntries([...candidateEntries, ...filteredNewEntries], language), gridSize)
+      : rebalanceEntriesForPacking(normalizeEntries([...candidateEntries, ...filteredNewEntries], language), gridSize);
     registerClues(filteredNewEntries);
     registerClues(candidateEntries);
   
@@ -881,8 +881,8 @@ export const generateDailyCrosswordInternal = async (params: {
         .slice(0, fillBudget);
   
       candidateEntries = isMini
-        ? rebalanceMiniEntriesForCoverage(normalizeEntries([...candidateEntries, ...cappedFillEntries]), gridSize)
-        : prepareEntriesForGrid([...candidateEntries, ...cappedFillEntries], gridSize, 300);
+        ? rebalanceMiniEntriesForCoverage(normalizeEntries([...candidateEntries, ...cappedFillEntries], language), gridSize)
+        : prepareEntriesForGrid([...candidateEntries, ...cappedFillEntries], gridSize, 300, language);
       registerClues(cappedFillEntries);
       registerClues(candidateEntries);
   
@@ -992,12 +992,12 @@ export const generateDailyCrosswordInternal = async (params: {
 
         candidateEntries = needsWordRescue
           ? prepareEntriesForGrid(
-              normalizeEntries([...candidateEntries, ...rescueEntries]),
+              normalizeEntries([...candidateEntries, ...rescueEntries], language),
               gridSize,
               MINI_MAX_CANDIDATES
             )
           : rebalanceMiniEntriesForCoverage(
-              normalizeEntries([...candidateEntries, ...rescueEntries]),
+              normalizeEntries([...candidateEntries, ...rescueEntries], language),
               gridSize,
               MINI_MAX_CANDIDATES
             );
@@ -1077,7 +1077,7 @@ export const generateDailyCrosswordInternal = async (params: {
       const boostEntries = [...boostPreferred, ...boostFallback].slice(0, 28);
       if (boostEntries.length > 0) {
         candidateEntries = prepareEntriesForGrid(
-          normalizeEntries([...candidateEntries, ...boostEntries]),
+          normalizeEntries([...candidateEntries, ...boostEntries], language),
           gridSize,
           MINI_MAX_CANDIDATES
         );
@@ -1141,7 +1141,7 @@ export const generateDailyCrosswordInternal = async (params: {
         .sort((a, b) => a.word.length - b.word.length)
         .slice(0, 32);
       const emergencyPool = prepareEntriesForGrid(
-        normalizeEntries([...candidateEntries, ...emergencyEntries]),
+        normalizeEntries([...candidateEntries, ...emergencyEntries], language),
         gridSize,
         MINI_MAX_CANDIDATES
       );

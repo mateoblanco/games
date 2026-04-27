@@ -18,6 +18,7 @@ import { trackEvent } from "@/utils/mixpanel/mixpanel";
 import { GameType } from "@/store/atoms/common";
 import { useUser } from "@/providers/UserProvider";
 import { buildCellHandlers } from "./useCellHandlers";
+import { normalizeCrosswordCellInput } from "@/lib/crosswordText";
 
 type SelectionSource = "click" | "focus" | "keyboard" | "redirect";
 type CellPosition = { row: number; col: number };
@@ -587,7 +588,8 @@ const useCellSelection = ({
         });
 
         const key = event.key;
-        const isLetter = /^[a-zA-Z]$/.test(key);
+        const normalizedKey = normalizeCrosswordCellInput(key, crosswordData.language);
+        const isLetter = normalizedKey !== null;
         const isArrowKey = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(key);
 
         if (key === "Tab") {
@@ -607,7 +609,6 @@ const useCellSelection = ({
                 return;
             }
 
-            const upperKey = key.toUpperCase();
             const currentWord = getWordAtCell(row, col, currentDirection) || activeWord;
             const nextCell = getNextCell(row, col, currentDirection);
             const isLastCellInCurrentWord = currentWord ? nextCell === null : false;
@@ -616,7 +617,7 @@ const useCellSelection = ({
                 nextUserInput[row] = [];
             }
             nextUserInput[row] = [...nextUserInput[row]];
-            nextUserInput[row][col] = upperKey;
+            nextUserInput[row][col] = normalizedKey;
 
             resetAutoCheckCacheAtCell(row, col);
 

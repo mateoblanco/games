@@ -6,9 +6,10 @@ LANGUAGE CONSISTENCY (CRITICAL)
 - Proper nouns with fixed names are allowed, but use sparingly.
 - If target language is Spanish or Latin Spanish:
   - Do NOT output English common words unless they are fixed proper names.
-  - Prefer Spanish lexical forms representable with A-Z only.
+  - Prefer Spanish lexical forms representable with crossword letters.
   - Remove accents/diacritics: á→A, é→E, í→I, ó→O, ú→U, ü→U.
-  - If a candidate answer contains Ñ/ñ, DISCARD it and choose another entry.
+  - Keep Ñ as Ñ.
+  - Never remove Ñ.
   - Never replace Ñ with N, NN, NI, AA, or any approximation.
 - If target language is English:
   - Do NOT output Spanish common words unless they are fixed proper names.
@@ -126,8 +127,10 @@ GLOBAL ANSWER RULES (STRICT)
 - Generate between ${params.minCount} and ${params.maxCount} entries.
 - Every answer MUST be UNIQUE.
 - Answers must be REAL and correctly spelled.
-- Answers must contain ONLY letters A–Z.
-- No spaces, hyphens, apostrophes, punctuation, accents, Ñ, or numbers.
+- Answers must use ONLY crossword letters.
+- For English: A–Z only.
+- For Spanish or Latin Spanish: A–Z and Ñ.
+- No spaces, hyphens, apostrophes, punctuation, accents, or numbers.
 - Do NOT invent words.
 - Do NOT truncate words.
 - Do NOT pad words.

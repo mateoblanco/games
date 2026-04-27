@@ -10,6 +10,7 @@ import {
 } from '@/server/domain/errors';
 import { toPowerUpsState, toProgressPayload } from './utils';
 import { isGuestActorId } from '@/server/auth/guest';
+import { normalizeCrosswordCellInput } from '@/lib/crosswordText';
 
 
 
@@ -176,7 +177,7 @@ export const createCrosswordGameLogic = () => {
       throw new NotFoundDomainError('Cell is outside crossword bounds');
     }
 
-    const letter = rowValue[params.col]?.toUpperCase();
+    const letter = normalizeCrosswordCellInput(rowValue[params.col] ?? '', session.locale);
     if (!letter || letter === '#') {
       throw new ConflictDomainError('Cannot use letter power-up on a blocked cell');
     }

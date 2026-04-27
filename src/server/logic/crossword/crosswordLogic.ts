@@ -146,7 +146,7 @@ const getDailyCrosswordByType = async (
     throw new InternalDomainError("Invalid persisted daily crossword payload");
   }
 
-  const annotations = toSessionAnnotations(parsedCrossword.data.annotations ?? []);
+  const annotations = toSessionAnnotations(params.locale, parsedCrossword.data.annotations ?? []);
 
   const { sessionId, session } = await CrosswordSessionRepository.createSession({
     userId: params.userId,
@@ -445,7 +445,7 @@ const getThemedCrossword = async (params: {
           annotations: crossword.annotations ?? [],
           puzzleDensity: crossword.puzzleDensity,
         });
-        const annotations = toSessionAnnotations(crossword.annotations ?? []);
+        const annotations = toSessionAnnotations(params.locale, crossword.annotations ?? []);
 
         await cancellationWatcher.failIfSuperseded();
 
@@ -515,7 +515,7 @@ const getStarterCrossword = async (params: {
     throw new InternalDomainError("Invalid starter crossword payload");
   }
 
-  const annotations = toSessionAnnotations(parsedCrossword.data.annotations ?? []);
+  const annotations = toSessionAnnotations(params.locale, parsedCrossword.data.annotations ?? []);
   const { sessionId, session } = await CrosswordSessionRepository.createSession({
     userId: params.userId,
     locale: params.locale,

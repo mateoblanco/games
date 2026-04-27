@@ -1,4 +1,4 @@
-import { Difficulty, type TopicCategory } from "@/server/logic/types";
+import { Difficulty, TopicCategory } from "@/server/logic/types";
 import styles from "./OnBoardingGames.module.scss";
 import { useLocale, useTranslations } from "next-intl";
 import { useOrpc } from "@/providers/OrpcProvider";
@@ -10,6 +10,20 @@ import { GameType } from "@/store/atoms/common";
 import Spinner from "@/components/base/Spinner/Spinner";
 import { trackEvent } from "@/utils/mixpanel/mixpanel";
 import { AuthSignUpButton } from "@/components/common/AuthRedirectButtons/AuthRedirectButtons";
+import DesignArtsIcon from "@/assets/icons/design_arts.svg";
+import FoodIcon from "@/assets/icons/food.svg";
+import GeographyIcon from "@/assets/icons/geography.svg";
+import MusicIcon from "@/assets/icons/music.svg";
+import MoviesIcon from "@/assets/icons/movies.svg";
+import NatureIcon from "@/assets/icons/nature.svg";
+import PhilosophyIcon from "@/assets/icons/philosophy.svg";
+import PsychologyIcon from "@/assets/icons/psychology.svg";
+import HistoryIcon from "@/assets/icons/history.svg";
+import ScienceIcon from "@/assets/icons/science.svg";
+import PopCultureIcon from "@/assets/icons/pop_culture.svg";
+import SportsIcon from "@/assets/icons/sports.svg";
+import TechnologyIcon from "@/assets/icons/technology.svg";
+import SpaceIcon from "@/assets/icons/space.svg";
 
 type OnBoardingGameListItem = {
   slug: string;
@@ -33,6 +47,59 @@ type Props = {
   subtitle: string,
 
 };
+
+const categoryBadge = (category: TopicCategory) => {
+  let Icon;
+  switch (category) {
+    case TopicCategory.MOVIES_TV:
+      Icon = MoviesIcon;
+      break;
+    case TopicCategory.POP_CULTURE:
+      Icon = PopCultureIcon;
+      break;
+    case TopicCategory.MUSIC:
+      Icon = MusicIcon;
+      break;
+    case TopicCategory.ARTS_AND_DESIGN:
+      Icon = DesignArtsIcon;
+      break;
+    case TopicCategory.HISTORY:
+      Icon = HistoryIcon;
+      break;
+    case TopicCategory.PHILOSOPHY:
+      Icon = PhilosophyIcon;
+      break;
+    case TopicCategory.PSYCHOLOGY_AND_SOCIETY:
+      Icon = PsychologyIcon;
+      break;
+    case TopicCategory.SCIENCE:
+      Icon = ScienceIcon;
+      break;
+    case TopicCategory.SPACE:
+      Icon = SpaceIcon;
+      break;
+    case TopicCategory.TECHNOLOGY_AND_ENGINEERING:
+      Icon = TechnologyIcon;
+      break;
+    case TopicCategory.NATURE_AND_ANIMALS:
+      Icon = NatureIcon;
+      break;
+    case TopicCategory.GEOGRAPHY:
+      Icon = GeographyIcon;
+      break;
+    case TopicCategory.SPORTS:
+      Icon = SportsIcon;
+      break;
+    case TopicCategory.FOOD_AND_DRINK:
+      Icon = FoodIcon;
+      break;
+    default:
+      Icon = null;
+      break;
+  }
+
+  return <Icon width={14} height={14} />;
+}
 
 const OnBoardingGames = (props: Props) => {
   const locale = useLocale();
@@ -140,6 +207,7 @@ const OnBoardingGames = (props: Props) => {
                   onClick={() => handleSelectStarterGame(game)}
                   variant={pillVariant}
                   label={`${game.topic}`}
+                  icon={categoryBadge(game.category!)}
                 />
               ))}
 

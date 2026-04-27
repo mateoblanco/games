@@ -330,15 +330,17 @@ GLOBAL ANSWER RULES (STRICT)
 - Generate between ${params.minCount} and ${params.maxCount} entries.
 - Every answer MUST be UNIQUE.
 - Answers must be REAL and correctly spelled.
-- Answers must contain ONLY letters A–Z.
-- No spaces, hyphens, apostrophes, punctuation, accents, Ñ, or numbers.
+- Answers must use ONLY crossword letters.
+- For English: A–Z only.
+- For Spanish or Latin Spanish: A–Z and Ñ.
+- No spaces, hyphens, apostrophes, punctuation, accents, or numbers.
 - Do NOT invent words.
 - Do NOT truncate words.
 - Do NOT pad words.
 - Do NOT create artificial compounds.
 - Do NOT slightly modify real titles.
 - Do NOT convert numerals into words to fit A–Z.
-- If official spelling cannot be represented exactly in A–Z, SKIP it.
+- If official spelling cannot be represented exactly in the allowed crossword letters, SKIP it.
 
 If you are not 100% certain of spelling, discard it.
 
@@ -348,9 +350,10 @@ LANGUAGE CONSISTENCY (CRITICAL)
 - Answers must match the target language, not only clues.
 - If target language is Spanish (or Latin Spanish):
   - Do NOT output English common words (e.g., LOVE, DREAM, FIRE, HEART) unless they are official proper names.
-  - Prefer Spanish lexical forms representable with A-Z only.
+  - Prefer Spanish lexical forms representable with crossword letters.
   - Accent marks and diacritics must be removed: á→A, é→E, í→I, ó→O, ú→U, ü→U.
-  - If a candidate word contains Ñ/ñ, discard it and pick another valid entry.
+  - Keep Ñ as Ñ.
+  - Never remove Ñ.
   - Never replace Ñ with N, NN, NI, AA, or any other approximation.
   - Never remove letters from a word to satisfy A-Z constraints.
 - If target language is English:
@@ -872,8 +875,11 @@ LANGUAGE CONSISTENCY (CRITICAL)
 - Answers must match the target language, not only clues.
 - If target language is Spanish (or Latin Spanish):
   - Do NOT output English common words (e.g., LOVE, DREAM, FIRE, HEART) unless they are official proper names.
-  - Prefer Spanish lexical forms representable with A-Z only.
-  - If a candidate word contains Ñ/ñ, discard it and pick another valid entry.
+  - Prefer Spanish lexical forms representable with crossword letters.
+  - Accents must be removed: á→A, é→E, í→I, ó→O, ú→U, ü→U.
+  - Keep Ñ as Ñ.
+  - Never remove Ñ.
+  - Never replace Ñ with N, NN, NI, AA, or any approximation.
 - If target language is English:
   - Do NOT output Spanish common words unless they are official proper names.
 - Proper nouns that are globally fixed names are allowed.
@@ -892,31 +898,6 @@ NIÑO → NIÑO
 ESPAÑA → ESPAÑA
 CAMIÓN → CAMION
 CORAZÓN → CORAZON
-
------------------------------------
-SPANISH CHARACTER FILTERING (CRITICAL)
------------------------------------
-If LANGUAGE is Spanish or Latin Spanish:
-
-Answers must use ONLY the letters A–Z.
-
-Accent marks and diacritics must be removed using standard crossword normalization:
-
-á → A
-é → E
-í → I
-ó → O
-ú → U
-ü → U
-
-If a candidate word contains Ñ or ñ, do NOT normalize it.
-Discard that word and choose a different entry.
-
-CRITICAL:
-- Do NOT invent letters or duplicate vowels.
-- Never replace Ñ with N, NN, AA, or any other sequence.
-- Never alter the spelling beyond accent/diacritic removal.
-- If you are unsure, discard the word.
 
 -----------------------------------
 STOP RULE
