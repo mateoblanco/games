@@ -1,6 +1,7 @@
 import "server-only";
 
 import { randomUUID } from "crypto";
+import { CROSSWORD_GRID_MASK_REGEX, normalizeCrosswordAnswer } from "@/lib/crosswordText";
 import { getRedis } from "@/server/redis";
 import { EnvHelper } from "@/utils/EnvHelper";
 
@@ -66,7 +67,7 @@ const sessionRedisKey = (sessionId: string) => `cw:session:${sessionId}`;
 export const toWordKey = (index: number, vertical: boolean): string => `${vertical ? "D" : "A"}-${index}`;
 
 export const buildGridMask = (gridSolution: string[]): string[] => {
-  return gridSolution.map((row) => row.replace(/[A-Z]/gi, "."));
+  return gridSolution.map((row) => row.replace(CROSSWORD_GRID_MASK_REGEX, "."));
 };
 
 export const toPublicAnnotations = (annotations: CrosswordSessionAnnotation[]): CrosswordPublicAnnotation[] => {
@@ -146,14 +147,8 @@ export const updateSolvedWord = (session: CrosswordSession, wordKey: string): Cr
   };
 };
 
-export const normalizeAnswer = (value: string): string => {
-  return value
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .replace(/[^a-zA-Z]/g, "")
-    .toUpperCase()
-    .trim();
-};
+export const normalizeAnswer = (value: string, locale?: string): string =>
+  normalizeCrosswordAnswer(value, locale);
 
 export const createCrosswordSession = async (params: {
   userId: string;

@@ -154,8 +154,8 @@ const getThemeWordCandidates = async (params: {
     const profile = capacityProfileMap[params.capacity];
     const minCount = params.minCount ?? profile.min;
     const maxCount = params.maxCount ?? profile.max;
-    const coreEntries = normalizeWords(params.coreEntries ?? []);
-    const recentAvoidWords = normalizeWords(params.recentAvoidWords ?? []).slice(0, 60);
+    const coreEntries = normalizeWords(params.coreEntries ?? [], params.language);
+    const recentAvoidWords = normalizeWords(params.recentAvoidWords ?? [], params.language).slice(0, 60);
 
     const themedPreferredMax = gamesConfig.crossword.generation.wordLength.themedPreferredMax;
     const preferredMaxLength =
@@ -204,7 +204,7 @@ const getThemeWordCandidates = async (params: {
         params.usageTracker?.record(usageTag, activeModel, response.usage);
         return normalizeEntries(
           response.output.entries.map((entry) => ({ ...entry, source: 'theme' as EntrySource }))
-        );
+        , params.language);
       } catch (error) {
         const abortReason = toAbortReason(params.abortSignal);
         if (abortReason) {
@@ -279,7 +279,7 @@ const getThemeWordCandidates = async (params: {
         mergedEntries = normalizeEntries([
           ...mergedEntries,
           ...topUpResponse.output.entries.map((entry) => ({ ...entry, source: 'theme' as EntrySource })),
-        ]);
+        ], params.language);
       } catch (error) {
         const abortReason = toAbortReason(params.abortSignal);
         if (abortReason) {
@@ -375,7 +375,7 @@ export const generateThemedCrossword = async (
       abortSignal,
     });
   
-    let candidateEntries = prepareEntriesForGrid(initialCandidates.entries, gridSize);
+    let candidateEntries = prepareEntriesForGrid(initialCandidates.entries, gridSize, 300, language);
   
     const bestRun = await getBestCrosswordPlacement({
       words: candidateEntries.map((entry) => entry.word),
@@ -447,12 +447,12 @@ export const generateThemedCrossword = async (
       });
   
       const filteredNewEntries = filterEntriesForGrid(
-        normalizeEntries(phaseCandidates.entries),
+        normalizeEntries(phaseCandidates.entries, language),
         gridSize,
         phaseConfig.preferredMaxLength
       );
   
-      candidateEntries = prepareEntriesForGrid([...candidateEntries, ...filteredNewEntries], gridSize);
+      candidateEntries = prepareEntriesForGrid([...candidateEntries, ...filteredNewEntries], gridSize, 300, language);
   
       const phaseRun = await getBestCrosswordPlacement({
         words: candidateEntries.map((entry) => entry.word),
@@ -506,7 +506,7 @@ export const generateThemedCrossword = async (
         .slice(0, fillBudget);
   
       candidateEntries = rebalanceEntriesForPacking(
-        normalizeEntries([...candidateEntries, ...cappedFillEntries]),
+        normalizeEntries([...candidateEntries, ...cappedFillEntries], language),
         gridSize,
         300
       );

@@ -1,4 +1,5 @@
 import { gamesConfig } from "@/config/games";
+import { normalizeCrosswordAnswer } from "@/lib/crosswordText";
 
 export type EntrySource = 'theme' | 'fill';
 
@@ -16,23 +17,13 @@ export type LengthBucketSplit = {
 };
 
 export const MIN_GRID_WORD_LENGTH = gamesConfig.crossword.generation.wordLength.minGrid;
-const ENYE_REGEX = /(?:ñ|n\u0303)/iu;
-
-const sanitizeCrosswordWord = (rawWord: string): string | null => {
+const sanitizeCrosswordWord = (rawWord: string, languageOrLocale?: string): string | null => {
   const trimmed = rawWord.trim();
   if (!trimmed) return null;
 
-  // Reject words that contain Ñ/ñ explicitly, even if they could be normalized.
-  if (ENYE_REGEX.test(trimmed.normalize('NFC'))) {
-    return null;
-  }
+  const normalized = normalizeCrosswordAnswer(trimmed, languageOrLocale);
 
-  const normalized = trimmed
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toUpperCase();
-
-  return /^[A-Z]+$/.test(normalized) ? normalized : null;
+  return normalized.length > 0 ? normalized : null;
 };
 
 export const deduplicateWords = (words: string[]): string[] => {
@@ -55,18 +46,18 @@ export const deduplicateEntries = (entries: ClueEntry[]): ClueEntry[] => {
   });
 };
 
-export const normalizeWords = (words: string[]): string[] =>
+export const normalizeWords = (words: string[], languageOrLocale?: string): string[] =>
   deduplicateWords(
     words
-      .map((word) => sanitizeCrosswordWord(word))
+      .map((word) => sanitizeCrosswordWord(word, languageOrLocale))
       .filter((word): word is string => Boolean(word))
   );
 
-export const normalizeEntries = (entries: ClueEntry[]): ClueEntry[] =>
+export const normalizeEntries = (entries: ClueEntry[], languageOrLocale?: string): ClueEntry[] =>
   deduplicateEntries(
     entries
       .map((entry): ClueEntry | null => {
-        const word = sanitizeCrosswordWord(entry.word);
+        const word = sanitizeCrosswordWord(entry.word, languageOrLocale);
         if (!word) return null;
 
         return {
@@ -188,6 +179,7 @@ export const getLengthBucketSplit = (entries: ClueEntry[]): LengthBucketSplit =>
 export const prepareEntriesForGrid = (
   entries: ClueEntry[],
   gridSize: number,
-  maxCandidates = 300
+  maxCandidates = 300,
+  languageOrLocale?: string,
 ): ClueEntry[] =>
-  deduplicateEntries(filterEntriesForGrid(normalizeEntries(entries), gridSize)).slice(0, maxCandidates);
+  deduplicateEntries(filterEntriesForGrid(normalizeEntries(entries, languageOrLocale), gridSize)).slice(0, maxCandidates);

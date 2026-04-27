@@ -2,9 +2,9 @@
     "Prompt": {
         "heading_crossword": "Elegí el tema de tu crucigrama",
         "heading_trivia": "Elegí el tema de tu trivia",
-        "heading_daily_crossword": "Jugá un crucigrama diario",
-        "heading_daily_trivia": "Jugá una trivia diaria",
-        "heading_daily_mini_crossword": "Jugá un mini crucigrama diario",
+        "heading_daily_crossword": "El crucigrama de hoy",
+        "heading_daily_trivia": "La trivia de hoy",
+        "heading_daily_mini_crossword": "Jugá el mini crucigrama de hoy",
         "placeholder": "Escribí uno o más temas",
         "trigger_label": "Crear juego",
         "explore_heading": "Explorar temas",
@@ -80,16 +80,17 @@
         "placeholder": "Tu feedback..."
     },
     "Home": {
-        "heading": "Elegí un juego. Tomate una Pausa."
+        "heading": "Jugá o creá tus propios juegos",
+        "subtitle": "Elegí un tema o probá el desafío diario"
     },
     "Games": {
         "Common": {
             "game_name_crossword": "Crucigrama",
-            "game_name_crossword_description": "Elegí cualquier tema y resolvé una grilla personalizada, o jugá el crucigrama diario.",
+            "game_name_crossword_description": "Creá un crucigrama con cualquier tema o jugá el desafío diario.",
             "game_name_mini_crossword": "Mini",
-            "game_name_mini_crossword_description": "Un crucigrama compacto de 5×5 publicado diariamente",
+            "game_name_mini_crossword_description": "Un crucigrama rápido de 5×5, nuevo cada día.",
             "game_name_trivia": "Trivia",
-            "game_name_trivia_description": "Elegí un tema para un quiz específico, o jugá la mezcla diaria de preguntas.",
+            "game_name_trivia_description": "Elegí un tema para un quiz o probá el mix diario.",
             "difficulty_easy": "Fácil",
             "difficulty_medium": "Medio",
             "difficulty_hard": "Difícil",
@@ -175,7 +176,7 @@
         "Trivia": {
             "OnBoardingGames": {
                 "heading": "Bienvenido a la trivia",
-                "subtitle": "Jugá un conjunto limitado de juegos, o registrate para crear tus propios juegos y desbloquear la experiencia completa."
+                "subtitle": "Jugá algunos temas o creá los tuyos con una cuenta"
             },
             "FinishedGameModal": {
                 "star_medal_title_1": "Sos un genio",
@@ -207,7 +208,7 @@
         "Crossword": {
             "OnBoardingGames": {
                 "heading": "Bienvenido al crucigrama",
-                "subtitle": "Jugá un conjunto limitado de juegos, o registrate para crear tus propios juegos y desbloquear la experiencia completa."
+                "subtitle": "Jugá algunos temas o creá los tuyos con una cuenta"
             },
             "Header": {
                 "Menu": {

@@ -51,7 +51,7 @@ export const getFillAssistEntries = async (params: {
     const startedAt = Date.now();
     const fillAssistModel = Config.aiConfig.fillAssistModel ?? Config.aiConfig.model;
     let requestsCount = 0;
-    const excludedWords = normalizeWords(params.excludedWords);
+    const excludedWords = normalizeWords(params.excludedWords, params.language);
     const maxFillLength = Math.min(params.maxFillLength ?? 6, params.gridSize);
     const targetCount = params.targetCount ?? DAILY_GENERATION_PROFILE.target;
   
@@ -99,7 +99,7 @@ export const getFillAssistEntries = async (params: {
           params.usageTracker?.record(usageTag, fillAssistModel, output.usage);
           const normalizedEntries = normalizeEntries(
             output.output.entries.map((entry) => ({ ...entry, source: 'fill' as EntrySource }))
-          ).filter(
+          , params.language).filter(
             (entry) =>
               entry.word.length >= MIN_GRID_WORD_LENGTH &&
               entry.word.length <= maxFillLength &&
@@ -151,11 +151,11 @@ export const getFillAssistEntries = async (params: {
       };
 
       let normalized = await requestFill(params.minCount, params.maxCount, 'fillAssistEntries');
-      normalized = prioritizeMiniEntries(normalizeEntries(normalized));
+      normalized = prioritizeMiniEntries(normalizeEntries(normalized, params.language));
   
       if (normalized.length === 0) {
         normalized = await requestFill(1, params.maxCount, 'fillAssistEntriesRelaxed');
-        normalized = prioritizeMiniEntries(normalizeEntries(normalized));
+        normalized = prioritizeMiniEntries(normalizeEntries(normalized, params.language));
       }
   
       const maxTopUpRounds = isMini ? 1 : 3;
@@ -172,7 +172,7 @@ export const getFillAssistEntries = async (params: {
         if (topUpMax < 1) break;
   
         const topUp = await requestFill(topUpMin, topUpMax, 'fillAssistEntriesTopUp');
-        normalized = prioritizeMiniEntries(normalizeEntries([...normalized, ...topUp]));
+        normalized = prioritizeMiniEntries(normalizeEntries([...normalized, ...topUp], params.language));
       }
   
       if (normalized.length < params.minCount) {

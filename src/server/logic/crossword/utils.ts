@@ -1,6 +1,7 @@
 import { CrosswordSessionRepository } from "@/server/dataRepository";
 import { buildCrosswordScoreSnapshot } from "@/server/game-sessions/crossword-session/scoring";
 import { gamesConfig } from "@/config/games";
+import { normalizeCrosswordAnswer } from "@/lib/crosswordText";
 import z from "zod";
 
 export const MIN_PLACED_THEMED_ENTRIES = gamesConfig.crossword.generation.themed.minPlacedEntries;
@@ -69,6 +70,7 @@ export const dailyCrosswordPayloadSchema = z.object({
   });
   
   export const toSessionAnnotations = (
+    locale: string,
     annotations: Array<{
       index: number;
       vertical: boolean;
@@ -77,14 +79,18 @@ export const dailyCrosswordPayloadSchema = z.object({
       clue?: string;
     }>
   ): CrosswordSessionRepository.CrosswordSessionAnnotation[] => {
-    return annotations.map((annotation) => ({
+    return annotations.map((annotation) => {
+      const answer = normalizeCrosswordAnswer(annotation.word, locale);
+
+      return {
       index: annotation.index,
       vertical: annotation.vertical,
       start: annotation.start,
       clue: annotation.clue,
-      length: annotation.word.length,
-      answer: annotation.word.toUpperCase(),
-    }));
+      length: answer.length,
+      answer,
+    };
+    });
   };
   
   export const toProgressPayload = (session: CrosswordSessionRepository.CrosswordSession) => ({

@@ -2,7 +2,7 @@ import Link from "next/link";
 import UserMenu from "../UserMenu/UserMenu";
 import styles from "./Header.module.scss";
 import { useLocale, useTranslations } from "next-intl";
-import { Show, SignInButton, SignUpButton } from "@clerk/nextjs";
+import { Show } from "@clerk/nextjs";
 import LogoText from "@/assets/icons/logo_text.svg";
 import classNames from "classnames";
 import { GameType } from "@/store/atoms/common";
@@ -17,6 +17,7 @@ import { uiAtom } from "@/store/atoms/uiAtom";
 import { useSetAtom } from "jotai";
 import { trackEvent } from "@/utils/mixpanel/mixpanel";
 import { useUser } from "@/providers/UserProvider";
+import { AuthSignInButton, AuthSignUpButton } from "@/components/common/AuthRedirectButtons/AuthRedirectButtons";
 
 type Props = {
     showNav?: boolean;
@@ -134,7 +135,7 @@ const Header = (props: Props) => {
             <div className={styles.auth_actions}>
                 <Show when="signed-out">
 
-                    <SignInButton mode="modal" oauthFlow="redirect" >
+                    <AuthSignInButton mode="modal" oauthFlow="redirect" >
                         <Button
                             type="button"
                             variant="secondary"
@@ -145,8 +146,8 @@ const Header = (props: Props) => {
                                 })
                             }}
                         />
-                    </SignInButton>
-                    <SignUpButton mode="modal" oauthFlow="redirect">
+                    </AuthSignInButton>
+                    <AuthSignUpButton mode="modal" oauthFlow="redirect">
                         <Button
                             type="button"
                             variant="primary"
@@ -157,7 +158,7 @@ const Header = (props: Props) => {
                                 })
                             }}
                         />
-                    </SignUpButton>
+                    </AuthSignUpButton>
                 </Show>
                 <Show when="signed-in">
                     <div className={styles.feedback_button_container}>

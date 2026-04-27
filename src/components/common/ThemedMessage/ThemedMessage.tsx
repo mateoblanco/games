@@ -4,9 +4,9 @@ import { useTranslations } from "next-intl";
 import { motion } from "motion/react";
 import classNames from "classnames";
 import DailyCountdown from "@/components/common/DailyCountdown/DailyCountdown";
-import { SignInButton, SignUpButton } from "@clerk/nextjs";
 import Button from "@/components/base/Button/Button";
 import { trackEvent } from "@/utils/mixpanel/mixpanel";
+import { AuthSignInButton, AuthSignUpButton } from "@/components/common/AuthRedirectButtons/AuthRedirectButtons";
 
 type Props = {
     gameType: GameType;
@@ -74,7 +74,7 @@ const ThemedMessage = (props: Props) => {
                     )}
                 </div>
                 {variant === "guest" && <div className={styles.actions}>
-                    <SignInButton mode="modal" oauthFlow="redirect">
+                    <AuthSignInButton mode="modal" oauthFlow="redirect">
                         <Button
                             type="button"
                             variant="secondary"
@@ -85,8 +85,8 @@ const ThemedMessage = (props: Props) => {
                                 })
                             }}  
                         />
-                    </SignInButton>
-                    <SignUpButton mode="modal" oauthFlow="redirect">
+                    </AuthSignInButton>
+                    <AuthSignUpButton mode="modal" oauthFlow="redirect">
                         <Button
                             type="button"
                             variant="primary"
@@ -97,7 +97,7 @@ const ThemedMessage = (props: Props) => {
                                 })
                             }}
                         />
-                    </SignUpButton>
+                    </AuthSignUpButton>
                 </div>}
             </motion.div>
         </motion.div>

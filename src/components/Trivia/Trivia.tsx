@@ -17,6 +17,7 @@ import { useOrpc } from "@/providers/OrpcProvider";
 import { useAddErrorToast } from "@/hooks/GameQueries/useAddErrorToast";
 import Button from "../base/Button/Button";
 import { EnvHelper } from "@/utils/EnvHelper";
+import { createStarterGameSlug } from "@/lib/crosswordText";
 
 type Props = {
   setStartGame: (start: boolean) => void;
@@ -89,19 +90,9 @@ const Trivia = (props: Props) => {
     setOpenFinishedGameModal(true);
   }, [triviaData.finishedGame, triviaData.scoreSnapshot.result, triviaData.scoreSnapshot.powerUpsUsed, triviaData.scoreSnapshot.medal, mode, isAuthenticated]);
 
-  const createStarterSlug = useCallback((topic: string, difficulty: Difficulty) => {
-    const normalizedTopic = topic
-      .trim()
-      .toLowerCase()
-      .normalize("NFD")
-      .replace(/\p{Diacritic}/gu, "")
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "");
-
-    return [normalizedTopic, difficulty.toLowerCase()]
-      .filter(Boolean)
-      .join("-");
-  }, []);
+  const createStarterSlug = useCallback((topic: string, difficulty: Difficulty) => (
+    createStarterGameSlug(topic, difficulty)
+  ), []);
 
   const { mutateAsync: publishStarterAsync, isPending: isPublishingStarter } = useMutation({
     mutationFn: async () => {

@@ -1,10 +1,10 @@
 {
     "Prompt": {
-        "heading_crossword": "Play a themed crossword, pick a topic",
-        "heading_daily_crossword": "Play a daily crossword",
-        "heading_daily_trivia": "Play a daily trivia",
-        "heading_daily_mini_crossword": "Play a daily mini crossword",
-        "heading_trivia": "What’s your trivia topic?",
+        "heading_crossword":"Pick a topic for your crossword",
+        "heading_daily_crossword": "Today’s crossword",
+        "heading_daily_trivia": "Today’s trivia",
+        "heading_daily_mini_crossword": "Today’s mini crossword",
+        "heading_trivia": "Pick a topic for your trivia",
         "placeholder": "Choose one or more topics",
         "trigger_label": "Create game",
         "explore_heading": "Explore topics",
@@ -80,16 +80,17 @@
         "placeholder": "Your feedback..."
     },
     "Home":{
-        "heading": "Pick a game. Take a pausa"
+        "heading": "Play or create your own word games",
+        "subtitle": "Choose a topic or try a daily challenge."
     },
     "Games": {
         "Common": {
             "game_name_crossword": "Crossword",
-            "game_name_crossword_description": "Select any topic and solve a custom grid, or take on the daily crossword.",
+            "game_name_crossword_description": "Create a custom crossword on any topic, or play the daily grid.",
             "game_name_mini_crossword": "Mini",
-            "game_name_mini_crossword_description": "A compact 5×5 crossword released daily",
+            "game_name_mini_crossword_description": "A quick 5×5 daily crossword.",
             "game_name_trivia": "Trivia",
-            "game_name_trivia_description": "Pick a topic for a focused quiz, or play the daily mix of questions.",
+            "game_name_trivia_description": "Choose a topic for a focused quiz, or try the daily mix.",
             "difficulty_easy": "Easy",
             "difficulty_medium": "Medium",
             "difficulty_hard": "Hard",
@@ -176,7 +177,7 @@
         "Trivia": {
             "OnBoardingGames": {
                 "heading": "Welcome to the trivia",
-                "subtitle": "Play a limited set of curated games, or sign in to create your own and unlock the full experience."
+                "subtitle": "Try a few topics. Create your own with an account."
             },
             "FinishedGameModal": {
                 "star_medal_title_1": "Quiz Master",
@@ -208,7 +209,7 @@
         "Crossword": {
             "OnBoardingGames": {
                 "heading": "Welcome to the crossword",
-                "subtitle": "Play a limited set of curated games, or sign in to create your own and unlock the full experience."
+                "subtitle": "Try a few topics. Create your own with an account."
 
             },
             "Header": {

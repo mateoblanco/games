@@ -31,7 +31,7 @@ type UseCellAnimationParams = {
     solvedWithLetterPowerUp: boolean;
     shouldCheck: boolean;
     isPendingValidation: boolean;
-    getWordsAtCell: (row: number, col: number) => Annotation[];
+    wordsAtCell: Annotation[];
 };
 
 const useCellAnimation = ({
@@ -49,7 +49,7 @@ const useCellAnimation = ({
     solvedWithLetterPowerUp,
     shouldCheck,
     isPendingValidation,
-    getWordsAtCell,
+    wordsAtCell,
 }: UseCellAnimationParams) => {
     const highlightPalette = useMemo(() => {
         const isMini = gameType === GameType.MINI_CROSSWORD;
@@ -109,17 +109,17 @@ const useCellAnimation = ({
             return false;
         }
 
-        return getWordsAtCell(row, col).some((word) =>
+        return wordsAtCell.some((word) =>
             correctWordPayload.wordKeys.has(getWordKey(word)),
         );
-    }, [col, correctWordPayload, getWordsAtCell, row]);
+    }, [correctWordPayload, wordsAtCell]);
 
     const correctWordHighlightDistance = useMemo(() => {
         if (!participatesInCorrectWordWave || !correctWordPayload) {
             return 0;
         }
 
-        const matchingWords = getWordsAtCell(row, col).filter((word) =>
+        const matchingWords = wordsAtCell.filter((word) =>
             correctWordPayload.wordKeys.has(getWordKey(word)),
         );
         if (!matchingWords.length) {
@@ -150,7 +150,7 @@ const useCellAnimation = ({
         }
 
         return Math.abs(myIdx - originIdx);
-    }, [col, correctWordPayload, getWordsAtCell, participatesInCorrectWordWave, row]);
+    }, [col, correctWordPayload, participatesInCorrectWordWave, row, wordsAtCell]);
 
     const shouldMotionCorrectWordWave =
         participatesInCorrectWordWave &&
@@ -284,17 +284,19 @@ const useCellAnimation = ({
 
     const motionKey = useMemo(() => {
         if (shouldMotionCorrectWordWave && correctWordPayload) {
-            return `correct-${correctWordPayload.waveId}`;
+            return `correct-${correctWordPayload.waveId}-${row}-${col}`;
         }
 
         if (shouldStaggerActiveWordHighlight) {
-            return `active-${activeWordHighlightWave}`;
+            return `active-${activeWordHighlightWave}-${row}-${col}`;
         }
 
-        return "rest";
+        return `rest-${row}-${col}`;
     }, [
         activeWordHighlightWave,
+        col,
         correctWordPayload,
+        row,
         shouldMotionCorrectWordWave,
         shouldStaggerActiveWordHighlight,
     ]);

@@ -1,6 +1,7 @@
 'use client'
 
 import { useUser as useClerkUser } from '@clerk/nextjs';
+import * as Sentry from '@sentry/nextjs';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useSetAtom } from 'jotai';
 import { MOCK_USER_STATS, type UserStats } from '@/lib/auth/mockUser';
@@ -10,6 +11,7 @@ import { crosswordDailyAtom } from '@/store/atoms/crosswordAtom';
 import { miniCrosswordDailyAtom } from '@/store/atoms/miniCrosswordAtom';
 import { triviaDailyAtom } from '@/store/atoms/triviaAtom';
 import { createDailyPlayKey, toUtcDateKey } from '@/store/atoms/commonCrosswordTypes';
+import { addUserInfo, resetUserInfo } from '@/utils/mixpanel/mixpanel';
 
 export type UserContextType = UserStats & {
     id: string;
@@ -60,6 +62,24 @@ type UserProviderProps = {
     locale: string;
     initialProfile?: UserProfileSnapshot | null;
     initialProfileClerkUserId?: string | null;
+};
+
+const getUserIdentity = (user: ReturnType<typeof useClerkUser>['user']) => {
+    if (!user) {
+        return null;
+    }
+
+    const name = user.fullName?.trim()
+        || [user.firstName, user.lastName].filter(Boolean).join(" ").trim()
+        || user.primaryEmailAddress?.emailAddress
+        || "";
+    const email = user.primaryEmailAddress?.emailAddress ?? "";
+
+    return {
+        id: user.id,
+        name,
+        email,
+    };
 };
 
 export const UserProvider = ({
@@ -290,8 +310,34 @@ export const UserProvider = ({
         };
     }, [fetchDailyStatus, fetchUserProfile, hydrateDailyAlreadyPlayed, isLoaded, locale, userId]);
 
+    useEffect(() => {
+        if (!isLoaded) {
+            return;
+        }
+
+        const identity = getUserIdentity(user);
+        const sentryUser: Sentry.User | null = identity
+            ? {
+                id: identity.id,
+                username: identity.name || undefined,
+                email: identity.email || undefined,
+            }
+            : null;
+
+        Sentry.setUser(sentryUser);
+
+        if (identity) {
+            void addUserInfo(identity);
+            return;
+        }
+
+        void resetUserInfo();
+    }, [isLoaded, user]);
+
     const value = useMemo<UserContextType>(() => {
-        if (!user) {
+        const identity = getUserIdentity(user);
+
+        if (!identity) {
             return {
                 ...ANONYMOUS_USER,
                 authLoaded: isLoaded,
@@ -299,11 +345,6 @@ export const UserProvider = ({
                 dailyStatusLoaded,
             };
         }
-
-        const fullName = user.fullName?.trim()
-            || [user.firstName, user.lastName].filter(Boolean).join(" ").trim()
-            || user.primaryEmailAddress?.emailAddress
-            || "";
 
         return {
             ...MOCK_USER_STATS,
@@ -327,13 +368,13 @@ export const UserProvider = ({
             },
             planTier: backendProfile?.planTier ?? MOCK_USER_STATS.planTier,
             themedGenerationLimits: backendProfile?.themedGenerationLimits ?? MOCK_USER_STATS.themedGenerationLimits,
-            id: user.id,
-            name: fullName,
-            email: user.primaryEmailAddress?.emailAddress ?? "",
+            id: identity.id,
+            name: identity.name,
+            email: identity.email,
             isAdmin: backendProfile?.isAdmin ?? false,
             authLoaded: isLoaded,
             isAuthenticated: true,
-            joinedDateISOString: user.createdAt
+            joinedDateISOString: user?.createdAt
                 ? new Date(user.createdAt).toISOString()
                 : ANONYMOUS_USER.joinedDateISOString,
             refreshStats,
