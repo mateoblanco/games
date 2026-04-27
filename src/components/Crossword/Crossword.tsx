@@ -74,11 +74,12 @@ const Crossword = (props: Props) => {
   const createStarterSlug = useCallback((topic: string, difficulty: Difficulty) => {
     const normalizedTopic = topic
       .trim()
-      .toLowerCase()
+      .toUpperCase()
+      .replace(/Ñ/g, "__Ñ__")
       .normalize("NFD")
-      .replace(/\p{Diacritic}/gu, "")
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "");
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/__Ñ__/g, "Ñ")
+      .replace(/[^A-ZÑ]/g, "");
 
     return [normalizedTopic, difficulty.toLowerCase()]
       .filter(Boolean)

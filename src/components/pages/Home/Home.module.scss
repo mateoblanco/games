@@ -9,8 +9,9 @@
   height: 100%;
   width: 100%;
   padding-top: 5vh;
+
   @include desktop {
-    gap: 64px;
+    gap: 56px;
   }
 }
 

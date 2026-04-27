@@ -148,11 +148,13 @@ export const updateSolvedWord = (session: CrosswordSession, wordKey: string): Cr
 
 export const normalizeAnswer = (value: string): string => {
   return value
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .replace(/[^a-zA-Z]/g, "")
+    .trim()
     .toUpperCase()
-    .trim();
+    .replace(/Ñ/g, "__Ñ__")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/__Ñ__/g, "Ñ")
+    .replace(/[^A-ZÑ]/g, "");
 };
 
 export const createCrosswordSession = async (params: {

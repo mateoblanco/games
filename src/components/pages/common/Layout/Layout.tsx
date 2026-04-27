@@ -2,15 +2,25 @@
 
 import Header from "@/components/common/Header/Header";
 import styles from "./Layout.module.scss";
-import Toast from "@/components/base/Toast/Toast";
-import UserModal from "@/components/common/UserModal/UserModal";
 import classNames from "classnames";
 import { GameType } from "@/store/atoms/common";
 import { uiAtom } from "@/store/atoms/uiAtom";
 import { useAtom } from "jotai";
+import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { useLocale } from "next-intl";
-import FeedbackModal from "@/components/common/FeedbackModal/FeedbackModal";
+
+const Toast = dynamic(() => import("@/components/base/Toast/Toast"), {
+    ssr: false,
+});
+
+const UserModal = dynamic(() => import("@/components/common/UserModal/UserModal"), {
+    ssr: false,
+});
+
+const FeedbackModal = dynamic(() => import("@/components/common/FeedbackModal/FeedbackModal"), {
+    ssr: false,
+});
 
 type Props = {
     children: React.ReactNode,
@@ -42,15 +52,19 @@ const Layout = (props: Props) => {
                 {props.children}
             </div>
             <Toast />
-            <UserModal
-                openModal={uiData.userModalOpen}
-                onOpenChange={(open) => setUiData(prev => ({ ...prev, userModalOpen: open }))}
-                openTab={uiData.userModalTab}
-            />
-            <FeedbackModal
-                openModal={uiData.feedbackModalOpen}
-                onOpenChange={(open) => setUiData(prev => ({ ...prev, feedbackModalOpen: open }))}
-            />
+            {uiData.userModalOpen && (
+                <UserModal
+                    openModal={uiData.userModalOpen}
+                    onOpenChange={(open) => setUiData(prev => ({ ...prev, userModalOpen: open }))}
+                    openTab={uiData.userModalTab}
+                />
+            )}
+            {uiData.feedbackModalOpen && (
+                <FeedbackModal
+                    openModal={uiData.feedbackModalOpen}
+                    onOpenChange={(open) => setUiData(prev => ({ ...prev, feedbackModalOpen: open }))}
+                />
+            )}
         </section>
     )
 }

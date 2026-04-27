@@ -12,6 +12,7 @@ import { useCallback, useEffect, useRef } from "react";
 import {
     getWordKey,
     getWordValueFromUserInput,
+    getWordsAtCell,
     isWordComplete as isWordCompleteHelper,
 } from "./helpers";
 
@@ -20,15 +21,13 @@ const AUTO_CHECK_DEBOUNCE_MS = 120;
 type SetCrosswordData = (updater: (prev: CrosswordData) => CrosswordData) => void;
 
 type UseCellAutoCheckParams = {
-    crosswordData: CrosswordData;
+    getCrosswordData: () => CrosswordData;
     setCrosswordData: SetCrosswordData;
-    getWordsAtCell: (row: number, col: number) => Annotation[];
 };
 
 const useCellAutoCheck = ({
-    crosswordData,
+    getCrosswordData,
     setCrosswordData,
-    getWordsAtCell,
 }: UseCellAutoCheckParams) => {
     const { client } = useOrpc();
     const addErrorToast = useAddErrorToast();
@@ -45,6 +44,7 @@ const useCellAutoCheck = ({
     }, []);
 
     const scheduleAutoCheckForWord = useCallback((annotation: Annotation, nextUserInput: string[][]) => {
+        const crosswordData = getCrosswordData();
         const sessionId = crosswordData.game.sessionId;
         if (crosswordData.gameConfig.checkMode !== "auto" || !sessionId) {
             return;
@@ -128,10 +128,11 @@ const useCellAutoCheck = ({
 
             lastAutoCheckedValueRef.current[wordKey] = value;
         }, AUTO_CHECK_DEBOUNCE_MS);
-    }, [addErrorToast, client, crosswordData.game.sessionId, crosswordData.gameConfig.checkMode, setCrosswordData]);
+    }, [addErrorToast, client, getCrosswordData, setCrosswordData]);
 
     const resetAutoCheckCacheAtCell = useCallback((row: number, col: number) => {
-        const wordsAtCell = getWordsAtCell(row, col);
+        const crosswordData = getCrosswordData();
+        const wordsAtCell = getWordsAtCell(crosswordData.game.annotations, row, col);
 
         for (const word of wordsAtCell) {
             const wordKey = getWordKey(word);
@@ -143,7 +144,7 @@ const useCellAutoCheck = ({
                 delete autoCheckTimeoutsRef.current[wordKey];
             }
         }
-    }, [getWordsAtCell]);
+    }, [getCrosswordData]);
 
     return {
         scheduleAutoCheckForWord,

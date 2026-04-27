@@ -285,7 +285,6 @@ CATEGORY RULES – DEFAULT
     }
 };
 
-
 export const THEME_WORDS_PROMPT = (params: { targetCount: number, minCount: number, maxCount: number, brief: TopicBrief }) => `
 You are a professional crossword constructor.
 
@@ -332,7 +331,7 @@ GLOBAL ANSWER RULES (STRICT)
 - Every answer MUST be UNIQUE.
 - Answers must be REAL and correctly spelled.
 - Answers must contain ONLY letters A–Z.
-- No spaces, hyphens, apostrophes, punctuation, accents, or numbers.
+- No spaces, hyphens, apostrophes, punctuation, accents, Ñ, or numbers.
 - Do NOT invent words.
 - Do NOT truncate words.
 - Do NOT pad words.
@@ -350,37 +349,28 @@ LANGUAGE CONSISTENCY (CRITICAL)
 - If target language is Spanish (or Latin Spanish):
   - Do NOT output English common words (e.g., LOVE, DREAM, FIRE, HEART) unless they are official proper names.
   - Prefer Spanish lexical forms representable with A-Z only.
+  - Accent marks and diacritics must be removed: á→A, é→E, í→I, ó→O, ú→U, ü→U.
   - If a candidate word contains Ñ/ñ, discard it and pick another valid entry.
+  - Never replace Ñ with N, NN, NI, AA, or any other approximation.
+  - Never remove letters from a word to satisfy A-Z constraints.
 - If target language is English:
   - Do NOT output Spanish common words unless they are official proper names.
 - Proper nouns that are globally fixed names are allowed.
 
------------------------------------
-SPANISH CHARACTER FILTERING (CRITICAL)
------------------------------------
+SPANISH LETTER RULE:
+If the target language is Spanish or Latin Spanish:
+- Answers may contain A–Z and Ñ.
+- Accents must be removed: á→A, é→E, í→I, ó→O, ú→U, ü→U.
+- Keep Ñ as Ñ.
+- Never remove Ñ.
+- Never replace Ñ with N, NN, NI, AA, or any approximation.
 
-If LANGUAGE is Spanish or Latin Spanish:
-
-Answers must use ONLY the letters A–Z.
-
-Accent marks and diacritics must be removed using standard crossword normalization:
-
-á → A
-é → E
-í → I
-ó → O
-ú → U
-ü → U
-
-If a candidate word contains Ñ or ñ, do NOT normalize it.
-Discard that word and choose a different entry.
-
-CRITICAL:
-- Do NOT invent letters or duplicate vowels.
-- Never replace Ñ with N, NN, AA, or any other sequence.
-- Never alter the spelling beyond accent/diacritic removal.
-- If you are unsure, discard the word.
-
+Examples:
+CAÑO → CAÑO
+NIÑO → NIÑO
+ESPAÑA → ESPAÑA
+CAMIÓN → CAMION
+CORAZÓN → CORAZON
 
 -----------------------------------
 PACKABILITY RULES (CRITICAL)
@@ -582,11 +572,9 @@ CLUE COLLISION RULE (CRITICAL)
 No two clues may point to the same answer or the same real-world entity.
 
 Before finalizing:
-- Ensure each clue uniquely identifies its answer
-- Ensure no clue could reasonably be answered by another entry in the set
-
-If two clues could lead to the same answer:
-- Rewrite or discard one
+- Ensure each clue uniquely identifies its answer.
+- Ensure no clue could reasonably be answered by another entry in the set.
+- If two clues could lead to the same answer, rewrite or discard one.
 
 -----------------------------------
 TOPIC DISAMBIGUATION (CRITICAL)
@@ -658,14 +646,13 @@ If you produce:
 
 You MUST regenerate internally before returning.
 
-
 -----------------------------------
 OUTPUT FORMAT (MANDATORY)
 -----------------------------------
 
 {
   "entries": [
-    { "word": "STRING", "clue": "STRING" }
+    { "word": "STRING", "clue": "STRING", "clueType": "STANDARD|BLANK" }
   ]
 }
 
@@ -676,17 +663,20 @@ Before returning, verify internally:
 
 - ${params.minCount} <= entries.length <= ${params.maxCount}
 - All words unique
-- Every word matches /^[A-Z]+$/
+- Every word matches /^[A-ZÑñ]+$/
 - No truncations
 - No template expansions
 - Balance constraints satisfied
 - Length mix is close to packability targets
 - Answers are in the target language (except fixed proper nouns)
 - Each clue matches difficulty
-- No clue contains its answer (case-insensitive)
+- No clue contains its answer or obvious variant (case-insensitive)
+- No two entries refer to the same underlying entity or concept
+- No clue could plausibly match another answer in the set
+- clueType is correct for every clue
 
 If any check fails, regenerate entire output.
-`
+`;
 
 
 
@@ -727,7 +717,6 @@ CATEGORY-SPECIFIC RULES (INJECTED)
 -----------------------------------
 ${getCategoryPrompt(params.brief.category as TopicCategory)}
 
-
 -----------------------------------
 TOPIC BRIEF (INJECTED)
 -----------------------------------
@@ -737,7 +726,7 @@ ${JSON.stringify(params.brief)}
 ANSWER REQUIREMENTS (STRICT)
 -----------------------------------
 - ALL CAPS
-- Must match /^[A-Z]+$/
+- Must match /^[A-ZÑñ]+$/
 - Single-word nouns only
 - No artificial compounds
 - No merged phrases
@@ -826,18 +815,6 @@ HARD:
 - Must still be fair and verifiable.
 
 -----------------------------------
-CLUE COLLISION RULE (CRITICAL)
------------------------------------
-No two clues may point to the same answer or the same real-world entity.
-
-Before finalizing:
-- Ensure each clue uniquely identifies its answer
-- Ensure no clue could reasonably be answered by another entry in the set
-
-If two clues could lead to the same answer:
-- Rewrite or discard one
-
------------------------------------
 ANTI-GENERIC GUARD (CRITICAL)
 -----------------------------------
 Do NOT include:
@@ -901,10 +878,24 @@ LANGUAGE CONSISTENCY (CRITICAL)
   - Do NOT output Spanish common words unless they are official proper names.
 - Proper nouns that are globally fixed names are allowed.
 
+SPANISH LETTER RULE:
+If the target language is Spanish or Latin Spanish:
+- Answers may contain A–Z and Ñ.
+- Accents must be removed: á→A, é→E, í→I, ó→O, ú→U, ü→U.
+- Keep Ñ as Ñ.
+- Never remove Ñ.
+- Never replace Ñ with N, NN, NI, AA, or any approximation.
+
+Examples:
+CAÑO → CAÑO
+NIÑO → NIÑO
+ESPAÑA → ESPAÑA
+CAMIÓN → CAMION
+CORAZÓN → CORAZON
+
 -----------------------------------
 SPANISH CHARACTER FILTERING (CRITICAL)
 -----------------------------------
-
 If LANGUAGE is Spanish or Latin Spanish:
 
 Answers must use ONLY the letters A–Z.
@@ -944,7 +935,7 @@ OUTPUT FORMAT (MANDATORY)
 -----------------------------------
 {
   "entries": [
-    { "word": "STRING", "clue": "STRING","clueType": "STANDARD|BLANK" }
+    { "word": "STRING", "clue": "STRING", "clueType": "STANDARD|BLANK" }
   ]
 }
 
@@ -956,7 +947,7 @@ Before returning, verify internally:
 - No word appears in coreEntries
 - ${params.minCount} <= entries.length <= ${params.maxCount}
 - All words unique
-- All match /^[A-Z]+$/
+- All match /^[A-ZÑñ]+$/
 - No invented compounds
 - All pass Association Strength Test
 - Most entries are 3–7 letters and cross-friendly
@@ -968,4 +959,4 @@ Before returning, verify internally:
 - Each clue uniquely identifies its assigned answer relative to all other answers
 
 If any condition fails, regenerate internally.
-`
+`;

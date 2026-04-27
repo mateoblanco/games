@@ -4,7 +4,7 @@ import { TopicCategorySchema } from "../types";
 
 const WordSchema = z
     .string()
-    .regex(/^[A-Z]+$/, "WORD must be A–Z only");
+    .regex(/^[A-ZÑñ]+$/, "WORD must be A–Z or Ñ only");
 
 const WordSchemaWithLength = (minLength: number, maxLength: number) =>
     WordSchema.min(minLength).max(maxLength);

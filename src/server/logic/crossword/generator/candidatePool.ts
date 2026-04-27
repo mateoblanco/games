@@ -16,23 +16,23 @@ export type LengthBucketSplit = {
 };
 
 export const MIN_GRID_WORD_LENGTH = gamesConfig.crossword.generation.wordLength.minGrid;
-const ENYE_REGEX = /(?:ñ|n\u0303)/iu;
+// const ENYE_REGEX = /(?:ñ|n\u0303)/iu;
 
 const sanitizeCrosswordWord = (rawWord: string): string | null => {
   const trimmed = rawWord.trim();
   if (!trimmed) return null;
 
   // Reject words that contain Ñ/ñ explicitly, even if they could be normalized.
-  if (ENYE_REGEX.test(trimmed.normalize('NFC'))) {
-    return null;
-  }
+  // if (ENYE_REGEX.test(trimmed.normalize('NFC'))) {
+  //   return null;
+  // }
 
   const normalized = trimmed
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toUpperCase();
 
-  return /^[A-Z]+$/.test(normalized) ? normalized : null;
+  return /^[A-ZÑñ]+$/.test(normalized) ? normalized : null;
 };
 
 export const deduplicateWords = (words: string[]): string[] => {
