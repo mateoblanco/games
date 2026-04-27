@@ -8,8 +8,8 @@ import { motion } from "motion/react";
 import Pill from "@/components/base/Pill/Pill";
 import { GameType } from "@/store/atoms/common";
 import Spinner from "@/components/base/Spinner/Spinner";
-import { SignUpButton } from "@clerk/nextjs";
 import { trackEvent } from "@/utils/mixpanel/mixpanel";
+import { AuthSignUpButton } from "@/components/common/AuthRedirectButtons/AuthRedirectButtons";
 
 type OnBoardingGameListItem = {
   slug: string;
@@ -143,7 +143,7 @@ const OnBoardingGames = (props: Props) => {
                 />
               ))}
 
-              <SignUpButton mode="modal" oauthFlow="redirect">
+              <AuthSignUpButton mode="modal" oauthFlow="redirect">
                 <Pill
                   key="create-your-own"
                   onClick={() => { 
@@ -157,7 +157,7 @@ const OnBoardingGames = (props: Props) => {
                   label={t('play_your_own_theme_label')}
                   highlight={true}
                 />
-              </SignUpButton>
+              </AuthSignUpButton>
 
             </div>
           )}

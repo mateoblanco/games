@@ -20,7 +20,7 @@ import CircleDecorationIcon from "@/assets/icons/circle_deco.svg";
 import { trackEvent } from "@/utils/mixpanel/mixpanel";
 import { useUser } from "@/providers/UserProvider";
 import CloseIcon from "@/assets/icons/close.svg";
-import { SignUpButton } from "@clerk/nextjs";
+import { AuthSignUpButton } from "@/components/common/AuthRedirectButtons/AuthRedirectButtons";
 
 
 type Props = {
@@ -216,7 +216,7 @@ const EndGameModal = (props: Props) => {
                                     mode: props.gameMode,
                                 })
                             }}
-                        /> : <SignUpButton mode="modal" oauthFlow="redirect">
+                        /> : <AuthSignUpButton mode="modal" oauthFlow="redirect">
                             <Button
                                 label={t('play_your_own_theme_label')}
                                 type="button" variant={props.gameType}
@@ -229,7 +229,7 @@ const EndGameModal = (props: Props) => {
                                     })
                                 }}
                             />
-                        </SignUpButton>}
+                        </AuthSignUpButton>}
                         <Button
                             label={props.onPlayAnotherGameButton.label}
                             type="button"
