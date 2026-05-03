@@ -545,6 +545,7 @@ export const useTriviaQueries = () => {
         ...prev,
         selectedDailyDate,
         dailyAvailability: "unknown",
+        dailyGameSelected: true,
         preparedToken: null,
       }));
     },
@@ -572,6 +573,7 @@ export const useTriviaQueries = () => {
           localEvents: [],
           dailyAlreadyPlayed: false,
           dailyAvailability: "unavailable",
+          dailyGameSelected: false,
           selectedDailyDate,
           dailyPlayedByDateLocale: {
             ...prev.dailyPlayedByDateLocale,
@@ -586,6 +588,7 @@ export const useTriviaQueries = () => {
         preparedToken: null,
         dailyAlreadyPlayed: false,
         dailyAvailability: "available",
+        dailyGameSelected: true,
         selectedDailyDate,
         difficulty: data.difficulty ?? prev.difficulty,
         dailyPlayedByDateLocale: {
@@ -615,6 +618,7 @@ export const useTriviaQueries = () => {
           ...prev,
           selectedDailyDate,
           dailyAvailability: "available",
+          dailyGameSelected: false,
           dailyPlayedByDateLocale: {
             ...prev.dailyPlayedByDateLocale,
             [dailyPlayKey]: true,
@@ -624,6 +628,10 @@ export const useTriviaQueries = () => {
         return;
       }
 
+      setDailyTriviaData((prev) => ({
+        ...prev,
+        dailyGameSelected: false,
+      }));
       handleError(error, "Generate daily trivia");
     },
   });
@@ -661,6 +669,7 @@ export const useTriviaQueries = () => {
         difficulty: data.difficulty ?? prev.difficulty,
         selectedDailyDate: data.dailyDate,
         dailyAvailability: "available",
+        dailyGameSelected: true,
         dailyAlreadyPlayed: true,
         dailyPlayedByDateLocale: {
           ...prev.dailyPlayedByDateLocale,
@@ -679,6 +688,10 @@ export const useTriviaQueries = () => {
     },
     onError: (error) => {
       if (getORPCErrorCode(error) === "DAILY_ALREADY_PLAYED") {
+        setDailyTriviaData((prev) => ({
+          ...prev,
+          dailyGameSelected: false,
+        }));
         markDailyAsPlayed("daily");
         return;
       }

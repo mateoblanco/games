@@ -33,7 +33,7 @@ const MiniCrosswordHome = () => {
 
   const hasGeneratedDailyCrossword =
     Boolean(dailyCrosswordData.game.grid?.length) && dailyCrosswordData.game.annotations.length > 0;
-  const hasPreparedDailyCrossword = dailyCrosswordData.dailyAvailability === "available" || hasGeneratedDailyCrossword;
+  const hasPreparedDailyCrossword = dailyCrosswordData.dailyGameSelected || hasGeneratedDailyCrossword;
   const gameShouldBeShown = daily.isLoading || daily.isStarting || hasPreparedDailyCrossword;
   const dailyGamesShouldBeShown = !gameShouldBeShown;
 

@@ -332,6 +332,7 @@ export const useMiniCrosswordQueries = () => {
                 ...prev,
                 selectedDailyDate,
                 dailyAvailability: "unknown",
+                dailyGameSelected: true,
                 preparedToken: null,
             }));
         },
@@ -345,6 +346,7 @@ export const useMiniCrosswordQueries = () => {
                     preparedToken: null,
                     dailyAlreadyPlayed: false,
                     dailyAvailability: "unavailable",
+                    dailyGameSelected: false,
                     selectedDailyDate,
                     localEvents: [],
                     finishedGame: null,
@@ -390,6 +392,7 @@ export const useMiniCrosswordQueries = () => {
                 preparedToken: null,
                 dailyAlreadyPlayed: false,
                 dailyAvailability: "available",
+                dailyGameSelected: true,
                 selectedDailyDate,
                 difficulty: data.difficulty ?? prev.difficulty,
                 dailyPlayedByDateLocale: {
@@ -442,6 +445,7 @@ export const useMiniCrosswordQueries = () => {
                     ...prev,
                     selectedDailyDate,
                     dailyAvailability: "available",
+                    dailyGameSelected: false,
                     dailyPlayedByDateLocale: {
                         ...prev.dailyPlayedByDateLocale,
                         [dailyPlayKey]: true,
@@ -450,6 +454,10 @@ export const useMiniCrosswordQueries = () => {
                 }));
                 return;
             }
+            setDailyCrosswordData((prev) => ({
+                ...prev,
+                dailyGameSelected: false,
+            }));
             handleError(error, "Generate daily crossword");
         },
     });
@@ -479,6 +487,7 @@ export const useMiniCrosswordQueries = () => {
                 preparedToken: null,
                 dailyAlreadyPlayed: true,
                 dailyAvailability: "available",
+                dailyGameSelected: true,
                 selectedDailyDate: data.dailyDate,
                 difficulty: data.difficulty ?? prev.difficulty,
                 dailyPlayedByDateLocale: {
@@ -528,6 +537,10 @@ export const useMiniCrosswordQueries = () => {
         },
         onError: (error) => {
             if (isDailyAlreadyPlayedError(error)) {
+                setDailyCrosswordData((prev) => ({
+                    ...prev,
+                    dailyGameSelected: false,
+                }));
                 markDailyAsPlayed("daily");
                 return;
             }

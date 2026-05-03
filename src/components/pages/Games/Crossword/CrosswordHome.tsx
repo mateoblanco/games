@@ -238,7 +238,7 @@ const CrosswordHome = () => {
   const starterGameSelected = mode === "themed" && !isAuthenticated && user.authLoaded && selectedStarterGame !== null;
   const hasPreparedCrossword =
     mode === "daily"
-      ? dailyCrosswordData.dailyAvailability === "available" || (Boolean(crosswordData.game.grid?.length) && crosswordData.game.annotations.length > 0)
+      ? dailyCrosswordData.dailyGameSelected || (Boolean(crosswordData.game.grid?.length) && crosswordData.game.annotations.length > 0)
       : Boolean(themedCrosswordData.preparedToken) || (Boolean(crosswordData.game.grid?.length) && crosswordData.game.annotations.length > 0);
   const gameShouldBeShown = activeQuery.isLoading || activeQuery.isStarting || hasPreparedCrossword || starterGameSelected;
   const limitReachedMessageShouldBeShown = mode === "themed" && themedLimitReached && !gameShouldBeShown;

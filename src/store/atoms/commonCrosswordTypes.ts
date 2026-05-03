@@ -46,6 +46,7 @@ export type CrosswordData = {
     gameConfig: CrosswordGameConfig,
     dailyAlreadyPlayed: boolean,
     dailyAvailability: "unknown" | "available" | "unavailable",
+    dailyGameSelected: boolean,
     selectedDailyDate: string | null,
     dailyPlayedByDateLocale: Record<string, boolean>,
     localEvents: CrosswordBufferedEvent[],

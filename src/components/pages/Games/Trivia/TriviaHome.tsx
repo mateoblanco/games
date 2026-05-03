@@ -229,7 +229,7 @@ const TriviaHome = () => {
   const starterGameSelected = mode === "themed" && !isAuthenticated && user.authLoaded && selectedStarterGame !== null;
   const hasPreparedTrivia =
     mode === "daily"
-      ? dailyTriviaData.dailyAvailability === "available" || triviaData.questions.length > 0
+      ? dailyTriviaData.dailyGameSelected || triviaData.questions.length > 0
       : Boolean(themedTriviaData.preparedToken) || triviaData.questions.length > 0;
   const gameShouldBeShown = activeQuery.isLoading || activeQuery.isStarting || hasPreparedTrivia || starterGameSelected;
   const limitReachedMessageShouldBeShown = mode === "themed" && themedLimitReached && !gameShouldBeShown;
