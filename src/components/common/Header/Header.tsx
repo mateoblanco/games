@@ -17,7 +17,8 @@ import { uiAtom } from "@/store/atoms/uiAtom";
 import { useSetAtom } from "jotai";
 import { trackEvent } from "@/utils/mixpanel/mixpanel";
 import { useUser } from "@/providers/UserProvider";
-import { AuthSignInButton, AuthSignUpButton } from "@/components/common/AuthRedirectButtons/AuthRedirectButtons";
+import { AuthSignInButton, AuthSignUpButton, } from "@/components/common/AuthRedirectButtons/AuthRedirectButtons";
+import LanguageSwitcher from "../LanguageSwitcher/LanguageSwitcher";
 
 type Props = {
     showNav?: boolean;
@@ -79,6 +80,7 @@ const Header = (props: Props) => {
                 router.push(`/mini-crossword`);
             }
         }
+        
     ], [locale, router, t, handleTrackNavClick]);
 
     return (
@@ -106,11 +108,11 @@ const Header = (props: Props) => {
                     <Link href={`/${locale}`} >
                         <LogoText width={52.62} className={logoTextClassName} />
                     </Link>
-                    <div className={classNames(styles.beta_badge, {
+                    {/* <div className={classNames(styles.beta_badge, {
                         [styles.trivia]: props.gameType === GameType.TRIVIA,
                         [styles.crossword]: props.gameType === GameType.CROSSWORD,
                         [styles.mini_crossword]: props.gameType === GameType.MINI_CROSSWORD,
-                    })}>BETA</div>
+                    })}>BETA</div> */}
                 </div>
 
                 {props.showNav && <nav className={styles.desktop_nav}>
@@ -134,6 +136,7 @@ const Header = (props: Props) => {
             </div>
             <div className={styles.auth_actions}>
                 <Show when="signed-out">
+                    <div className={styles.hide_on_mobile}>
 
                     <AuthSignInButton mode="modal" oauthFlow="redirect" >
                         <Button
@@ -145,8 +148,10 @@ const Header = (props: Props) => {
                                     eventName: "Login",
                                 })
                             }}
-                        />
+                            />
                     </AuthSignInButton>
+                            </div>
+
                     <AuthSignUpButton mode="modal" oauthFlow="redirect">
                         <Button
                             type="button"
@@ -159,6 +164,7 @@ const Header = (props: Props) => {
                             }}
                         />
                     </AuthSignUpButton>
+                    <LanguageSwitcher showIcon hideArrow hideValue/>
                 </Show>
                 <Show when="signed-in">
                     <div className={styles.feedback_button_container}>

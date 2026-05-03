@@ -5,21 +5,36 @@ import { CrosswordFinishedGame } from "@/store/atoms/commonCrossword";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useSetEmptyData } from "@/store/atoms/setters";
-import { GameMode, GameType } from "@/store/atoms/common";
+import { GameType } from "@/store/atoms/common";
 import { useScopedCrosswordAtom, useScopedCrosswordMode } from "./CrosswordModeProvider";
+import { useCrosswordGameContext } from "./CrosswordGameProvider";
 
 type Props = {
     openFinishedGameModal: boolean;
-    setStartGame: (start: boolean) => void;
     setOpenFinishedGameModal: (open: boolean) => void;
-    gameMode: GameMode;
-    gameType: GameType.CROSSWORD | GameType.MINI_CROSSWORD;
+    publicLink?: {
+        url: string | null;
+        onCopy: () => void;
+        isPublic: boolean;
+        onEnable: () => Promise<void> | void;
+        isEnabling?: boolean;
+        isLoading?: boolean;
+        isCopied?: boolean;
+        hasError?: boolean;
+    };
 }
 
 const CrosswordEndGameModal = (props: Props) => {
-    const { openFinishedGameModal, setStartGame, setOpenFinishedGameModal } = props;
+    const { openFinishedGameModal, setOpenFinishedGameModal } = props;
     const crosswordAtom = useScopedCrosswordAtom();
     const mode = useScopedCrosswordMode();
+    const {
+        currentPlayerAttemptId,
+        gameType,
+        leaderboard,
+        publicGameConfig,
+        setStartGame,
+    } = useCrosswordGameContext();
     const crosswordData = useAtomValue(crosswordAtom);
     const t = useTranslations('Games.Crossword.FinishedGameModal');
     const setEmptyData = useSetEmptyData();
@@ -51,9 +66,11 @@ const CrosswordEndGameModal = (props: Props) => {
 
     const handleTryAnotherTopic = () => {
         const resetScope =
-            props.gameType === GameType.MINI_CROSSWORD
+            gameType === GameType.MINI_CROSSWORD
                 ? "mini-crossword-daily"
-                : (mode === "daily" ? "crossword-daily" : "crossword-themed");
+                : (mode === "daily"
+                    ? "crossword-daily"
+                    : (mode === "public" ? "crossword-public" : "crossword-themed"));
 
         setEmptyData(resetScope);
         setStartGame(false);
@@ -75,8 +92,8 @@ const CrosswordEndGameModal = (props: Props) => {
             result={scoreSnapshot.result}
             openModal={openFinishedGameModal}
             onOpenChange={setOpenFinishedGameModal}
-            gameType={props.gameType}
-            gameMode={props.gameMode}
+            gameType={gameType}
+            gameMode={mode}
             onCloseButton={{
                 label: t('review_clues_label'),
                 onClick: () => setOpenFinishedGameModal(false),
@@ -90,6 +107,10 @@ const CrosswordEndGameModal = (props: Props) => {
                 onClick: handlePlayAnotherGame,
             }}
             medal={scoreSnapshot.medal}
+            publicLink={props.publicLink}
+            leaderboard={leaderboard}
+            publicGameConfig={publicGameConfig}
+            currentPlayerAttemptId={currentPlayerAttemptId}
         />
     )
 

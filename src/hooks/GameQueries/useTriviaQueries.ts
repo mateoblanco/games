@@ -6,9 +6,10 @@ import {
 } from "@/lib/api-errors";
 import { useOrpc } from "@/providers/OrpcProvider";
 import { useUser } from "@/providers/UserProvider";
-import { GameMode, PowerUp } from "@/store/atoms/common";
+import { GameMode, PowerUp, TimerMode } from "@/store/atoms/common";
 import {
   triviaDailyAtom,
+  triviaPublicAtom,
   triviaThemedAtom,
   type TriviaBufferedEvent,
   TriviaFinishedGame,
@@ -46,6 +47,11 @@ type TriviaSnapshotPayload = {
   }>;
   currentQuestionIndex: number;
   finishedGame: "finished" | "gave_up" | null;
+  timer: {
+    active: boolean;
+    mode: "countdown";
+    seconds: number;
+  };
   powerUpsState: TriviaPowerUpsState;
   scoreSnapshot: TriviaScoreSnapshot;
 };
@@ -107,6 +113,21 @@ const syncTriviaPowerUps = (powerUps: PowerUp[], powerUpsState: TriviaPowerUpsSt
   });
 };
 
+const toTriviaPowerUpsRequest = (powerUps: PowerUp[]) => ({
+  bomb: {
+    enabled: powerUps.some((powerUp) => powerUp.type === "bomb" && powerUp.active),
+    remaining: powerUps.find((powerUp) => powerUp.type === "bomb")?.uses ?? 0,
+  },
+  repeat: {
+    enabled: powerUps.some((powerUp) => powerUp.type === "repeat" && powerUp.active),
+    remaining: powerUps.find((powerUp) => powerUp.type === "repeat")?.uses ?? 0,
+  },
+  skip: {
+    enabled: powerUps.some((powerUp) => powerUp.type === "skip" && powerUp.active),
+    remaining: powerUps.find((powerUp) => powerUp.type === "skip")?.uses ?? 0,
+  },
+});
+
 const mapServerQuestion = (question: TriviaSnapshotPayload["questions"][number]): TriviaQuestion => {
   const sortedAnswers = [...question.answers].sort((answerA, answerB) =>
     answerA.answer.localeCompare(answerB.answer)
@@ -134,6 +155,7 @@ const mapServerQuestion = (question: TriviaSnapshotPayload["questions"][number])
 export const useTriviaQueries = () => {
   const [themedTriviaData, setThemedTriviaData] = useAtom(triviaThemedAtom);
   const [dailyTriviaData, setDailyTriviaData] = useAtom(triviaDailyAtom);
+  const [publicTriviaData, setPublicTriviaData] = useAtom(triviaPublicAtom);
   const { refreshStats } = useUser();
   const { client } = useOrpc();
   const queryClient = useQueryClient();
@@ -150,16 +172,34 @@ export const useTriviaQueries = () => {
   }, []);
 
   const getSetTriviaData = useCallback((mode: GameMode) => {
-    return mode === "daily" ? setDailyTriviaData : setThemedTriviaData;
-  }, [setDailyTriviaData, setThemedTriviaData]);
+    if (mode === "daily") {
+      return setDailyTriviaData;
+    }
+    if (mode === "public") {
+      return setPublicTriviaData;
+    }
+    return setThemedTriviaData;
+  }, [setDailyTriviaData, setPublicTriviaData, setThemedTriviaData]);
 
   const getTriviaData = useCallback((mode: GameMode) => {
-    return mode === "daily" ? dailyTriviaData : themedTriviaData;
-  }, [dailyTriviaData, themedTriviaData]);
+    if (mode === "daily") {
+      return dailyTriviaData;
+    }
+    if (mode === "public") {
+      return publicTriviaData;
+    }
+    return themedTriviaData;
+  }, [dailyTriviaData, publicTriviaData, themedTriviaData]);
 
   const resolveModeBySessionId = useCallback((sessionId: string): GameMode => {
-    return dailyTriviaData.sessionId === sessionId ? "daily" : "themed";
-  }, [dailyTriviaData.sessionId]);
+    if (dailyTriviaData.sessionId === sessionId) {
+      return "daily";
+    }
+    if (publicTriviaData.sessionId === sessionId) {
+      return "public";
+    }
+    return "themed";
+  }, [dailyTriviaData.sessionId, publicTriviaData.sessionId]);
 
   const applyServerSnapshot = useCallback((params: {
     mode: GameMode;
@@ -179,6 +219,11 @@ export const useTriviaQueries = () => {
       scoreSnapshot: params.snapshot.scoreSnapshot,
       gameConfig: {
         ...prev.gameConfig,
+        timer: {
+          active: params.snapshot.timer.active,
+          mode: TimerMode.COUNTDOWN,
+          seconds: params.snapshot.timer.seconds,
+        },
         powerUps: syncTriviaPowerUps(prev.gameConfig.powerUps, params.snapshot.powerUpsState),
       },
     }));
@@ -343,11 +388,6 @@ export const useTriviaQueries = () => {
       topic: string;
       difficulty: typeof themedTriviaData.difficulty;
       locale: string;
-      powerUps: {
-        bomb: { enabled: boolean; remaining: number };
-        repeat: { enabled: boolean; remaining: number };
-        skip: { enabled: boolean; remaining: number };
-      };
     }) => {
       themedRequestControllerRef.current?.abort();
       const controller = new AbortController();
@@ -365,18 +405,13 @@ export const useTriviaQueries = () => {
     onSuccess: (data) => {
       setThemedTriviaData((prev) => ({
         ...prev,
-        topic: prev.topic,
-        sessionId: data.sessionId,
+        preparedToken: data.preparedToken,
+        sessionId: null,
         localEvents: [],
-        questions: data.questions.map(mapServerQuestion),
-        currentQuestionIndex: data.currentQuestionIndex,
+        questions: [],
+        currentQuestionIndex: 0,
         isSubmitting: false,
-        finishedGame: toFinishedGame(data.finishedGame),
-        scoreSnapshot: data.scoreSnapshot,
-        gameConfig: {
-          ...prev.gameConfig,
-          powerUps: syncTriviaPowerUps(prev.gameConfig.powerUps, data.powerUpsState),
-        },
+        finishedGame: null,
       }));
       void refreshStats();
       queryClient.invalidateQueries({ queryKey: ["fetchThemedTrivia"] });
@@ -389,6 +424,50 @@ export const useTriviaQueries = () => {
       if (presentation.code === "PLAN_LIMIT_REACHED") {
         void refreshStats();
       }
+    },
+  });
+
+  const {
+    mutateAsync: mutateThemedStartAsync,
+    isPending: themedStartIsPending,
+  } = useMutation({
+    mutationFn: async (variables: {
+      preparedToken: string;
+      timer: {
+        active: boolean;
+        mode: "countdown";
+        seconds: number;
+      };
+      powerUps: {
+        bomb: { enabled: boolean; remaining: number };
+        repeat: { enabled: boolean; remaining: number };
+        skip: { enabled: boolean; remaining: number };
+      };
+    }) => client.themedTriviaStart(variables),
+    onSuccess: (data) => {
+      setThemedTriviaData((prev) => ({
+        ...prev,
+        preparedToken: null,
+        sessionId: data.sessionId,
+        localEvents: [],
+        questions: data.questions.map(mapServerQuestion),
+        currentQuestionIndex: data.currentQuestionIndex,
+        isSubmitting: false,
+        finishedGame: toFinishedGame(data.finishedGame),
+        scoreSnapshot: data.scoreSnapshot,
+        gameConfig: {
+          ...prev.gameConfig,
+          timer: {
+            active: data.timer.active,
+            mode: TimerMode.COUNTDOWN,
+            seconds: data.timer.seconds,
+          },
+          powerUps: syncTriviaPowerUps(prev.gameConfig.powerUps, data.powerUpsState),
+        },
+      }));
+    },
+    onError: (error) => {
+      handleError(error, "Start themed trivia");
     },
   });
 
@@ -446,11 +525,6 @@ export const useTriviaQueries = () => {
     mutationFn: async (variables: {
       locale: string;
       dailyDate?: string;
-      powerUps: {
-        bomb: { enabled: boolean; remaining: number };
-        repeat: { enabled: boolean; remaining: number };
-        skip: { enabled: boolean; remaining: number };
-      };
     }) => {
       dailyRequestControllerRef.current?.abort();
       const controller = new AbortController();
@@ -471,6 +545,7 @@ export const useTriviaQueries = () => {
         ...prev,
         selectedDailyDate,
         dailyAvailability: "unknown",
+        preparedToken: null,
       }));
     },
     onSuccess: (data, variables) => {
@@ -480,6 +555,7 @@ export const useTriviaQueries = () => {
       if (!data.available) {
         setDailyTriviaData((prev) => ({
           ...prev,
+          preparedToken: null,
           sessionId: null,
           questions: [],
           currentQuestionIndex: 0,
@@ -507,6 +583,7 @@ export const useTriviaQueries = () => {
 
       setDailyTriviaData((prev) => ({
         ...prev,
+        preparedToken: null,
         dailyAlreadyPlayed: false,
         dailyAvailability: "available",
         selectedDailyDate,
@@ -515,17 +592,12 @@ export const useTriviaQueries = () => {
           ...prev.dailyPlayedByDateLocale,
           [dailyPlayKey]: false,
         },
-        sessionId: data.sessionId,
+        sessionId: null,
         localEvents: [],
-        questions: data.questions.map(mapServerQuestion),
-        currentQuestionIndex: data.currentQuestionIndex,
+        questions: [],
+        currentQuestionIndex: 0,
         isSubmitting: false,
-        finishedGame: toFinishedGame(data.finishedGame),
-        scoreSnapshot: data.scoreSnapshot,
-        gameConfig: {
-          ...prev.gameConfig,
-          powerUps: syncTriviaPowerUps(prev.gameConfig.powerUps, data.powerUpsState),
-        },
+        finishedGame: null,
       }));
       queryClient.invalidateQueries({ queryKey: ["fetchDailyTrivia"] });
     },
@@ -553,6 +625,64 @@ export const useTriviaQueries = () => {
       }
 
       handleError(error, "Generate daily trivia");
+    },
+  });
+
+  const {
+    mutateAsync: mutateDailyStartAsync,
+    isPending: dailyStartIsPending,
+  } = useMutation({
+    mutationFn: async (variables: {
+      locale: string;
+      dailyDate?: string;
+      timer: {
+        active: boolean;
+        mode: "countdown";
+        seconds: number;
+      };
+      powerUps: {
+        bomb: { enabled: boolean; remaining: number };
+        repeat: { enabled: boolean; remaining: number };
+        skip: { enabled: boolean; remaining: number };
+      };
+    }) => client.dailyTriviaStart(variables),
+    onSuccess: (data) => {
+      const dailyPlayKey = createDailyPlayKey(data.locale, data.dailyDate);
+      setDailyTriviaData((prev) => ({
+        ...prev,
+        preparedToken: null,
+        sessionId: data.sessionId,
+        localEvents: [],
+        questions: data.questions.map(mapServerQuestion),
+        currentQuestionIndex: data.currentQuestionIndex,
+        isSubmitting: false,
+        finishedGame: toFinishedGame(data.finishedGame),
+        scoreSnapshot: data.scoreSnapshot,
+        difficulty: data.difficulty ?? prev.difficulty,
+        selectedDailyDate: data.dailyDate,
+        dailyAvailability: "available",
+        dailyAlreadyPlayed: true,
+        dailyPlayedByDateLocale: {
+          ...prev.dailyPlayedByDateLocale,
+          [dailyPlayKey]: true,
+        },
+        gameConfig: {
+          ...prev.gameConfig,
+          timer: {
+            active: data.timer.active,
+            mode: TimerMode.COUNTDOWN,
+            seconds: data.timer.seconds,
+          },
+          powerUps: syncTriviaPowerUps(prev.gameConfig.powerUps, data.powerUpsState),
+        },
+      }));
+    },
+    onError: (error) => {
+      if (getORPCErrorCode(error) === "DAILY_ALREADY_PLAYED") {
+        markDailyAsPlayed("daily");
+        return;
+      }
+      handleError(error, "Start daily trivia");
     },
   });
 
@@ -618,54 +748,59 @@ export const useTriviaQueries = () => {
         topic: themedTriviaData.topic,
         difficulty: themedTriviaData.difficulty,
         locale: themedTriviaData.language,
-        powerUps: {
-          bomb: {
-            enabled: themedTriviaData.gameConfig.powerUps.some((powerUp) => powerUp.type === "bomb" && powerUp.active),
-            remaining: themedTriviaData.gameConfig.powerUps.find((powerUp) => powerUp.type === "bomb")?.uses ?? 0,
-          },
-          repeat: {
-            enabled: themedTriviaData.gameConfig.powerUps.some((powerUp) => powerUp.type === "repeat" && powerUp.active),
-            remaining: themedTriviaData.gameConfig.powerUps.find((powerUp) => powerUp.type === "repeat")?.uses ?? 0,
-          },
-          skip: {
-            enabled: themedTriviaData.gameConfig.powerUps.some((powerUp) => powerUp.type === "skip" && powerUp.active),
-            remaining: themedTriviaData.gameConfig.powerUps.find((powerUp) => powerUp.type === "skip")?.uses ?? 0,
-          },
-        },
       });
     } catch (error) {
       if (!isAbortError(error)) {
         throw error;
       }
     }
-  }, [mutateThemedAsync, themedTriviaData.difficulty, themedTriviaData.gameConfig.powerUps, themedTriviaData.language, themedTriviaData.topic]);
+  }, [mutateThemedAsync, themedTriviaData.difficulty, themedTriviaData.language, themedTriviaData.topic]);
+
+  const onStartThemedTrivia = useCallback(async () => {
+    if (!themedTriviaData.preparedToken) {
+      return null;
+    }
+
+    return mutateThemedStartAsync({
+      preparedToken: themedTriviaData.preparedToken,
+      timer: {
+        active: themedTriviaData.gameConfig.timer.active,
+        mode: "countdown",
+        seconds: themedTriviaData.gameConfig.timer.mode === TimerMode.COUNTDOWN
+          ? themedTriviaData.gameConfig.timer.seconds
+          : 20,
+      },
+      powerUps: toTriviaPowerUpsRequest(themedTriviaData.gameConfig.powerUps),
+    });
+  }, [mutateThemedStartAsync, themedTriviaData]);
 
   const onGetDailyTrivia = useCallback(async (dailyDate?: string) => {
     try {
       await mutateDailyAsync({
         locale: dailyTriviaData.language,
         dailyDate,
-        powerUps: {
-          bomb: {
-            enabled: dailyTriviaData.gameConfig.powerUps.some((powerUp) => powerUp.type === "bomb" && powerUp.active),
-            remaining: dailyTriviaData.gameConfig.powerUps.find((powerUp) => powerUp.type === "bomb")?.uses ?? 0,
-          },
-          repeat: {
-            enabled: dailyTriviaData.gameConfig.powerUps.some((powerUp) => powerUp.type === "repeat" && powerUp.active),
-            remaining: dailyTriviaData.gameConfig.powerUps.find((powerUp) => powerUp.type === "repeat")?.uses ?? 0,
-          },
-          skip: {
-            enabled: dailyTriviaData.gameConfig.powerUps.some((powerUp) => powerUp.type === "skip" && powerUp.active),
-            remaining: dailyTriviaData.gameConfig.powerUps.find((powerUp) => powerUp.type === "skip")?.uses ?? 0,
-          },
-        },
       });
     } catch (error) {
       if (!isAbortError(error)) {
         throw error;
       }
     }
-  }, [dailyTriviaData.gameConfig.powerUps, dailyTriviaData.language, mutateDailyAsync]);
+  }, [dailyTriviaData.language, mutateDailyAsync]);
+
+  const onStartDailyTrivia = useCallback(async () => {
+    return mutateDailyStartAsync({
+      locale: dailyTriviaData.language,
+      dailyDate: dailyTriviaData.selectedDailyDate ?? undefined,
+      timer: {
+        active: dailyTriviaData.gameConfig.timer.active,
+        mode: "countdown",
+        seconds: dailyTriviaData.gameConfig.timer.mode === TimerMode.COUNTDOWN
+          ? dailyTriviaData.gameConfig.timer.seconds
+          : 20,
+      },
+      powerUps: toTriviaPowerUpsRequest(dailyTriviaData.gameConfig.powerUps),
+    });
+  }, [dailyTriviaData.gameConfig.powerUps, dailyTriviaData.gameConfig.timer, dailyTriviaData.language, dailyTriviaData.selectedDailyDate, mutateDailyStartAsync]);
 
   const onGetStarterTrivia = useCallback(async (params: {
     slug: string;
@@ -700,7 +835,7 @@ export const useTriviaQueries = () => {
         },
       },
     });
-  }, [mutateStarterAsync, setThemedTriviaData, themedTriviaData.difficulty, themedTriviaData.gameConfig.powerUps]);
+  }, [mutateStarterAsync, setThemedTriviaData, themedTriviaData]);
 
   const cancelThemedRequest = useCallback(() => {
     themedRequestControllerRef.current?.abort();
@@ -737,7 +872,9 @@ export const useTriviaQueries = () => {
       });
       markDailyAsPlayed(mode);
       clearLocalEvents(mode);
-      await refreshStats();
+      if (mode !== "public") {
+        await refreshStats();
+      }
     } else if (mode === "themed") {
       void refreshStats();
     }
@@ -769,7 +906,9 @@ export const useTriviaQueries = () => {
       });
       markDailyAsPlayed(mode);
       clearLocalEvents(mode);
-      await refreshStats();
+      if (mode !== "public") {
+        await refreshStats();
+      }
     } else if (mode === "themed") {
       void refreshStats();
     }
@@ -799,7 +938,9 @@ export const useTriviaQueries = () => {
       });
       markDailyAsPlayed(mode);
       clearLocalEvents(mode);
-      await refreshStats();
+      if (mode !== "public") {
+        await refreshStats();
+      }
     } else if (mode === "themed") {
       void refreshStats();
     }
@@ -815,7 +956,9 @@ export const useTriviaQueries = () => {
     });
     markDailyAsPlayed(mode);
     clearLocalEvents(mode);
-    await refreshStats();
+    if (mode !== "public") {
+      await refreshStats();
+    }
     return response;
   }, [clearLocalEvents, getTriviaData, markDailyAsPlayed, mutateGiveUpAsync, refreshStats, resolveModeBySessionId]);
 
@@ -825,14 +968,18 @@ export const useTriviaQueries = () => {
   return {
     themed: {
       isLoading: themedIsPending || starterIsPending,
+      isStarting: themedStartIsPending,
       onGenerate: onGenerateThemedTrivia,
+      onStart: onStartThemedTrivia,
       onGetStarter: onGetStarterTrivia,
       cancel: cancelThemedRequest,
       error: themedError,
     },
     daily: {
       isLoading: dailyIsPending,
+      isStarting: dailyStartIsPending,
       onGetDaily: onGetDailyTrivia,
+      onStart: onStartDailyTrivia,
       cancel: cancelDailyRequest,
       error: dailyError,
     },

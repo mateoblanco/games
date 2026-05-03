@@ -10,7 +10,7 @@ export const CROSSWORD_SESSION_TTL_SECONDS = 60 * 60 * 24;
 const RATE_LIMIT_WINDOW_SECONDS = 60;
 
 export type CrosswordSessionStatus = "active" | "won" | "gave_up";
-export type CrosswordSessionMode = "daily" | "themed" | "starter";
+export type CrosswordSessionMode = "daily" | "themed" | "starter" | "public";
 
 export type CrosswordSessionAnnotation = {
   index: number;
@@ -34,11 +34,17 @@ export type CrosswordPowerUpsState = {
   };
 };
 
+export type CrosswordSessionTimer = {
+  active: boolean;
+  mode: "stopwatch";
+};
+
 export type CrosswordSession = {
   userId: string;
   locale: string;
   mode: CrosswordSessionMode;
   status: CrosswordSessionStatus;
+  timer: CrosswordSessionTimer;
   gridSolution: string[];
   gridMask: string[];
   annotations: CrosswordSessionAnnotation[];
@@ -154,6 +160,7 @@ export const createCrosswordSession = async (params: {
   userId: string;
   locale: string;
   mode: CrosswordSessionMode;
+  timer: CrosswordSessionTimer;
   gridSolution: string[];
   annotations: CrosswordSessionAnnotation[];
   powerUps: CrosswordPowerUpsState;
@@ -165,6 +172,7 @@ export const createCrosswordSession = async (params: {
     locale: params.locale,
     mode: params.mode,
     status: "active",
+    timer: params.timer,
     gridSolution: params.gridSolution,
     gridMask: buildGridMask(params.gridSolution),
     annotations: params.annotations,
@@ -198,6 +206,11 @@ export const saveCrosswordSession = async (sessionId: string, session: Crossword
   await redis.set(sessionRedisKey(sessionId), session, {
     ex: CROSSWORD_SESSION_TTL_SECONDS,
   });
+};
+
+export const deleteCrosswordSession = async (sessionId: string): Promise<void> => {
+  const redis = getRedis();
+  await redis.del(sessionRedisKey(sessionId));
 };
 
 export const assertRateLimit = async (action: RateLimitAction, identifier: string): Promise<void> => {

@@ -42,6 +42,7 @@ export const createDailyPlayKey = (locale: string, dateKey: string): string => {
 };
 
 export type CrosswordData = {
+    preparedToken: string | null,
     gameConfig: CrosswordGameConfig,
     dailyAlreadyPlayed: boolean,
     dailyAvailability: "unknown" | "available" | "unavailable",

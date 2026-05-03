@@ -13,22 +13,20 @@ import { uiAtom } from "@/store/atoms/uiAtom";
 import { useUser } from "@/providers/UserProvider";
 import { trackEvent } from "@/utils/mixpanel/mixpanel";
 import { useMutation } from "@tanstack/react-query";
-import { useOrpc } from "@/providers/OrpcProvider";
 import { useAddErrorToast } from "@/hooks/GameQueries/useAddErrorToast";
 import Button from "../base/Button/Button";
 import { EnvHelper } from "@/utils/EnvHelper";
 import { createStarterGameSlug } from "@/lib/crosswordText";
-
-type Props = {
-  setStartGame: (start: boolean) => void;
-};
+import { usePublicGameLink } from "@/hooks/usePublicGameLink";
+import { useOrpc } from "@/providers/OrpcProvider";
+import { useTriviaGameContext } from "./TriviaGameProvider";
 
 const FEEDBACK_DELAY_MS = 800;
 
-const Trivia = (props: Props) => {
-  const { setStartGame } = props;
+const Trivia = () => {
   const triviaAtom = useScopedTriviaAtom();
   const mode = useScopedTriviaMode();
+  const { gameType, setStartGame } = useTriviaGameContext();
   const triviaData = useAtomValue(triviaAtom);
   const [openFinishedGameModal, setOpenFinishedGameModal] = useState(false);
   const [timerResetKey, setTimerResetKey] = useState(0);
@@ -62,6 +60,23 @@ const Trivia = (props: Props) => {
     && isAdmin
     && Boolean(sessionId)
     && Boolean(triviaData.topic.trim());
+  const {
+    canShowPublicLink,
+    publicUrl,
+    isPublic,
+    enablePublicGame,
+    handleCopyPublicLink,
+    isLoadingPublicLink,
+    isEnablingPublicGame,
+    isCopiedPublicLink,
+    hasPublicLinkError,
+  } = usePublicGameLink({
+    gameType,
+    gameMode: mode,
+    isAuthenticated,
+    sessionId,
+    open: openFinishedGameModal,
+  });
 
   const clearPendingAdvance = useCallback(() => {
     if (timeoutRef.current) {
@@ -146,6 +161,11 @@ const Trivia = (props: Props) => {
       }>;
       currentQuestionIndex: number;
       finishedGame: "finished" | "gave_up" | null;
+      timer: {
+        active: boolean;
+        mode: "countdown";
+        seconds: number;
+      };
       powerUpsState: {
         bomb: { enabled: boolean; remaining: number };
         repeat: { enabled: boolean; remaining: number };
@@ -395,7 +415,6 @@ const Trivia = (props: Props) => {
     void publishStarterAsync();
   }, [canPublishStarter, isPublishingStarter, publishStarterAsync]);
 
-
   const renderPowerUp = (powerUp: PowerUp) => {
     const disabled =
       powerUp.uses <= 0 ||
@@ -451,14 +470,13 @@ const Trivia = (props: Props) => {
     && lastPublishedStarter?.sessionId === sessionId
     && lastPublishedStarter.slug === currentStarterSlug
   );
-
   return (
     <>
       <GameHeader
         scoreSnapshot={triviaData.scoreSnapshot}
         topic={triviaData.topic}
         gameMode={mode}
-        gameType={GameType.TRIVIA}
+        gameType={gameType}
         isGameFinished={Boolean(triviaData.finishedGame)}
         mode={TimerMode.COUNTDOWN}
         setStartGame={setStartGame}
@@ -515,6 +533,16 @@ const Trivia = (props: Props) => {
               render: renderPowerUp(powerUp),
             })),
         ]}
+        publicLink={canShowPublicLink ? {
+          url: publicUrl,
+          isPublic,
+          onEnable: enablePublicGame,
+          onCopy: handleCopyPublicLink,
+          isEnabling: isEnablingPublicGame,
+          isLoading: isLoadingPublicLink,
+          isCopied: isCopiedPublicLink,
+          hasError: hasPublicLinkError,
+        } : undefined}
       />
 
       <Questions
@@ -534,9 +562,17 @@ const Trivia = (props: Props) => {
 
       <TriviaEndGameModal
         openFinishedGameModal={openFinishedGameModal}
-        setStartGame={setStartGame}
         setOpenFinishedGameModal={setOpenFinishedGameModal}
-        gameMode={mode}
+        publicLink={canShowPublicLink ? {
+          url: publicUrl,
+          isPublic,
+          onEnable: enablePublicGame,
+          onCopy: handleCopyPublicLink,
+          isEnabling: isEnablingPublicGame,
+          isLoading: isLoadingPublicLink,
+          isCopied: isCopiedPublicLink,
+          hasError: hasPublicLinkError,
+        } : undefined}
       />
     </>
   );

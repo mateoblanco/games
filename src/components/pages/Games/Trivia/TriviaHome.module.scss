@@ -14,7 +14,11 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding-top: 10vh;
+    padding-top: 5vh;
+
+    @include tablet {
+        padding-top: 10vh;
+    }
 }
 
 
@@ -28,6 +32,10 @@
     margin: 0 auto;
     max-width: 750px;
     position: relative;
-    padding: 40px 0 0 0;
+    padding: 24px 0 0 0;
+
+    @include tablet {
+        padding: 40px 0 0 0;
+    }
 }
 

@@ -1,84 +1,382 @@
-# CLAUDE.md
+# AGENTS.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+This file gives coding agents the current working map of this repository and the minimum implementation context needed before adding new functionality.
+
+## What This App Is
+
+This is a Next.js 16 App Router game platform with three playable game types:
+
+- `TRIVIA`
+- `CROSSWORD`
+- `MINI_CROSSWORD`
+
+Persisted game modes today:
+
+- `DAILY`
+- `THEMED`
+- `STARTER`
+
+There is also a public share/play flow layered on top of completed sessions, but `PUBLIC` is not a Prisma `GameMode`.
+
+Product access rules are defined in `src/config/games.ts`:
+
+- Trivia: `daily`, `themed`, `starter`, `public`
+- Crossword: `daily`, `themed`, `starter`, `public`
+- Mini crossword: `daily` only
+- `themed` requires authentication
+- guests are allowed for `daily`, `starter`, and `public` where enabled
 
 ## Commands
 
 ```bash
-yarn dev              # Start dev server (Next.js with Turbopack)
-yarn build            # Validate i18n + generate Prisma client + next build
-yarn lint             # Validate i18n + eslint
-yarn i18n:validate    # Validate translation key parity between en.json and es.json
+yarn dev
+yarn build
+yarn lint
+yarn i18n:validate
 
-yarn prisma:generate  # Generate Prisma client
-yarn prisma:migrate:dev  # Run dev migrations
-yarn prisma:studio    # Open Prisma visual editor
+yarn prisma:generate
+yarn prisma:validate
+yarn prisma:migrate:dev
+yarn prisma:migrate:deploy
+yarn prisma:studio
 ```
 
-There is no test suite configured.
+There is no dedicated test suite at the moment.
 
-## Architecture Overview
+## Stack
 
-This is a **Next.js App Router** word game platform with three game types: **Crossword**, **Mini Crossword**, and **Trivia**. Each supports a **daily** and **themed** mode.
+- Next.js 16 + React 19
+- React Compiler enabled
+- TypeScript
+- ORPC for typed API contracts and handlers
+- Prisma + PostgreSQL
+- Clerk for authentication
+- Jotai for local game state
+- TanStack Query for server state
+- `next-intl` for localization
+- Upstash Redis for coordination and short-lived state
+- Sentry for error monitoring
+- Mixpanel for analytics
 
-**Tech Stack:**
-- **Framework:** Next.js 16 with React 19, React Compiler enabled
-- **Backend:** ORPC (typed RPC layer) over Next.js API routes
-- **Database:** PostgreSQL via Prisma ORM
-- **Auth:** Clerk (`@clerk/nextjs`)
-- **State:** Jotai atoms (`src/store/atoms/`) + TanStack React Query for server data
-- **i18n:** next-intl with `en` and `es` locales (`src/messages/`)
-- **Styling:** SCSS modules per component
-- **Caching:** Upstash Redis
-
-## Key Structural Patterns
+## App Structure
 
 ### Routing
-All pages are under `src/app/[locale]/` for locale-based routing. The locale is either `en` or `es`.
 
-### Data Flow
-1. **Frontend** calls ORPC via hooks in `src/hooks/GameQueries/` (one file per game type)
-2. **ORPC router** (`src/server/orpc/`) validates auth, applies rate limiting, delegates to logic
-3. **Logic layer** (`src/server/logic/`) handles game rules, generation, scoring
-4. **Persistence** (`src/server/persistence/`) wraps `src/server/dataRepository/` which uses Prisma
-5. **Events** are buffered locally and flushed to the server on game completion
+- Root app shell lives in `src/app/`
+- Locale-scoped UI lives under `src/app/[locale]/`
+- Main pages:
+  - `src/app/[locale]/page.tsx`
+  - `src/app/[locale]/crossword/page.tsx`
+  - `src/app/[locale]/mini-crossword/page.tsx`
+  - `src/app/[locale]/trivia/page.tsx`
+  - public share pages at `src/app/[locale]/crossword/[id]/page.tsx` and `src/app/[locale]/trivia/[id]/page.tsx`
 
-### Game State (Jotai)
-Each game variant has a scoped atom (e.g., `triviaAtom.ts`, `crosswordAtom.ts`). Mode providers (`CrosswordModeProvider`, `TriviaModeProvider`) scope atoms per game mode so daily and themed games don't share state.
+### Providers
 
-### Component Structure
-```
-Game Page
-└── Game Component (Crossword / Trivia)
-    ├── GameHeader
-    ├── Main game UI
-    ├── PowerUpButton
-    └── EndGameModal
-```
-Page-level components live in `src/components/pages/`. Game-specific components are in their own subdirectory (e.g., `src/components/Crossword/`). Base UI primitives are in `src/components/base/`.
+`src/app/[locale]/layout.tsx` is the main server entry for localized pages. It:
 
-### i18n
-All user-facing strings must exist in both `src/messages/en.json` and `src/messages/es.json` with identical key structure. The `i18n:validate` script enforces this and runs on every `build` and `lint`. Adding a key to one locale without the other will break CI.
+- validates locale via `next-intl`
+- loads locale messages from `messages/`
+- loads the current user profile snapshot
+- builds initial topic hydration
+- wraps the app with `Providers`
 
-### Error Handling
-Server logic wraps errors with `withDomainErrorMapping`. ORPC handlers check `isUnauthorized`, `isConflict`, `isRateLimit` helpers. Client-side errors surface as toasts via `@base-ui/react`.
+`src/providers/Providers.tsx` sets up:
 
-## Database Models (Prisma)
+- ORPC client context
+- `NextIntlClientProvider`
+- `QueryClientProvider`
+- Jotai store hydration
+- `UserProvider`
+- toast manager
 
-Key models: `User`, `DailyGame`, `GameSession`, `GameEvent`, `UserStats`
+## Current Product Areas
 
-Game types: `TRIVIA`, `CROSSWORD`, `MINI_CROSSWORD`
-Game modes: `DAILY`, `THEMED`
-Session statuses: `ACTIVE`, `FINISHED`, `GAVE_UP`
+### Daily Games
 
-## Path Alias
+- Daily content exists per locale for `TRIVIA`, `CROSSWORD`, and `MINI_CROSSWORD`
+- Tomorrow's daily games are pre-generated by `GET /api/cron/generate-dailies`
+- Cron route is `src/app/api/cron/generate-dailies/route.ts`
+- Daily game generation/publishing status is stored in `DailyGame`
 
-`@/*` maps to `src/*`.
+### Themed Games
 
-## Crossword Generation
+- Themed trivia and crossword are generated on demand
+- They require authenticated users
+- Prepared themed results are staged in Redis for 15 minutes via `src/server/logic/preparedThemedGameStore.ts`
+- Free users currently have daily themed generation quotas per game type; Pro users are unlimited
 
-Daily crossword generation entry points:
-- `src/server/logic/crossword/generator/generateDailyClassicCrossword.ts` — wrapper for classic variant
-- `src/server/logic/crossword/generator/generateDailyMiniCrossword.ts` — wrapper for mini variant
+### Starter Games
 
-Both are thin wrappers over `generateDailyCrosswordInternal` that pass `variant: "classic"` or `variant: "mini"`. All core logic lives in `generateDailyCrosswordInternal.ts`.
+- Starter games are persisted curated games in `StarterGame`
+- Listing and play APIs exist for trivia and crossword
+- Publishing starter games from completed sessions is admin-only
+- Starter publishing is also feature-flagged through `ENABLE_STARTER_PUBLISHING`
+
+### Public Games
+
+- Users can publish completed themed trivia/crossword sessions as shareable public games
+- Public games are stored in `PublicGame`
+- Public play attempts are stored in `PublicGameAttempt`
+- Public play works for both authenticated users and guests
+
+## Data Flow
+
+The main request flow is:
+
+1. UI components and hooks call API endpoints through ORPC
+2. Route handlers in `src/app/api/*/route.ts` delegate to `handleGameORPCRequest`
+3. ORPC handlers in `src/server/orpc/router.ts` enforce auth/access and call logic modules
+4. Logic modules in `src/server/logic/**` handle generation, gameplay, scoring, and domain rules
+5. Data repositories in `src/server/dataRepository/**` and persistence helpers in `src/server/persistence/**` talk to Prisma
+
+Important note: most `src/app/api/*/route.ts` files are thin wrappers. The real request behavior usually lives in:
+
+- `src/server/orpc/contract.ts`
+- `src/server/orpc/router.ts`
+- `src/server/orpc/helpers.ts`
+
+Client code re-exports the same contract from `src/lib/orpc/contract.ts`.
+
+## How To Think About New Features
+
+Before implementing a feature, classify it first:
+
+- UI-only: visual changes, layout, copy, interaction polish
+- gameplay mutation: answer submission, power-up usage, give up, finalize, session state
+- generation flow: daily/themed/starter/public creation or preparation
+- persistence change: Prisma models, stored metadata, stats, quotas, ownership
+- platform/security change: auth, guest behavior, rate limiting, cron, Redis coordination
+
+In this codebase, features usually cross multiple layers. Do not stop at the component if the change affects game rules or session state.
+
+## Common Change Paths
+
+### Adding or Changing an API Operation
+
+Usually update all of these:
+
+- `src/server/orpc/contract.ts`
+- `src/server/orpc/router.ts`
+- `src/app/api/<route>/route.ts`
+- client hook or caller in `src/hooks/` or `src/lib/orpc/client.ts`
+- server logic in `src/server/logic/**`
+- repository/persistence code if data changes
+
+If the endpoint has non-trivial cost or mutation behavior, also review:
+
+- `src/server/security/api-protection.ts`
+- domain errors in `src/server/domain/errors.ts`
+
+### Adding Persisted Data
+
+Usually update all of these:
+
+- `prisma/schema.prisma`
+- a new Prisma migration
+- repository or persistence layer in `src/server/dataRepository/**` or `src/server/persistence/**`
+- serializers/parsers for `metadataJson`, `payloadJson`, or score snapshots if applicable
+- any UI hydration that depends on the new field
+
+If the field affects user profile, quotas, or stats, also inspect:
+
+- `src/server/user-profile.ts`
+- `src/server/persistence/userStats.ts`
+- `src/server/logic/common/planQuota.ts`
+
+### Adding Game UI
+
+Usually update all of these:
+
+- game-specific components in `src/components/Trivia/` or `src/components/Crossword/`
+- shared controls in `src/components/common/`
+- Jotai atoms if client state shape changes
+- locale messages in both `messages/en.json` and `messages/es.json`
+
+If the feature changes state restoration or game startup, also inspect:
+
+- mode providers
+- session-state endpoints
+- end-game modal and score snapshot mapping
+
+### Adding Daily, Themed, Starter, or Public Behavior
+
+Do not assume a feature applies to every mode equally.
+
+- `daily` is pre-generated and date-bound
+- `themed` is generated on demand, authenticated, quota-limited, and Redis-coordinated
+- `starter` is curated persisted content
+- `public` is derived from completed themed sessions and played through `PublicGameAttempt`
+- `mini-crossword` is daily-only
+
+If a feature affects session ownership, scoring, power-ups, or metadata, verify whether it must also work for starter/public flows.
+
+## State Management
+
+Game UI state is Jotai-based:
+
+- `src/store/atoms/triviaAtom.ts`
+- `src/store/atoms/crosswordAtom.ts`
+- `src/store/atoms/miniCrosswordAtom.ts`
+- `src/store/atoms/uiAtom.ts`
+
+Mode-specific providers keep session state isolated:
+
+- `src/components/Trivia/TriviaModeProvider.tsx`
+- `src/components/Crossword/CrosswordModeProvider.tsx`
+
+The home page resets game state on entry.
+
+## Persistence Model
+
+Current Prisma models of interest:
+
+- `User`
+- `DailyGame`
+- `GameSession`
+- `StarterGame`
+- `PublicGame`
+- `PublicGameAttempt`
+- `GameEvent`
+- `UserStats`
+
+Important enum/runtime concepts:
+
+- `GameType`: `TRIVIA`, `CROSSWORD`, `MINI_CROSSWORD`
+- `GameMode`: `DAILY`, `THEMED`, `STARTER`
+- `SessionStatus`: `ACTIVE`, `FINISHED`, `GAVE_UP`
+- `PlanTier`: `FREE`, `PRO`
+
+Notes:
+
+- `GameSession` stores AI usage, cost, content metadata, and optional links to `DailyGame` or `StarterGame`
+- public games are derived from finished themed sessions
+- user stats are persisted in `UserStats`
+
+## Redis and Coordination
+
+Redis is not just caching. It is used for several core runtime behaviors:
+
+- rate limiting
+- daily generation gate locking
+- themed generation cancellation/supersession
+- prepared themed game storage
+
+Key files:
+
+- `src/server/security/api-protection.ts`
+- `src/server/security/daily-generation-gate.ts`
+- `src/server/logic/preparedThemedGameStore.ts`
+- `src/server/redis.ts`
+
+## Auth, Guest Access, and Actors
+
+- Clerk is the source of authenticated identity
+- guest access is supported through signed cookies in `src/server/auth/guest.ts`
+- many gameplay actions operate on an `actorId`, not strictly a Clerk user ID
+- for guest-capable modes, the actor may be a signed guest identity
+
+When changing auth or ownership logic, inspect:
+
+- `src/server/orpc/helpers.ts`
+- `src/server/security/api-protection.ts`
+- `src/server/auth/guest.ts`
+- `src/server/user-profile.ts`
+
+Rule of thumb:
+
+- use `userId` when a feature truly requires an authenticated account
+- use `actorId` when the feature must also work for guests or public play
+
+## AI and Generation
+
+Model and generation configuration lives in `src/config/games.ts`.
+
+Current highlights:
+
+- trivia generation uses `openai/gpt-5.2`
+- crossword generation uses `openai/gpt-5.2`
+- some auxiliary work uses `openai/gpt-4o-mini`
+- crossword themed fill assistance can use `openai/gpt-4o`
+
+Relevant logic folders:
+
+- `src/server/logic/trivia/`
+- `src/server/logic/crossword/`
+- `src/server/logic/topics/`
+- `src/server/logic/common/`
+
+Crossword generation internals are under `src/server/logic/crossword/generator/`.
+
+If you touch generation behavior, also consider:
+
+- AI usage and cost capture
+- content metadata persisted into sessions
+- cancellation/supersession for themed generation
+- daily generation gate behavior
+- mobile vs desktop crossword size differences
+
+## Topics and Localization
+
+- Locale messages live in `messages/en.json` and `messages/es.json`
+- `yarn i18n:validate` enforces key parity
+- initial home/explore topic hydration comes from the curated local list in `src/components/pages/Topics.ts`
+- game-language normalization and initial topic selection live in `src/lib/game-topic-hydration.ts`
+
+If you add a user-facing string, update both locale files.
+
+## UI Organization
+
+Main UI folders:
+
+- `src/components/pages/` for page-level shells
+- `src/components/Trivia/` for trivia gameplay
+- `src/components/Crossword/` for crossword and mini-crossword gameplay
+- `src/components/public-games/` for share/play flows
+- `src/components/common/` for reusable game UI
+- `src/components/base/` for low-level primitives
+
+Styling uses SCSS modules plus global theme files in `src/styles/`.
+
+## Operational Notes
+
+- `messages/` is at the repo root, not under `src/`
+- `README.md` is still generic and not a reliable project guide
+- many API routes are named one-to-one with ORPC operations; change the contract and router together
+- `mini-crossword` is daily-only, so do not assume themed/starter/public support exists for it
+- starter/public flows are newer than the original daily/themed architecture and need to be preserved when refactoring session ownership or scoring
+
+## Invariants To Preserve
+
+- Keep `messages/en.json` and `messages/es.json` in sync
+- Keep ORPC contract, router handler, and route wrapper aligned
+- Do not break guest-capable flows by assuming every actor is a Clerk user
+- Do not bypass rate limiting or generation gates unintentionally
+- Preserve AI usage, cost, and content metadata when generation/session behavior changes
+- Preserve session scoring snapshots and end-game flows when changing trivia or crossword rules
+- Preserve starter and public compatibility when refactoring themed session output
+
+## Feature Checklist
+
+Before considering a feature complete, check:
+
+1. Does it apply to daily, themed, starter, public, or only one of them?
+2. Does it need authenticated `userId`, guest-safe `actorId`, or both?
+3. Does it need a Prisma change, Redis change, or only UI/client state?
+4. Did you update both locale files?
+5. Did you update ORPC contract/router and not only the route handler?
+6. Did you verify rate limiting, quotas, or generation gates if the feature changes game creation or mutations?
+7. Did you preserve session restore, finalize, give-up, and score display behavior?
+
+## High-Value Files To Read First
+
+- `package.json`
+- `prisma/schema.prisma`
+- `src/config/games.ts`
+- `src/server/orpc/contract.ts`
+- `src/server/orpc/router.ts`
+- `src/server/security/api-protection.ts`
+- `src/server/logic/publicGames.ts`
+- `src/server/logic/common/planQuota.ts`
+- `src/providers/Providers.tsx`
+- `src/app/[locale]/layout.tsx`

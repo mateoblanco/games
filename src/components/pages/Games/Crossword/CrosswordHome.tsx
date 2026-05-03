@@ -1,11 +1,11 @@
 'use client';
 
 import Crossword from "@/components/Crossword/Crossword";
+import { CrosswordGameProvider } from "@/components/Crossword/CrosswordGameProvider";
 import { CrosswordModeProvider } from "@/components/Crossword/CrosswordModeProvider";
 import Prompt from "@/components/common/Prompt/Prompt";
 import StartDailyGame from "@/components/common/StartGame/StartDailyGame/StartDailyGame";
 import StartThemedGame from "@/components/common/StartGame/StartThemedGame/StartThemedGame";
-import { canGuestAccessGameMode } from "@/config/games";
 import { Difficulty } from "@/server/logic/types";
 import ToggleGroup from "@/components/base/ToggleGroup/ToggleGroup";
 import { useCrosswordQueries } from "@/hooks/GameQueries/useCrosswordQueries";
@@ -18,7 +18,7 @@ import {
 import { useSetEmptyData } from "@/store/atoms/setters";
 import { useAtom } from "jotai";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import styles from './CrosswordHome.module.scss';
 import { uiAtom } from "@/store/atoms/uiAtom";
@@ -29,6 +29,13 @@ import { trackEvent } from "@/utils/mixpanel/mixpanel";
 import OnBoardingGames from "@/components/common/OnBoardingGames/OnBoardingGames";
 import Spinner from "@/components/base/Spinner/Spinner";
 
+type SelectedStarterGame = {
+  slug: string;
+  locale: string;
+  topic: string;
+  difficulty: Difficulty;
+};
+
 const CrosswordHome = () => {
 
   const [uiData, setUiData] = useAtom(uiAtom);
@@ -38,6 +45,7 @@ const CrosswordHome = () => {
   const [themedCrosswordData, setThemedCrosswordData] = useAtom(crosswordThemedAtom);
   const [dailyCrosswordData, setDailyCrosswordData] = useAtom(crosswordDailyAtom);
   const [mode, setMode] = useState<GameMode>("themed");
+  const [selectedStarterGame, setSelectedStarterGame] = useState<SelectedStarterGame | null>(null);
   const t = useTranslations('Prompt');
   const tOnBoardingGames = useTranslations("Games.Crossword.OnBoardingGames");
   const setEmptyData = useSetEmptyData();
@@ -48,43 +56,76 @@ const CrosswordHome = () => {
   const setCrosswordData = mode === "daily" ? setDailyCrosswordData : setThemedCrosswordData;
   const activeQuery = mode === "daily" ? daily : themed;
   const [isPromptFocused, setIsPromptFocused] = useState(false);
+  const hasTrackedAccessEvent = useRef(false);
 
   const { isMobile, isTablet } = useDeviceType();
 
 
   useEffect(() => {
+    if (hasTrackedAccessEvent.current || !user.authLoaded) {
+      return;
+    }
+
+    hasTrackedAccessEvent.current = true;
     trackEvent({
       eventName: "AccessEvent",
       page: "CrosswordHome",
       isGuest: !isAuthenticated,
       device: isMobile ? "Mobile" : isTablet ? "Tablet" : "Desktop",
     })
-  }, [])
+  }, [isAuthenticated, isMobile, isTablet, user.authLoaded])
 
 
   useEffect(() => {
-    setUiData(prev => ({ ...prev, gameActive: GameType.CROSSWORD, isPlaying: false }));
+    setUiData(prev => ({ ...prev, gameActive: GameType.CROSSWORD, isPublicGame: false, isPlaying: false }));
   }, [setUiData]);
 
   const handleStartGameChange = (start: boolean) => {
     setUiData(prev => ({ ...prev, isPlaying: start }));
   };
 
-  const handleStart = () => {
-    const hasGeneratedCrossword =
-      Boolean(crosswordData.game.grid?.length) && crosswordData.game.annotations.length > 0;
-
-    if (mode === "daily" && !hasGeneratedCrossword) {
+  const handleStart = async () => {
+    if (mode === "daily" && dailyCrosswordData.dailyAvailability !== "available") {
       return;
     }
 
+    if (mode === "themed") {
+      if (selectedStarterGame) {
+        await themed.onGetStarter(selectedStarterGame);
+        handleStartGameChange(true);
+        setSelectedStarterGame(null);
+        return;
+      }
+
+      if (!themedCrosswordData.preparedToken) {
+        return;
+      }
+    }
+
+    await activeQuery.onStart?.();
     handleStartGameChange(true);
   };
 
   const handleCancel = () => {
     activeQuery.cancel();
     setEmptyData(mode === "daily" ? "crossword-daily" : "crossword-themed");
+    setSelectedStarterGame(null);
     handleStartGameChange(false);
+  };
+
+  const handleGetStarter = async (params: {
+    slug: string;
+    locale: string;
+    topic: string;
+    difficulty: Difficulty;
+  }) => {
+    setSelectedStarterGame(params);
+    setThemedCrosswordData(prev => ({
+      ...prev,
+      topic: params.topic,
+      difficulty: params.difficulty,
+      language: params.locale,
+    }));
   };
 
   const handleConfigChange = (config: GameConfig) => {
@@ -123,6 +164,7 @@ const CrosswordHome = () => {
       isGuest: !isAuthenticated,
     })
     setMode(nextMode);
+    setSelectedStarterGame(null);
     handleStartGameChange(false);
   };
 
@@ -131,9 +173,14 @@ const CrosswordHome = () => {
 
     if (uiData.isPlaying || gameAlreadyStarted) {
       return (
-        <CrosswordModeProvider mode="themed" gameType={GameType.CROSSWORD}>
-          <Crossword setStartGame={handleStartGameChange} gameType={GameType.CROSSWORD} />
-        </CrosswordModeProvider>
+        <CrosswordGameProvider
+          gameType={GameType.CROSSWORD}
+          setStartGame={handleStartGameChange}
+        >
+          <CrosswordModeProvider mode="themed" gameType={GameType.CROSSWORD}>
+            <Crossword />
+          </CrosswordModeProvider>
+        </CrosswordGameProvider>
       );
     }
 
@@ -141,6 +188,7 @@ const CrosswordHome = () => {
       <StartThemedGame
         starterGame={!isAuthenticated && user.authLoaded}
         isLoading={themed.isLoading}
+        isStarting={themed.isStarting}
         onStart={handleStart}
         onCancel={handleCancel}
         gameType={GameType.CROSSWORD}
@@ -158,15 +206,21 @@ const CrosswordHome = () => {
 
     if (uiData.isPlaying || gameAlreadyStarted) {
       return (
-        <CrosswordModeProvider mode="daily" gameType={GameType.CROSSWORD}>
-          <Crossword setStartGame={handleStartGameChange} gameType={GameType.CROSSWORD} />
-        </CrosswordModeProvider>
+        <CrosswordGameProvider
+          gameType={GameType.CROSSWORD}
+          setStartGame={handleStartGameChange}
+        >
+          <CrosswordModeProvider mode="daily" gameType={GameType.CROSSWORD}>
+            <Crossword />
+          </CrosswordModeProvider>
+        </CrosswordGameProvider>
       );
     }
 
     return (
       <StartDailyGame
         isLoading={daily.isLoading}
+        isStarting={daily.isStarting}
         onStart={handleStart}
         onCancel={handleCancel}
         gameType={GameType.CROSSWORD}
@@ -181,8 +235,12 @@ const CrosswordHome = () => {
   const themedLimitReached = isAuthenticated
     && user.themedGenerationLimits.crossword.remaining !== null
     && user.themedGenerationLimits.crossword.remaining <= 0;
-  const hasGeneratedCrossword = Boolean(crosswordData.game.grid?.length) && crosswordData.game.annotations.length > 0;
-  const gameShouldBeShown = activeQuery.isLoading || hasGeneratedCrossword;
+  const starterGameSelected = mode === "themed" && !isAuthenticated && user.authLoaded && selectedStarterGame !== null;
+  const hasPreparedCrossword =
+    mode === "daily"
+      ? dailyCrosswordData.dailyAvailability === "available" || (Boolean(crosswordData.game.grid?.length) && crosswordData.game.annotations.length > 0)
+      : Boolean(themedCrosswordData.preparedToken) || (Boolean(crosswordData.game.grid?.length) && crosswordData.game.annotations.length > 0);
+  const gameShouldBeShown = activeQuery.isLoading || activeQuery.isStarting || hasPreparedCrossword || starterGameSelected;
   const limitReachedMessageShouldBeShown = mode === "themed" && themedLimitReached && !gameShouldBeShown;
   const authLoadingShouldBeShown =
     mode === "themed" && !gameShouldBeShown && !limitReachedMessageShouldBeShown && !user.authLoaded;
@@ -243,7 +301,7 @@ const CrosswordHome = () => {
             {onBoardingGamesShouldBeShown && <motion.div className={styles.prompt_container}>
               <OnBoardingGames
                 gameType="CROSSWORD"
-                onGetStarter={themed.onGetStarter}
+                onGetStarter={handleGetStarter}
                 title={tOnBoardingGames('heading')}
                 subtitle={tOnBoardingGames('subtitle')}
               />

@@ -13,6 +13,7 @@ type TriviaScoringQuestion = {
   correctAnswerId: string;
   userAnswerId: string | null;
   userRepeatAnswerId: string | null;
+  powerUp: "bomb" | "repeat" | "skip" | null;
 };
 
 type TriviaScoringSessionShape = {
@@ -41,7 +42,10 @@ export const buildTriviaScoreSnapshot = (session: TriviaScoringSessionShape): Tr
   const totalQuestions = session.questions.length;
   const correctAnswers = session.questions.reduce((total, question) => {
     const effectiveAnswerId = question.userRepeatAnswerId ?? question.userAnswerId;
-    return total + (effectiveAnswerId === question.correctAnswerId ? 1 : 0);
+    const answeredCorrectly = effectiveAnswerId === question.correctAnswerId;
+    const resolvedWithSkip = effectiveAnswerId === null && question.powerUp === "skip";
+
+    return total + (answeredCorrectly || resolvedWithSkip ? 1 : 0);
   }, 0);
 
   const powerUpsUsed = Math.max(0, session.powerUpsUsedCount);

@@ -21,7 +21,11 @@ import { trackEvent } from "@/utils/mixpanel/mixpanel";
 import { useUser } from "@/providers/UserProvider";
 import CloseIcon from "@/assets/icons/close.svg";
 import { AuthSignUpButton } from "@/components/common/AuthRedirectButtons/AuthRedirectButtons";
-
+import CopyIcon from "@/assets/icons/copy.svg";
+import CheckIcon from "@/assets/icons/check.svg";
+import LeaderBoard from "@/components/public-games/LeaderBoard/LeaderBoard";
+import { LeaderboardEntry, PublicGameConfig } from "@/components/public-games/types";
+import Switch from "@/components/base/Switch/Switch";
 
 type Props = {
     openModal: boolean;
@@ -31,6 +35,7 @@ type Props = {
         label: string,
         onClick: () => void,
     },
+    // esto que te lleve a la home del juego que estas.
     onTryAnotherTopicButton: {
         label: string,
         onClick: () => void,
@@ -38,6 +43,16 @@ type Props = {
     onPlayAnotherGameButton: {
         label: string,
         onClick: () => void,
+    },
+    publicLink?: {
+        url: string | null,
+        onCopy: () => void,
+        isPublic: boolean,
+        onEnable: () => Promise<void> | void,
+        isEnabling?: boolean,
+        isLoading?: boolean,
+        isCopied?: boolean,
+        hasError?: boolean,
     },
     gameType: GameType,
     time?: string,
@@ -47,7 +62,9 @@ type Props = {
     topic: string,
     difficulty: Difficulty,
     gameMode: GameMode,
-
+    leaderboard?: LeaderboardEntry[],
+    publicGameConfig?: PublicGameConfig,
+    currentPlayerAttemptId?: string | null,
 }
 
 const EndGameModal = (props: Props) => {
@@ -59,6 +76,13 @@ const EndGameModal = (props: Props) => {
         [styles.trivia]: props.gameType === GameType.TRIVIA,
         [styles.mini_crossword]: props.gameType === GameType.MINI_CROSSWORD,
     });
+    const showPublicLeaderboard = props.gameMode === "public"
+        && Boolean(props.leaderboard)
+        && Boolean(props.publicGameConfig);
+    const publicLinkDisabled = Boolean(
+        props.publicLink
+        && (!props.publicLink.isPublic || props.publicLink.isLoading || props.publicLink.isEnabling || !props.publicLink.url)
+    );
 
 
     const headingClasses = classNames(styles.modal_heading, {
@@ -95,9 +119,211 @@ const EndGameModal = (props: Props) => {
         return <Icon width={102} height={120} className={styles.medal_icon} />;
     }, [props.medal]);
 
+    {/* si es daily y sos guest te tiene que pedir login */ }
+    {/* si es themed y sos guest te tiene que pedir login */ }
+    {/* si es public y sos guest te tiene que pedir login */ }
+    {/* si es public yte tiene que mostrar el leaderboard */ }
+    const renderButtons = () => {
+        if (props.gameMode === "daily" && !isAuthenticated) {
+            return (
+                <>
+                    <AuthSignUpButton mode="modal" oauthFlow="redirect">
+                        <Button
+                            label={t('play_your_own_theme_label')}
+                            type="button" 
+                            variant={props.gameType}
+                            onClick={() => {
+                                trackEvent({
+                                    eventName: "ClickPlayYourOwnTheme",
+                                    gameType: props.gameType,
+                                    isGuest: !isAuthenticated,
+                                    mode: props.gameMode,
+                                })
+                            }}
+                        />
+                    </AuthSignUpButton>
+                    <Button
+                        label={props.onPlayAnotherGameButton.label}
+                        type="button"
+                        variant={"secondary"}
+                        onClick={() => {
+                            trackEvent({
+                                eventName: "ClickPlayAnotherGame",
+                                gameType: props.gameType,
+                                isGuest: !isAuthenticated,
+                                mode: props.gameMode,
+                            })
+                            props.onPlayAnotherGameButton.onClick();
+                        }}
+                    />
+                </>
+            )
+        } else if (props.gameMode === "daily" && isAuthenticated) {
+            return (
+                <>
+                    <Button
+                        label={t('play_your_own_theme_label')}
+                        type="button" variant={props.gameType}
+                        onClick={() => {
+                            props.onTryAnotherTopicButton.onClick();
+                            trackEvent({
+                                eventName: "ClickTryAnotherTopic",
+                                gameType: props.gameType,
+                                isGuest: !isAuthenticated,
+                                mode: props.gameMode,
+                            })
+                        }}
+                    />
+                    <Button
+                        label={props.onPlayAnotherGameButton.label}
+                        type="button"
+                        variant={"secondary"}
+                        onClick={() => {
+                            trackEvent({
+                                eventName: "ClickPlayAnotherGame",
+                                gameType: props.gameType,
+                                isGuest: !isAuthenticated,
+                                mode: props.gameMode,
+                            })
+                            props.onPlayAnotherGameButton.onClick();
+                        }}
+                    />
+                </>
+            )
+        } else if (props.gameMode === "public" && !isAuthenticated) {
+            return (
+                <>
+                <AuthSignUpButton mode="modal" oauthFlow="redirect">
+                        <Button
+                            label={t('play_your_own_theme_label')}
+                            type="button" variant={props.gameType}
+                            onClick={() => {
+                                trackEvent({
+                                    eventName: "ClickPlayYourOwnTheme",
+                                    gameType: props.gameType,
+                                    isGuest: !isAuthenticated,
+                                    mode: props.gameMode,
+                                })
+                            }}
+                        />
+                    </AuthSignUpButton>
+                    <Button
+                        label={props.onPlayAnotherGameButton.label}
+                        type="button"
+                        variant={"secondary"}
+                        onClick={() => {
+                            trackEvent({
+                                eventName: "ClickPlayAnotherGame",
+                                gameType: props.gameType,
+                                isGuest: !isAuthenticated,
+                                mode: props.gameMode,
+                            })
+                            props.onPlayAnotherGameButton.onClick();
+                        }}
+                    />
+                </>
+
+            )
+        } else if (props.gameMode === "public" && isAuthenticated) {
+            return (
+                <>
+                    <Button
+                        label={props.onTryAnotherTopicButton.label}
+                        type="button" variant={props.gameType}
+                        onClick={() => {
+                            props.onTryAnotherTopicButton.onClick();
+                            trackEvent({
+                                eventName: "ClickTryAnotherTopic",
+                                gameType: props.gameType,
+                                isGuest: !isAuthenticated,
+                                mode: props.gameMode,
+                            })
+                        }}
+                    />
+                </>
+
+            )
+        } else if (props.gameMode === "themed" && !isAuthenticated) {
+            return (
+                <>
+                    <AuthSignUpButton mode="modal" oauthFlow="redirect">
+                        <Button
+                            label={t('play_your_own_theme_label')}
+                            type="button" variant={props.gameType}
+                            onClick={() => {
+                                trackEvent({
+                                    eventName: "ClickPlayYourOwnTheme",
+                                    gameType: props.gameType,
+                                    isGuest: !isAuthenticated,
+                                    mode: props.gameMode,
+                                })
+                            }}
+                        />
+                    </AuthSignUpButton>
+
+                    <Button
+                        label={props.onPlayAnotherGameButton.label}
+                        type="button"
+                        variant="secondary"
+                        onClick={() => {
+                            props.onPlayAnotherGameButton.onClick();
+                            trackEvent({
+                                eventName: "ClickPlayAnotherGame",
+                                gameType: props.gameType,
+                                isGuest: !isAuthenticated,
+                                mode: props.gameMode,
+                            })
+                        }}
+                    />
+                </>
+
+            )
+        } else if (props.gameMode === "themed" && isAuthenticated) {
+            return (
+                <>
+                    <Button
+                        label={props.onTryAnotherTopicButton.label}
+                        type="button" variant={props.gameType}
+                        onClick={() => {
+                            props.onTryAnotherTopicButton.onClick();
+                            trackEvent({
+                                eventName: "ClickTryAnotherTopic",
+                                gameType: props.gameType,
+                                isGuest: !isAuthenticated,
+                                mode: props.gameMode,
+                            })
+                        }}
+                    />
+                    <Button
+                        label={props.onPlayAnotherGameButton.label}
+                        type="button"
+                        variant="secondary"
+                        onClick={() => {
+                            props.onPlayAnotherGameButton.onClick();
+                            trackEvent({
+                                eventName: "ClickPlayAnotherGame",
+                                gameType: props.gameType,
+                                isGuest: !isAuthenticated,
+                                mode: props.gameMode,
+                            })
+                        }}
+                    />
+                </>
+            )
+        } else {
+            return null
+        }
+
+    }
+
 
     return (
-        <Modal open={props.openModal} onOpenChange={props.onOpenChange} withoutBorder={true}>
+        <Modal
+            open={props.openModal}
+            onOpenChange={props.onOpenChange}
+            withoutBorder={true}
+            scrollable={showPublicLeaderboard}
+        >
             <div className={wrapperClasses}>
                 <div className={headingClasses}>
                     <div className={styles.close_button}>
@@ -117,9 +343,10 @@ const EndGameModal = (props: Props) => {
                                 animate={{ opacity: 1, scale: 1 }}
                                 exit={{ opacity: 0, scale: 0.5 }}
                                 transition={{ duration: 0.2, delay: 0.2 }}
+                                style={{ position: "relative" }}
                             >
                                 {MedalIcon}
-                                <motion.span className={styles.deco} style={{ top: "20%", left: "-5%" }}
+                                <motion.span className={styles.deco} style={{ top: "20%", left: "-30%" }}
                                     initial={{ opacity: 0, scale: 0.5 }}
                                     animate={{ opacity: [0.8, 1, 0.8], scale: [0.8, 1.2, 0.8], rotate: [0, 10, 0] }}
                                     exit={{ opacity: 0, scale: 0.5 }}
@@ -127,7 +354,7 @@ const EndGameModal = (props: Props) => {
                                 >
                                     <StarDecorationIcon width={16} height={16} />
                                 </motion.span>
-                                <motion.span className={styles.deco} style={{ bottom: "25%", left: "10%" }}
+                                <motion.span className={styles.deco} style={{ bottom: "20%", left: "-20%" }}
                                     initial={{ opacity: 0, scale: 0.5 }}
                                     animate={{ opacity: [0.8, 1, 0.8], scale: [1, 1.3, 1] }}
                                     exit={{ opacity: 0, scale: 0.5 }}
@@ -135,7 +362,7 @@ const EndGameModal = (props: Props) => {
                                 >
                                     <CircleDecorationIcon width={8} height={8} />
                                 </motion.span>
-                                <motion.span className={styles.deco} style={{ bottom: "30%", right: "-5%" }}
+                                <motion.span className={styles.deco} style={{ bottom: "10%", right: "-20%" }}
                                     initial={{ opacity: 0, scale: 0.5 }}
                                     animate={{ opacity: [0.8, 1, 0.8], scale: [0.9, 1.3, 0.9], rotate: [0, -10, 0] }}
                                     exit={{ opacity: 0, scale: 0.5 }}
@@ -144,7 +371,7 @@ const EndGameModal = (props: Props) => {
                                     <StarDecorationIcon width={16} height={16} />
 
                                 </motion.span>
-                                <motion.span className={styles.deco} style={{ top: "10%", right: "5%" }}
+                                <motion.span className={styles.deco} style={{ top: "10%", right: "-35%" }}
                                     initial={{ opacity: 0, scale: 0.5 }}
                                     animate={{ opacity: [0.6, 1, 0.6], scale: [0.8, 1.2, 0.8] }}
                                     exit={{ opacity: 0, scale: 0.5 }}
@@ -184,68 +411,81 @@ const EndGameModal = (props: Props) => {
                             </p>
                         </div>
                     </div>
-                </div>
-                <div className={styles.modal_actions}>
-                    {props.gameMode === "daily" && <>
-                        <Button
-                            label={props.onPlayAnotherGameButton.label}
-                            type="button"
-                            variant={props.gameType}
-                            onClick={() => {
-                                trackEvent({
-                                    eventName: "ClickPlayAnotherGame",
-                                    gameType: props.gameType,
-                                    isGuest: !isAuthenticated,
-                                    mode: props.gameMode,
-                                })
-                                props.onPlayAnotherGameButton.onClick();
-                            }}
-                        />
-                    </>}
+                    {props.publicLink && (
+                        <div className={styles.public_link_container}>
+                            {/* <p className={styles.public_link_title}>{t('public_link_title')}</p>
+                            <p className={styles.public_link_subtitle}>{t('public_link_subtitle')}</p> */}
+                            <div className={styles.public_link_toggle}>
+                                <Switch
+                                    label={t('public_link_title')}
+                                    checked={props.publicLink.isPublic}
+                                    labelPosition="left"
+                                    onChange={(checked) => {
+                                        if (checked && !props.publicLink!.isPublic) {
+                                            void props.publicLink!.onEnable();
+                                        }
+                                    }}
+                                    disabled={Boolean(
+                                        props.publicLink.isLoading
+                                        || props.publicLink.isEnabling
+                                        || props.publicLink.isPublic
+                                        || !props.publicLink.url
+                                    )}
+                                />
+                                <p className={styles.public_link_helper}>
+                                    {props.publicLink.isPublic
+                                        ? t('public_link_helper_label')
+                                        : t('public_link_subtitle')}
+                                </p>
+                                {/* {props.publicLink.hasError && (
+                                    <p className={styles.public_link_error}>{t('public_link_error_label')}</p>
+                                )} */}
+                            </div>
+                            <div className={classNames(styles.public_link_row, {
+                                [styles.public_link_row_disabled]: publicLinkDisabled,
+                            })}>
+                                <input
+                                    className={styles.public_link_value}
+                                    readOnly
+                                    disabled={publicLinkDisabled}
+                                    aria-label={"Public link"}
+                                    value={props.publicLink.url ?? (props.publicLink.isLoading ? t('public_link_loading_label') : "")}
+                                     />
 
-                    {props.gameMode === "themed" && <>
-                        {isAuthenticated ? <Button
-                            label={props.onTryAnotherTopicButton.label}
-                            type="button" variant={props.gameType}
-                            onClick={() => {
-                                props.onTryAnotherTopicButton.onClick();
-                                trackEvent({
-                                    eventName: "ClickTryAnotherTopic",
-                                    gameType: props.gameType,
-                                    isGuest: !isAuthenticated,
-                                    mode: props.gameMode,
-                                })
-                            }}
-                        /> : <AuthSignUpButton mode="modal" oauthFlow="redirect">
-                            <Button
-                                label={t('play_your_own_theme_label')}
-                                type="button" variant={props.gameType}
-                                onClick={() => {
-                                    trackEvent({
-                                        eventName: "ClickPlayYourOwnTheme",
-                                        gameType: props.gameType,
-                                        isGuest: !isAuthenticated,
-                                        mode: props.gameMode,
-                                    })
-                                }}
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    ariaLabel={props.publicLink.isCopied ? t('link_copied_label') : t('copy_link_label')}
+                                    icon={props.publicLink.isCopied ? <CheckIcon width={14} height={14} /> : <CopyIcon width={14} height={14} />}
+                                    onClick={() => {
+                                        props.publicLink!.onCopy();
+                                        trackEvent({
+                                            eventName: "CopyGameLink",
+                                            gameType: props.gameType,
+                                            isGuest: !isAuthenticated,
+                                        })
+                                    }}
+                                    isLoading={Boolean(props.publicLink.isLoading || props.publicLink.isEnabling)}
+                                    disabled={publicLinkDisabled}
+                                />
+                            </div>
+                        </div>
+                    )}
+                    {showPublicLeaderboard && props.leaderboard && props.publicGameConfig && (
+                        <div className={styles.leaderboard_section}>
+                            <LeaderBoard
+                                leaderboard={props.leaderboard}
+                                gameType={props.gameType}
+                                gameConfig={props.publicGameConfig}
+                                currentPlayerAttemptId={props.currentPlayerAttemptId}
                             />
-                        </AuthSignUpButton>}
-                        <Button
-                            label={props.onPlayAnotherGameButton.label}
-                            type="button"
-                            variant="secondary"
-                            onClick={() => {
-                                props.onPlayAnotherGameButton.onClick();
-                                trackEvent({
-                                    eventName: "ClickPlayAnotherGame",
-                                    gameType: props.gameType,
-                                    isGuest: !isAuthenticated,
-                                    mode: props.gameMode,
-                                })
-                            }}
-                        />
-                    </>}
+                        </div>
+                    )}
+                </div>
 
+
+                <div className={styles.modal_actions}>
+                    {renderButtons()}
                 </div>
             </div>
         </Modal>

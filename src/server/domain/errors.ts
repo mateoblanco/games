@@ -79,6 +79,13 @@ export class ConflictDomainError extends DomainError {
   }
 }
 
+export class PublicGameAlreadyStartedDomainError extends ConflictDomainError {
+  constructor(message = "This public game was already played by the current player") {
+    super(message, "CONFLICT");
+    this.name = "PublicGameAlreadyStartedDomainError";
+  }
+}
+
 export class InternalDomainError extends DomainError {
   constructor(message: string, code: ApiErrorCode = "INTERNAL_ERROR") {
     super({ httpStatus: "INTERNAL_SERVER_ERROR", code, message });

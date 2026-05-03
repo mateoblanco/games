@@ -100,13 +100,50 @@ export const dailyCrosswordPayloadSchema = z.object({
     scoreSnapshot: buildCrosswordScoreSnapshot(session),
   });
   
-  export const toPowerUpsState = (powerUps: CrosswordSessionRepository.CrosswordPowerUpsState) => ({
-    letter: {
-      enabled: powerUps.letter.enabled,
-      remaining: powerUps.letter.remaining,
-    },
+export const toPowerUpsState = (powerUps: CrosswordSessionRepository.CrosswordPowerUpsState) => ({
+  letter: {
+    enabled: powerUps.letter.enabled,
+    remaining: powerUps.letter.remaining,
+  },
     word: {
       enabled: powerUps.word.enabled,
-      remaining: powerUps.word.remaining,
-    },
-  });
+    remaining: powerUps.word.remaining,
+  },
+});
+
+export const toPersistedUserInput = (
+  session: CrosswordSessionRepository.CrosswordSession
+): string[][] => {
+  const userInput: string[][] = session.gridSolution.map((row) =>
+    row.split("").map((cell) => (cell === "#" ? "#" : ""))
+  );
+
+  const solvedWordKeys = new Set(session.solvedWordKeys);
+  for (const annotation of session.annotations) {
+    const wordKey = CrosswordSessionRepository.toSessionWordKey(annotation.index, annotation.vertical);
+    if (!solvedWordKeys.has(wordKey)) {
+      continue;
+    }
+
+    for (let i = 0; i < annotation.length; i += 1) {
+      const row = annotation.vertical ? annotation.start.y + i : annotation.start.y;
+      const col = annotation.vertical ? annotation.start.x : annotation.start.x + i;
+      userInput[row][col] = annotation.answer[i] ?? "";
+    }
+  }
+
+  for (const cellKey of session.powerUpLetterCells) {
+    const [rowStr, colStr] = cellKey.split("-");
+    const row = Number(rowStr);
+    const col = Number(colStr);
+    const value = session.gridSolution[row]?.[col];
+
+    if (!value || value === "#") {
+      continue;
+    }
+
+    userInput[row][col] = value.toUpperCase();
+  }
+
+  return userInput;
+};

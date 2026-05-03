@@ -13,6 +13,7 @@ const createEmptyCrosswordData = (gameMode: GameMode): CrosswordData => ({
         topics: null,
     },
     difficulty: Difficulty.MEDIUM,
+    preparedToken: null,
     gameConfig: {
         checkMode: 'manual',
         timer: {
@@ -67,7 +68,9 @@ const createEmptyCrosswordData = (gameMode: GameMode): CrosswordData => ({
 
 export const emptyCrosswordThemedData: CrosswordData = createEmptyCrosswordData('themed');
 export const emptyCrosswordDailyData: CrosswordData = createEmptyCrosswordData('daily');
+export const emptyCrosswordPublicData: CrosswordData = createEmptyCrosswordData('public');
 export const emptyCrosswordData: CrosswordData = emptyCrosswordThemedData;
 
 export const crosswordThemedAtom = atom<CrosswordData>(emptyCrosswordThemedData);
 export const crosswordDailyAtom = atom<CrosswordData>(emptyCrosswordDailyData);
+export const crosswordPublicAtom = atom<CrosswordData>(emptyCrosswordPublicData);

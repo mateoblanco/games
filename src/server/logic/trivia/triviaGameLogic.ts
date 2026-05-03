@@ -10,6 +10,7 @@ import {
 } from '@/server/domain/errors';
 import { toTriviaProgressPayload, toTriviaSnapshot } from './utils';
 import { isGuestActorId } from '@/server/auth/guest';
+import { PublicGamesLogic } from '@/server/logic/publicGames';
 
 
 const advanceTriviaSession = (
@@ -71,6 +72,14 @@ const assertGuestDailySession = (
   if (isGuestActorId(userId) && !canGuestAccessGameMode("TRIVIA", session.mode)) {
     throw new ConflictDomainError('Guest access is limited to daily trivia sessions');
   }
+};
+
+const isQuestionCountedAsCorrect = (
+  question: TriviaSessionRepository.TriviaSession["questions"][number]
+): boolean => {
+  const effectiveAnswerId = question.userRepeatAnswerId ?? question.userAnswerId;
+  return effectiveAnswerId === question.correctAnswerId
+    || (effectiveAnswerId === null && question.powerUp === "skip");
 };
 
 export const createTriviaGameLogic = () => {
@@ -171,14 +180,13 @@ export const createTriviaGameLogic = () => {
         throw new ConflictDomainError('Can only answer the current trivia question');
       }
 
-      const effectiveAnswerId = found.question.userRepeatAnswerId ?? found.question.userAnswerId;
       return {
         ...toTriviaProgressPayload(params.sessionId, session, {
           questionState: found.question,
           nextQuestionIndex: session.currentQuestionIndex,
           shouldAdvance: false,
         }),
-        isCorrect: Boolean(effectiveAnswerId && effectiveAnswerId === found.question.correctAnswerId),
+        isCorrect: isQuestionCountedAsCorrect(found.question),
       };
     }
 
@@ -188,17 +196,13 @@ export const createTriviaGameLogic = () => {
     }
 
     if (currentQuestionRef.question.resolved) {
-      const effectiveAnswerId =
-        currentQuestionRef.question.userRepeatAnswerId ?? currentQuestionRef.question.userAnswerId;
       return {
         ...toTriviaProgressPayload(params.sessionId, session, {
           questionState: currentQuestionRef.question,
           nextQuestionIndex: session.currentQuestionIndex,
           shouldAdvance: false,
         }),
-        isCorrect: Boolean(
-          effectiveAnswerId && effectiveAnswerId === currentQuestionRef.question.correctAnswerId
-        ),
+        isCorrect: isQuestionCountedAsCorrect(currentQuestionRef.question),
       };
     }
 
@@ -493,7 +497,14 @@ export const createTriviaGameLogic = () => {
 
     await TriviaSessionRepository.saveSession(params.sessionId, nextSession);
 
-    if (!isGuestActorId(session.userId)) {
+    if (session.mode === "public") {
+      await SharedGameRepository.persistPublicGameAttemptOutcome({
+        runtimeSessionId: params.sessionId,
+        status: "GAVE_UP",
+        scoreJson: buildTriviaScoreSnapshot(nextSession),
+        powerUpsUsedCount: nextSession.powerUpsUsedCount,
+      });
+    } else if (!isGuestActorId(session.userId)) {
       await SharedGameRepository.persistFinishedSession({
         sessionId: params.sessionId,
         status: 'GAVE_UP',
@@ -501,6 +512,16 @@ export const createTriviaGameLogic = () => {
         powerUpsUsedCount: nextSession.powerUpsUsedCount,
         events: params.events,
       });
+
+      if (session.mode === "themed") {
+        try {
+          await PublicGamesLogic.ensurePublicGameForCompletedSession({
+            sessionId: params.sessionId,
+          });
+        } catch (error) {
+          console.error("Ensure public trivia link failed", error);
+        }
+      }
     }
 
     return toTriviaProgressPayload(params.sessionId, nextSession, {
@@ -523,7 +544,14 @@ export const createTriviaGameLogic = () => {
       throw new ConflictDomainError('Trivia session is not finished yet');
     }
 
-    if (!isGuestActorId(session.userId)) {
+    if (session.mode === "public") {
+      await SharedGameRepository.persistPublicGameAttemptOutcome({
+        runtimeSessionId: params.sessionId,
+        status: "FINISHED",
+        scoreJson: buildTriviaScoreSnapshot(session),
+        powerUpsUsedCount: session.powerUpsUsedCount,
+      });
+    } else if (!isGuestActorId(session.userId)) {
       await SharedGameRepository.persistFinishedSession({
         sessionId: params.sessionId,
         status: 'FINISHED',
@@ -531,6 +559,16 @@ export const createTriviaGameLogic = () => {
         powerUpsUsedCount: session.powerUpsUsedCount,
         events: params.events,
       });
+
+      if (session.mode === "themed") {
+        try {
+          await PublicGamesLogic.ensurePublicGameForCompletedSession({
+            sessionId: params.sessionId,
+          });
+        } catch (error) {
+          console.error("Ensure public trivia link failed", error);
+        }
+      }
     }
 
     return toTriviaSnapshot(params.sessionId, session);

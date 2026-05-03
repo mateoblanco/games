@@ -1,12 +1,13 @@
 {
     "Prompt": {
-        "heading_crossword":"Pick a topic for your crossword",
+        "heading_crossword": "Pick a topic for your crossword",
         "heading_daily_crossword": "Today’s crossword",
         "heading_daily_trivia": "Today’s trivia",
         "heading_daily_mini_crossword": "Today’s mini crossword",
         "heading_trivia": "Pick a topic for your trivia",
         "placeholder": "Choose one or more topics",
         "trigger_label": "Create game",
+        "random_topic_label": "Pick a random topic",
         "explore_heading": "Explore topics",
         "daily_crossword": "Daily Crossword",
         "daily_trivia": "Daily Trivia",
@@ -14,8 +15,8 @@
         "daily_topic": "Today's topic: {topic}",
         "game_mode_themed": "Themed",
         "game_mode_daily": "Daily",
-        "themed_quota_subtitle":"You have {remaining, plural, =0 {0 themed games available today} one {# themed game available today} other {# themed games available today}} for this game during beta",
-        "themed_quota_subtitle_unlimited":"You have unlimited themed games for this game.",
+        "themed_quota_subtitle": "You have {remaining, plural, =0 {0 themed games available today} one {# themed game available today} other {# themed games available today}} for this game during beta",
+        "themed_quota_subtitle_unlimited": "You have unlimited themed games for this game.",
         "guest_themed_title": "Log in to choose a topic",
         "guest_themed_description": "Create an account to play custom games and pick your favorite topics.",
         "beta_limit_reached_title": "Beta limit reached",
@@ -39,7 +40,7 @@
         "sessionNotOwned": "You do not have access to this game.",
         "rateLimitExceeded": "You're making too many attempts. Please try again shortly.",
         "planLimitReached": "You already used today's themed game quota for this game.",
-        "invalidTopic":"Try a clearer topic, like a person, place, or thing."
+        "invalidTopic": "Try a clearer topic, like a person, place, or thing."
     },
     "UserMenu": {
         "profile": "Profile",
@@ -47,6 +48,7 @@
         "logout": "Log out",
         "sign_in": "Log in",
         "sign_up": "Sign up",
+        "try_first": "Try first",
         "preferences": "Preferences",
         "language": "Language",
         "give_feedback": "Give Feedback"
@@ -79,14 +81,21 @@
         "cancel_label": "Cancel",
         "placeholder": "Your feedback..."
     },
-    "Home":{
+    "LoginInfoModal": {
+        "title": "Sign up to unlock more ways to play",
+        "create_themed_games": "Create your own themed games",
+        "share_with_friends": "Share and play with your friends"
+    },
+    "Home": {
         "heading": "Play or create your own word games",
-        "subtitle": "Choose a topic or try a daily challenge."
+        "subtitle": "Choose a topic or try a daily challenge.",
+        "play_label": "Play",
+        "average_time_description": "Average time to complete the game"
     },
     "Games": {
         "Common": {
             "game_name_crossword": "Crossword",
-            "game_name_crossword_description": "Create a custom crossword on any topic, or play the daily grid.",
+            "game_name_crossword_description": "Create a custom crossword or play the daily grid.",
             "game_name_mini_crossword": "Mini",
             "game_name_mini_crossword_description": "A quick 5×5 daily crossword.",
             "game_name_trivia": "Trivia",
@@ -135,7 +144,6 @@
                 "cancel_label": "Cancel",
                 "play_label": "Play",
                 "disclaimer": "This game is generated with AI and may contain occasional errors",
-    
                 "countdown": "Countdown",
                 "seconds": "Seconds",
                 "timer": "Show timer",
@@ -161,9 +169,20 @@
                 "result": "Result",
                 "time": "Time",
                 "power_ups": "Power ups",
-                "play_your_own_theme_label": "Play your own theme"
+                "play_your_own_theme_label": "Play your own theme",
+                "copy_link_label": "Copy link",
+                "link_copied_label": "Link copied",
+                "public_link_title": "Play with your friends",
+                "public_link_subtitle": "Share this link and compete with others.",
+                "public_link_switch_label": "Enable public game",
+                "public_link_switch_helper_label": "Turn this on to make the link playable.",
+                "public_link_helper_label": "Anyone with this link can play this game.",
+                "public_link_error_label": "Public link unavailable right now.",
+                "public_link_loading_label": "Generating link...",
+                "close_label": "Close"
             },
-            "Header":{
+            "Header": {
+                "share_label": "Share",
                 "Menu": {
                     "give_feedback_label": "Give Feedback",
                     "give_up_label": "Give Up"
@@ -210,7 +229,10 @@
             "OnBoardingGames": {
                 "heading": "Welcome to the crossword",
                 "subtitle": "Try a few topics. Create your own with an account."
-
+            },
+            "MobileToast": {
+                "title": "Better on a larger screen",
+                "description": "For a better experience, open this crossword on a larger screen."
             },
             "Header": {
                 "Menu": {
@@ -249,6 +271,51 @@
                 "word_label": "Guess word",
                 "word_description": "Automatically completes an entire word on the grid."
             }
+        },
+        "Public": {
+            "shared_game_title_crossword": "Play this crossword",
+            "shared_game_title_trivia": "Play this trivia",
+            "shared_game_subtitle": "{ownerName} challenged you. Beat his score.",
+            "difficulty_label": "Difficulty",
+            "config_title": "Game settings",
+            "topic_label": "Topic",
+            "config_timer_label": "Timer",
+            "language_label": "Language",
+            "language_en": "English",
+            "language_es": "Español",
+            "countdown_label": "Countdown",
+            "timer_value": "Timer",
+            "power_ups_label": "Power ups",
+            "bomb_label": "Bomb",
+            "bomb_description": "Removes two wrong answers from the current question.",
+            "repeat_label": "Repeat",
+            "repeat_description": "Lets you answer the same question one more time.",
+            "skip_label": "Skip",
+            "skip_description": "Skips the current question without answering it.",
+            "letter_label": "Guess letter",
+            "letter_description": "Reveals a correct letter in a word of your choice.",
+            "word_label": "Guess word",
+            "word_description": "Automatically completes an entire word on the grid.",
+            "player_name_placeholder": "Type your name",
+            "guest_modal_title": "Play this shared game",
+            "guest_modal_description": "Log in or sign up to save your identity, or enter a name to play as a guest.",
+            "sign_in_label": "Log in",
+            "sign_up_label": "Sign up",
+            "guest_modal_divider": "or",
+            "guest_modal_guest_label": "Play as guest",
+            "play_label": "Play",
+            "resume_label": "Resume game",
+            "already_played_label": "Already played",
+            "play_description": "This shared run uses the same fixed settings for everyone.",
+            "resume_description": "You already started this shared game. Resume your current run.",
+            "already_played_description": "You already used your attempt for this shared game.",
+            "unavailable_message": "This shared game does not exist or is no longer available.",
+            "leaderboard_title": "Leaderboard",
+            "table_player": "Player",
+            "table_result": "Result",
+            "table_powerups": "Power ups",
+            "table_time": "Time",
+            "guest_badge": "Guest"
         }
     }
 }

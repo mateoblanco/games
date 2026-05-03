@@ -1,6 +1,7 @@
 import {
   assertTriviaRateLimit,
   createTriviaSession,
+  deleteTriviaSession,
   getCurrentTriviaQuestion,
   getTriviaQuestionById,
   getTriviaSession,
@@ -12,6 +13,7 @@ import {
   type TriviaPowerUp,
   type TriviaRateLimitAction,
   type TriviaSession,
+  type TriviaSessionTimer,
   type TriviaSessionPowerUpsState,
 } from '@/server/game-sessions/trivia-session/session';
 import { RateLimitExceededDomainError } from '@/server/domain/errors';
@@ -20,10 +22,12 @@ export type {
   TriviaPowerUp,
   TriviaRateLimitAction,
   TriviaSession,
+  TriviaSessionTimer,
   TriviaSessionPowerUpsState,
 };
 
 export const createSession = createTriviaSession;
+export const deleteSession = deleteTriviaSession;
 export const getSession = getTriviaSession;
 export const saveSession = saveTriviaSession;
 export const isSessionOwnedByUser = isTriviaSessionOwnedByUser;

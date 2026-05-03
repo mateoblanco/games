@@ -7,6 +7,7 @@ type Props = {
     onCancel: () => void;
     gameType: GameType;
     isLoading: boolean;
+    isStarting?: boolean;
     gameConfig: GameConfig;
     onConfigChange: (config: GameConfig) => void;
     language: string;
@@ -21,6 +22,7 @@ const StartDailyGame = (props: Props) => {
             onCancel={props.onCancel}
             gameType={props.gameType}
             isLoading={props.isLoading}
+            isStarting={props.isStarting}
             gameConfig={props.gameConfig}
             language={props.language}
             title={title}

@@ -5,7 +5,6 @@ import Modal from "@/components/base/Modal/Modal";
 import styles from "./ClueMini.module.scss";
 import { useAtomValue } from "jotai";
 import { useState } from "react";
-import { Annotation } from "@/store/types";
 import { MEDIA_QUERY_CLUES_BREAKPOINT } from "../../constants";
 import { useTranslations } from "next-intl";
 import { useScopedCrosswordAtom } from "../../CrosswordModeProvider";
@@ -16,7 +15,6 @@ type Props = {
     isFinishedGame: boolean;
     acrossClues: React.ReactNode;
     downClues: React.ReactNode;
-    onClickClue: (annotation: Annotation) => void;
     onMoveToAdjacentAvailableWord: (direction: "prev" | "next") => void;
     gameType: GameType.CROSSWORD | GameType.MINI_CROSSWORD;
 }
@@ -49,10 +47,18 @@ const ClueMini = (props: Props) => {
                         <p className={styles.clues_small_container_clue}>{activeWord?.clue}</p>
                     </div>
                     <div className={styles.clues_small_container_actions}>
-                        <button aria-label={"Previous clue"} onClick={() => props.onMoveToAdjacentAvailableWord("prev")}>
+                        <button
+                            type="button"
+                            aria-label={"Previous clue"}
+                            onClick={() => props.onMoveToAdjacentAvailableWord("prev")}
+                        >
                             <ChevronLeftIcon width={16} height={16} />
                         </button>
-                        <button aria-label={"Next clue"} onClick={() => props.onMoveToAdjacentAvailableWord("next")}>
+                        <button
+                            type="button"
+                            aria-label={"Next clue"}
+                            onClick={() => props.onMoveToAdjacentAvailableWord("next")}
+                        >
                             <ChevronRightIcon width={16} height={16} />
                         </button>
                     </div>

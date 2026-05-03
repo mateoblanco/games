@@ -2,7 +2,8 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
 type Params = {
-    topics: string[]
+    topics: string[],
+    showPlaceholder: boolean
 }
 
 const useAnimatedPlaceholder = (params: Params) => {
@@ -13,10 +14,10 @@ const useAnimatedPlaceholder = (params: Params) => {
     
 
     useEffect(() => {
-        const topics = [
+        const topics = params.showPlaceholder ? [
             t('placeholder'),
             ...params.topics,
-        ]
+        ] : params.topics;
 
         if (!topics.length) {
             return;

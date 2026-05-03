@@ -11,13 +11,17 @@ type SignupEvent = {
     eventName: "Signup",
 }
 
+type TryFirstEvent = {
+    eventName: "TryFirst",
+}
+
 type LogoutEvent = {
     eventName: "Logout",
 }
 
 type AccessEvent = {
     eventName: "AccessEvent",
-    page: "Home" | "CrosswordHome" | "TriviaHome" | "MiniCrosswordHome",
+    page: "Home" | "CrosswordHome" | "TriviaHome" | "MiniCrosswordHome" | "PublicTriviaHome" | "PublicCrosswordHome",
     isGuest: boolean,
     device?: "Mobile" | "Tablet" | "Desktop",
 }
@@ -69,6 +73,13 @@ type FocusPromptEvent = {
 
 type ChangePromptEvent = {
     eventName: "ChangePrompt",
+    gameType: GameType,
+    isGuest: boolean,
+    mode: "themed",
+}
+
+type RandomTopicButtonEvent = {
+    eventName: "RandomTopicButton",
     gameType: GameType,
     isGuest: boolean,
     mode: "themed",
@@ -240,14 +251,27 @@ type ClickLoginFromOnBoardingGamesEvent = {
     isGuest: boolean,
 }
 
+type CopyGameLinkEvent = {
+    eventName: "CopyGameLink",
+    gameType: GameType,
+    isGuest: boolean,
+}
 
-export type CommonEventData = LoginEvent | SignupEvent | LogoutEvent | AccessEvent | ClickNavEvent | ClickAvatarEvent | ClickProfile | ClickGiveFeedback | ClickLanguage;
+type ClickPlayPublicGameEvent = {
+    eventName: "ClickPlayPublicGame",
+    gameType: GameType,
+    isGuest: boolean,
+}
+
+
+
+export type CommonEventData = LoginEvent | SignupEvent | TryFirstEvent | LogoutEvent | AccessEvent | ClickNavEvent | ClickAvatarEvent | ClickProfile | ClickGiveFeedback | ClickLanguage;
 export type HomeEventData = ClickHomeCardEvent
 export type CommonGamesEventData = ClickSwitchGameModeEvent | FocusPromptEvent | ChangePromptEvent | ChangeDifficultyEvent
- | ChangeGameLanguageEvent | ClickCreateGameEvent | ClickDailyGameEvent | ChangeGameConfigEvent | ClickQuitGameEvent | ClickTryAnotherTopicEvent
-  | ClickPlayAnotherGameEvent | FinishGameEvent | ClickPlayYourOwnThemeEvent | ClickOnBoardingGameEvent | ClickLoginFromOnBoardingGamesEvent
+    | ChangeGameLanguageEvent | ClickCreateGameEvent | ClickDailyGameEvent | ChangeGameConfigEvent | ClickQuitGameEvent | ClickTryAnotherTopicEvent
+    | ClickPlayAnotherGameEvent | FinishGameEvent | ClickPlayYourOwnThemeEvent | ClickOnBoardingGameEvent | ClickLoginFromOnBoardingGamesEvent | CopyGameLinkEvent | ClickPlayPublicGameEvent | RandomTopicButtonEvent
 export type CrosswordEventData = ClickWordOnGridEvent | ClickClueEvent | ClickOnPowerUpEvent | KeyDownOnGridEvent | ClickCheckAnswersEvent | ClickClearGridEvent | ClickGiveFeedbackEvent | ClickGiveUpEvent;
-export type TriviaEventData = ClickAnswerOptionEvent ;
+export type TriviaEventData = ClickAnswerOptionEvent;
 
 
 export type EventData = CommonEventData | HomeEventData | CrosswordEventData | TriviaEventData | CommonGamesEventData;

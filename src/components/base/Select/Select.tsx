@@ -19,6 +19,7 @@ type Props<T> = {
         hideArrow?: boolean;
         borderNone?: boolean,
         align?: 'start' | 'end',
+        hideValue?:boolean,
     }
     onValueChange: (value: T) => void;
 
@@ -53,7 +54,7 @@ const Select = <T,>(props: Props<T>) => {
                     <span
                         className={styles.sizer}
                         aria-hidden
-                        style={{ width: `calc(${maxChars+2}ch + ${extraPx}px)` }}
+                        style={{ width: props.config?.hideValue ? '15px' : `calc(${maxChars+2}ch + ${extraPx}px)` }}
                     />
                     <span className={styles.triggerContent}>
                         <div className={styles.labelContainer}>
@@ -62,7 +63,7 @@ const Select = <T,>(props: Props<T>) => {
                             {selectedOption && selectedOption.icon ? renderIcon(selectedOption.icon) : null}
                             {props.config?.icon && renderIcon(props.config.icon)}
                         </BaseSelect.Icon>}
-                        <BaseSelect.Value className={styles.Value} />
+                        {!props.config?.hideValue &&<BaseSelect.Value className={styles.Value} />}
                         </div>
                         {!props.config?.hideArrow && <BaseSelect.Icon className={styles.SelectIcon}>
                             <ChevronDownIcon width={10} height={10} />

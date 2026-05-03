@@ -21,12 +21,14 @@
 
   &.crossword {
     // border: 2px solid var(--color-primary-input-border-crossword);
-    background-color: var(--color-primary-input-border-crossword);;
+    background-color: var(--color-primary-input-border-crossword);
+    
   }
 
   &.trivia {
     // border: 2px solid var(--color-primary-input-border-trivia);
-    background-color: var(--color-primary-input-border-trivia);;
+    background-color: var(--color-primary-input-border-trivia);
+    
   }
 
   &:has(.textarea:focus) {
@@ -34,13 +36,15 @@
       outline: 6px solid var(--color-primary-input-outline-focus-crossword);
 
       // border: 2px solid var(--color-primary-input-border-focus-crossword);
-      background-color: var(--color-primary-input-border-focus-crossword);;
+      background-color: var(--color-primary-input-border-focus-crossword);
+      
 
     }
 
     &.trivia {
       outline: 6px solid var(--color-primary-input-outline-focus-trivia);
-      background-color: var(--color-primary-input-border-focus-trivia);;
+      background-color: var(--color-primary-input-border-focus-trivia);
+      
 
       // border: 2px solid var(--color-primary-input-border-focus-trivia);
     }
@@ -67,7 +71,7 @@
 
 }
 
-.content{
+.content {
   width: 100%;
   display: flex;
   flex-direction: column;
@@ -76,10 +80,10 @@
   justify-content: space-between;
   z-index: 2;
   border-radius: 22px;
-    background-color: var(--color-input-background);
-    padding: 16px;
+  background-color: var(--color-input-background);
+  padding: 16px;
 
-    transform-origin: center;
+  transform-origin: center;
 
 
 }
@@ -120,7 +124,19 @@
   display: flex;
   flex-direction: row;
   justify-content: space-between;
+  align-items: flex-start;
   width: 100%;
+  
+  @include tablet {
+    align-items: center;
+
+  }
+}
+
+.submit_actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .mobile_button {
@@ -141,9 +157,15 @@
 
 .options {
   display: flex;
-  flex-direction: row;
-  align-items: center;
+  
   gap: 8px;
+  flex-direction: column;
+  align-items: flex-start;
+
+  @include tablet {
+    flex-direction: row;
+  align-items: center;
+  }
 }
 
 
@@ -162,9 +184,9 @@
   text-align: center;
   font-family: var(--font-bricolage-grotesque);
   user-select: none;
-  
+
   @include tablet {
-      font-size: 32px;
+    font-size: 32px;
   }
 }
 
@@ -173,4 +195,12 @@
   color: var(--color-input-placeholder);
   text-align: center;
   line-height: 1.4;
+}
+
+.random_topic_button {
+  display: none;
+
+  @include tablet {
+    display: block;
+  }
 }

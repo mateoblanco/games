@@ -29,15 +29,23 @@ const GUEST_ROUTE_PATHS = new Set([
   "/api/starter_games",
   "/api/starter_trivia",
   "/api/starter_crossword",
+  "/api/public_game_detail",
+  "/api/public_game_attempt_status",
+  "/api/public_trivia_start",
+  "/api/public_crossword_start",
   "/api/daily_trivia",
+  "/api/daily_trivia_start",
   "/api/daily_crossword",
+  "/api/daily_crossword_start",
   "/api/daily_mini_crossword",
+  "/api/daily_mini_crossword_start",
   "/api/trivia_submit_answer",
   "/api/trivia_apply_powerup",
   "/api/trivia_timeout_question",
   "/api/trivia_give_up",
   "/api/trivia_finalize",
   "/api/trivia_session_state",
+  "/api/crossword_session_state",
   "/api/crossword_check_word",
   "/api/crossword_check_manual",
   "/api/crossword_powerup_letter",
@@ -47,9 +55,9 @@ const GUEST_ROUTE_PATHS = new Set([
 ]);
 
 const DAILY_GAME_TYPE_BY_PATH: Record<string, "TRIVIA" | "CROSSWORD" | "MINI_CROSSWORD"> = {
-  "/api/daily_trivia": "TRIVIA",
-  "/api/daily_crossword": "CROSSWORD",
-  "/api/daily_mini_crossword": "MINI_CROSSWORD",
+  "/api/daily_trivia_start": "TRIVIA",
+  "/api/daily_crossword_start": "CROSSWORD",
+  "/api/daily_mini_crossword_start": "MINI_CROSSWORD",
 };
 
 const toUtcDateKey = (value: Date): string => {
@@ -81,6 +89,7 @@ export const handleORPCRequest = async (request: Request, context: ORPCRequestCo
     !context.userId && shouldEnableGuestActor && !existingGuestId ? createGuestId() : null;
   const actorId =
     context.userId ?? (shouldEnableGuestActor ? existingGuestId ?? generatedGuestId : null);
+  let requestedDailyStartContext: { dateKey: string; locale: string } | null = null;
 
   try {
     await enforceApiRequestRateLimit({
@@ -113,6 +122,10 @@ export const handleORPCRequest = async (request: Request, context: ORPCRequestCo
         ? body.dailyDate
         : toUtcDateKey(new Date());
       const locale = typeof body.locale === "string" && body.locale.trim().length > 0 ? body.locale : "en";
+      requestedDailyStartContext = {
+        dateKey,
+        locale,
+      };
       const guestDailyPlays = readGuestDailyPlaysFromRequest(request);
       const alreadyPlayed = guestDailyPlays.has(
         buildGuestDailyPlayKey({
@@ -160,24 +173,29 @@ export const handleORPCRequest = async (request: Request, context: ORPCRequestCo
 
     if (!context.userId && dailyGameType && nextResponse.ok) {
       try {
-        const payload = (await responseClone.json()) as { available?: boolean; dailyDate?: string; locale?: string };
+        const payload = (await responseClone.json()) as { dailyDate?: string; locale?: string };
+        const dailyDate = payload.dailyDate ?? requestedDailyStartContext?.dateKey;
+        const locale = payload.locale ?? requestedDailyStartContext?.locale;
 
-        if (payload.available && payload.dailyDate && payload.locale) {
-          const existingGuestDailyPlays = readGuestDailyPlaysFromRequest(request);
-          existingGuestDailyPlays.add(
-            buildGuestDailyPlayKey({
-              gameType: dailyGameType,
-              locale: payload.locale,
-              dateKey: payload.dailyDate,
-            })
-          );
-          nextResponse.headers.append(
-            "Set-Cookie",
-            createGuestDailyPlaysSetCookieHeader(existingGuestDailyPlays)
-          );
+        if (dailyDate && locale) {
+          const guestDailyPlays = readGuestDailyPlaysFromRequest(request);
+          guestDailyPlays.add(buildGuestDailyPlayKey({
+            gameType: dailyGameType,
+            locale,
+            dateKey: dailyDate,
+          }));
+          nextResponse.headers.append("Set-Cookie", createGuestDailyPlaysSetCookieHeader(guestDailyPlays));
         }
       } catch {
-        // Ignore cookie write if the response body is not JSON.
+        if (requestedDailyStartContext) {
+          const guestDailyPlays = readGuestDailyPlaysFromRequest(request);
+          guestDailyPlays.add(buildGuestDailyPlayKey({
+            gameType: dailyGameType,
+            locale: requestedDailyStartContext.locale,
+            dateKey: requestedDailyStartContext.dateKey,
+          }));
+          nextResponse.headers.append("Set-Cookie", createGuestDailyPlaysSetCookieHeader(guestDailyPlays));
+        }
       }
     }
 

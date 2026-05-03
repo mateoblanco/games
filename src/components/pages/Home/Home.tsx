@@ -32,7 +32,7 @@ const Home = () => {
 
   useEffect(() => {
     setEmptyData("all");
-    setUiData(prev => ({ ...prev, gameActive: null, isPlaying: false }));
+    setUiData(prev => ({ ...prev, gameActive: null, isPublicGame: false, isPlaying: false }));
   }, [setEmptyData, setUiData]);
 
   return (

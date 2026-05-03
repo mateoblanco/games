@@ -1,0 +1,64 @@
+@use "../../../styles/utils.scss" as *;
+
+.helper {
+    font-size: 14px;
+    color: var(--color-input-placeholder);
+    text-align: center;
+    line-height: 1.4;
+  }
+  
+  .field {
+    width: 100%;
+    border: 1px solid var(--color-start-game-config-border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    background: var(--color-background);
+    color: var(--color-text);
+  }
+  
+  .guest_modal {
+    width: min(100vw - 32px, 420px);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  
+  .guest_modal_title {
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--color-text);
+    font-family: var(--font-bricolage-grotesque);
+    text-align: center;
+  }
+  
+  .guest_modal_description {
+    font-size: 14px;
+    color: var(--color-input-placeholder);
+    line-height: 1.4;
+    text-align: center;
+  }
+  
+  .guest_modal_divider {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-input-placeholder);
+    text-align: center;
+  }
+
+  .guest_modal_buttons{
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    gap: 16px;
+    width: 100%;
+  }
+
+  .guest_modal_form{
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+  }
+  

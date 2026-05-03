@@ -18,6 +18,7 @@ const TriviaCard = (props: Props) => {
             label={t('Common.game_name_trivia')}
             description={t('Common.game_name_trivia_description')}
             cardIndex={props.cardIndex}
+            averageTime={5}
         >
             <TriviaIcon />
         </CardBase>

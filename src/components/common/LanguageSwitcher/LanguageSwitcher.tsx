@@ -5,25 +5,38 @@ import Select from "@/components/base/Select/Select";
 import { useRouter } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { trackEvent } from "@/utils/mixpanel/mixpanel";
+import WorldIcon from "@/assets/icons/world.svg";
 
-const languageLabels: Record<string, string> = {
-    en: "English",
-    es: "Español",
+const languageLabelsByLocale: Record<string, Record<string, string>> = {
+    en: {
+        en: "English",
+        es: "Spanish",
+    },
+    es: {
+        en: "Inglés",
+        es: "Español",
+    },
 };
-
-const languageOptions = routing.locales.map((locale) => ({
-    label: languageLabels[locale] ?? locale.toUpperCase(),
-    value: locale,
-}));
 
 const localePrefixPattern = new RegExp(`^/(?:${routing.locales.join("|")})(?=/|$)`);
 
-const LanguageSwitcher = () => {
+type Props = {
+    showIcon?: boolean;
+    hideArrow?: boolean;
+    hideValue?: boolean;
+}
+
+const LanguageSwitcher = (props: Props) => {
     const locale = useLocale();
     const pathname = useNextPathname();
     const searchParams = useSearchParams();
     const router = useRouter();
     const [, startTransition] = useTransition();
+    const languageLabels = languageLabelsByLocale[locale] ?? languageLabelsByLocale.en;
+    const languageOptions = routing.locales.map((optionLocale) => ({
+        label: languageLabels[optionLocale] ?? optionLocale.toUpperCase(),
+        value: optionLocale,
+    }));
 
     const handleSetSelectedLanguage = (nextLocale: string) => {
         trackEvent({
@@ -52,6 +65,9 @@ const LanguageSwitcher = () => {
                 onValueChange={handleSetSelectedLanguage}
                 config={{
                     align: 'end',
+                    icon: props.showIcon ? WorldIcon : undefined,
+                    hideArrow: props.hideArrow || false,
+                    hideValue: props.hideValue || false,
                 }}
             />
     );

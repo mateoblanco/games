@@ -3,22 +3,37 @@ import { useAtomValue } from "jotai";
 import { useTranslations } from "next-intl";
 import { useSetEmptyData } from "@/store/atoms/setters";
 import EndGameModal from "../common/EndGameModal/EndGameModal";
-import {  GameMode, GameType } from "@/store/atoms/common";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useScopedTriviaAtom, useScopedTriviaMode } from "./TriviaModeProvider";
+import { useTriviaGameContext } from "./TriviaGameProvider";
 
 type Props = {
     openFinishedGameModal: boolean;
-    setStartGame: (start: boolean) => void;
-    setOpenFinishedGameModal: (open: boolean) => void;  
-    gameMode: GameMode;
+    setOpenFinishedGameModal: (open: boolean) => void;
+    publicLink?: {
+        url: string | null;
+        onCopy: () => void;
+        isPublic: boolean;
+        onEnable: () => Promise<void> | void;
+        isEnabling?: boolean;
+        isLoading?: boolean;
+        isCopied?: boolean;
+        hasError?: boolean;
+    };
 }
 const TriviaEndGameModal = (props: Props) => {
-    const { openFinishedGameModal, setStartGame, setOpenFinishedGameModal } = props;
+    const { openFinishedGameModal, setOpenFinishedGameModal } = props;
     const t = useTranslations('Games.Trivia.FinishedGameModal');
     const triviaAtom = useScopedTriviaAtom();
     const mode = useScopedTriviaMode();
+    const {
+        currentPlayerAttemptId,
+        gameType,
+        leaderboard,
+        publicGameConfig,
+        setStartGame,
+    } = useTriviaGameContext();
     const triviaData = useAtomValue(triviaAtom);
     const setEmptyData = useSetEmptyData();
     const router = useRouter();
@@ -63,8 +78,8 @@ const TriviaEndGameModal = (props: Props) => {
         result={triviaSnapshot.result}
         openModal={openFinishedGameModal}
         onOpenChange={setOpenFinishedGameModal}
-        gameType={GameType.TRIVIA}
-        gameMode={props.gameMode}
+        gameType={gameType}
+        gameMode={mode}
         onCloseButton={{
             label: t('review_answers_label'),
             onClick: () => setOpenFinishedGameModal(false),
@@ -78,6 +93,10 @@ const TriviaEndGameModal = (props: Props) => {
             onClick: handlePlayAnotherGame,
         }}
         medal={triviaSnapshot.medal}
+        publicLink={props.publicLink}
+        leaderboard={leaderboard}
+        publicGameConfig={publicGameConfig}
+        currentPlayerAttemptId={currentPlayerAttemptId}
     />
 }
 

@@ -7,6 +7,7 @@
         "heading_daily_mini_crossword": "Jugá el mini crucigrama de hoy",
         "placeholder": "Escribí uno o más temas",
         "trigger_label": "Crear juego",
+        "random_topic_label": "Elegir tema aleatorio",
         "explore_heading": "Explorar temas",
         "daily_crossword": "Crucigrama diario",
         "daily_trivia": "Trivia diaria",
@@ -47,6 +48,7 @@
         "logout": "Cerrar sesión",
         "sign_in": "Iniciar sesión",
         "sign_up": "Crear cuenta",
+        "try_first": "Probar primero",
         "preferences": "Preferencias",
         "language": "Idioma",
         "give_feedback": "Feedback"
@@ -79,14 +81,21 @@
         "cancel_label": "Cancelar",
         "placeholder": "Tu feedback..."
     },
+    "LoginInfoModal": {
+        "title": "Creá una cuenta para desbloquear más formas de jugar",
+        "create_themed_games": "Creá tus propios juegos temáticos",
+        "share_with_friends": "Compartí y jugá con tus amigos"
+    },
     "Home": {
         "heading": "Jugá o creá tus propios juegos",
-        "subtitle": "Elegí un tema o probá el desafío diario"
+        "subtitle": "Elegí un tema o probá el desafío diario",
+        "play_label": "Jugar",
+        "average_time_description": "Tiempo promedio para completar el juego"
     },
     "Games": {
         "Common": {
             "game_name_crossword": "Crucigrama",
-            "game_name_crossword_description": "Creá un crucigrama con cualquier tema o jugá el desafío diario.",
+            "game_name_crossword_description": "Creá un crucigrama personalizado o jugá el desafío diario.",
             "game_name_mini_crossword": "Mini",
             "game_name_mini_crossword_description": "Un crucigrama rápido de 5×5, nuevo cada día.",
             "game_name_trivia": "Trivia",
@@ -145,7 +154,7 @@
                 "language_label": "Idioma",
                 "difficulty_label": "Dificultad",
                 "preferences_label": "Preferencias",
-                "check_mode_description": "Si auto está habilitado, las respuestas se verificarán automáticamente después de completar cada palabra en la grilla. Si manual está habilitado, necesitarás verificar las respuestas manualmente haciendo click en el botón de verificación en el menú"
+                "check_mode_description": "Si 'auto' está habilitado, las respuestas se verificarán automáticamente después de completar cada palabra en la grilla. Si 'manual' está habilitado, necesitarás verificar las respuestas manualmente haciendo click en el botón de verificación en el menú"
             },
             "Loading": {
                 "thinking": "Pensando",
@@ -160,9 +169,20 @@
                 "result": "Resultado",
                 "time": "Tiempo",
                 "power_ups": "Poderes",
-                "play_your_own_theme_label": "Jugar tu propio tema"
+                "play_your_own_theme_label": "Jugar tu propio tema",
+                "copy_link_label": "Copiar link",
+                "link_copied_label": "Link copiado",
+                "public_link_title": "Jugá con tus amigos",
+                "public_link_subtitle": "Compartí este link y competí con otros.",
+                "public_link_switch_label": "Habilitar juego público",
+                "public_link_switch_helper_label": "Activá esto para que el link se pueda jugar.",
+                "public_link_helper_label": "Cualquiera con este link puede jugar esta partida.",
+                "public_link_error_label": "El link público no está disponible en este momento.",
+                "public_link_loading_label": "Generando link...",
+                "close_label": "Cerrar"
             },
             "Header": {
+                "share_label": "Compartir",
                 "Menu": {
                     "give_up_label": "Rendirse",
                     "give_feedback_label": "Feedback"
@@ -210,6 +230,10 @@
                 "heading": "Bienvenido al crucigrama",
                 "subtitle": "Jugá algunos temas o creá los tuyos con una cuenta"
             },
+            "MobileToast": {
+                "title": "Mejor en pantalla grande",
+                "description": "Para tener una mejor experiencia, entrá desde una pantalla más grande."
+            },
             "Header": {
                 "Menu": {
                     "check_results_label": "Verificar resultados",
@@ -247,6 +271,51 @@
                 "word_label": "Adivinar palabra",
                 "word_description": "Completá automáticamente una palabra entera del tablero."
             }
+        },
+        "Public": {
+            "shared_game_title_crossword": "Jugá este crucigrama",
+            "shared_game_title_trivia": "Jugá esta trivia",
+            "shared_game_subtitle": "{ownerName} te desafió. Superá su puntaje.",
+            "difficulty_label": "Dificultad",
+            "config_title": "Configuración",
+            "topic_label": "Temática",
+            "config_timer_label": "Tiempo",
+            "language_label": "Idioma",
+            "language_en": "Inglés",
+            "language_es": "Español",
+            "countdown_label": "Cuenta regresiva",
+            "timer_value": "Cronómetro",
+            "power_ups_label": "Poderes",
+            "bomb_label": "Bomba",
+            "bomb_description": "Elimina dos respuestas incorrectas de la pregunta actual.",
+            "repeat_label": "Repetir",
+            "repeat_description": "Te deja responder la misma pregunta una vez más.",
+            "skip_label": "Saltar",
+            "skip_description": "Salta la pregunta actual sin responderla.",
+            "letter_label": "Adivinar letra",
+            "letter_description": "Revelá una letra correcta en una palabra que elijas.",
+            "word_label": "Adivinar palabra",
+            "word_description": "Completá automáticamente una palabra entera del tablero.",
+            "player_name_placeholder": "Escribí tu nombre",
+            "guest_modal_title": "Jugá este juego compartido",
+            "guest_modal_description": "Iniciá sesión o creá una cuenta para guardar tu identidad, o escribí un nombre para jugar como invitado.",
+            "sign_in_label": "Iniciar sesión",
+            "sign_up_label": "Crear cuenta",
+            "guest_modal_divider": "o",
+            "guest_modal_guest_label": "Jugar como invitado",
+            "play_label": "Jugar",
+            "resume_label": "Reanudar juego",
+            "already_played_label": "Ya has jugado",
+            "play_description": "Esta partida compartida usa la misma configuración fija para todos.",
+            "resume_description": "Ya empezaste este juego compartido. Reanudá tu partida actual.",
+            "already_played_description": "Ya usaste tu intento para este juego compartido.",
+            "unavailable_message": "Este juego compartido no existe o ya no está disponible.",
+            "leaderboard_title": "Tabla de posiciones",
+            "table_player": "Jugador",
+            "table_result": "Resultado",
+            "table_powerups": "Poderes",
+            "table_time": "Tiempo",
+            "guest_badge": "Invitado"
         }
     }
 }

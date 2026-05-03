@@ -17,6 +17,7 @@ const MiniCrosswordCard = (props: Props) => {
             label={t('Common.game_name_mini_crossword')}
             description={t('Common.game_name_mini_crossword_description')}
             cardIndex={props.cardIndex}
+            averageTime={3}
         >
             <MiniCrosswordIcon />
         </CardBase>

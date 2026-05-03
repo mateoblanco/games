@@ -2,7 +2,7 @@ import "server-only";
 
 import { GameMode, GameType, type Prisma } from "@prisma/client";
 
-const DAY_MS = 24 * 60 * 60 * 1000;
+export const DAY_MS = 24 * 60 * 60 * 1000;
 const MEDALS = new Set(["star", "gold", "silver", "bronze"] as const);
 
 type MedalName = "star" | "gold" | "silver" | "bronze";
@@ -30,11 +30,11 @@ export type ComputedUserStats = {
   triviaThemedCount: number;
 };
 
-const toUtcDayKey = (value: Date): string => value.toISOString().slice(0, 10);
+export const toUtcDayKey = (value: Date): string => value.toISOString().slice(0, 10);
 
-const dayKeyToMs = (dayKey: string): number => Date.parse(`${dayKey}T00:00:00.000Z`);
+export const dayKeyToMs = (dayKey: string): number => Date.parse(`${dayKey}T00:00:00.000Z`);
 
-const getMedalFromScoreJson = (scoreJson: Prisma.JsonValue): MedalName | null => {
+export const getMedalFromScoreJson = (scoreJson: Prisma.JsonValue): MedalName | null => {
   if (!scoreJson || typeof scoreJson !== "object" || Array.isArray(scoreJson)) {
     return null;
   }
@@ -47,7 +47,7 @@ const getMedalFromScoreJson = (scoreJson: Prisma.JsonValue): MedalName | null =>
   return MEDALS.has(medal as MedalName) ? (medal as MedalName) : null;
 };
 
-const getBestStreak = (sortedDayKeys: string[]): number => {
+export const getBestStreak = (sortedDayKeys: string[]): number => {
   if (sortedDayKeys.length === 0) {
     return 0;
   }
@@ -70,7 +70,7 @@ const getBestStreak = (sortedDayKeys: string[]): number => {
   return best;
 };
 
-const getCurrentStreak = (sortedDayKeys: string[], now = new Date()): number => {
+export const getCurrentStreak = (sortedDayKeys: string[], now = new Date()): number => {
   if (sortedDayKeys.length === 0) {
     return 0;
   }

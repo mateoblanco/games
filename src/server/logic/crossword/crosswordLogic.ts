@@ -26,6 +26,14 @@ import { isGuestActorId } from "@/server/auth/guest";
 import { assertThemedGenerationQuota } from "../common/planQuota";
 import { normalizeTopicAlias } from "../common/topicBrief/topicAliases";
 import { EnvHelper } from "@/utils/EnvHelper";
+import { serializeCrosswordPublicConfig } from "@/server/logic/publicGameConfig";
+import {
+  acquirePreparedThemedCrosswordGameStartLock,
+  deletePreparedThemedCrosswordGame,
+  readPreparedThemedCrosswordGame,
+  releasePreparedThemedCrosswordGameStartLock,
+  storePreparedThemedCrosswordGame,
+} from "@/server/logic/preparedThemedGameStore";
 import {
   buildDailyGenerationGateKey,
   buildThemedGenerationGateKey,
@@ -38,8 +46,17 @@ import {
 const DAILY_CROSSWORD_GATE_WAIT_TIMEOUT_MS = 95_000;
 const DAILY_MINI_CROSSWORD_GATE_WAIT_TIMEOUT_MS = 45_000;
 const THEMED_CROSSWORD_GATE_WAIT_TIMEOUT_MS = 95_000;
+const DEFAULT_CROSSWORD_SESSION_TIMER: CrosswordSessionRepository.CrosswordSessionTimer = {
+  active: false,
+  mode: "stopwatch",
+};
 const toGateTopicSegment = (value: string): string =>
   value.trim().replace(/\s+/g, " ").toLocaleLowerCase("en-US");
+
+const asJsonRecord = (value: Prisma.JsonValue | null | undefined): Prisma.JsonObject =>
+  value && typeof value === "object" && !Array.isArray(value)
+    ? (value as Prisma.JsonObject)
+    : {};
 type DailyGameRecord = NonNullable<Awaited<ReturnType<typeof SharedGameRepository.findDailyGameByKey>>>;
 type EnsuredDailyCrosswordGameResult =
   | {
@@ -101,8 +118,41 @@ const parseDailyDate = (value?: string): Date | null => {
   return parsed;
 };
 
-const getDailyCrosswordByType = async (
+const prepareDailyCrosswordByType = async (
+  params: Omit<DailyCrosswordSessionParams, "powerUps"> & {
+    gameType: "CROSSWORD" | "MINI_CROSSWORD";
+    variant: DailyCrosswordVariant;
+    source: "daily_crossword" | "daily_mini_crossword";
+  }
+) => {
+  const isGuest = isGuestActorId(params.userId);
+  const gameConfig = params.variant === "mini" ? gamesConfig.miniCrossword : gamesConfig.crossword;
+  const ensuredDailyGame = await ensureDailyCrosswordGame({
+    gameType: params.gameType,
+    variant: params.variant,
+    source: params.source,
+    locale: params.locale,
+    isMobile: params.isMobile,
+    dailyDate: params.dailyDate,
+    allowGenerateIfMissing: !isGuest || !gameConfig.access.guestDailyUnavailableWhenMissingContent,
+  });
+
+  if (!ensuredDailyGame.available) {
+    return ensuredDailyGame;
+  }
+
+  return {
+    available: true as const,
+    locale: params.locale,
+    dailyDate: ensuredDailyGame.dailyDate,
+    difficulty: ensuredDailyGame.difficulty,
+  };
+};
+
+const startDailyCrosswordByType = async (
   params: DailyCrosswordSessionParams & {
+    timer: CrosswordSessionRepository.CrosswordSessionTimer;
+    checkMode: "auto" | "manual";
     gameType: "CROSSWORD" | "MINI_CROSSWORD";
     variant: DailyCrosswordVariant;
     source: "daily_crossword" | "daily_mini_crossword";
@@ -127,7 +177,7 @@ const getDailyCrosswordByType = async (
   });
 
   if (!ensuredDailyGame.available) {
-    return ensuredDailyGame;
+    throw new ConflictDomainError("Daily crossword is not available");
   }
 
   if (persistentUser) {
@@ -152,6 +202,7 @@ const getDailyCrosswordByType = async (
     userId: params.userId,
     locale: params.locale,
     mode: "daily",
+    timer: params.timer,
     gridSolution: parsedCrossword.data.grid ?? [],
     annotations,
     powerUps: params.powerUps,
@@ -165,17 +216,25 @@ const getDailyCrosswordByType = async (
       mode: "DAILY",
       locale: params.locale,
       dailyGameId: ensuredDailyGame.dailyGame.id,
+      contentMetadataJson: {
+        ...asJsonRecord(ensuredDailyGame.dailyGame.metadataJson),
+        sessionConfig: serializeCrosswordPublicConfig({
+          timer: params.timer,
+          checkMode: params.checkMode,
+          powerUps: params.powerUps,
+        }),
+      },
       aiUsageSnapshot: ensuredDailyGame.aiUsageSnapshot,
     });
   }
 
   return {
-    available: true as const,
     locale: params.locale,
     dailyDate: ensuredDailyGame.dailyDate,
     sessionId,
     gridMask: session.gridMask,
     annotations: CrosswordSessionRepository.toPublicSessionAnnotations(session.annotations),
+    timer: session.timer,
     puzzleDensity: parsedCrossword.data.puzzleDensity,
     placementStats: parsedCrossword.data.placementStats,
     difficulty: ensuredDailyGame.difficulty,
@@ -343,8 +402,8 @@ const ensureDailyCrosswordGame = async (params: {
   };
 };
 
-const getDailyCrossword = async (params: DailyCrosswordSessionParams) => {
-  return getDailyCrosswordByType({
+const prepareDailyCrossword = async (params: Omit<DailyCrosswordSessionParams, "powerUps">) => {
+  return prepareDailyCrosswordByType({
     ...params,
     isMobile: false,
     gameType: "CROSSWORD",
@@ -353,8 +412,23 @@ const getDailyCrossword = async (params: DailyCrosswordSessionParams) => {
   });
 };
 
-const getDailyMiniCrossword = async (params: DailyCrosswordSessionParams) => {
-  return getDailyCrosswordByType({
+const startDailyCrossword = async (
+  params: DailyCrosswordSessionParams & {
+    timer: CrosswordSessionRepository.CrosswordSessionTimer;
+    checkMode: "auto" | "manual";
+  }
+) => {
+  return startDailyCrosswordByType({
+    ...params,
+    isMobile: false,
+    gameType: "CROSSWORD",
+    variant: "classic",
+    source: "daily_crossword",
+  });
+};
+
+const prepareDailyMiniCrossword = async (params: Omit<DailyCrosswordSessionParams, "powerUps">) => {
+  return prepareDailyCrosswordByType({
     ...params,
     gameType: "MINI_CROSSWORD",
     variant: "mini",
@@ -362,13 +436,26 @@ const getDailyMiniCrossword = async (params: DailyCrosswordSessionParams) => {
   });
 };
 
-const getThemedCrossword = async (params: {
+const startDailyMiniCrossword = async (
+  params: DailyCrosswordSessionParams & {
+    timer: CrosswordSessionRepository.CrosswordSessionTimer;
+    checkMode: "auto" | "manual";
+  }
+) => {
+  return startDailyCrosswordByType({
+    ...params,
+    gameType: "MINI_CROSSWORD",
+    variant: "mini",
+    source: "daily_mini_crossword",
+  });
+};
+
+const prepareThemedCrossword = async (params: {
   userId: string;
   topic: string;
   difficulty: Difficulty;
   locale: string;
   isMobile: boolean;
-  powerUps: CrosswordSessionRepository.CrosswordPowerUpsState;
 }) => {
   const normalizedTopic = normalizeTopicAlias(params.topic);
 
@@ -445,45 +532,104 @@ const getThemedCrossword = async (params: {
           annotations: crossword.annotations ?? [],
           puzzleDensity: crossword.puzzleDensity,
         });
-        const annotations = toSessionAnnotations(params.locale, crossword.annotations ?? []);
-
         await cancellationWatcher.failIfSuperseded();
 
-        const { sessionId, session } = await CrosswordSessionRepository.createSession({
-          userId: params.userId,
-          locale: params.locale,
-          mode: "themed",
-          gridSolution: crossword.grid ?? [],
-          annotations,
-          powerUps: params.powerUps,
-        });
-
-        await cancellationWatcher.failIfSuperseded();
-
-        await SharedGameRepository.createPersistentSession({
-          sessionId,
-          userId: persistentUser.id,
-          gameType: "CROSSWORD",
-          mode: "THEMED",
+        const preparedToken = await storePreparedThemedCrosswordGame({
+          clerkUserId: params.userId,
           locale: params.locale,
           topic: normalizedTopic,
-          contentMetadataJson: contentMetadata,
+          difficulty: params.difficulty,
           aiUsageSnapshot: usageTracker.summary(),
+          contentMetadataJson: contentMetadata,
+          grid: crossword.grid ?? [],
+          annotations: crossword.annotations ?? [],
+          puzzleDensity: crossword.puzzleDensity,
+          placementStats: crossword.placementStats,
         });
 
         return {
-          sessionId,
-          gridMask: session.gridMask,
-          annotations: CrosswordSessionRepository.toPublicSessionAnnotations(session.annotations),
-          puzzleDensity: crossword.puzzleDensity,
-          placementStats: crossword.placementStats,
-          powerUpsState: toPowerUpsState(session.powerUps),
+          preparedToken,
         };
       } finally {
         cancellationWatcher.dispose();
       }
     },
   });
+};
+
+const startPreparedThemedCrossword = async (params: {
+  userId: string;
+  preparedToken: string;
+  timer: {
+    active: boolean;
+    mode: "stopwatch";
+  };
+  checkMode: "auto" | "manual";
+  powerUps: CrosswordSessionRepository.CrosswordPowerUpsState;
+}) => {
+  const preparedGame = await readPreparedThemedCrosswordGame(params.preparedToken);
+  if (!preparedGame || preparedGame.clerkUserId !== params.userId) {
+    throw new ConflictDomainError("Prepared themed crossword is no longer available");
+  }
+
+  const startLockToken = await acquirePreparedThemedCrosswordGameStartLock(params.preparedToken);
+  if (!startLockToken) {
+    throw new ConflictDomainError("Prepared themed crossword is no longer available");
+  }
+
+  try {
+    const lockedPreparedGame = await readPreparedThemedCrosswordGame(params.preparedToken);
+    if (!lockedPreparedGame || lockedPreparedGame.clerkUserId !== params.userId) {
+      throw new ConflictDomainError("Prepared themed crossword is no longer available");
+    }
+
+    const persistentUser = await SharedGameRepository.upsertUser({
+      clerkUserId: params.userId,
+      preferredLocale: lockedPreparedGame.locale,
+    });
+    const annotations = toSessionAnnotations(lockedPreparedGame.locale, lockedPreparedGame.annotations);
+    const { sessionId, session } = await CrosswordSessionRepository.createSession({
+      userId: params.userId,
+      locale: lockedPreparedGame.locale,
+      mode: "themed",
+      timer: params.timer,
+      gridSolution: lockedPreparedGame.grid,
+      annotations,
+      powerUps: params.powerUps,
+    });
+
+    await SharedGameRepository.createPersistentSession({
+      sessionId,
+      userId: persistentUser.id,
+      gameType: "CROSSWORD",
+      mode: "THEMED",
+      locale: lockedPreparedGame.locale,
+      topic: lockedPreparedGame.topic,
+      contentMetadataJson: {
+        ...lockedPreparedGame.contentMetadataJson,
+        sessionConfig: serializeCrosswordPublicConfig({
+          timer: params.timer,
+          checkMode: params.checkMode,
+          powerUps: params.powerUps,
+        }),
+      },
+      aiUsageSnapshot: lockedPreparedGame.aiUsageSnapshot,
+    });
+
+    await deletePreparedThemedCrosswordGame(params.preparedToken);
+
+    return {
+      sessionId,
+      gridMask: session.gridMask,
+      annotations: CrosswordSessionRepository.toPublicSessionAnnotations(session.annotations),
+      timer: session.timer,
+      puzzleDensity: lockedPreparedGame.puzzleDensity,
+      placementStats: lockedPreparedGame.placementStats,
+      powerUpsState: toPowerUpsState(session.powerUps),
+    };
+  } finally {
+    await releasePreparedThemedCrosswordGameStartLock(params.preparedToken, startLockToken);
+  }
 };
 
 const getStarterCrossword = async (params: {
@@ -520,6 +666,7 @@ const getStarterCrossword = async (params: {
     userId: params.userId,
     locale: params.locale,
     mode: "starter",
+    timer: DEFAULT_CROSSWORD_SESSION_TIMER,
     gridSolution: parsedCrossword.data.grid ?? [],
     annotations,
     powerUps: params.powerUps,
@@ -547,6 +694,7 @@ const getStarterCrossword = async (params: {
     sessionId,
     gridMask: session.gridMask,
     annotations: CrosswordSessionRepository.toPublicSessionAnnotations(session.annotations),
+    timer: session.timer,
     puzzleDensity: parsedCrossword.data.puzzleDensity,
     placementStats: parsedCrossword.data.placementStats,
     difficulty: parsedDifficulty.data,
@@ -643,9 +791,12 @@ const CrosswordGameLogic = createCrosswordGameLogic();
 
 export const CrosswordLogic = {
   ensureDailyCrosswordGame,
-  getDailyCrossword,
-  getDailyMiniCrossword,
-  getThemedCrossword,
+  prepareDailyCrossword,
+  startDailyCrossword,
+  prepareDailyMiniCrossword,
+  startDailyMiniCrossword,
+  prepareThemedCrossword,
+  startPreparedThemedCrossword,
   getStarterCrossword,
   publishStarterCrosswordFromSession,
   ...CrosswordGameLogic,

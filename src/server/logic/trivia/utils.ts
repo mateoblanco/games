@@ -17,6 +17,7 @@ export const toTriviaSnapshot = (
     questions: TriviaSessionRepository.toPublicQuestions(session.questions),
     currentQuestionIndex: session.currentQuestionIndex,
     finishedGame: toTriviaFinishedGame(session.status),
+    timer: session.timer,
     powerUpsState: TriviaSessionRepository.toPublicPowerUpsState(session.powerUps),
     scoreSnapshot: buildTriviaScoreSnapshot(session),
 });
@@ -35,4 +36,3 @@ export const toTriviaProgressPayload = (
     nextQuestionIndex: params.nextQuestionIndex,
     shouldAdvance: params.shouldAdvance,
 });
-
