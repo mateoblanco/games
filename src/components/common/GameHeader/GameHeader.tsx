@@ -5,6 +5,7 @@ import Menu, { MenuItemSection } from "@/components/base/Menu/Menu";
 import MenuIcon from "@/assets/icons/menu.svg";
 import CloseIcon from "@/assets/icons/close.svg";
 import QuitModal from "@/components/common/GameHeader/QuitModal/QuitModal";
+import ShareModal from "@/components/common/GameHeader/ShareModal/ShareModal";
 import Timer, { TimerProps } from "./Timer/Timer";
 import { ResetScope, useSetEmptyData } from "@/store/atoms/setters";
 import { GameMode, GameType } from "@/store/atoms/common";
@@ -22,7 +23,7 @@ import PointsIcon from "@/assets/icons/points_insight.svg";
 import classNames from "classnames";
 import { trackEvent } from "@/utils/mixpanel/mixpanel";
 import { useUser } from "@/providers/UserProvider";
-
+import { useTranslations } from "next-intl";
 
 type Props = {
     menu?: {
@@ -43,16 +44,28 @@ type Props = {
     scoreSnapshot?: TriviaScoreSnapshot | CrosswordScoreSnapshot;
     timeSnapshot?: string;
     otherActions?: React.ReactNode;
+    publicLink?: {
+        url: string | null,
+        onCopy: () => void,
+        isPublic: boolean,
+        onEnable?: () => Promise<void> | void,
+        isEnabling?: boolean,
+        isLoading?: boolean,
+        isCopied?: boolean,
+        hasError?: boolean,
+    },
 } & TimerProps
 
 const GameHeader = (props: Props) => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [openQuitModal, setOpenQuitModal] = useState(false);
+    const [openShareModal, setOpenShareModal] = useState(false);
     const [isQuitting, setIsQuitting] = useState(false);
+    const tHeader = useTranslations('Games.Common.Header');
     const setEmptyData = useSetEmptyData();
     const { label: dailyGameLabel, miniDate: dailyGameMiniDate } = useDailyGameLabel({ gameType: props.gameType });
     const { isAuthenticated } = useUser();
-    
+
     const handleGoBack = () => {
         if (props.disableNavigation) {
             return;
@@ -82,7 +95,13 @@ const GameHeader = (props: Props) => {
 
     const getResetScope = (): ResetScope => {
         if (props.gameType === GameType.CROSSWORD) {
-            return props.gameMode === "daily" ? "crossword-daily" : "crossword-themed";
+            if (props.gameMode === "daily") {
+                return "crossword-daily";
+            }
+            if (props.gameMode === "public") {
+                return "crossword-public";
+            }
+            return "crossword-themed";
         }
 
         if (props.gameType === GameType.MINI_CROSSWORD) {
@@ -156,6 +175,14 @@ const GameHeader = (props: Props) => {
                 onKeepPlaying={handleKeepPlaying}
                 isQuitting={isQuitting}
             />
+            {props.publicLink && props.isGameFinished && (
+                <ShareModal
+                    openModal={openShareModal}
+                    onOpenChange={setOpenShareModal}
+                    gameType={props.gameType}
+                    publicLink={props.publicLink}
+                />
+            )}
 
             <header className={styles.header}>
 
@@ -212,10 +239,21 @@ const GameHeader = (props: Props) => {
                         : <div />}
 
                 {props.menu && <div className={styles.menu_column}>
-                    {props.otherActions && <div >
+                    {props.publicLink && props.isGameFinished && (
+                        <>
+                            <Button
+                                label={tHeader('share_label')}
+                                type="button"
+                                variant="secondary"
+                                onClick={() => setOpenShareModal(true)}
+                            />
+                            <div className={styles.divider} />
+                        </>
+                    )}
+                    {props.otherActions && !props.isGameFinished && <div >
                         {props.otherActions}
                     </div>}
-                    {props.otherActions && <div className={styles.divider} />}
+                    {props.otherActions && !props.isGameFinished && <div className={styles.divider} />}
                     <Menu
                         onOpenChange={setIsMenuOpen}
                         trigger={isMenuOpen

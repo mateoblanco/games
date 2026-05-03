@@ -13,6 +13,7 @@ const createEmptyMiniCrosswordData = (gameMode: GameMode): CrosswordData => ({
         topics: null,
     },
     difficulty: Difficulty.MEDIUM,
+    preparedToken: null,
     gameConfig: {
         checkMode: 'manual',
         timer: {

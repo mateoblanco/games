@@ -18,6 +18,7 @@ const CrosswordCard = (props: Props) => {
             label={t('Common.game_name_crossword')}
             description={t('Common.game_name_crossword_description')}
             cardIndex={props.cardIndex}
+            averageTime={12}
         >
             <CrosswordIcon />
         </CardBase>

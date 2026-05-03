@@ -11,7 +11,7 @@ const RATE_LIMIT_WINDOW_SECONDS = 60;
 export type TriviaSessionStatus = "active" | "finished" | "gave_up";
 export type TriviaQuestionStatus = "idle" | "answered" | "timed_out" | "advancing";
 export type TriviaPowerUp = "bomb" | "repeat" | "skip";
-export type TriviaSessionMode = "daily" | "themed" | "starter";
+export type TriviaSessionMode = "daily" | "themed" | "starter" | "public";
 
 export type TriviaSessionPowerUpsState = {
   bomb: {
@@ -26,6 +26,12 @@ export type TriviaSessionPowerUpsState = {
     enabled: boolean;
     remaining: number;
   };
+};
+
+export type TriviaSessionTimer = {
+  active: boolean;
+  mode: "countdown";
+  seconds: number;
 };
 
 export type TriviaSessionAnswer = {
@@ -54,6 +60,7 @@ export type TriviaSession = {
   locale: string;
   mode: TriviaSessionMode;
   status: TriviaSessionStatus;
+  timer: TriviaSessionTimer;
   currentQuestionIndex: number;
   questions: TriviaSessionQuestion[];
   powerUps: TriviaSessionPowerUpsState;
@@ -120,6 +127,7 @@ export const createTriviaSession = async (params: {
   userId: string;
   locale: string;
   mode: TriviaSessionMode;
+  timer: TriviaSessionTimer;
   questions: SourceTriviaQuestion[];
   powerUps: TriviaSessionPowerUpsState;
 }): Promise<{ sessionId: string; session: TriviaSession }> => {
@@ -130,6 +138,7 @@ export const createTriviaSession = async (params: {
     locale: params.locale,
     mode: params.mode,
     status: "active",
+    timer: params.timer,
     currentQuestionIndex: 0,
     questions: params.questions.map(toSessionQuestion),
     powerUps: params.powerUps,
@@ -157,6 +166,11 @@ export const saveTriviaSession = async (sessionId: string, session: TriviaSessio
   await redis.set(triviaSessionRedisKey(sessionId), session, {
     ex: TRIVIA_SESSION_TTL_SECONDS,
   });
+};
+
+export const deleteTriviaSession = async (sessionId: string): Promise<void> => {
+  const redis = getRedis();
+  await redis.del(triviaSessionRedisKey(sessionId));
 };
 
 export const assertTriviaRateLimit = async (action: TriviaRateLimitAction, identifier: string): Promise<void> => {

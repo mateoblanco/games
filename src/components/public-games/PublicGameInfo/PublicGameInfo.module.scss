@@ -1,0 +1,118 @@
+.game_info {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+}
+
+.topic {
+    font-size: 18px;
+    color: var(--color-label-text);
+    text-align: left;
+    font-weight: 600;
+    gap: 4px;
+}
+
+.config_container {
+    border: 1px solid var(--color-start-game-config-border);
+    border-radius: 12px;
+}
+
+.config_item_parent {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 8px;
+    border-radius: 12px 12px 12px 12px;
+    background-color: var(--color-start-game-config-background);
+    height: 38px;
+
+    &.open {
+        border-radius: 12px 12px 0 0;
+    }
+
+}
+
+.label {
+    display: inline-block;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 14px;
+    color: var(--color-label-text);
+    text-align: left;
+    font-weight: 500;
+    gap: 4px;
+   
+}
+
+.secondary_label {
+    @extend .label;
+    font-weight: 400;
+
+    .bold{
+        font-weight: 500;
+    }
+}
+
+.secondary_text {
+    color: var(--color-label-text-secondary);
+    font-weight: 400;
+
+
+}
+
+.config_item_child {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px;
+    border-radius: 0 0 12px 12px;
+}
+
+.config_item_with_label {
+    display: flex;
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+}
+
+.value {
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--color-label-text);
+
+    :global([data-power-up]) {
+        flex-shrink: 0;
+      }
+
+}
+
+.value_row {
+    @extend .value;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+}
+
+.power_ups_list {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.value_column {
+    @extend .value;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+}
+
+.divider {
+    display: block;
+    width: 100%;
+    height: 1px;
+    background-color: var(--color-start-game-config-border);
+}

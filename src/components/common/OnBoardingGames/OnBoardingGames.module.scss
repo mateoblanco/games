@@ -104,15 +104,26 @@
     color: var(--color-input-placeholder);
     text-align: center;
     line-height: 1.4;
-    max-width: 80%;
 }
 
 .list {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    grid-template-rows: 1fr 1fr;
+    grid-template-columns: repeat(1, 1fr);
+    grid-template-rows: repeat(8, 1fr);
+    // grid-template-columns: repeat(2, 1fr);
+    // grid-template-rows: repeat(4, 1fr);
     gap: 8px;
     width: 100%;
+
+    @include tablet {
+        grid-template-columns: repeat(2, 1fr);
+        grid-template-rows: repeat(4, 1fr);
+    }
+
+    @include desktop {
+        grid-template-columns: repeat(4, 1fr);
+        grid-template-rows: 1fr 1fr;
+    }
 }
 
 .empty_state {

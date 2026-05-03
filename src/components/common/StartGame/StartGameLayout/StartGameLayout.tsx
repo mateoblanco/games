@@ -13,6 +13,7 @@ import CloseIcon from "@/assets/icons/close.svg";
 type Props = {
     gameType: GameType;
     isLoading: boolean;
+    isStarting?: boolean;
     gameConfig: GameConfig;
     difficulty?: Difficulty;
     language: string;
@@ -107,7 +108,7 @@ const StartGameLayout = (props: Props) => {
                         <h2 className={styles.title}>{props.title}</h2>
                         {props.subtitle && <p className={styles.subtitle}>{props.subtitle}</p>}
                     </div>
-                    <Button ariaLabel={"Close"} icon={<CloseIcon width={14} height={14} />} onClick={props.onCancel} type="button" variant="ghost" />
+                    <Button ariaLabel={"Close"} icon={<CloseIcon width={14} height={14} />} onClick={props.onCancel} type="button" variant="ghost" disabled={props.isStarting} />
                 </motion.div>
 
                 <motion.div key="game-container" className={styles.game_container}>
@@ -115,6 +116,9 @@ const StartGameLayout = (props: Props) => {
                         gameType={props.gameType}
                         difficulty={props.difficulty}
                         gameConfig={props.gameConfig}
+                        isLoading={props.isLoading}
+                        isStarting={props.isStarting}
+                        allowConfigWhileLoading={!props.starterGame}
                         onConfigChange={props.onConfigChange}
                         language={props.language}
                         gameMode={props.dailyGame ? "daily" : "themed"}
@@ -124,7 +128,7 @@ const StartGameLayout = (props: Props) => {
                 <motion.div key="actions-section" className={styles.actions_section}>
                     {props.isLoading && !props.dailyGame && <Loading key={props.gameType} gameType={props.gameType} />}
                     {props.isLoading && props.dailyGame && <Loading key={props.gameType} gameType={props.gameType} dailyGame={true} />}
-                    {!props.isLoading && <Button type="button" label={t('play_label')} onClick={props.onStart} variant={props.gameType} disabled={props.isLoading} fullWidth={true} />}
+                    {!props.isLoading && <Button type="button" label={t('play_label')} onClick={props.onStart} variant={props.gameType} disabled={props.isStarting} isLoading={props.isStarting} fullWidth={true} />}
                 </motion.div>
                 <motion.p className={styles.disclaimer}>{t('disclaimer')}</motion.p>
             </motion.div>

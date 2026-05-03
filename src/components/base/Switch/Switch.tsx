@@ -10,6 +10,7 @@ type Props = {
     onChange: (checked: boolean) => void,
     icon?:React.ReactNode,
     tooltip?:string,
+    disabled?: boolean,
 }
 
 export default function Switch(props: Props) {
@@ -26,7 +27,7 @@ export default function Switch(props: Props) {
     return (
         <label className={styles.Label}>
             {props.labelPosition === 'left' && renderLabel()}
-            <BaseSwitch.Root checked={props.checked} className={styles.Switch} onCheckedChange={props.onChange}>
+            <BaseSwitch.Root checked={props.checked} className={styles.Switch} onCheckedChange={props.onChange} disabled={props.disabled}>
                 <BaseSwitch.Thumb className={styles.Thumb} />
             </BaseSwitch.Root>
             {props.labelPosition === 'right' && renderLabel()}

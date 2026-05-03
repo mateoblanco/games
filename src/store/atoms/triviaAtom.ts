@@ -46,6 +46,7 @@ export type TriviaBufferedEvent = {
 };
 
 export type TriviaData = {
+  preparedToken: string | null;
   sessionId: string | null;
   dailyAlreadyPlayed: boolean;
   dailyAvailability: "unknown" | "available" | "unavailable";
@@ -69,6 +70,7 @@ const createEmptyTriviaData = (gameMode: GameMode): TriviaData => ({
     topics: null,
   },
   difficulty: Difficulty.MEDIUM,
+  preparedToken: null,
   sessionId: null,
   dailyAlreadyPlayed: false,
   dailyAvailability: "unknown",
@@ -115,9 +117,15 @@ const createEmptyTriviaData = (gameMode: GameMode): TriviaData => ({
 
 export const emptyTriviaThemedData: TriviaData = createEmptyTriviaData("themed");
 export const emptyTriviaDailyData: TriviaData = createEmptyTriviaData("daily");
+export const emptyTriviaPublicData: TriviaData = createEmptyTriviaData("public");
 export const emptyTriviaData: TriviaData = emptyTriviaThemedData;
 
 export const triviaThemedAtom = atom<TriviaData>(emptyTriviaThemedData);
 export const triviaDailyAtom = atom<TriviaData>(emptyTriviaDailyData);
+export const triviaPublicAtom = atom<TriviaData>(emptyTriviaPublicData);
 
-export const getTriviaAtomByMode = (mode: GameMode) => (mode === "daily" ? triviaDailyAtom : triviaThemedAtom);
+export const getTriviaAtomByMode = (mode: GameMode) => {
+  if (mode === "daily") return triviaDailyAtom;
+  if (mode === "public") return triviaPublicAtom;
+  return triviaThemedAtom;
+};

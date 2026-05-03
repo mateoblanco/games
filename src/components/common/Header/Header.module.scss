@@ -27,10 +27,11 @@
 .left_column {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 8px;
 
     @include tablet {
         gap: 40px;
+        
     }
 }
 
@@ -205,5 +206,12 @@
     100% {
         transform: scale(1);
         opacity: 1;
+    }
+}
+
+.hide_on_mobile{
+    display: none;
+    @include tablet {
+        display: block;
     }
 }

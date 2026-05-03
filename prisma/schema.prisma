@@ -55,6 +55,8 @@ model User {
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
   gameSessions    GameSession[]
+  publicGames     PublicGame[]  @relation("PublicGameOwner")
+  publicAttempts  PublicGameAttempt[]
   userStats       UserStats?
 }
 
@@ -103,12 +105,63 @@ model GameSession {
   starterGame       StarterGame?  @relation(fields: [starterGameId], references: [id], onDelete: SetNull, onUpdate: Cascade)
   user              User          @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   gameEvents        GameEvent[]
+  publicGame        PublicGame?
 
   @@index([userId, startedAt(sort: Desc)])
   @@index([dailyGameId])
   @@index([starterGameId])
   @@index([gameType, mode, startedAt(sort: Desc)])
   @@unique([userId, dailyGameId])
+}
+
+model PublicGame {
+  id              String              @id @default(uuid())
+  ownerUserId     String
+  sourceSessionId String              @unique
+  gameType        GameType
+  locale          String
+  topic           String
+  difficulty      String
+  payloadJson     Json
+  metadataJson    Json
+  isPublic        Boolean             @default(true)
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+  owner           User                @relation("PublicGameOwner", fields: [ownerUserId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  sourceSession   GameSession         @relation(fields: [sourceSessionId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  attempts        PublicGameAttempt[]
+
+  @@index([gameType, locale])
+  @@index([ownerUserId, createdAt(sort: Desc)])
+}
+
+model PublicGameAttempt {
+  id                String        @id @default(uuid())
+  publicGameId      String
+  playerActorId     String
+  playerUserId      String?
+  playerDisplayName String
+  isGuest           Boolean
+  runtimeSessionId  String?       @unique
+  status            SessionStatus
+  startedAt         DateTime      @default(now())
+  endedAt           DateTime?
+  durationSec       Int?
+  medal             String?
+  resultLabel       String?
+  resultRatio       Float?
+  resultValue       Int?
+  resultTotal       Int?
+  powerUpsUsedCount Int           @default(0)
+  scoreJson         Json
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  publicGame        PublicGame    @relation(fields: [publicGameId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  playerUser        User?         @relation(fields: [playerUserId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@unique([publicGameId, playerActorId])
+  @@index([publicGameId, status, endedAt(sort: Asc)])
+  @@index([playerUserId, createdAt(sort: Desc)])
 }
 
 model StarterGame {

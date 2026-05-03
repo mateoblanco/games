@@ -1,8 +1,10 @@
 import { CrosswordLogic } from '@/server/logic/crossword/crosswordLogic';
+import { PublicGamesLogic } from '@/server/logic/publicGames';
 import { TriviaLogic } from '@/server/logic/trivia/triviaLogic';
 import { SharedGameRepository } from '@/server/dataRepository';
 import {
   assertActor,
+  assertAuthenticated,
   assertAdmin,
   assertGameModeAccess,
   os,
@@ -73,15 +75,102 @@ export const apiRouter = {
       });
     });
   }),
+  publicGameLinkForSession: os.publicGameLinkForSession.handler(async ({ input, context }) => {
+    const clerkUserId = assertAuthenticated(context);
+
+    return withDomainErrorMapping(() =>
+      PublicGamesLogic.getPublicGameLinkForSession({
+        clerkUserId,
+        sessionId: input.sessionId,
+        gameType: input.gameType,
+      })
+    );
+  }),
+  publishPublicGameForSession: os.publishPublicGameForSession.handler(async ({ input, context }) => {
+    const clerkUserId = assertAuthenticated(context);
+
+    return withDomainErrorMapping(() =>
+      PublicGamesLogic.publishPublicGameForSession({
+        clerkUserId,
+        sessionId: input.sessionId,
+        gameType: input.gameType,
+      })
+    );
+  }),
+  publicGameDetail: os.publicGameDetail.handler(async ({ input, context }) => {
+    return withDomainErrorMapping(() =>
+      PublicGamesLogic.getDetail({
+        publicGameId: input.publicGameId,
+        actorId: context.actorId ?? null,
+        locale: input.locale,
+        gameType: input.gameType,
+      })
+    );
+  }),
+  publicGameAttemptStatus: os.publicGameAttemptStatus.handler(async ({ input, context }) => {
+    const actorId = assertActor(context);
+
+    return withDomainErrorMapping(async () => {
+      const result = await PublicGamesLogic.getAttemptStatus({
+        publicGameId: input.publicGameId,
+        actorId,
+        locale: input.locale,
+        gameType: input.gameType,
+      });
+
+      return {
+        status: result.status,
+        runtimeSessionId: result.runtimeSessionId,
+      };
+    });
+  }),
+  publicTriviaStart: os.publicTriviaStart.handler(async ({ input, context }) => {
+    const actorId = assertActor(context);
+
+    return withDomainErrorMapping(() =>
+      PublicGamesLogic.startTrivia({
+        publicGameId: input.publicGameId,
+        actorId,
+        clerkUserId: context.userId ?? null,
+        locale: input.locale,
+        playerDisplayName: input.playerDisplayName,
+      })
+    );
+  }),
+  publicCrosswordStart: os.publicCrosswordStart.handler(async ({ input, context }) => {
+    const actorId = assertActor(context);
+
+    return withDomainErrorMapping(() =>
+      PublicGamesLogic.startCrossword({
+        publicGameId: input.publicGameId,
+        actorId,
+        clerkUserId: context.userId ?? null,
+        locale: input.locale,
+        playerDisplayName: input.playerDisplayName,
+      })
+    );
+  }),
   dailyTrivia: os.dailyTrivia.handler(async ({ input, context }) => {
     const actorId = assertGameModeAccess(context, "TRIVIA", "daily");
 
     return withDomainErrorMapping(() =>
-      TriviaLogic.getDailyTrivia({
+      TriviaLogic.prepareDailyTrivia({
         userId: actorId,
         locale: input.locale,
-        powerUps: input.powerUps,
         dailyDate: input.dailyDate,
+      })
+    );
+  }),
+  dailyTriviaStart: os.dailyTriviaStart.handler(async ({ input, context }) => {
+    const actorId = assertGameModeAccess(context, "TRIVIA", "daily");
+
+    return withDomainErrorMapping(() =>
+      TriviaLogic.startDailyTrivia({
+        userId: actorId,
+        locale: input.locale,
+        dailyDate: input.dailyDate,
+        timer: input.timer,
+        powerUps: input.powerUps,
       })
     );
   }),
@@ -89,11 +178,22 @@ export const apiRouter = {
     const userId = assertGameModeAccess(context, "TRIVIA", "themed");
 
     return withDomainErrorMapping(() =>
-      TriviaLogic.getThemedTrivia({
+      TriviaLogic.prepareThemedTrivia({
         userId,
         topic: input.topic,
         difficulty: input.difficulty,
         locale: input.locale,
+      })
+    );
+  }),
+  themedTriviaStart: os.themedTriviaStart.handler(async ({ input, context }) => {
+    const userId = assertGameModeAccess(context, "TRIVIA", "themed");
+
+    return withDomainErrorMapping(() =>
+      TriviaLogic.startPreparedThemedTrivia({
+        userId,
+        preparedToken: input.preparedToken,
+        timer: input.timer,
         powerUps: input.powerUps,
       })
     );
@@ -173,12 +273,26 @@ export const apiRouter = {
     const userId = assertGameModeAccess(context, "CROSSWORD", "daily");
 
     return withDomainErrorMapping(() =>
-      CrosswordLogic.getDailyCrossword({
+      CrosswordLogic.prepareDailyCrossword({
         userId,
         locale: input.locale,
         isMobile: input.isMobile,
-        powerUps: input.powerUps,
         dailyDate: input.dailyDate,
+      })
+    );
+  }),
+  dailyCrosswordStart: os.dailyCrosswordStart.handler(async ({ input, context }) => {
+    const userId = assertGameModeAccess(context, "CROSSWORD", "daily");
+
+    return withDomainErrorMapping(() =>
+      CrosswordLogic.startDailyCrossword({
+        userId,
+        locale: input.locale,
+        isMobile: input.isMobile,
+        dailyDate: input.dailyDate,
+        timer: input.timer,
+        checkMode: input.checkMode,
+        powerUps: input.powerUps,
       })
     );
   }),
@@ -186,12 +300,26 @@ export const apiRouter = {
     const userId = assertGameModeAccess(context, "MINI_CROSSWORD", "daily");
 
     return withDomainErrorMapping(() =>
-      CrosswordLogic.getDailyMiniCrossword({
+      CrosswordLogic.prepareDailyMiniCrossword({
         userId,
         locale: input.locale,
         isMobile: input.isMobile,
-        powerUps: input.powerUps,
         dailyDate: input.dailyDate,
+      })
+    );
+  }),
+  dailyMiniCrosswordStart: os.dailyMiniCrosswordStart.handler(async ({ input, context }) => {
+    const userId = assertGameModeAccess(context, "MINI_CROSSWORD", "daily");
+
+    return withDomainErrorMapping(() =>
+      CrosswordLogic.startDailyMiniCrossword({
+        userId,
+        locale: input.locale,
+        isMobile: input.isMobile,
+        dailyDate: input.dailyDate,
+        timer: input.timer,
+        checkMode: input.checkMode,
+        powerUps: input.powerUps,
       })
     );
   }),
@@ -199,12 +327,24 @@ export const apiRouter = {
     const userId = assertGameModeAccess(context, "CROSSWORD", "themed");
 
     return withDomainErrorMapping(() =>
-      CrosswordLogic.getThemedCrossword({
+      CrosswordLogic.prepareThemedCrossword({
         userId,
         topic: input.topic,
         difficulty: input.difficulty,
         locale: input.locale,
         isMobile: input.isMobile,
+      })
+    );
+  }),
+  themedCrosswordStart: os.themedCrosswordStart.handler(async ({ input, context }) => {
+    const userId = assertGameModeAccess(context, "CROSSWORD", "themed");
+
+    return withDomainErrorMapping(() =>
+      CrosswordLogic.startPreparedThemedCrossword({
+        userId,
+        preparedToken: input.preparedToken,
+        timer: input.timer,
+        checkMode: input.checkMode,
         powerUps: input.powerUps,
       })
     );
@@ -279,6 +419,16 @@ export const apiRouter = {
         rateLimitIdentifier: getRateLimitIdentifier(context),
         sessionId: input.sessionId,
         events: input.events,
+      })
+    );
+  }),
+  crosswordSessionState: os.crosswordSessionState.handler(async ({ input, context }) => {
+    const userId = assertActor(context);
+
+    return withDomainErrorMapping(() =>
+      CrosswordLogic.getSessionState({
+        userId,
+        sessionId: input.sessionId,
       })
     );
   }),

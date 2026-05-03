@@ -726,53 +726,38 @@ const useCellSelection = ({
         }
 
         event.preventDefault();
-        let nextRow = row;
-        let nextCol = col;
-
-        if (key === "ArrowUp") {
-            nextRow = Math.max(0, row - 1);
-        } else if (key === "ArrowDown") {
-            nextRow = Math.min(grid.length - 1, row + 1);
-        } else if (key === "ArrowLeft") {
-            nextCol = Math.max(0, col - 1);
-        } else if (key === "ArrowRight") {
-            nextCol = Math.min(grid[0].length - 1, col + 1);
+        const arrowStepByKey: Record<string, CellPosition> = {
+            ArrowUp: { row: -1, col: 0 },
+            ArrowDown: { row: 1, col: 0 },
+            ArrowLeft: { row: 0, col: -1 },
+            ArrowRight: { row: 0, col: 1 },
+        };
+        const arrowStep = arrowStepByKey[key];
+        if (!arrowStep) {
+            return;
         }
 
-        if (isBlocked(nextRow, nextCol)) {
-            if (key === "ArrowUp" && nextRow > 0) {
-                for (let searchRow = nextRow - 1; searchRow >= 0; searchRow--) {
-                    if (!isBlocked(searchRow, col)) {
-                        nextRow = searchRow;
-                        break;
-                    }
-                }
-            } else if (key === "ArrowDown" && nextRow < grid.length - 1) {
-                for (let searchRow = nextRow + 1; searchRow < grid.length; searchRow++) {
-                    if (!isBlocked(searchRow, col)) {
-                        nextRow = searchRow;
-                        break;
-                    }
-                }
-            } else if (key === "ArrowLeft" && nextCol > 0) {
-                for (let searchCol = nextCol - 1; searchCol >= 0; searchCol--) {
-                    if (!isBlocked(row, searchCol)) {
-                        nextCol = searchCol;
-                        break;
-                    }
-                }
-            } else if (key === "ArrowRight" && nextCol < grid[0].length - 1) {
-                for (let searchCol = nextCol + 1; searchCol < grid[0].length; searchCol++) {
-                    if (!isBlocked(row, searchCol)) {
-                        nextCol = searchCol;
-                        break;
-                    }
-                }
+        let nextRow = row + arrowStep.row;
+        let nextCol = col + arrowStep.col;
+        let targetCell: CellPosition | null = null;
+
+        while (
+            nextRow >= 0 &&
+            nextRow < grid.length &&
+            nextCol >= 0 &&
+            nextCol < grid[0].length
+        ) {
+            if (!isBlocked(nextRow, nextCol) && !isCellProtected(nextRow, nextCol)) {
+                targetCell = { row: nextRow, col: nextCol };
+                break;
             }
+
+            nextRow += arrowStep.row;
+            nextCol += arrowStep.col;
         }
 
-        if (!isBlocked(nextRow, nextCol)) {
-            const selection = selectCell(nextRow, nextCol, "keyboard", {
+        if (targetCell) {
+            const selection = selectCell(targetCell.row, targetCell.col, "keyboard", {
                 preferredDirection: currentDirection,
             });
             if (selection) {

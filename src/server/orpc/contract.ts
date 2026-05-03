@@ -76,6 +76,31 @@ const triviaPowerUpsStateSchema = z.object({
 
 const triviaGenerationPowerUpsInputSchema = triviaPowerUpsStateSchema;
 
+const countdownTimerConfigSchema = z.object({
+  active: z.boolean(),
+  mode: z.literal("countdown"),
+  seconds: z.number().int().min(0),
+});
+
+const stopwatchTimerConfigSchema = z.object({
+  active: z.boolean(),
+  mode: z.literal("stopwatch"),
+});
+
+const checkModeSchema = z.enum(["auto", "manual"]);
+
+const publicPowerUpConfigSchema = z.object({
+  type: z.enum(["letter", "word", "bomb", "repeat", "skip"]),
+  active: z.boolean(),
+  uses: z.number().int().min(0),
+});
+
+const publicGameConfigSchema = z.object({
+  timer: z.union([countdownTimerConfigSchema, stopwatchTimerConfigSchema]),
+  powerUps: z.array(publicPowerUpConfigSchema).max(3),
+  checkMode: checkModeSchema.nullable().optional(),
+});
+
 const triviaPublicAnswerSchema = z.object({
   id: z.string(),
   answer: z.string().min(1),
@@ -112,16 +137,22 @@ const triviaGameSnapshotSchema = z.object({
   questions: z.array(triviaPublicQuestionSchema).length(questionCount),
   currentQuestionIndex: z.number().int().min(0),
   finishedGame: z.enum(["finished", "gave_up"]).nullable(),
+  timer: countdownTimerConfigSchema,
   difficulty: z.nativeEnum(Difficulty).optional(),
   powerUpsState: triviaPowerUpsStateSchema,
   scoreSnapshot: triviaScoreSnapshotSchema,
 });
 
+const preparedThemedGameResponseSchema = z.object({
+  preparedToken: z.string().min(1),
+});
+
 const dailyTriviaResponseSchema = z.discriminatedUnion("available", [
-  triviaGameSnapshotSchema.extend({
+  z.object({
     available: z.literal(true),
     locale: localeSchema,
     dailyDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    difficulty: z.nativeEnum(Difficulty),
   }),
   z.object({
     available: z.literal(false),
@@ -129,6 +160,12 @@ const dailyTriviaResponseSchema = z.discriminatedUnion("available", [
     dailyDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   }),
 ]);
+
+const dailyTriviaStartResponseSchema = triviaGameSnapshotSchema.extend({
+  locale: localeSchema,
+  dailyDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  difficulty: z.nativeEnum(Difficulty),
+});
 
 const triviaProgressResponseSchema = triviaGameSnapshotSchema.extend({
   questionState: triviaPublicQuestionSchema.nullable(),
@@ -155,6 +192,7 @@ export const crosswordGenerationResponseSchema = z.object({
   sessionId: z.string(),
   gridMask: z.array(z.string()),
   annotations: z.array(crosswordPublicAnnotationSchema),
+  timer: stopwatchTimerConfigSchema,
   puzzleDensity: z.number().nullable().optional(),
   placementStats: placementStatsSchema.optional(),
   difficulty: z.nativeEnum(Difficulty).optional(),
@@ -162,10 +200,11 @@ export const crosswordGenerationResponseSchema = z.object({
 });
 
 const dailyCrosswordResponseSchema = z.discriminatedUnion("available", [
-  crosswordGenerationResponseSchema.extend({
+  z.object({
     available: z.literal(true),
     locale: localeSchema,
     dailyDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    difficulty: z.nativeEnum(Difficulty),
   }),
   z.object({
     available: z.literal(false),
@@ -173,6 +212,12 @@ const dailyCrosswordResponseSchema = z.discriminatedUnion("available", [
     dailyDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   }),
 ]);
+
+const dailyCrosswordStartResponseSchema = crosswordGenerationResponseSchema.extend({
+  locale: localeSchema,
+  dailyDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  difficulty: z.nativeEnum(Difficulty),
+});
 
 const crosswordWordRefSchema = z.object({
   index: z.number().int().positive(),
@@ -210,6 +255,47 @@ const starterGameSummarySchema = z.object({
   difficulty: z.nativeEnum(Difficulty),
   sortOrder: z.number().int(),
   isPublished: z.boolean(),
+});
+
+const publicAttemptStatusSchema = z.enum(["not_started", "in_progress", "completed"]);
+
+const publicLeaderboardEntrySchema = z.object({
+  id: z.string(),
+  playerDisplayName: z.string().min(1),
+  isGuest: z.boolean(),
+  medal: z.enum(["star", "gold", "silver", "bronze"]).nullable(),
+  resultLabel: z.string().nullable(),
+  powerUpsUsedCount: z.number().int().min(0),
+  durationSec: z.number().int().nullable(),
+  status: z.enum(["FINISHED", "GAVE_UP"]),
+  endedAt: z.string().datetime().nullable(),
+});
+
+const publicGameLinkResponseSchema = z.object({
+  id: z.string(),
+  path: z.string().min(1),
+  isPublic: z.boolean(),
+});
+
+const publicGameDetailResponseSchema = z.object({
+  id: z.string(),
+  gameType: starterGameTypeSchema,
+  locale: localeSchema,
+  topic: z.string().min(1),
+  ownerName: z.string().min(1),
+  difficulty: z.nativeEnum(Difficulty),
+  config: publicGameConfigSchema,
+  canPlay: z.boolean(),
+  alreadyPlayed: z.boolean(),
+  attemptStatus: publicAttemptStatusSchema,
+  runtimeSessionId: z.string().nullable(),
+  currentAttemptId: z.string().nullable(),
+  leaderboard: z.array(publicLeaderboardEntrySchema),
+});
+
+const publicGameAttemptStatusResponseSchema = z.object({
+  status: publicAttemptStatusSchema,
+  runtimeSessionId: z.string().nullable(),
 });
 
 const protectedErrors = {
@@ -302,6 +388,98 @@ export const apiContract = {
     )
     .output(starterGameSummarySchema)
     .errors(protectedErrors),
+  publicGameLinkForSession: oc
+    .route({
+      method: "POST",
+      path: "/public_game_link_for_session",
+      tags: ["public-games"],
+    })
+    .input(
+      z.object({
+        gameType: starterGameTypeSchema,
+        sessionId: z.string().min(1),
+      })
+    )
+    .output(publicGameLinkResponseSchema)
+    .errors(protectedErrors),
+  publishPublicGameForSession: oc
+    .route({
+      method: "POST",
+      path: "/publish_public_game_for_session",
+      tags: ["public-games"],
+    })
+    .input(
+      z.object({
+        gameType: starterGameTypeSchema,
+        sessionId: z.string().min(1),
+      })
+    )
+    .output(publicGameLinkResponseSchema)
+    .errors(protectedErrors),
+  publicGameDetail: oc
+    .route({
+      method: "GET",
+      path: "/public_game_detail",
+      tags: ["public-games"],
+    })
+    .input(
+      z.object({
+        publicGameId: z.string().min(1),
+        gameType: starterGameTypeSchema,
+        locale: localeSchema,
+      })
+    )
+    .output(publicGameDetailResponseSchema)
+    .errors(protectedErrors),
+  publicGameAttemptStatus: oc
+    .route({
+      method: "GET",
+      path: "/public_game_attempt_status",
+      tags: ["public-games"],
+    })
+    .input(
+      z.object({
+        publicGameId: z.string().min(1),
+        gameType: starterGameTypeSchema,
+        locale: localeSchema,
+      })
+    )
+    .output(publicGameAttemptStatusResponseSchema)
+    .errors(protectedErrors),
+  publicTriviaStart: oc
+    .route({
+      method: "POST",
+      path: "/public_trivia_start",
+      tags: ["public-games", "trivia"],
+    })
+    .input(
+      z.object({
+        publicGameId: z.string().min(1),
+        locale: localeSchema,
+        playerDisplayName: z.string().trim().min(1).optional(),
+      })
+    )
+    .output(triviaGameSnapshotSchema.extend({
+      difficulty: z.nativeEnum(Difficulty),
+    }))
+    .errors(protectedErrors),
+  publicCrosswordStart: oc
+    .route({
+      method: "POST",
+      path: "/public_crossword_start",
+      tags: ["public-games", "crossword"],
+    })
+    .input(
+      z.object({
+        publicGameId: z.string().min(1),
+        locale: localeSchema,
+        playerDisplayName: z.string().trim().min(1).optional(),
+      })
+    )
+    .output(crosswordGenerationResponseSchema.extend({
+      difficulty: z.nativeEnum(Difficulty),
+    }))
+    .errors(protectedErrors),
   dailyTrivia: oc
     .route({
       method: "POST",
@@ -311,11 +489,33 @@ export const apiContract = {
     .input(
       z.object({
         locale: localeSchema,
-        powerUps: triviaGenerationPowerUpsInputSchema,
         dailyDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
       })
     )
     .output(dailyTriviaResponseSchema)
+    .errors({
+      UNAUTHORIZED: {
+        data: apiErrorPayloadSchema,
+      },
+      CONFLICT: {
+        data: apiErrorPayloadSchema,
+      },
+    }),
+  dailyTriviaStart: oc
+    .route({
+      method: "POST",
+      path: "/daily_trivia_start",
+      tags: ["trivia"],
+    })
+    .input(
+      z.object({
+        locale: localeSchema,
+        dailyDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+        timer: countdownTimerConfigSchema,
+        powerUps: triviaGenerationPowerUpsInputSchema,
+      })
+    )
+    .output(dailyTriviaStartResponseSchema)
     .errors({
       UNAUTHORIZED: {
         data: apiErrorPayloadSchema,
@@ -335,6 +535,27 @@ export const apiContract = {
         topic: z.string().trim().min(1),
         difficulty: z.nativeEnum(Difficulty),
         locale: localeSchema,
+      })
+    )
+    .output(preparedThemedGameResponseSchema)
+    .errors({
+      UNAUTHORIZED: {
+        data: apiErrorPayloadSchema,
+      },
+      CONFLICT: {
+        data: apiErrorPayloadSchema,
+      },
+    }),
+  themedTriviaStart: oc
+    .route({
+      method: "POST",
+      path: "/themed_trivia_start",
+      tags: ["trivia"],
+    })
+    .input(
+      z.object({
+        preparedToken: z.string().min(1),
+        timer: countdownTimerConfigSchema,
         powerUps: triviaGenerationPowerUpsInputSchema,
       })
     )
@@ -450,11 +671,33 @@ export const apiContract = {
       z.object({
         locale: localeSchema,
         isMobile: z.boolean(),
-        powerUps: generationPowerUpsInputSchema,
         dailyDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
       })
     )
     .output(dailyCrosswordResponseSchema)
+    .errors({
+      ...protectedErrors,
+      CONFLICT: {
+        data: apiErrorPayloadSchema,
+      },
+    }),
+  dailyCrosswordStart: oc
+    .route({
+      method: "POST",
+      path: "/daily_crossword_start",
+      tags: ["crossword"],
+    })
+    .input(
+      z.object({
+        locale: localeSchema,
+        isMobile: z.boolean(),
+        dailyDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+        timer: stopwatchTimerConfigSchema,
+        checkMode: checkModeSchema,
+        powerUps: generationPowerUpsInputSchema,
+      })
+    )
+    .output(dailyCrosswordStartResponseSchema)
     .errors({
       ...protectedErrors,
       CONFLICT: {
@@ -471,11 +714,33 @@ export const apiContract = {
       z.object({
         locale: localeSchema,
         isMobile: z.boolean(),
-        powerUps: generationPowerUpsInputSchema,
         dailyDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
       })
     )
     .output(dailyCrosswordResponseSchema)
+    .errors({
+      ...protectedErrors,
+      CONFLICT: {
+        data: apiErrorPayloadSchema,
+      },
+    }),
+  dailyMiniCrosswordStart: oc
+    .route({
+      method: "POST",
+      path: "/daily_mini_crossword_start",
+      tags: ["mini_crossword"],
+    })
+    .input(
+      z.object({
+        locale: localeSchema,
+        isMobile: z.boolean(),
+        dailyDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+        timer: stopwatchTimerConfigSchema,
+        checkMode: checkModeSchema,
+        powerUps: generationPowerUpsInputSchema,
+      })
+    )
+    .output(dailyCrosswordStartResponseSchema)
     .errors({
       ...protectedErrors,
       CONFLICT: {
@@ -494,6 +759,21 @@ export const apiContract = {
         difficulty: z.nativeEnum(Difficulty),
         locale: localeSchema,
         isMobile: z.boolean(),
+      })
+    )
+    .output(preparedThemedGameResponseSchema)
+    .errors(protectedErrors),
+  themedCrosswordStart: oc
+    .route({
+      method: "POST",
+      path: "/themed_crossword_start",
+      tags: ["crossword"],
+    })
+    .input(
+      z.object({
+        preparedToken: z.string().min(1),
+        timer: stopwatchTimerConfigSchema,
+        checkMode: checkModeSchema,
         powerUps: generationPowerUpsInputSchema,
       })
     )
@@ -631,6 +911,33 @@ export const apiContract = {
     )
     .output(
       crosswordProgressSchema.extend({
+        scoreSnapshot: crosswordScoreSnapshotSchema,
+      })
+    )
+    .errors(protectedErrors),
+  crosswordSessionState: oc
+    .route({
+      method: "GET",
+      path: "/crossword_session_state",
+      tags: ["crossword"],
+    })
+    .input(
+      z.object({
+        sessionId: z.string().min(1),
+      })
+    )
+    .output(
+      crosswordProgressSchema.extend({
+        sessionId: z.string(),
+        gridMask: z.array(z.string()),
+        annotations: z.array(crosswordPublicAnnotationSchema),
+        timer: stopwatchTimerConfigSchema,
+        userInput: z.array(z.array(z.string())),
+        powerUpsState: crosswordPowerUpsStateSchema,
+        powerUpLetterCells: z.array(z.string()),
+        powerUpWordIndexes: z.array(z.number().int()),
+        solutionGrid: z.array(z.string()).nullable(),
+        annotationsWithAnswer: z.array(crosswordAnswerAnnotationSchema).nullable(),
         scoreSnapshot: crosswordScoreSnapshotSchema,
       })
     )

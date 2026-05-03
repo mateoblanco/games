@@ -1,6 +1,7 @@
 'use client';
 
 import Crossword from "@/components/Crossword/Crossword";
+import { CrosswordGameProvider } from "@/components/Crossword/CrosswordGameProvider";
 import { CrosswordModeProvider } from "@/components/Crossword/CrosswordModeProvider";
 import StartDailyGame from "@/components/common/StartGame/StartDailyGame/StartDailyGame";
 import { useMiniCrosswordQueries } from "@/hooks/GameQueries/useMiniCrosswordQueries";
@@ -28,12 +29,12 @@ const MiniCrosswordHome = () => {
 
   const { daily } = useMiniCrosswordQueries();
 
-  const crosswordData = dailyCrosswordData;
   const setCrosswordData = setDailyCrosswordData;
 
   const hasGeneratedDailyCrossword =
     Boolean(dailyCrosswordData.game.grid?.length) && dailyCrosswordData.game.annotations.length > 0;
-  const gameShouldBeShown = daily.isLoading || hasGeneratedDailyCrossword;
+  const hasPreparedDailyCrossword = dailyCrosswordData.dailyAvailability === "available" || hasGeneratedDailyCrossword;
+  const gameShouldBeShown = daily.isLoading || daily.isStarting || hasPreparedDailyCrossword;
   const dailyGamesShouldBeShown = !gameShouldBeShown;
 
   const { isMobile, isTablet } = useDeviceType();
@@ -48,21 +49,19 @@ const MiniCrosswordHome = () => {
   }, [])
 
   useEffect(() => {
-    setUiData(prev => ({ ...prev, gameActive: GameType.MINI_CROSSWORD, isPlaying: false }));
+    setUiData(prev => ({ ...prev, gameActive: GameType.MINI_CROSSWORD, isPublicGame: false, isPlaying: false }));
   }, [setUiData]);
 
   const handleStartGameChange = (start: boolean) => {
     setUiData(prev => ({ ...prev, isPlaying: start }));
   };
 
-  const handleStart = () => {
-    const hasGeneratedCrossword =
-      Boolean(crosswordData.game.grid?.length) && crosswordData.game.annotations.length > 0;
-
-    if (!hasGeneratedCrossword) {
+  const handleStart = async () => {
+    if (dailyCrosswordData.dailyAvailability !== "available") {
       return;
     }
 
+    await daily.onStart?.();
     handleStartGameChange(true);
   };
 
@@ -84,15 +83,21 @@ const MiniCrosswordHome = () => {
 
     if (uiData.isPlaying || gameAlreadyStarted) {
       return (
-        <CrosswordModeProvider mode="daily" gameType={GameType.MINI_CROSSWORD}>
-          <Crossword setStartGame={handleStartGameChange} gameType={GameType.MINI_CROSSWORD} />
-        </CrosswordModeProvider>
+        <CrosswordGameProvider
+          gameType={GameType.MINI_CROSSWORD}
+          setStartGame={handleStartGameChange}
+        >
+          <CrosswordModeProvider mode="daily" gameType={GameType.MINI_CROSSWORD}>
+            <Crossword />
+          </CrosswordModeProvider>
+        </CrosswordGameProvider>
       );
     }
 
     return (
       <StartDailyGame
         isLoading={daily.isLoading}
+        isStarting={daily.isStarting}
         onStart={handleStart}
         onCancel={handleCancel}
         gameType={GameType.MINI_CROSSWORD}

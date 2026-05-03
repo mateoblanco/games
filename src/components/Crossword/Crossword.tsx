@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import CrosswordGrid from "./CrosswordGrid/CrosswordGrid";
 import Clues from "./Clues/Clues";
 import styles from "./Crossword.module.scss";
@@ -23,23 +23,22 @@ import { uiAtom } from "@/store/atoms/uiAtom";
 import { trackEvent } from "@/utils/mixpanel/mixpanel";
 import { useUser } from "@/providers/UserProvider";
 import { useMutation } from "@tanstack/react-query";
-import { useOrpc } from "@/providers/OrpcProvider";
 import { useAddErrorToast } from "@/hooks/GameQueries/useAddErrorToast";
 import Button from "../base/Button/Button";
 import { EnvHelper } from "@/utils/EnvHelper";
 import { Difficulty } from "@/server/logic/types";
 import { createStarterGameSlug } from "@/lib/crosswordText";
+import { usePublicGameLink } from "@/hooks/usePublicGameLink";
+import { useOrpc } from "@/providers/OrpcProvider";
+import { useCrosswordGameContext } from "./CrosswordGameProvider";
+import { useDeviceType } from "@/hooks/useDeviceType";
+import { Toast as BaseToast } from "@base-ui/react";
 
-type Props = {
-  setStartGame: (start: boolean) => void;
-  gameType: GameType.CROSSWORD | GameType.MINI_CROSSWORD;
-}
-
-const Crossword = (props: Props) => {
-  const { setStartGame } = props;
+const Crossword = () => {
   const [crosswordHeight, setCrosswordHeight] = useState(0);
   const crosswordAtom = useScopedCrosswordAtom();
   const mode = useScopedCrosswordMode();
+  const { gameType, setStartGame } = useCrosswordGameContext();
   const [crosswordData, setCrosswordData] = useAtom(crosswordAtom);
   const [openFinishedGameModal, setOpenFinishedGameModal] = useState(false);
   const t = useTranslations('Games.Crossword');
@@ -49,7 +48,7 @@ const Crossword = (props: Props) => {
   const { crosswordActions: classicCrosswordActions } = useCrosswordQueries();
   const { crosswordActions: miniCrosswordActions } = useMiniCrosswordQueries();
   const crosswordActions =
-    props.gameType === GameType.MINI_CROSSWORD ? miniCrosswordActions : classicCrosswordActions;
+    gameType === GameType.MINI_CROSSWORD ? miniCrosswordActions : classicCrosswordActions;
 
   const { handleLetterPowerUp, handleWordPowerUp, isApplyingPowerUp } = usePowerUps(crosswordActions);
   const isHeaderActionPending = crosswordActions.isHeaderActionPending;
@@ -58,6 +57,9 @@ const Crossword = (props: Props) => {
   const { isAuthenticated, isAdmin } = useUser();
   const { client } = useOrpc();
   const addErrorToast = useAddErrorToast();
+  const toastManager = BaseToast.useToastManager();
+  const { isMobile } = useDeviceType();
+  const hasShownMobileExperienceToast = useRef(false);
   const [lastPublishedStarter, setLastPublishedStarter] = useState<{
     sessionId: string;
     slug: string;
@@ -65,12 +67,29 @@ const Crossword = (props: Props) => {
 
   const canPublishStarter =
     EnvHelper.public.enableStarterPublishing
-    && props.gameType === GameType.CROSSWORD
+    && gameType === GameType.CROSSWORD
     && mode === "themed"
     && isAuthenticated
     && isAdmin
     && Boolean(crosswordData.game.sessionId)
     && Boolean(crosswordData.topic.trim());
+  const {
+    canShowPublicLink,
+    publicUrl,
+    isPublic,
+    enablePublicGame,
+    handleCopyPublicLink,
+    isLoadingPublicLink,
+    isEnablingPublicGame,
+    isCopiedPublicLink,
+    hasPublicLinkError,
+  } = usePublicGameLink({
+    gameType,
+    gameMode: mode,
+    isAuthenticated,
+    sessionId: crosswordData.game.sessionId,
+    open: openFinishedGameModal,
+  });
 
   const createStarterSlug = useCallback((topic: string, difficulty: Difficulty) => (
     createStarterGameSlug(topic, difficulty)
@@ -125,6 +144,18 @@ const Crossword = (props: Props) => {
       resultMedal: crosswordData.game.scoreSnapshot.medal,
     })
   }, [crosswordData.finishedGame, crosswordData.game.scoreSnapshot.medal, crosswordData.game.scoreSnapshot.powerUpsUsed, crosswordData.game.scoreSnapshot.result, crosswordData.gameMode, crosswordData.gameTime.minutes, crosswordData.gameTime.seconds, isAuthenticated]);
+
+  useEffect(() => {
+    if (gameType !== GameType.CROSSWORD || !isMobile || hasShownMobileExperienceToast.current) {
+      return;
+    }
+
+    hasShownMobileExperienceToast.current = true;
+    toastManager.add({
+      title: t("MobileToast.title"),
+      description: t("MobileToast.description"),
+    });
+  }, [gameType, isMobile, t, toastManager]);
 
   const handleClear = () => {
     if (crosswordData.finishedGame || isHeaderActionPending) return;
@@ -243,7 +274,7 @@ const Crossword = (props: Props) => {
   }
 
   const handleCheckModeConfigChange = (checkMode: CheckMode) => {
-    if (isHeaderActionPending) return;
+    if (isHeaderActionPending || mode === "public") return;
 
     setCrosswordData(prev => ({
       ...prev,
@@ -292,10 +323,10 @@ const Crossword = (props: Props) => {
 
       ],
     },
-    {
+    ...(mode !== "public" ? [{
       sectionTitle: t('Header.Menu.game_preferences_label'),
       items: [{
-        type: "menu-render",
+        type: "menu-render" as const,
         label: tStartGame('check_mode_label'),
         renderAction: <Select
           options={[{ label: tStartGame('auto_check_mode_label'), value: 'auto' }, { label: tStartGame('manual_check_mode_label'), value: 'manual' }]}
@@ -306,14 +337,8 @@ const Crossword = (props: Props) => {
             align: 'end',
           }}
         />
-      },
-        // {
-        //   type: "menu-render",
-        //   renderAction: <Switch label={tStartGame('timer')} checked={crosswordData.gameConfig.timer.active} labelPosition="left" onChange={handleTimerConfigChange} />
-
-        // }
-      ],
-    },
+      }],
+    }] : []),
     {
       items: [
         {
@@ -409,8 +434,6 @@ const Crossword = (props: Props) => {
     && lastPublishedStarter?.sessionId === crosswordData.game.sessionId
     && lastPublishedStarter.slug === currentStarterSlug
   );
-
-
   return (
     <div className={styles.wrapper}>
       <GameHeader
@@ -419,7 +442,7 @@ const Crossword = (props: Props) => {
           .gameConfig.timer.active ? timeMessage : undefined}
         topic={crosswordData.topic}
         gameMode={mode}
-        gameType={props.gameType}
+        gameType={gameType}
         isGameFinished={Boolean(crosswordData.finishedGame)}
         setStartGame={setStartGame}
         onQuit={handleHeaderQuit}
@@ -433,7 +456,16 @@ const Crossword = (props: Props) => {
         disableNavigation={isHeaderActionPending}
         disableMenu={isHeaderActionPending}
         disablePowerUps={isHeaderActionPending}
-
+        publicLink={canShowPublicLink ? {
+          url: publicUrl,
+          isPublic,
+          onEnable: enablePublicGame,
+          onCopy: handleCopyPublicLink,
+          isEnabling: isEnablingPublicGame,
+          isLoading: isLoadingPublicLink,
+          isCopied: isCopiedPublicLink,
+          hasError: hasPublicLinkError,
+        } : undefined}
         powerUps={[
           ...crosswordData.gameConfig.powerUps
             .filter(powerUp => powerUp.active)
@@ -443,7 +475,7 @@ const Crossword = (props: Props) => {
         ]}
 
         otherActions={
-          <div className={styles.header_actions}>
+          canPublishStarter || crosswordData.gameConfig.checkMode === 'manual' ? <div className={styles.header_actions}>
             {canPublishStarter && (
               <Button
                 type="button"
@@ -465,8 +497,8 @@ const Crossword = (props: Props) => {
               </div>
 
             </Popover> : null}
-          </div>
-        }
+          </div> : null}
+        
       />
       <div className={styles.container}
         style={{
@@ -474,18 +506,25 @@ const Crossword = (props: Props) => {
         } as React.CSSProperties}
       >
         <div className={styles.gridItem}>
-          <CrosswordGrid setCrosswordHeight={setCrosswordHeight} gameType={props.gameType} />
+          <CrosswordGrid setCrosswordHeight={setCrosswordHeight} gameType={gameType} />
         </div>
         <div className={styles.cluesItem}>
-          <Clues crosswordHeight={crosswordHeight} gameType={props.gameType} />
+          <Clues crosswordHeight={crosswordHeight} gameType={gameType} />
         </div>
 
         <CrosswordEndGameModal
           openFinishedGameModal={openFinishedGameModal}
-          setStartGame={setStartGame}
           setOpenFinishedGameModal={setOpenFinishedGameModal}
-          gameMode={mode}
-          gameType={props.gameType}
+          publicLink={canShowPublicLink ? {
+            url: publicUrl,
+            isPublic,
+            onEnable: enablePublicGame,
+            onCopy: handleCopyPublicLink,
+            isEnabling: isEnablingPublicGame,
+            isLoading: isLoadingPublicLink,
+            isCopied: isCopiedPublicLink,
+            hasError: hasPublicLinkError,
+          } : undefined}
         />
 
       </div>

@@ -17,6 +17,7 @@ import { useDeviceType } from '@/hooks/useDeviceType';
 import { motion } from 'motion/react';
 import { useUser } from '@/providers/UserProvider';
 import { trackEvent } from '@/utils/mixpanel/mixpanel';
+import RandomTopicButton from './RandomTopicButton';
 
 const FormComponent = motion.create(Form);
 const FieldComponent = motion.create(Field.Root);
@@ -39,13 +40,11 @@ type Props = {
 }
 
 const MIN_HEIGHT_TEXTAREA = 57;
-
-
 const TextArea = (props: Props) => {
     const t = useTranslations('Prompt');
     const tGames = useTranslations('Games.Common');
     const textareaRef = useRef<HTMLTextAreaElement | null>(null);
-    const placeholder = useAnimatedPlaceholder({ topics: props.exploreTopics });
+    const placeholder = useAnimatedPlaceholder({ topics: props.exploreTopics, showPlaceholder: true });
     const { isMobile } = useDeviceType();
     const user = useUser();
     const guestCanGenerate = canGuestAccessGameMode(props.gameType, "themed");
@@ -258,7 +257,24 @@ const TextArea = (props: Props) => {
                                 }}
                             />
                         </div>
-                        <div>
+                        <div className={styles.submit_actions}>
+                            <div className={styles.random_topic_button}>
+
+                            <RandomTopicButton
+                                language={props.language}
+                                currentTopic={props.topic}
+                                onSetTopic={(topic) => {
+                                    props.onSetTopic(topic);
+                                    trackEvent({
+                                        eventName: "RandomTopicButton",
+                                        gameType: props.gameType,
+                                        isGuest: !user.isAuthenticated,
+                                        mode: "themed",
+                                    })
+                                }}
+                                ariaLabel={t('random_topic_label')}
+                            />
+                            </div>
                             <div className={styles.mobile_button}>
                                 <Button
                                     type='submit'

@@ -3,6 +3,7 @@ import { DomainError } from "@/server/domain/errors";
 import { GameModeKey, requiresAuthenticatedGameMode } from "@/config/games";
 import { apiContract } from "./contract";
 import { ORPCError, implement } from "@orpc/server";
+import { Prisma } from "@prisma/client";
 
 type ORPCContext = {
     userId: string | null;
@@ -75,6 +76,15 @@ export const throwMappedDomainError = (error: unknown): never => {
       data: {
         code: error.code,
         ...(error.message ? { message: error.message } : {}),
+      },
+    });
+  }
+
+  if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+    throw new ORPCError("CONFLICT", {
+      data: {
+        code: "CONFLICT",
+        message: "A conflicting record already exists",
       },
     });
   }

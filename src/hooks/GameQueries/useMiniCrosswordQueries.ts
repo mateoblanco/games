@@ -7,7 +7,7 @@ import {
 } from "@/lib/api-errors";
 import { useOrpc } from "@/providers/OrpcProvider";
 import { useUser } from "@/providers/UserProvider";
-import { GameMode, PowerUp } from "@/store/atoms/common";
+import { GameMode, PowerUp, TimerMode } from "@/store/atoms/common";
 import {
     type CrosswordBufferedEvent,
     CrosswordFinishedGame,
@@ -61,6 +61,17 @@ const syncCrosswordPowerUps = (
         return powerUp;
     });
 };
+
+const toCrosswordPowerUpsRequest = (powerUps: PowerUp[]) => ({
+    letter: {
+        enabled: powerUps.some((powerUp) => powerUp.type === "letter" && powerUp.active),
+        remaining: powerUps.find((powerUp) => powerUp.type === "letter")?.uses ?? 0,
+    },
+    word: {
+        enabled: powerUps.some((powerUp) => powerUp.type === "word" && powerUp.active),
+        remaining: powerUps.find((powerUp) => powerUp.type === "word")?.uses ?? 0,
+    },
+});
 
 const getWordKey = ({ index, vertical }: { index: number; vertical: boolean }): string => {
     return `${vertical ? "D" : "A"}-${index}`;
@@ -301,10 +312,6 @@ export const useMiniCrosswordQueries = () => {
             locale: string;
             isMobile: boolean;
             dailyDate?: string;
-            powerUps: {
-                letter: { enabled: boolean; remaining: number };
-                word: { enabled: boolean; remaining: number };
-            };
         }) => {
             dailyRequestControllerRef.current?.abort();
             const controller = new AbortController();
@@ -325,6 +332,7 @@ export const useMiniCrosswordQueries = () => {
                 ...prev,
                 selectedDailyDate,
                 dailyAvailability: "unknown",
+                preparedToken: null,
             }));
         },
         onSuccess: (data, variables) => {
@@ -334,6 +342,7 @@ export const useMiniCrosswordQueries = () => {
             if (!data.available) {
                 setDailyCrosswordData(prev => ({
                     ...prev,
+                    preparedToken: null,
                     dailyAlreadyPlayed: false,
                     dailyAvailability: "unavailable",
                     selectedDailyDate,
@@ -378,6 +387,7 @@ export const useMiniCrosswordQueries = () => {
 
             setDailyCrosswordData(prev => ({
                 ...prev,
+                preparedToken: null,
                 dailyAlreadyPlayed: false,
                 dailyAvailability: "available",
                 selectedDailyDate,
@@ -389,26 +399,22 @@ export const useMiniCrosswordQueries = () => {
                 localEvents: [],
                 finishedGame: null,
                 gameTime: { minutes: 0, seconds: 0 },
-                gameConfig: {
-                    ...prev.gameConfig,
-                    powerUps: syncCrosswordPowerUps(prev.gameConfig.powerUps, data.powerUpsState),
-                },
                 game: {
                     ...prev.game,
-                    sessionId: data.sessionId,
-                    grid: data.gridMask,
+                    sessionId: null,
+                    grid: null,
                     solutionGrid: null,
-                    annotations: data.annotations,
-                    puzzleDensity: data.puzzleDensity ?? null,
+                    annotations: [],
+                    puzzleDensity: null,
                     solvedWordKeys: [],
                     lockedCellKeys: [],
                     pendingCellKeys: [],
                     pendingWordKeys: [],
                     scoreSnapshot: {
                         correctWords: 0,
-                        totalWords: data.annotations.length,
+                        totalWords: 0,
                         points: 0,
-                        result: `0/${data.annotations.length}`,
+                        result: "0/0",
                         medal: null,
                         powerUpsUsed: 0,
                     },
@@ -445,6 +451,87 @@ export const useMiniCrosswordQueries = () => {
                 return;
             }
             handleError(error, "Generate daily crossword");
+        },
+    });
+
+    const {
+        mutateAsync: mutateDailyStartAsync,
+        isPending: dailyStartIsPending,
+    } = useMutation({
+        mutationFn: async (variables: {
+            locale: string;
+            isMobile: boolean;
+            dailyDate?: string;
+            timer: {
+                active: boolean;
+                mode: "stopwatch";
+            };
+            checkMode: "auto" | "manual";
+            powerUps: {
+                letter: { enabled: boolean; remaining: number };
+                word: { enabled: boolean; remaining: number };
+            };
+        }) => client.dailyMiniCrosswordStart(variables),
+        onSuccess: (data) => {
+            const dailyPlayKey = createDailyPlayKey(data.locale, data.dailyDate);
+            setDailyCrosswordData(prev => ({
+                ...prev,
+                preparedToken: null,
+                dailyAlreadyPlayed: true,
+                dailyAvailability: "available",
+                selectedDailyDate: data.dailyDate,
+                difficulty: data.difficulty ?? prev.difficulty,
+                dailyPlayedByDateLocale: {
+                    ...prev.dailyPlayedByDateLocale,
+                    [dailyPlayKey]: true,
+                },
+                localEvents: [],
+                finishedGame: null,
+                gameTime: { minutes: 0, seconds: 0 },
+                gameConfig: {
+                    ...prev.gameConfig,
+                    timer: {
+                        active: data.timer.active,
+                        mode: TimerMode.STOPWATCH,
+                    },
+                    powerUps: syncCrosswordPowerUps(prev.gameConfig.powerUps, data.powerUpsState),
+                },
+                game: {
+                    ...prev.game,
+                    sessionId: data.sessionId,
+                    grid: data.gridMask,
+                    solutionGrid: null,
+                    annotations: data.annotations,
+                    puzzleDensity: data.puzzleDensity ?? null,
+                    solvedWordKeys: [],
+                    lockedCellKeys: [],
+                    pendingCellKeys: [],
+                    pendingWordKeys: [],
+                    scoreSnapshot: {
+                        correctWords: 0,
+                        totalWords: data.annotations.length,
+                        points: 0,
+                        result: `0/${data.annotations.length}`,
+                        medal: null,
+                        powerUpsUsed: 0,
+                    },
+                    userInput: [],
+                    activeCell: null,
+                    activeWord: null,
+                    usedPowerUps: [],
+                    powerUpLetterCells: [],
+                    powerUpWordIndexes: [],
+                    manualCheckActive: false,
+                    clickFromClues: false,
+                },
+            }));
+        },
+        onError: (error) => {
+            if (isDailyAlreadyPlayedError(error)) {
+                markDailyAsPlayed("daily");
+                return;
+            }
+            handleError(error, "Start daily crossword");
         },
     });
 
@@ -669,23 +756,27 @@ export const useMiniCrosswordQueries = () => {
                 locale: dailyCrosswordData.language,
                 isMobile,
                 dailyDate,
-                powerUps: {
-                    letter: {
-                        enabled: dailyCrosswordData.gameConfig.powerUps.some((powerUp) => powerUp.type === "letter" && powerUp.active),
-                        remaining: dailyCrosswordData.gameConfig.powerUps.find((powerUp) => powerUp.type === "letter")?.uses ?? 0,
-                    },
-                    word: {
-                        enabled: dailyCrosswordData.gameConfig.powerUps.some((powerUp) => powerUp.type === "word" && powerUp.active),
-                        remaining: dailyCrosswordData.gameConfig.powerUps.find((powerUp) => powerUp.type === "word")?.uses ?? 0,
-                    },
-                },
             });
         } catch (error) {
             if (!isAbortError(error) && !isDailyAlreadyPlayedError(error)) {
                 throw error;
             }
         }
-    }, [dailyCrosswordData.gameConfig.powerUps, dailyCrosswordData.language, isDailyAlreadyPlayedError, isMobile, mutateDailyAsync]);
+    }, [dailyCrosswordData.language, isDailyAlreadyPlayedError, isMobile, mutateDailyAsync]);
+
+    const onStartDailyCrossword = useCallback(async () => {
+        return mutateDailyStartAsync({
+            locale: dailyCrosswordData.language,
+            isMobile,
+            dailyDate: dailyCrosswordData.selectedDailyDate ?? undefined,
+            timer: {
+                active: dailyCrosswordData.gameConfig.timer.active,
+                mode: "stopwatch",
+            },
+            checkMode: dailyCrosswordData.gameConfig.checkMode,
+            powerUps: toCrosswordPowerUpsRequest(dailyCrosswordData.gameConfig.powerUps),
+        });
+    }, [dailyCrosswordData.gameConfig.checkMode, dailyCrosswordData.gameConfig.powerUps, dailyCrosswordData.gameConfig.timer.active, dailyCrosswordData.language, dailyCrosswordData.selectedDailyDate, isMobile, mutateDailyStartAsync]);
 
     const cancelDailyRequest = useCallback(() => {
         dailyRequestControllerRef.current?.abort();
@@ -805,7 +896,9 @@ export const useMiniCrosswordQueries = () => {
     return {
         daily: {
             isLoading: dailyIsPending,
+            isStarting: dailyStartIsPending,
             onGetDaily: onGetDailyCrossword,
+            onStart: onStartDailyCrossword,
             cancel: cancelDailyRequest,
             error: dailyError,
         },

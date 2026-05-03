@@ -4,11 +4,12 @@ import Prompt from "@/components/common/Prompt/Prompt";
 import { GameConfig, GameMode, GameType, TriviaGameConfig } from "@/store/atoms/common";
 import { useAtom } from "jotai";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import StartThemedGame from "@/components/common/StartGame/StartThemedGame/StartThemedGame";
 import StartDailyGame from "@/components/common/StartGame/StartDailyGame/StartDailyGame";
 import { useSetEmptyData } from "@/store/atoms/setters";
 import Trivia from "@/components/Trivia/Trivia";
+import { TriviaGameProvider } from "@/components/Trivia/TriviaGameProvider";
 import { triviaDailyAtom, triviaThemedAtom } from "@/store/atoms/triviaAtom";
 import { Difficulty } from "@/server/logic/types";
 import ToggleGroup from "@/components/base/ToggleGroup/ToggleGroup";
@@ -25,12 +26,20 @@ import { trackEvent } from "@/utils/mixpanel/mixpanel";
 import OnBoardingGames from "@/components/common/OnBoardingGames/OnBoardingGames";
 import Spinner from "@/components/base/Spinner/Spinner";
 
+type SelectedStarterGame = {
+  slug: string;
+  locale: string;
+  topic: string;
+  difficulty: Difficulty;
+};
+
 const TriviaHome = () => {
   const [uiData, setUiData] = useAtom(uiAtom);
 
   const [themedTriviaData, setThemedTriviaData] = useAtom(triviaThemedAtom);
   const [dailyTriviaData, setDailyTriviaData] = useAtom(triviaDailyAtom);
   const [mode, setMode] = useState<GameMode>("themed");
+  const [selectedStarterGame, setSelectedStarterGame] = useState<SelectedStarterGame | null>(null);
   const t = useTranslations("Prompt");
   const tOnBoardingGames = useTranslations("Games.Trivia.OnBoardingGames");
   const setEmptyData = useSetEmptyData();
@@ -43,20 +52,26 @@ const TriviaHome = () => {
   const user = useUser();
   const { dailyStatusLoaded, isAuthenticated } = user;
   const [isPromptFocused, setIsPromptFocused] = useState(false);
+  const hasTrackedAccessEvent = useRef(false);
 
   const { isMobile, isTablet } = useDeviceType();
 
   useEffect(() => {
+    if (hasTrackedAccessEvent.current || !user.authLoaded) {
+      return;
+    }
+
+    hasTrackedAccessEvent.current = true;
     trackEvent({
       eventName: "AccessEvent",
       page: "TriviaHome",
       isGuest: !isAuthenticated,
       device: isMobile ? "Mobile" : isTablet ? "Tablet" : "Desktop",
     })
-  }, [])
+  }, [isAuthenticated, isMobile, isTablet, user.authLoaded])
 
   useEffect(() => {
-    setUiData(prev => ({ ...prev, gameActive: GameType.TRIVIA, isPlaying: false }));
+    setUiData(prev => ({ ...prev, gameActive: GameType.TRIVIA, isPublicGame: false, isPlaying: false }));
   }, [setUiData]);
 
   const handleStartGameChange = (start: boolean) => {
@@ -64,17 +79,48 @@ const TriviaHome = () => {
   };
 
 
-  const handleStart = () => {
-    if (mode === "daily" && dailyTriviaData.questions.length === 0) {
+  const handleStart = async () => {
+    if (mode === "daily" && dailyTriviaData.dailyAvailability !== "available") {
       return;
     }
+
+    if (mode === "themed") {
+      if (selectedStarterGame) {
+        await themed.onGetStarter(selectedStarterGame);
+        handleStartGameChange(true);
+        setSelectedStarterGame(null);
+        return;
+      }
+
+      if (!themedTriviaData.preparedToken) {
+        return;
+      }
+    }
+
+    await activeQuery.onStart?.();
     handleStartGameChange(true);
   };
 
   const handleCancel = () => {
     activeQuery.cancel();
     setEmptyData(mode);
+    setSelectedStarterGame(null);
     handleStartGameChange(false);
+  };
+
+  const handleGetStarter = async (params: {
+    slug: string;
+    locale: string;
+    topic: string;
+    difficulty: Difficulty;
+  }) => {
+    setSelectedStarterGame(params);
+    setThemedTriviaData(prev => ({
+      ...prev,
+      topic: params.topic,
+      difficulty: params.difficulty,
+      language: params.locale,
+    }));
   };
 
   const handleConfigChange = (config: GameConfig) => {
@@ -113,15 +159,21 @@ const TriviaHome = () => {
       isGuest: !isAuthenticated,
     })
     setMode(nextMode);
+    setSelectedStarterGame(null);
     handleStartGameChange(false);
   };
 
   const renderThemedGame = () => {
     if (uiData.isPlaying) {
       return (
-        <TriviaModeProvider mode="themed">
-          <Trivia setStartGame={handleStartGameChange} />
-        </TriviaModeProvider>
+        <TriviaGameProvider
+          gameType={GameType.TRIVIA}
+          setStartGame={handleStartGameChange}
+        >
+          <TriviaModeProvider mode="themed">
+            <Trivia />
+          </TriviaModeProvider>
+        </TriviaGameProvider>
       );
     }
 
@@ -129,6 +181,7 @@ const TriviaHome = () => {
       <StartThemedGame
         starterGame={!isAuthenticated && user.authLoaded}
         isLoading={themed.isLoading}
+        isStarting={themed.isStarting}
         onStart={handleStart}
         onCancel={handleCancel}
         gameType={GameType.TRIVIA}
@@ -144,15 +197,21 @@ const TriviaHome = () => {
   const renderDailyGame = () => {
     if (uiData.isPlaying) {
       return (
-        <TriviaModeProvider mode="daily">
-          <Trivia setStartGame={handleStartGameChange} />
-        </TriviaModeProvider>
+        <TriviaGameProvider
+          gameType={GameType.TRIVIA}
+          setStartGame={handleStartGameChange}
+        >
+          <TriviaModeProvider mode="daily">
+            <Trivia />
+          </TriviaModeProvider>
+        </TriviaGameProvider>
       );
     }
 
     return (
       <StartDailyGame
         isLoading={daily.isLoading}
+        isStarting={daily.isStarting}
         onStart={handleStart}
         onCancel={handleCancel}
         gameType={GameType.TRIVIA}
@@ -167,8 +226,12 @@ const TriviaHome = () => {
   const themedLimitReached = isAuthenticated
     && user.themedGenerationLimits.trivia.remaining !== null
     && user.themedGenerationLimits.trivia.remaining <= 0;
-  const hasGeneratedTrivia = triviaData.questions.length > 0;
-  const gameShouldBeShown = activeQuery.isLoading || hasGeneratedTrivia;
+  const starterGameSelected = mode === "themed" && !isAuthenticated && user.authLoaded && selectedStarterGame !== null;
+  const hasPreparedTrivia =
+    mode === "daily"
+      ? dailyTriviaData.dailyAvailability === "available" || triviaData.questions.length > 0
+      : Boolean(themedTriviaData.preparedToken) || triviaData.questions.length > 0;
+  const gameShouldBeShown = activeQuery.isLoading || activeQuery.isStarting || hasPreparedTrivia || starterGameSelected;
   const limitReachedMessageShouldBeShown = mode === "themed" && themedLimitReached && !gameShouldBeShown;
   const authLoadingShouldBeShown =
     mode === "themed" && !gameShouldBeShown && !limitReachedMessageShouldBeShown && !user.authLoaded;
@@ -235,7 +298,7 @@ const TriviaHome = () => {
             {onBoardingGamesShouldBeShown && <motion.div className={styles.prompt_container}>
               <OnBoardingGames
                 gameType="TRIVIA"
-                onGetStarter={themed.onGetStarter}
+                onGetStarter={handleGetStarter}
                 title={tOnBoardingGames('heading')}
                 subtitle={tOnBoardingGames('subtitle')}
               />

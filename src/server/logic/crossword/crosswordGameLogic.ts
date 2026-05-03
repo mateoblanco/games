@@ -8,9 +8,10 @@ import {
   SessionNotFoundDomainError,
   SessionNotOwnedDomainError,
 } from '@/server/domain/errors';
-import { toPowerUpsState, toProgressPayload } from './utils';
+import { toPersistedUserInput, toPowerUpsState, toProgressPayload } from './utils';
 import { isGuestActorId } from '@/server/auth/guest';
 import { normalizeCrosswordCellInput } from '@/lib/crosswordText';
+import { PublicGamesLogic } from '@/server/logic/publicGames';
 
 
 
@@ -304,7 +305,14 @@ export const createCrosswordGameLogic = () => {
       throw new ConflictDomainError('Crossword session is not finished yet');
     }
 
-    if (!isGuestActorId(session.userId)) {
+    if (session.mode === "public") {
+      await SharedGameRepository.persistPublicGameAttemptOutcome({
+        runtimeSessionId: params.sessionId,
+        status: "FINISHED",
+        scoreJson: buildCrosswordScoreSnapshot(session),
+        powerUpsUsedCount: session.powerUpsUsedCount,
+      });
+    } else if (!isGuestActorId(session.userId)) {
       await SharedGameRepository.persistFinishedSession({
         sessionId: params.sessionId,
         status: 'FINISHED',
@@ -312,6 +320,16 @@ export const createCrosswordGameLogic = () => {
         powerUpsUsedCount: session.powerUpsUsedCount,
         events: params.events,
       });
+
+      if (session.mode === "themed") {
+        try {
+          await PublicGamesLogic.ensurePublicGameForCompletedSession({
+            sessionId: params.sessionId,
+          });
+        } catch (error) {
+          console.error("Ensure public crossword link failed", error);
+        }
+      }
     }
 
     return toProgressPayload(session);
@@ -345,7 +363,14 @@ export const createCrosswordGameLogic = () => {
 
     await CrosswordSessionRepository.saveSession(params.sessionId, nextSession);
 
-    if (!isGuestActorId(session.userId)) {
+    if (session.mode === "public") {
+      await SharedGameRepository.persistPublicGameAttemptOutcome({
+        runtimeSessionId: params.sessionId,
+        status: "GAVE_UP",
+        scoreJson: scoreSnapshot,
+        powerUpsUsedCount: nextSession.powerUpsUsedCount,
+      });
+    } else if (!isGuestActorId(session.userId)) {
       await SharedGameRepository.persistFinishedSession({
         sessionId: params.sessionId,
         status: 'GAVE_UP',
@@ -353,12 +378,44 @@ export const createCrosswordGameLogic = () => {
         powerUpsUsedCount: nextSession.powerUpsUsedCount,
         events: params.events,
       });
+
+      if (session.mode === "themed") {
+        try {
+          await PublicGamesLogic.ensurePublicGameForCompletedSession({
+            sessionId: params.sessionId,
+          });
+        } catch (error) {
+          console.error("Ensure public crossword link failed", error);
+        }
+      }
     }
 
     return {
       solutionGrid: session.gridSolution,
       annotationsWithAnswer: CrosswordSessionRepository.toAnswerSessionAnnotations(session.annotations),
       scoreSnapshot,
+    };
+  };
+
+  const getSessionState = async (params: { userId: string; sessionId: string }) => {
+    const session = await parseSessionOrThrow(params.sessionId);
+    assertSessionOwner(session, params.userId);
+    assertGuestDailySession(session, params.userId);
+
+    return {
+      sessionId: params.sessionId,
+      gridMask: session.gridMask,
+      annotations: CrosswordSessionRepository.toPublicSessionAnnotations(session.annotations),
+      timer: session.timer,
+      userInput: toPersistedUserInput(session),
+      powerUpsState: toPowerUpsState(session.powerUps),
+      powerUpLetterCells: session.powerUpLetterCells,
+      powerUpWordIndexes: session.powerUpWordIndexes,
+      solutionGrid: session.status === "gave_up" ? session.gridSolution : null,
+      annotationsWithAnswer: session.status === "gave_up"
+        ? CrosswordSessionRepository.toAnswerSessionAnnotations(session.annotations)
+        : null,
+      ...toProgressPayload(session),
     };
   };
 
@@ -369,5 +426,6 @@ export const createCrosswordGameLogic = () => {
     powerupWord,
     finalize,
     giveUp,
+    getSessionState,
   };
 };

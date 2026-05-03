@@ -1,5 +1,5 @@
 import { GameMode, GameType } from "./common";
-import { crosswordDailyAtom, crosswordThemedAtom } from "./crosswordAtom";
+import { crosswordDailyAtom, crosswordPublicAtom, crosswordThemedAtom } from "./crosswordAtom";
 import { miniCrosswordDailyAtom } from "./miniCrosswordAtom";
 export {
     CluesViewMode,
@@ -12,7 +12,13 @@ export {
 
 export const getCrosswordAtomByMode = (gameType: GameType, mode: GameMode) => {
     if (gameType === GameType.CROSSWORD) {
-        return mode === 'daily' ? crosswordDailyAtom : crosswordThemedAtom;
+        if (mode === 'daily') {
+            return crosswordDailyAtom;
+        }
+        if (mode === 'public') {
+            return crosswordPublicAtom;
+        }
+        return crosswordThemedAtom;
     }
     if (gameType === GameType.MINI_CROSSWORD) {
         return miniCrosswordDailyAtom

@@ -1,6 +1,7 @@
 import {
   assertRateLimit,
   createCrosswordSession,
+  deleteCrosswordSession,
   getAnnotationByWordRef,
   getCrosswordSession,
   getWordCellKeys,
@@ -17,6 +18,7 @@ import {
   type CrosswordPowerUpsState,
   type CrosswordSession,
   type CrosswordSessionAnnotation,
+  type CrosswordSessionTimer,
   type RateLimitAction,
 } from '@/server/game-sessions/crossword-session/session';
 import { RateLimitExceededDomainError } from '@/server/domain/errors';
@@ -25,10 +27,12 @@ export type {
   CrosswordPowerUpsState,
   CrosswordSession,
   CrosswordSessionAnnotation,
+  CrosswordSessionTimer,
   RateLimitAction,
 };
 
 export const createSession = createCrosswordSession;
+export const deleteSession = deleteCrosswordSession;
 export const getSession = getCrosswordSession;
 export const saveSession = saveCrosswordSession;
 export const isOwnedByUser = isSessionOwnedByUser;

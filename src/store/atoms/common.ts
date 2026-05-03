@@ -47,7 +47,7 @@ export enum GameType {
 
 
 
-export type GameMode = 'themed' | 'daily';
+export type GameMode = 'themed' | 'daily' | 'public';
 
 export type GameData = {
     gameMode: GameMode,

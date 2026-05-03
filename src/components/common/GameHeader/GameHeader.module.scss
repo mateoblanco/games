@@ -61,7 +61,7 @@
 
 
 
-.score_item{
+.score_item {
     min-width: 30px;
     display: flex;
     align-items: center;
@@ -69,22 +69,22 @@
     gap: 4px;
     padding: 0 8px;
 
-  
+
 }
 
-.score_value{
+.score_value {
     font-size: 14px;
     font-weight: 600;
 
-    &.result{
+    &.result {
         color: var(--color-result-insight);
     }
 
-    &.points{
+    &.points {
         color: var(--color-points-insight);
     }
 
-    &.time{
+    &.time {
         color: var(--color-time-insight);
     }
 }
@@ -110,6 +110,18 @@
 }
 
 
+.tablet_divider {
+    display: none;
+
+    @include tablet {
+        display: block;
+        background-color: var(--color-header-border);
+    width: 1px;
+    height: 100%;
+    }
+}
+
+
 .menu_column {
     @extend .base_column;
     justify-self: flex-end;
@@ -117,8 +129,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap:8px;
-    padding:0 8px;
+    gap: 8px;
+    padding: 0 8px;
 }
 
 .topic {
@@ -136,5 +148,3 @@
         color: var(--color-text);
     }
 }
-
-

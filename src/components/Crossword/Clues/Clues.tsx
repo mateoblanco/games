@@ -1,4 +1,9 @@
-import { CluesViewMode, Direction, CrosswordFinishedGame } from "@/store/atoms/commonCrossword";
+import {
+    CluesViewMode,
+    Direction,
+    CrosswordFinishedGame,
+    type CrosswordData,
+} from "@/store/atoms/commonCrossword";
 import { Annotation } from "@/store/types";
 import classNames from "classnames";
 import { useAtom } from "jotai";
@@ -12,6 +17,29 @@ import { useScopedCrosswordAtom } from "../CrosswordModeProvider";
 import { GameType } from "@/store/atoms/common";
 import { trackEvent } from "@/utils/mixpanel/mixpanel";
 import { useUser } from "@/providers/UserProvider";
+import { isWordCompleteAndCorrect as isWordCompleteAndCorrectHelper } from "../CrosswordGrid/Cell/helpers";
+
+const sortAnnotations = (annotations: Annotation[]) => {
+    return [...annotations].sort((a, b) => {
+        if (a.index !== b.index) {
+            return a.index - b.index;
+        }
+        if (a.vertical === b.vertical) {
+            return 0;
+        }
+        return a.vertical ? 1 : -1;
+    });
+};
+
+const getAvailableAnnotations = (crosswordData: CrosswordData) => {
+    const sortedAnnotations = sortAnnotations(crosswordData.game.annotations);
+    const solvedWordKeys = crosswordData.game.solvedWordKeys || [];
+    const incompleteAnnotations = sortedAnnotations.filter(
+        (annotation) => !isWordCompleteAndCorrectHelper(solvedWordKeys, annotation),
+    );
+
+    return incompleteAnnotations.length > 0 ? incompleteAnnotations : sortedAnnotations;
+};
 
 type Props = {
     crosswordHeight: number;
@@ -60,47 +88,50 @@ const Clues = (props: Props) => {
 
     }, [setCrosswordData, isFinishedGame, crosswordData.gameMode, isAuthenticated]);
 
-    const sortedAnnotations = useMemo(() => {
-        return [...annotations].sort((a, b) => {
-            if (a.index !== b.index) {
-                return a.index - b.index;
-            }
-            if (a.vertical === b.vertical) {
-                return 0;
-            }
-            return a.vertical ? 1 : -1;
+    const moveToAdjacentAvailableWord = useCallback((direction: "prev" | "next") => {
+        trackEvent({
+            eventName: "ClickClue",
+            gameType: GameType.CROSSWORD,
+            isGuest: !isAuthenticated,
+            mode: crosswordData.gameMode,
         });
-    }, [annotations]);
 
-    const availableAnnotations = useMemo(() => {
-        const incomplete = sortedAnnotations.filter(annotation => !isWordCompleteAndCorrect(annotation));
-        return incomplete.length > 0 ? incomplete : sortedAnnotations;
-    }, [sortedAnnotations, isWordCompleteAndCorrect]);
+        setCrosswordData((prev) => {
+            const nextAvailableAnnotations = getAvailableAnnotations(prev);
+            if (nextAvailableAnnotations.length === 0) {
+                return prev;
+            }
 
+            const step = direction === "next" ? 1 : -1;
+            const currentActiveWord = prev.game.activeWord || null;
+            const currentIndex = currentActiveWord
+                ? nextAvailableAnnotations.findIndex((annotation) => (
+                    annotation.index === currentActiveWord.index
+                    && annotation.vertical === currentActiveWord.vertical
+                ))
+                : -1;
 
+            const nextIndex = currentIndex === -1
+                ? (direction === "next" ? 0 : nextAvailableAnnotations.length - 1)
+                : (currentIndex + step + nextAvailableAnnotations.length) % nextAvailableAnnotations.length;
+            const nextWord = nextAvailableAnnotations[nextIndex];
 
+            if (!nextWord) {
+                return prev;
+            }
 
-
-    const moveToAdjacentAvailableWord = (direction: "prev" | "next") => {
-        if (availableAnnotations.length === 0) return;
-
-        const step = direction === "next" ? 1 : -1;
-        const currentIndex = activeWord
-            ? availableAnnotations.findIndex(annotation => (
-                annotation.index === activeWord.index && annotation.vertical === activeWord.vertical
-            ))
-            : -1;
-
-        let nextIndex = currentIndex;
-        if (currentIndex === -1) {
-            nextIndex = direction === "next" ? 0 : availableAnnotations.length - 1;
-        } else {
-            nextIndex = (currentIndex + step + availableAnnotations.length) % availableAnnotations.length;
-        }
-
-        const nextWord = availableAnnotations[nextIndex];
-        handleClueClick(nextWord);
-    };
+            return {
+                ...prev,
+                game: {
+                    ...prev.game,
+                    currentDirection: nextWord.vertical ? Direction.DOWN : Direction.ACROSS,
+                    activeCell: { row: nextWord.start.y, col: nextWord.start.x },
+                    activeWord: nextWord,
+                    clickFromClues: true,
+                },
+            };
+        });
+    }, [crosswordData.gameMode, isAuthenticated, setCrosswordData]);
 
     useEffect(() => {
         if (!activeWord) return;
@@ -120,38 +151,36 @@ const Clues = (props: Props) => {
     useEffect(() => {
 
         const updateCluesViewMode = () => {
-            if (window.innerWidth < MEDIA_QUERY_CLUES_BREAKPOINT) {
-                setCrosswordData(prev => ({
-                    ...prev,
-                    game: {
-                        ...prev.game,
-                        cluesViewMode: CluesViewMode.MINI,
-                    },
-                }));
+            const nextCluesViewMode = window.innerWidth < MEDIA_QUERY_CLUES_BREAKPOINT
+                ? CluesViewMode.MINI
+                : CluesViewMode.LIST;
 
-                if (!activeWord && !isFinishedGame) {
-                    moveToAdjacentAvailableWord("next")
+            setCrosswordData((prev) => {
+                if (prev.game.cluesViewMode === nextCluesViewMode) {
+                    return prev;
                 }
 
-            } else {
-                setCrosswordData(prev => ({
+                return {
                     ...prev,
                     game: {
                         ...prev.game,
-                        cluesViewMode: CluesViewMode.LIST,
+                        cluesViewMode: nextCluesViewMode,
                     },
-                }));
+                };
+            });
+
+            if (nextCluesViewMode === CluesViewMode.MINI && !activeWord && !isFinishedGame) {
+                moveToAdjacentAvailableWord("next");
             }
         };
 
         updateCluesViewMode();
-        const resizeObserver = new ResizeObserver(updateCluesViewMode);
-        resizeObserver.observe(document.body);
+        window.addEventListener("resize", updateCluesViewMode);
 
         return () => {
-            resizeObserver.disconnect();
+            window.removeEventListener("resize", updateCluesViewMode);
         };
-    }, [crosswordData.finishedGame]);
+    }, [activeWord, isFinishedGame, moveToAdjacentAvailableWord, setCrosswordData]);
 
 
     const acrossClues = useMemo(() => {
@@ -244,7 +273,6 @@ const Clues = (props: Props) => {
                 && <ClueMini
                     acrossClues={renderClues(acrossClues)}
                     downClues={renderClues(downClues)}
-                    onClickClue={handleClueClick}
                     isFinishedGame={isFinishedGame}
                     onMoveToAdjacentAvailableWord={moveToAdjacentAvailableWord}
                     gameType={props.gameType}

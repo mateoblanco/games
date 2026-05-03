@@ -13,11 +13,15 @@
 
 .config_read_only{
     display:flex;
-    flex-direction: row;
+    flex-direction: column;
     align-items: center;
     justify-content: space-between;
     width: 100%;
     gap: 16px;
+
+    @include tablet {
+        flex-direction: row;
+    }
 
 }
 
@@ -105,6 +109,8 @@
     color: var(--color-label-text);
 
   }
+
+ 
 
   .power_up_description{
     display: none;
