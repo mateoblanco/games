@@ -32,6 +32,7 @@ const createEmptyMiniCrosswordData = (gameMode: GameMode): CrosswordData => ({
     },
     dailyAlreadyPlayed: false,
     dailyAvailability: "unknown",
+    dailyGameSelected: false,
     selectedDailyDate: null,
     dailyPlayedByDateLocale: {},
     localEvents: [],
