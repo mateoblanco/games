@@ -58,6 +58,46 @@ export const pageSeo = {
       },
     },
   },
+  privacyPolicy: {
+    path: "/privacy-policy",
+    keywords: [],
+    ogImage: {
+      url: "/og/home_og.jpg",
+      alt: "Pausa Games - Privacy Policy",
+      width: 1200,
+      height: 630,
+    },
+    copy: {
+      en: {
+        title: "Pausa Games - Privacy Policy",
+        description: "Learn how Pausa Games collects, uses, and protects your data.",
+      },
+      es: {
+        title: "Pausa Games - Política de privacidad",
+        description: "Conocé cómo Pausa Games recopila, usa y protege tus datos.",
+      },
+    },
+  },
+  termsOfUse: {
+    path: "/terms-of-use",
+    keywords: [],
+    ogImage: {
+      url: "/og/home_og.jpg",
+      alt: "Pausa Games - Terms of Use",
+      width: 1200,
+      height: 630,
+    },
+    copy: {
+      en: {
+        title: "Pausa Games - Terms of Use",
+        description: "Review the terms that govern your use of Pausa Games.",
+      },
+      es: {
+        title: "Pausa Games - Términos de uso",
+        description: "Revisá los términos que regulan el uso de Pausa Games.",
+      },
+    },
+  },
   trivia: {
     path: "/trivia",
     keywords: [],

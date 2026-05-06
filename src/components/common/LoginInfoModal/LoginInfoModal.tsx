@@ -98,7 +98,7 @@ const LoginInfoModal = (props: Props) => {
             <div className={modalContainerClassName}>
                 <div className={styles.heading_container}>
                     <h3 className={styles.heading}>{t("title")}</h3>
-                   
+
                 </div>
                 <div className={styles.benefits_container}>
                     <div className={topicsItemClassName}>
@@ -114,7 +114,7 @@ const LoginInfoModal = (props: Props) => {
                                 <div className={podiumStep2ClassName}>
                                     <span className={podiumStepNumberClassName}>2</span>
                                 </div>
-                                    <div className={podiumStep1ClassName}>
+                                <div className={podiumStep1ClassName}>
                                     <span className={podiumStepNumberClassName}>1</span>
                                 </div>
                                 <div className={podiumStep3ClassName}>

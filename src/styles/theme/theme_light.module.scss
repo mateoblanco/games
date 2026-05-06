@@ -542,9 +542,115 @@
     --color-home-trivia-icon-question-border: var(--color-token-purple-30);
 }
 
+
+
+.theme_light_landing_page {
+    // Landing Layout
+    --color-landing-text: var(--color-token-neutral-90);
+    --color-landing-secondary-text: var(--color-token-neutral-70);
+    --color-landing-background: var(--color-token-neutral-5);
+
+    // Landing Header
+    --color-landing-header-background: rgba(255, 255, 255, 0.8);
+    --color-landing-header-border: var(--color-token-neutral-20);
+    --color-landing-header-shadow: #E3E3E3;
+
+    // Landing Hero
+    --color-landing-hero-ai-icon-crossword: var(--color-token-yellow-50);
+    --color-landing-hero-ai-icon-trivia: var(--color-token-purple-50);
+    --color-landing-hero-ai-icon-mini-crossword: var(--color-token-blue-50);
+
+    // Landing Crossword Card
+    --color-landing-crossword-card-background: var(--color-token-yellow-10);
+    --color-landing-crossword-card-border: var(--color-token-yellow-50);
+    --color-landing-crossword-card-text: var(--color-token-yellow-80);
+    --color-landing-crossword-card-grid-cell-background: var(--color-token-neutral-0);
+    --color-landing-crossword-card-grid-cell-border: var(--color-token-yellow-60);
+    --color-landing-crossword-card-grid-cell-text: var(--color-token-yellow-80);
+    --color-landing-crossword-card-grid-active-word-background: var(--color-token-yellow-40);
+    --color-landing-crossword-card-grid-active-cell-background: var(--color-token-yellow-50);
+    --color-landing-crossword-card-grid-active-border: var(--color-token-yellow-70);
+    --color-landing-crossword-card-grid-active-shadow: rgba(0, 0, 0, 0.2);
+    --color-landing-crossword-card-grid-blocked-line: var(--color-token-yellow-60);
+    --color-landing-crossword-card-grid-index-text: var(--color-token-yellow-90);
+
+    // Landing Mini Crossword Card
+    --color-landing-mini-crossword-card-background: var(--color-token-blue-10);
+    --color-landing-mini-crossword-card-border: var(--color-token-blue-50);
+    --color-landing-mini-crossword-card-text: var(--color-token-blue-80);
+    --color-landing-mini-crossword-card-grid-cell-background: var(--color-token-neutral-0);
+    --color-landing-mini-crossword-card-grid-cell-border: var(--color-token-blue-60);
+    --color-landing-mini-crossword-card-grid-cell-text: var(--color-token-blue-80);
+    --color-landing-mini-crossword-card-grid-active-word-background: var(--color-token-blue-40);
+    --color-landing-mini-crossword-card-grid-active-cell-background: var(--color-token-blue-50);
+    --color-landing-mini-crossword-card-grid-active-border: var(--color-token-blue-70);
+    --color-landing-mini-crossword-card-grid-active-shadow: rgba(0, 0, 0, 0.2);
+    --color-landing-mini-crossword-card-grid-blocked-line: var(--color-token-blue-60);
+    --color-landing-mini-crossword-card-grid-index-text: var(--color-token-blue-90);
+
+    // Landing Trivia Card
+    --color-landing-trivia-card-background: var(--color-token-purple-10);
+    --color-landing-trivia-card-border: var(--color-token-purple-50);
+    --color-landing-trivia-card-text: var(--color-token-purple-80);
+
+    // Landing More Games Card
+    --color-landing-more-games-card-background: var(--color-token-orange-20);
+    --color-landing-more-games-card-border: var(--color-token-orange-50);
+    --color-landing-more-games-card-text: var(--color-token-orange-80);
+
+    // Landing Features
+    --color-landing-feature-topic-card-background: var(--color-token-yellow-30);
+    --color-landing-feature-share-card-background: var(--color-token-green-20);
+    --color-landing-feature-topic-input-outline: var(--color-primary-input-outline-focus-crossword);
+    --color-landing-feature-topic-input-border: var(--color-primary-input-border-focus-crossword);
+    --color-landing-feature-topic-input-background: var(--color-login-info-modal-input-background);
+    --color-landing-feature-topic-input-placeholder: var(--color-input-placeholder);
+    --color-landing-feature-topic-input-border-crossword: var(--color-login-info-modal-input-border-crossword);
+    --color-landing-feature-topic-input-border-trivia: var(--color-login-info-modal-input-border-trivia);
+    --color-landing-feature-table-background: var(--color-token-neutral-0);
+    --color-landing-feature-table-border: var(--color-start-game-config-border);
+    --color-landing-feature-table-current-player-text: var(--color-text);
+    --color-landing-feature-table-avatar-background: var(--color-user-menu-avatar-background);
+    --color-landing-feature-table-avatar-border: var(--color-user-menu-avatar-border);
+    --color-landing-feature-table-avatar-text: var(--color-user-menu-avatar-text);
+    --color-landing-feature-table-result-header: var(--color-result-insight);
+    --color-landing-feature-table-powerups-header: var(--color-points-insight);
+
+    // Landing Feature Leaderboard Avatars
+    --color-landing-feature-avatar-1-background: #FEE6E7;
+    --color-landing-feature-avatar-1-text: #B20710;
+    --color-landing-feature-avatar-2-background: #F3EAFB;
+    --color-landing-feature-avatar-2-text: #45196C;
+    --color-landing-feature-avatar-3-background: #FFF6E6;
+    --color-landing-feature-avatar-3-text: #AB7103;
+    --color-landing-feature-avatar-4-background: #F6F2EF;
+    --color-landing-feature-avatar-4-text: #8C6A4F;
+    --color-landing-feature-avatar-5-background: #E8EBFD;
+    --color-landing-feature-avatar-5-text: #112FBB;
+    --color-landing-feature-avatar-6-background: #EBFAF8;
+    --color-landing-feature-avatar-6-text: #1F756A;
+    --color-landing-feature-avatar-7-background: #EBEEFA;
+    --color-landing-feature-avatar-7-text: #0B132B;
+    --color-landing-feature-avatar-8-background: #F5F5F4;
+    --color-landing-feature-avatar-8-text: #44403C;
+    --color-landing-feature-avatar-9-background: #FBEAEA;
+    --color-landing-feature-avatar-9-text: #811818;
+    --color-landing-feature-avatar-10-background: #FFF2E6;
+    --color-landing-feature-avatar-10-text: #B45803;
+
+    // Landing Footer
+    --color-landing-footer-background: var(--color-token-yellow-50);
+    --color-landing-footer-content-text: var(--color-token-neutral-90);
+    --color-landing-footer-title-text: var(--color-token-yellow-90);
+    --color-landing-footer-link-text: var(--color-token-yellow-80);
+    --color-landing-footer-link-text-hover: var(--color-token-yellow-90);
+    --color-landing-footer-copyright-text: var(--color-token-yellow-80);
+}
+
 .theme_light {
     @extend .theme_light_common;
     @extend .theme_light_home;
     @extend .theme_light_crossword;
     @extend .theme_light_trivia;
+    @extend .theme_light_landing_page;
 }

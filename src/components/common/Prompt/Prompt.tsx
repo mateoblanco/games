@@ -281,7 +281,8 @@ const TextArea = (props: Props) => {
                                     disabled={(!props.topic.trim() && (props.isFocused ?? false)) || isGenerationBlocked}
                                     icon={<ArrowRightIcon width={14} height={14} />}
                                     ariaLabel={t('trigger_label')}
-                                    variant={props.gameType} />
+                                    variant={props.gameType}
+                                     />
                             </div>
                             <div className={styles.desktop_button}>
                                 <Button

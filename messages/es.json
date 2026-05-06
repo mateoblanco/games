@@ -317,5 +317,457 @@
             "table_time": "Tiempo",
             "guest_badge": "Invitado"
         }
+    },
+    "LandingPage": {
+        "Header": {
+            "home_aria_label": "Ir a la página principal",
+            "login_label": "Iniciar sesión",
+            "start_playing_label": "Crear cuenta"
+        },
+        "Hero": {
+            "heading": "Juegos de palabras, a tu manera",
+            "subtitle": "Elegí cualquier tema o probá el desafío diario",
+            "start_playing_label": "Empezar a jugar",
+            "no_account_needed": "(No necesitás cuenta)"
+        },
+        "Games": {
+            "more_games_title": "Más juegos próximamente",
+            "more_games_description": "Estamos creando más formas de jugar. Seguí atento",
+            "Trivia": {
+                "title": "Trivia",
+                "description": "Elegí un tema para un quiz o probá el mix diario",
+                "play_label": "Jugar Trivia"
+            },
+            "Crossword": {
+                "title": "Crucigrama",
+                "description": "Elegí un tema y resolvé una grilla personalizada, o jugá el crucigrama diario",
+                "play_label": "Jugar Crucigrama",
+                "preview_word": "JUGAR"
+            },
+            "MiniCrossword": {
+                "title": "Mini",
+                "description": "Un crucigrama rápido de 5x5, nuevo cada día",
+                "play_label": "Jugar Mini",
+                "preview_word": "MINI"
+            }
+        },
+        "Features": {
+            "title": "Desbloqueá más formas de jugar",
+            "topic_title": "Elegí tu tema",
+            "topic_description": "Creá crucigramas y trivias sobre cualquier tema, con dificultad e idioma seleccionables.",
+            "player_header": "Jugador",
+            "leaderboard_player_1": "Emma",
+            "leaderboard_player_2": "Lucas",
+            "leaderboard_player_3": "Sofía",
+            "leaderboard_result_1": "12/12",
+            "leaderboard_result_2": "10/12",
+            "leaderboard_result_3": "10/12",
+            "empty_value": "—",
+            "share_title": "Compartí tus juegos",
+            "share_description": "Mandá tus juegos personalizados a tus amigos y desafialos a superar tu puntaje."
+        },
+        "CTA": {
+            "title": "Tomate una pausa que realmente active tu mente",
+            "start_playing_label": "Empezar a jugar"
+        },
+        "Footer": {
+            "play_title": "Jugar",
+            "crossword_link": "Crucigrama",
+            "trivia_link": "Trivia",
+            "mini_crossword_link": "Mini Crucigrama",
+            "copyright": "© 2026 Pausa Games. Todos los derechos reservados.",
+            "privacy_policy_link": "Política de privacidad",
+            "terms_of_use_link": "Términos de uso"
+        },
+        "PrivacyPolicy": {
+            "title": "Política de privacidad",
+            "sections": [
+                {
+                    "title": "Introducción",
+                    "paragraphs": [
+                        {
+                            "text": "Pausa (\"nosotros\", \"nos\", \"nuestro\") respeta tu privacidad. Esta Política de privacidad explica cómo recopilamos, usamos, almacenamos y divulgamos información cuando usás nuestro sitio web y nuestros juegos."
+                        },
+                        {
+                            "text": "Al usar Pausa, aceptás las prácticas descritas en esta Política de privacidad."
+                        }
+                    ]
+                },
+                {
+                    "title": "Información que recopilamos",
+                    "paragraphs": [
+                        {
+                            "text": "Cuando usás Pausa, podemos recopilar la siguiente información:"
+                        },
+                        {
+                            "heading": "Información de cuenta",
+                            "lines": [
+                                "Cuando creás una cuenta, podemos recopilar:",
+                                "- Nombre o nombre de usuario",
+                                "- Dirección de email",
+                                "- Imagen de perfil (si la proporcionás)",
+                                "- Información de autenticación provista por proveedores de inicio de sesión externos"
+                            ]
+                        },
+                        {
+                            "heading": "Juego y contenido del usuario",
+                            "lines": [
+                                "Podemos recopilar información relacionada con tu actividad dentro de la plataforma, incluyendo:",
+                                "- Juegos que creás",
+                                "- Temas que seleccionás",
+                                "- Puntajes y progreso de juego",
+                                "- Links de juegos compartidos",
+                                "- Feedback o reportes que envíes"
+                            ]
+                        },
+                        {
+                            "text": "Parte del contenido de los juegos puede generarse automáticamente usando sistemas de IA."
+                        }
+                    ]
+                },
+                {
+                    "title": "Información recopilada automáticamente",
+                    "paragraphs": [
+                        {
+                            "text": "Recopilamos automáticamente información técnica y de uso limitada, incluyendo:"
+                        },
+                        {
+                            "lines": [
+                                "- Tipo de navegador e información del dispositivo",
+                                "- Sistema operativo",
+                                "- Dirección IP",
+                                "- Preferencias de idioma",
+                                "- Páginas visitadas e interacciones dentro de la app",
+                                "- Datos de analítica y rendimiento"
+                            ]
+                        },
+                        {
+                            "text": "Esta información nos ayuda a mejorar la plataforma, mantener la seguridad y entender cómo los usuarios interactúan con Pausa."
+                        }
+                    ]
+                },
+                {
+                    "title": "Cómo usamos la información",
+                    "paragraphs": [
+                        {
+                            "text": "Usamos la información recopilada para:"
+                        },
+                        {
+                            "lines": [
+                                "- Proveer y mantener el servicio",
+                                "- Autenticar cuentas de usuario",
+                                "- Generar y entregar juegos",
+                                "- Mejorar la experiencia de juego y el rendimiento de la plataforma",
+                                "- Analizar el uso y mejoras del producto",
+                                "- Detectar abuso, spam o actividad no autorizada",
+                                "- Responder solicitudes de soporte y feedback"
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "title": "Contenido generado con IA",
+                    "paragraphs": [
+                        {
+                            "text": "Algunos juegos, pistas, preguntas y contenido relacionado pueden generarse usando sistemas de inteligencia artificial."
+                        },
+                        {
+                            "text": "Aunque buscamos ofrecer contenido preciso y de alta calidad, el contenido generado con IA puede contener errores, imprecisiones o resultados no deseados ocasionalmente."
+                        }
+                    ]
+                },
+                {
+                    "title": "Servicios de terceros",
+                    "paragraphs": [
+                        {
+                            "text": "Podemos usar servicios de terceros confiables para operar y mejorar Pausa, incluyendo servicios relacionados con:"
+                        },
+                        {
+                            "lines": [
+                                "- Hosting e infraestructura",
+                                "- Autenticación",
+                                "- Analítica",
+                                "- Generación de contenido con IA"
+                            ]
+                        },
+                        {
+                            "text": "Estos proveedores pueden procesar información limitada necesaria para prestar sus servicios."
+                        },
+                        {
+                            "text": "No vendemos tu información personal a terceros."
+                        }
+                    ]
+                },
+                {
+                    "title": "Almacenamiento y seguridad de datos",
+                    "paragraphs": [
+                        {
+                            "text": "Tomamos medidas razonables para proteger la información de los usuarios y mantener la seguridad de la plataforma."
+                        },
+                        {
+                            "text": "Sin embargo, ningún método de almacenamiento electrónico o transmisión por internet es completamente seguro, y no podemos garantizar seguridad absoluta."
+                        }
+                    ]
+                },
+                {
+                    "title": "Retención de datos",
+                    "paragraphs": [
+                        {
+                            "text": "Conservamos información solo durante el tiempo necesario para prestar el servicio y operar la plataforma."
+                        },
+                        {
+                            "text": "Si eliminás tu cuenta, podemos conservar datos técnicos o de analítica limitados por motivos de seguridad, legales u operativos."
+                        }
+                    ]
+                },
+                {
+                    "title": "Tus derechos",
+                    "paragraphs": [
+                        {
+                            "text": "Según tu ubicación y las leyes aplicables, podés tener derecho a:"
+                        },
+                        {
+                            "lines": [
+                                "- Acceder a tu información",
+                                "- Actualizar o corregir tu información",
+                                "- Solicitar la eliminación de tu cuenta y datos personales"
+                            ]
+                        },
+                        {
+                            "text": "Para solicitar la eliminación de una cuenta o datos, contactanos usando la información de abajo."
+                        }
+                    ]
+                },
+                {
+                    "title": "Privacidad de menores",
+                    "paragraphs": [
+                        {
+                            "text": "Pausa no está dirigido a menores de 13 años. No recopilamos deliberadamente información personal de menores de 13 años."
+                        }
+                    ]
+                },
+                {
+                    "title": "Usuarios internacionales",
+                    "paragraphs": [
+                        {
+                            "text": "Tu información puede procesarse y almacenarse en países distintos de tu país de residencia."
+                        },
+                        {
+                            "text": "Al usar Pausa, aceptás la transferencia y el procesamiento de tu información donde operen nuestros servicios y proveedores."
+                        }
+                    ]
+                },
+                {
+                    "title": "Aviso de beta",
+                    "paragraphs": [
+                        {
+                            "text": "Pausa está actualmente en beta. Las funciones, sistemas de juego y funcionalidad pueden cambiar con el tiempo mientras seguimos mejorando la plataforma."
+                        }
+                    ]
+                },
+                {
+                    "title": "Cambios a esta Política de privacidad",
+                    "paragraphs": [
+                        {
+                            "text": "Podemos actualizar esta Política de privacidad ocasionalmente."
+                        },
+                        {
+                            "text": "El uso continuo de Pausa después de que los cambios entren en vigencia significa que aceptás la Política de privacidad actualizada."
+                        }
+                    ]
+                },
+                {
+                    "title": "Contacto",
+                    "paragraphs": [
+                        {
+                            "text": "Si tenés preguntas sobre esta Política de privacidad o tus datos, podés contactarnos en:"
+                        },
+                        {
+                            "text": "mateoblanco3@gmail.com"
+                        }
+                    ]
+                }
+            ]
+        },
+        "TermsOfUse": {
+            "title": "Términos de uso",
+            "sections": [
+                {
+                    "title": "Introducción",
+                    "paragraphs": [
+                        {
+                            "text": "Estos Términos de uso (\"Términos\") rigen tu uso de Pausa (\"Pausa\", \"el Servicio\", \"la App\"), operado por nosotros (\"nosotros\", \"nos\", \"nuestro\")."
+                        },
+                        {
+                            "text": "Al acceder o usar Pausa, aceptás cumplir con estos Términos."
+                        }
+                    ]
+                },
+                {
+                    "title": "Descripción del servicio",
+                    "paragraphs": [
+                        {
+                            "text": "Pausa es una plataforma que permite a los usuarios jugar y crear juegos basados en palabras, incluyendo crucigramas, trivia, mini puzzles y otros formatos de juego."
+                        },
+                        {
+                            "text": "Los usuarios pueden jugar desafíos diarios, crear juegos basados en temas personalizados y compartir juegos con otros."
+                        },
+                        {
+                            "text": "Algunos juegos y contenidos pueden generarse automáticamente usando sistemas de inteligencia artificial."
+                        }
+                    ]
+                },
+                {
+                    "title": "Elegibilidad de usuarios",
+                    "paragraphs": [
+                        {
+                            "text": "Pausa está pensado para usuarios de 13 años o más."
+                        },
+                        {
+                            "text": "Al usar el Servicio, confirmás que tenés al menos 13 años."
+                        }
+                    ]
+                },
+                {
+                    "title": "Cuentas",
+                    "paragraphs": [
+                        {
+                            "text": "Algunas funciones pueden requerir una cuenta."
+                        },
+                        {
+                            "text": "Al crear una cuenta, los usuarios pueden proporcionar:"
+                        },
+                        {
+                            "lines": [
+                                "- Nombre o nombre de usuario",
+                                "- Dirección de email",
+                                "- Imagen de perfil (opcional)",
+                                "- Información de autenticación mediante proveedores externos"
+                            ]
+                        },
+                        {
+                            "text": "Sos responsable de mantener la seguridad de tu cuenta y de cualquier actividad asociada con ella."
+                        }
+                    ]
+                },
+                {
+                    "title": "Uso aceptable",
+                    "paragraphs": [
+                        {
+                            "text": "Aceptás no:"
+                        },
+                        {
+                            "lines": [
+                                "- Usar el Servicio con fines ilegales",
+                                "- Intentar obtener acceso no autorizado a la plataforma o sus sistemas",
+                                "- Abusar, interrumpir o interferir con el Servicio",
+                                "- Usar sistemas automatizados o bots de formas que afecten negativamente la plataforma",
+                                "- Compartir contenido dañino, ofensivo o ilegal"
+                            ]
+                        },
+                        {
+                            "text": "Nos reservamos el derecho de restringir o eliminar el acceso a usuarios que violen estos Términos."
+                        }
+                    ]
+                },
+                {
+                    "title": "Contenido generado con IA",
+                    "paragraphs": [
+                        {
+                            "text": "Algunos juegos, pistas, preguntas y contenido relacionado se generan usando sistemas de inteligencia artificial."
+                        },
+                        {
+                            "text": "Aunque buscamos ofrecer contenido preciso y entretenido, el contenido generado puede contener errores, imprecisiones o resultados no deseados ocasionalmente."
+                        },
+                        {
+                            "text": "Pausa no garantiza la exactitud ni la integridad del contenido generado con IA."
+                        }
+                    ]
+                },
+                {
+                    "title": "Propiedad intelectual",
+                    "paragraphs": [
+                        {
+                            "text": "La plataforma Pausa, incluyendo su diseño, marca, software y contenido original, está protegida por leyes de propiedad intelectual."
+                        },
+                        {
+                            "text": "Los usuarios conservan la propiedad del contenido personalizado que crean mediante el Servicio."
+                        },
+                        {
+                            "text": "No podés copiar, reproducir, distribuir ni explotar partes del Servicio sin permiso."
+                        }
+                    ]
+                },
+                {
+                    "title": "Estado beta",
+                    "paragraphs": [
+                        {
+                            "text": "Pausa está actualmente en beta."
+                        },
+                        {
+                            "text": "Las funciones, sistemas de juego, límites y funcionalidad pueden cambiar en cualquier momento mientras seguimos mejorando la plataforma."
+                        },
+                        {
+                            "text": "No garantizamos disponibilidad ininterrumpida del Servicio durante el período beta."
+                        }
+                    ]
+                },
+                {
+                    "title": "Suspensión y terminación de cuentas",
+                    "paragraphs": [
+                        {
+                            "text": "Podemos suspender o terminar cuentas que violen estos Términos o afecten negativamente la plataforma, sus usuarios o su seguridad."
+                        },
+                        {
+                            "text": "Esto puede incluir comportamiento abusivo, intentos de explotar la plataforma, intentos de acceso no autorizado u otra actividad dañina."
+                        }
+                    ]
+                },
+                {
+                    "title": "Exención de garantías",
+                    "paragraphs": [
+                        {
+                            "text": "Pausa se ofrece \"tal cual\" y \"según disponibilidad\"."
+                        },
+                        {
+                            "text": "No ofrecemos garantías sobre la confiabilidad, disponibilidad o exactitud del Servicio."
+                        },
+                        {
+                            "text": "El uso del Servicio queda bajo tu propio riesgo."
+                        }
+                    ]
+                },
+                {
+                    "title": "Limitación de responsabilidad",
+                    "paragraphs": [
+                        {
+                            "text": "En la máxima medida permitida por la ley, no somos responsables por daños indirectos, incidentales o consecuentes derivados del uso de Pausa."
+                        }
+                    ]
+                },
+                {
+                    "title": "Cambios a estos Términos",
+                    "paragraphs": [
+                        {
+                            "text": "Podemos actualizar estos Términos ocasionalmente."
+                        },
+                        {
+                            "text": "El uso continuo de Pausa después de que las actualizaciones entren en vigencia significa que aceptás los Términos revisados."
+                        }
+                    ]
+                },
+                {
+                    "title": "Contacto",
+                    "paragraphs": [
+                        {
+                            "text": "Si tenés preguntas sobre estos Términos, podés contactarnos en:"
+                        },
+                        {
+                            "text": "mateoblanco3@gmail.com"
+                        }
+                    ]
+                }
+            ]
+        }
     }
 }

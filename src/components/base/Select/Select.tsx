@@ -50,7 +50,7 @@ const Select = <T,>(props: Props<T>) => {
     return (
         <Field.Root className={styles.field_select}>
             <BaseSelect.Root items={options} value={props.value} onValueChange={(value) => handleSelectChange(value!)} disabled={disabled}>
-                <BaseSelect.Trigger className={classNames(selectClassName, styles.triggerWithSizer)} disabled={disabled}>
+                <BaseSelect.Trigger className={classNames(selectClassName, styles.triggerWithSizer)} disabled={disabled} aria-label="Language selector">
                     <span
                         className={styles.sizer}
                         aria-hidden
