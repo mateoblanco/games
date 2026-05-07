@@ -107,7 +107,7 @@ const toPublicPath = (params: {
   id: string;
 }): string => {
   const segment = params.gameType === "TRIVIA" ? "trivia" : "crossword";
-  return `/${params.locale}/${segment}/${params.id}`;
+  return `/${params.locale}/${segment}/shared/${params.id}`;
 };
 
 const toPublicLinkResponse = (params: {

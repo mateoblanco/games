@@ -43,18 +43,18 @@ export const pageSeo = {
     keywords: [],
     ogImage: {
       url: "/og/home_og.jpg",
-      alt: "Pausa Games - Home",
+      alt: "Pausa - Home",
       width: 1200,
       height: 630,
     },
     copy: {
       en: {
-        title: "Pausa Games",
-        description: "Play daily crosswords and trivia or create your own themed games.",
+        title: "Pausa — Play Word Games on Any Topic",
+        description: "Play online crossword puzzles, trivia games and daily word challenges. Create custom games and share them with friends.",
       },
       es: {
-        title: "Pausa Games",
-        description: "Juega crucigramas y trivia diarias o crea tus propios juegos temáticos.",
+        title: "Pausa — Crucigramas, Trivia y Juegos Online",
+        description: "Jugá crucigramas, trivia y desafíos diarios. Creá juegos personalizados y compartilos con tus amigos.",
       },
     },
   },
@@ -63,17 +63,17 @@ export const pageSeo = {
     keywords: [],
     ogImage: {
       url: "/og/home_og.jpg",
-      alt: "Pausa Games - Privacy Policy",
+      alt: "Pausa - Privacy Policy",
       width: 1200,
       height: 630,
     },
     copy: {
       en: {
-        title: "Pausa Games - Privacy Policy",
+        title: "Pausa - Privacy Policy",
         description: "Learn how Pausa Games collects, uses, and protects your data.",
       },
       es: {
-        title: "Pausa Games - Política de privacidad",
+        title: "Pausa - Política de privacidad",
         description: "Conocé cómo Pausa Games recopila, usa y protege tus datos.",
       },
     },
@@ -83,17 +83,17 @@ export const pageSeo = {
     keywords: [],
     ogImage: {
       url: "/og/home_og.jpg",
-      alt: "Pausa Games - Terms of Use",
+      alt: "Pausa - Terms of Use",
       width: 1200,
       height: 630,
     },
     copy: {
       en: {
-        title: "Pausa Games - Terms of Use",
+        title: "Pausa - Terms of Use",
         description: "Review the terms that govern your use of Pausa Games.",
       },
       es: {
-        title: "Pausa Games - Términos de uso",
+        title: "Pausa - Términos de uso",
         description: "Revisá los términos que regulan el uso de Pausa Games.",
       },
     },
@@ -103,17 +103,17 @@ export const pageSeo = {
     keywords: [],
     ogImage: {
       url: "/og/trivia_og.jpg",
-      alt: "Pausa Games - Trivia",
+      alt: "Pausa - Trivia",
       width: 1200,
       height: 630,
     },
     copy: {
       en: {
-        title: "Pausa Games - Trivia",
+        title: "Pausa - Trivia",
         description: "Play daily trivia or choose a topic and test your knowledge.",
       },
       es: {
-        title: "Pausa Games - Trivia",
+        title: "Pausa - Trivia",
         description: "Juega trivia diarias o elige un tema y prueba tu conocimiento.",
       },
     },
@@ -123,17 +123,17 @@ export const pageSeo = {
     keywords: [],
     ogImage: {
       url: "/og/crossword_og.jpg",
-      alt: "Pausa Games - Crossword",
+      alt: "Pausa - Crossword",
       width: 1200,
       height: 630,
     },
     copy: {
       en: {
-        title: "Pausa Games - Crossword",
+        title: "Pausa - Crossword",
         description: "Solve daily crosswords or create your own themed crossword puzzles.",
       },
       es: {
-        title: "Pausa Games - Crossword",
+        title: "Pausa - Crossword",
         description: "Resuelve crucigramas diarios o crea tus propios crucigramas temáticos.",
       },
     },
@@ -143,17 +143,17 @@ export const pageSeo = {
     keywords: [],
     ogImage: {
       url: "/og/mini_og.jpg",
-      alt: "Pausa Games - Mini Crossword",
+      alt: "Pausa - Mini Crossword",
       width: 1200,
       height: 630,
     },
     copy: {
       en: {
-        title: "Pausa Games - Mini Crossword",
+        title: "Pausa - Mini Crossword",
         description: "Solve a new 5×5 mini crossword every day. Quick and fun.",
       },
       es: {
-        title: "Pausa Games - Mini Crossword",
+        title: "Pausa - Mini Crossword",
         description: "Resuelve un nuevo crucigrama de 5×5 diario. Rápido y divertido.",
       },
     },
