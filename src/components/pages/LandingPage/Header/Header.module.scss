@@ -1,0 +1,39 @@
+@use '../../../../styles/utils.scss' as *;
+
+.header{
+    position:fixed;
+    top: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80%;
+    z-index: 1;
+    height: 60px;
+    background-color: var(--color-landing-header-background);
+    border-radius:24px;
+    padding: 8px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    backdrop-filter: blur(10px);
+    border:1px solid var(--color-landing-header-border);
+    box-shadow: 0 1px 3px 0 var(--color-landing-header-shadow);
+
+
+    @include tablet {
+        width: 500px;
+    }
+}
+
+.auth_actions{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.hide_on_mobile{
+    display:none;
+
+    @include tablet {
+        display: block;
+    }
+}

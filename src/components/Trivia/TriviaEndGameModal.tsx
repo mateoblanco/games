@@ -3,10 +3,10 @@ import { useAtomValue } from "jotai";
 import { useTranslations } from "next-intl";
 import { useSetEmptyData } from "@/store/atoms/setters";
 import EndGameModal from "../common/EndGameModal/EndGameModal";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useScopedTriviaAtom, useScopedTriviaMode } from "./TriviaModeProvider";
 import { useTriviaGameContext } from "./TriviaGameProvider";
+import { useRouter } from "@/i18n/navigation";
 
 type Props = {
     openFinishedGameModal: boolean;
@@ -66,7 +66,7 @@ const TriviaEndGameModal = (props: Props) => {
     }
 
     const handlePlayAnotherGame = () => {
-        router.push("/");
+        router.push(`/play`);
     }
 
 

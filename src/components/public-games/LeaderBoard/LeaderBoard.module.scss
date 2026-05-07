@@ -11,7 +11,7 @@
   padding: 8px;
   width: 100%;
   max-height: 200px;
-    overflow: scroll;
+  overflow: scroll;
 }
 
 $avatar-colors: (
@@ -76,8 +76,8 @@ $avatar-colors: (
   justify-content: center;
 }
 
-.user_name_header{
-  text-align:left;
+.user_name_header {
+  text-align: left;
 }
 
 .user_name_container {
@@ -95,8 +95,8 @@ $avatar-colors: (
   }
 }
 
-.value{
-  text-align:left;
+.value {
+  text-align: left;
 }
 
 .avatar {

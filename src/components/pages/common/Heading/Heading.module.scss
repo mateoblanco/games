@@ -1,0 +1,96 @@
+@use '../../../../styles/utils.scss' as *;
+
+
+.container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+}
+
+.subtitle {
+    font-weight: 400;
+    color: var(--color-text);
+    text-align: center;
+    font-family: var(--font-bricolage-grotesque);
+    font-size:18px;
+    line-height: 1.2;
+
+
+    @include tablet {
+        &.medium {
+            font-size: 20px;
+        }
+        
+        &.large {
+            font-size: 24px;
+        }
+    }
+}
+
+.heading {
+    position: relative;
+    display: grid;
+    width: 100%;
+    gap: 0.25em;
+    font-weight: 700;
+    text-align: center;
+    font-family: var(--font-bricolage-grotesque);
+    &.medium {
+        font-size: 28px;
+    }
+
+    &.large {
+        font-size: 40px;
+    }
+
+    @include tablet {
+
+        &.medium {
+            font-size: 32px;
+        }
+
+        &.large {
+            font-size: 62px;
+        }
+    }
+
+    @include desktop {
+        &.medium {
+            font-size: 40px;
+        }
+
+        &.large {
+            font-size: 80px;
+        }
+    }
+}
+
+.layer {
+    grid-area: 1 / 1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25em;
+}
+
+.word {
+    display: inline-flex;
+}
+
+.character {
+    display: inline-block;
+}
+
+.srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}

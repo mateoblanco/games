@@ -1,0 +1,106 @@
+@use '../../../../styles/utils.scss' as *;
+
+.hero {
+    width: 100%;
+    height: 60vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 32px;
+    transform: translateY(20%);
+
+    @include tablet {
+        height: 70vh;
+
+        transform: translateY(8%);
+    }
+
+    @include desktop_md {
+        height: 80vh;
+    }
+}
+
+.heading_container {
+    width: 100%;
+    max-width: 650px;
+    position: relative;
+}
+
+.heading {
+    font-size: 72px;
+    text-align: center;
+    font-family: var(--font-bricolage-grotesque);
+    font-weight: 600;
+}
+
+.subtitle {
+    font-size: 24px;
+    text-align: center;
+    font-weight: 500;
+}
+
+.icon_container {
+    display: none;
+
+    @include tablet {
+        display: block;
+        border-radius: 12px;
+        width: 75px;
+        height: 75px;
+        position: absolute;
+        cursor: grab;
+        touch-action: none;
+        user-select: none;
+        will-change: transform;
+
+        &:active {
+            cursor: grabbing;
+        }
+
+        * {
+            pointer-events: none;
+            user-select: none;
+            -webkit-user-drag: none;
+        }
+    }
+}
+
+.icon_content {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: inherit;
+}
+
+.actions_container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+}
+
+.no_account_needed {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--color-landing-secondary-text);
+}
+
+.ai_icon_crossword {
+    path {
+        fill: var(--color-landing-hero-ai-icon-crossword);
+    }
+}
+
+.ai_icon_trivia {
+    path {
+        fill: var(--color-landing-hero-ai-icon-trivia);
+    }
+}
+
+.ai_icon_mini_crossword {
+    path {
+        fill: var(--color-landing-hero-ai-icon-mini-crossword);
+    }
+}

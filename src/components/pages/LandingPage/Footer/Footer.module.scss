@@ -1,0 +1,74 @@
+@use '../../../../styles/utils.scss' as *;
+
+.footer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 16px;
+    width: 100%;
+    margin: 0 auto;
+    padding-top:15vh;
+    background-color: var(--color-landing-footer-background);
+    margin-top: 80px;
+    height: 60vh;
+    position:fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 1;
+    
+}
+
+.footer_content {
+    width: 100%;
+    max-width:800px;
+    height: 100%;
+    margin: 0 auto;
+    padding: 24px;
+    color: var(--color-landing-footer-content-text);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr auto;
+    gap:16px;
+}
+
+.nav_column{
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.nav_title{
+    font-size:16px;
+    color: var(--color-landing-footer-title-text);
+    font-weight: 600;
+}
+
+.nav_list{
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.nav_link{
+    font-size:16px;
+    color: var(--color-landing-footer-link-text);
+    text-decoration: none;
+
+    &:hover{
+        color: var(--color-landing-footer-link-text-hover);
+        text-decoration: underline;
+    }
+
+
+}
+
+
+.copyright_column {
+    color: var(--color-landing-footer-copyright-text);
+    font-size:14px;
+}
