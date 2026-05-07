@@ -3,7 +3,7 @@
 import { createStore, Provider as JotaiProvider } from 'jotai'
 import { NextIntlClientProvider } from 'next-intl'
 import { useState } from 'react'
-import type { AbstractIntlMessages } from 'next-intl'
+import type { Messages } from 'use-intl'
 
 import type { UserProfileSnapshot } from '@/lib/user-profile'
 
@@ -12,7 +12,7 @@ import { UserProvider } from './UserProvider'
 type SharedProvidersProps = {
   children: React.ReactNode
   locale: string
-  messages: AbstractIntlMessages
+  messages: Messages
   initialUserProfile?: UserProfileSnapshot | null
   initialUserProfileClerkId?: string | null
 }
