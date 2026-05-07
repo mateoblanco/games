@@ -235,11 +235,13 @@ const CrosswordHome = () => {
   const themedLimitReached = isAuthenticated
     && user.themedGenerationLimits.crossword.remaining !== null
     && user.themedGenerationLimits.crossword.remaining <= 0;
+
   const starterGameSelected = mode === "themed" && !isAuthenticated && user.authLoaded && selectedStarterGame !== null;
   const hasPreparedCrossword =
     mode === "daily"
       ? dailyCrosswordData.dailyGameSelected || (Boolean(crosswordData.game.grid?.length) && crosswordData.game.annotations.length > 0)
       : Boolean(themedCrosswordData.preparedToken) || (Boolean(crosswordData.game.grid?.length) && crosswordData.game.annotations.length > 0);
+
   const gameShouldBeShown = activeQuery.isLoading || activeQuery.isStarting || hasPreparedCrossword || starterGameSelected;
   const limitReachedMessageShouldBeShown = mode === "themed" && themedLimitReached && !gameShouldBeShown;
   const authLoadingShouldBeShown =

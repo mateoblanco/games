@@ -6,8 +6,9 @@ import styles from "./CrosswordCard.module.scss";
 import classNames from "classnames";
 import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useMemo, useState } from "react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
+import { trackEvent } from "@/utils/mixpanel/mixpanel";
 
 const TYPE_INTERVAL_MS = 520;
 
@@ -18,7 +19,6 @@ const CrosswordCard = () => {
     const wordCells = useMemo(() => t("preview_word").split(""), [t]);
     const activeCellIndex = prefersReducedMotion ? -1 : activeLetterIndex;
     const visibleTypedLetterIndex = prefersReducedMotion ? wordCells.length - 1 : Math.min(activeLetterIndex, wordCells.length - 1);
-    const locale = useLocale();
     const router = useRouter();
 
     useEffect(() => {
@@ -41,6 +41,9 @@ const CrosswordCard = () => {
     }, [prefersReducedMotion, wordCells]);
 
     const handlePlay = () => {
+        trackEvent({
+            eventName: "ClickLandingCrosswordPlay",
+        });
         router.push(`/crossword`);
     }
 

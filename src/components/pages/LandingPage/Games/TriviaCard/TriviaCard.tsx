@@ -3,8 +3,9 @@ import TopicCategoryBadge from "@/components/common/TopicCategoryBadge/TopicCate
 import { TopicCategory } from "@/server/logic/types";
 import { GameType } from "@/store/atoms/common";
 import styles from "./TriviaCard.module.scss";
-import { useLocale, useTranslations } from "next-intl";
+import {  useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
+import { trackEvent } from "@/utils/mixpanel/mixpanel";
 
 const triviaCategories = Object.values(TopicCategory);
 const triviaCategoryRows = [
@@ -15,10 +16,12 @@ const triviaCategoryRows = [
 const TriviaCard = () => {
     const t = useTranslations("LandingPage.Games.Trivia");
 
-    const locale = useLocale();
     const router = useRouter();
 
     const handlePlay = () => {
+        trackEvent({
+            eventName: "ClickLandingTriviaPlay",
+        });
         router.push(`/trivia`);
     }
 

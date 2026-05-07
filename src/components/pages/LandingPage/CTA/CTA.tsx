@@ -6,6 +6,7 @@ import Button from "@/components/base/Button/Button";
 import styles from "./CTA.module.scss";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
+import { trackEvent } from "@/utils/mixpanel/mixpanel";
 
 const CTA = () => {
     const ref = useRef<HTMLDivElement>(null);
@@ -18,6 +19,9 @@ const CTA = () => {
     const router = useRouter();
 
     const handleStartPlaying = () => {
+        trackEvent({
+            eventName: "ClickLandingCtaPlay",
+        });
         router.push(`/play`);
     }
 

@@ -13,6 +13,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { AuthSignUpButton } from "@/components/common/AuthRedirectButtons/AuthRedirectButtons";
 import { useRouter } from "@/i18n/navigation";
+import { trackEvent } from "@/utils/mixpanel/mixpanel";
 
 
 type AnimatedIconContainerProps = {
@@ -110,6 +111,9 @@ const Hero = () => {
     const router = useRouter();
 
     const handleStartPlaying = () => {
+        trackEvent({
+            eventName: "ClickLandingHeroStartPlaying",
+        });
         router.push(`/play`);
     }
 

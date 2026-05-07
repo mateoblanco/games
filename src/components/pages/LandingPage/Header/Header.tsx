@@ -5,6 +5,7 @@ import LanguageSwitcher from "@/components/common/LanguageSwitcher/LanguageSwitc
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { AuthSignInButton, AuthSignUpButton } from "@/components/common/AuthRedirectButtons/AuthRedirectButtons";
+import { trackEvent } from "@/utils/mixpanel/mixpanel";
 
 const Header = () => {
     const t = useTranslations("LandingPage.Header");
@@ -18,12 +19,20 @@ const Header = () => {
 
                 <div className={styles.hide_on_mobile}>
                     <AuthSignInButton mode="modal" oauthFlow="redirect" >
-                        <Button variant="ghost" label={t("login_label")} type="button" onClick={() => { }} />
+                        <Button variant="ghost" label={t("login_label")} type="button" onClick={() => { 
+                            trackEvent({
+                                eventName: "ClickLandingLogin",
+                            });
+                        }} />
                     </AuthSignInButton>
                 </div>
 
                 <AuthSignUpButton mode="modal" oauthFlow="redirect">
-                    <Button variant="primary" label={t("start_playing_label")} type="button" onClick={() => { }} />
+                    <Button variant="primary" label={t("start_playing_label")} type="button" onClick={() => { 
+                        trackEvent({
+                            eventName: "ClickLandingSignup",
+                        });
+                    }} />
                 </AuthSignUpButton>
 
                 <div className={styles.hide_on_mobile}>

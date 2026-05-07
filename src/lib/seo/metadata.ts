@@ -1,6 +1,11 @@
-import type { Metadata } from "next";
+import type { Metadata, MetadataRoute } from "next";
 
+import { TOPICS, type Topic } from "@/components/pages/Topics";
 import { routing } from "@/i18n/routing";
+import {
+  collapseTopicWhitespace,
+  normalizeTopicAlias,
+} from "@/server/logic/common/topicBrief/topicAliases";
 import { EnvHelper } from "@/utils/EnvHelper";
 
 type AppLocale = (typeof routing.locales)[number];
@@ -35,6 +40,8 @@ export const siteSeo = {
   siteName: "Pausa Games",
   applicationName: "Pausa Games",
 } as const;
+
+type TopicPageKey = "trivia" | "crossword";
 
 // Edit this object when you want to update page-level SEO copy or OG images.
 export const pageSeo = {
@@ -178,6 +185,85 @@ export const getMetadataBase = () => new URL(getSiteUrl());
 const getLocalizedPath = (locale: AppLocale, path: PageSeoDefinition["path"]) =>
   path ? `/${locale}${path}` : `/${locale}`;
 
+const getAbsoluteUrl = (path: string) =>
+  new URL(path, getMetadataBase()).toString();
+
+const getAlternateLanguageUrls = (
+  getPathByLocale: (locale: AppLocale) => string
+): Record<AppLocale, string> =>
+  Object.fromEntries(
+    routing.locales.map((locale) => [locale, getAbsoluteUrl(getPathByLocale(locale))])
+  ) as Record<AppLocale, string>;
+
+const normalizeTopicLookupValue = (value: string) =>
+  normalizeTopicAlias(collapseTopicWhitespace(value)).toLocaleLowerCase("en-US");
+
+const getTopicNameForLocale = (topic: Topic, locale: AppLocale) => topic[locale];
+
+const getTopicPageConfig = (pageKey: TopicPageKey) =>
+  pageKey === "trivia" ? pageSeo.trivia : pageSeo.crossword;
+
+const findCuratedTopic = (topicName: string): Topic | undefined => {
+  const normalizedTopicName = normalizeTopicLookupValue(topicName);
+
+  return TOPICS.find((topic) =>
+    routing.locales.some(
+      (locale) =>
+        normalizeTopicLookupValue(getTopicNameForLocale(topic, locale)) === normalizedTopicName
+    )
+  );
+};
+
+export const resolveTopicDisplayName = (locale: string, topicName: string): string => {
+  const resolvedLocale = isAppLocale(locale) ? locale : routing.defaultLocale;
+  const curatedTopic = findCuratedTopic(topicName);
+
+  return curatedTopic
+    ? getTopicNameForLocale(curatedTopic, resolvedLocale)
+    : collapseTopicWhitespace(topicName);
+};
+
+const buildTopicPageCopy = (
+  pageKey: TopicPageKey,
+  locale: AppLocale,
+  topicName: string
+): PageSeoCopy => {
+  if (pageKey === "trivia") {
+    return locale === "es"
+      ? {
+          title: `Trivia de ${topicName} | Pausa`,
+          description: `Jugá una trivia sobre ${topicName} y poné a prueba tu conocimiento con preguntas temáticas.`,
+        }
+      : {
+          title: `${topicName} Trivia | Pausa`,
+          description: `Play a trivia game about ${topicName} and test your knowledge with themed questions.`,
+        };
+  }
+
+  return locale === "es"
+    ? {
+        title: `Crucigrama de ${topicName} | Pausa`,
+        description: `Resolvé un crucigrama temático sobre ${topicName} con pistas hechas alrededor de este tema.`,
+      }
+    : {
+        title: `${topicName} Crossword | Pausa`,
+        description: `Play a themed crossword about ${topicName} and solve clues built around this topic.`,
+      };
+};
+
+export const buildTopicRouteSegment = (topicName: string): string =>
+  encodeURIComponent(collapseTopicWhitespace(topicName).replace(/\s+/g, "-"));
+
+export const getTopicPagePath = (
+  locale: AppLocale,
+  pageKey: TopicPageKey,
+  topicName: string
+): string => {
+  const pagePath = getTopicPageConfig(pageKey).path;
+
+  return `/${locale}${pagePath}/${buildTopicRouteSegment(topicName)}`;
+};
+
 export const getCanonicalPagePaths = () =>
   Array.from(
     new Set(
@@ -191,6 +277,43 @@ export const getCanonicalPageUrls = () => {
   const metadataBase = getMetadataBase();
 
   return getCanonicalPagePaths().map((path) => new URL(path, metadataBase).toString());
+};
+
+export const getCanonicalPageSitemapEntries = (): MetadataRoute.Sitemap =>
+  Object.values(pageSeo).flatMap(({ path }) => {
+    const alternateLanguages = getAlternateLanguageUrls((locale) => getLocalizedPath(locale, path));
+
+    return routing.locales.map((locale) => ({
+      url: alternateLanguages[locale],
+      alternates: {
+        languages: alternateLanguages,
+      },
+    }));
+  });
+
+export const getTopicLandingSitemapEntries = (): MetadataRoute.Sitemap => {
+  const entriesByUrl = new Map<string, MetadataRoute.Sitemap[number]>();
+
+  for (const topic of TOPICS) {
+    for (const pageKey of ["trivia", "crossword"] as const) {
+      const alternateLanguages = getAlternateLanguageUrls((locale) =>
+        getTopicPagePath(locale, pageKey, getTopicNameForLocale(topic, locale))
+      );
+
+      for (const locale of routing.locales) {
+        const url = alternateLanguages[locale];
+
+        entriesByUrl.set(url, {
+          url,
+          alternates: {
+            languages: alternateLanguages,
+          },
+        });
+      }
+    }
+  }
+
+  return Array.from(entriesByUrl.values());
 };
 
 export const buildPageMetadata = (
@@ -221,6 +344,80 @@ export const buildPageMetadata = (
       type: "website",
       siteName: siteSeo.siteName,
       url: localizedPath,
+      title: pageCopy.title,
+      description: pageCopy.description,
+      locale: openGraphLocaleByAppLocale[resolvedLocale],
+      alternateLocale: routing.locales
+        .filter((item) => item !== resolvedLocale)
+        .map((item) => openGraphLocaleByAppLocale[item]),
+      ...(hasOgImage
+        ? {
+            images: [
+              {
+                url: pageConfig.ogImage.url,
+                alt: pageConfig.ogImage.alt,
+                width: pageConfig.ogImage.width,
+                height: pageConfig.ogImage.height,
+              },
+            ],
+          }
+        : {}),
+    },
+    twitter: {
+      card: hasOgImage ? "summary_large_image" : "summary",
+      title: pageCopy.title,
+      description: pageCopy.description,
+      ...(hasOgImage ? { images: [pageConfig.ogImage.url] } : {}),
+    },
+  };
+};
+
+export const buildTopicPageMetadata = (
+  pageKey: TopicPageKey,
+  locale: string,
+  topicName: string
+): Metadata => {
+  const resolvedLocale = isAppLocale(locale) ? locale : routing.defaultLocale;
+  const pageConfig = getTopicPageConfig(pageKey);
+  const curatedTopic = findCuratedTopic(topicName);
+  const canonicalTopicName = resolveTopicDisplayName(resolvedLocale, topicName);
+  const pageCopy = buildTopicPageCopy(pageKey, resolvedLocale, canonicalTopicName);
+  const canonicalPath = getTopicPagePath(resolvedLocale, pageKey, canonicalTopicName);
+  const hasOgImage = pageConfig.ogImage.url.trim().length > 0;
+  const alternateLanguages = curatedTopic
+    ? Object.fromEntries(
+        routing.locales.map((item) => [
+          item,
+          getTopicPagePath(item, pageKey, getTopicNameForLocale(curatedTopic, item)),
+        ])
+      )
+    : undefined;
+  const defaultAlternatePath = curatedTopic
+    ? getTopicPagePath(
+        routing.defaultLocale,
+        pageKey,
+        getTopicNameForLocale(curatedTopic, routing.defaultLocale)
+      )
+    : undefined;
+
+  return {
+    title: pageCopy.title,
+    description: pageCopy.description,
+    alternates: {
+      canonical: canonicalPath,
+      ...(alternateLanguages && defaultAlternatePath
+        ? {
+            languages: {
+              ...alternateLanguages,
+              "x-default": defaultAlternatePath,
+            },
+          }
+        : {}),
+    },
+    openGraph: {
+      type: "website",
+      siteName: siteSeo.siteName,
+      url: canonicalPath,
       title: pageCopy.title,
       description: pageCopy.description,
       locale: openGraphLocaleByAppLocale[resolvedLocale],
