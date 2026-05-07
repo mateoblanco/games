@@ -13,6 +13,7 @@ type Props = {
     fullWidth?: boolean,
     isLoading?: boolean,
     ariaLabel?: string,
+    big?: boolean,
 } & (
         {
             type: 'button'
@@ -34,6 +35,7 @@ const Button = (props: Props) => {
         [styles.mini_crossword]: props.variant === GameType.MINI_CROSSWORD,
         [styles.only_icon]: props.icon && !props.label,
         [styles.full_width]: props.fullWidth,
+        [styles.big]: props.big,
     });
 
     const iconPosition = props.iconPosition || "right";

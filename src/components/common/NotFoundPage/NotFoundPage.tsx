@@ -3,13 +3,13 @@
 import Header from "@/components/common/Header/Header";
 import styles from "./NotFoundPage.module.scss";
 import Button from "@/components/base/Button/Button";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 
 const NotFoundPage = () => {
     const router = useRouter();
     const t = useTranslations('NotFound');
-
+    const locale = useLocale();
     return (
         <section className={styles.wrapper} >
             <div className={styles.container}>
@@ -20,7 +20,7 @@ const NotFoundPage = () => {
                         <h1 className={styles.title}>{t('title')}</h1>
                         <p className={styles.description}>{t('description')}</p>
                     </div>
-                    <Button variant="primary" label={t('go_home')} type="button" onClick={() => router.push('/')} />
+                    <Button variant="primary" label={t('go_home')} type="button" onClick={() => router.push(`/play`)} />
                 </div>
             </div>
 

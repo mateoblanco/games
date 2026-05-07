@@ -80,7 +80,7 @@ const Header = (props: Props) => {
                 router.push(`/mini-crossword`);
             }
         }
-        
+
     ], [locale, router, t, handleTrackNavClick]);
 
     return (
@@ -105,7 +105,7 @@ const Header = (props: Props) => {
                 </div>}
                 <div className={styles.logo_container}>
 
-                    <Link href={`/${locale}`} >
+                    <Link href={`/${locale}/play`} >
                         <LogoText width={52.62} className={logoTextClassName} />
                     </Link>
                     {/* <div className={classNames(styles.beta_badge, {
@@ -138,19 +138,19 @@ const Header = (props: Props) => {
                 <Show when="signed-out">
                     <div className={styles.hide_on_mobile}>
 
-                    <AuthSignInButton mode="modal" oauthFlow="redirect" >
-                        <Button
-                            type="button"
-                            variant="secondary"
-                            label={tMenu("sign_in")}
-                            onClick={() => {
-                                trackEvent({
-                                    eventName: "Login",
-                                })
-                            }}
+                        <AuthSignInButton mode="modal" oauthFlow="redirect" >
+                            <Button
+                                type="button"
+                                variant="secondary"
+                                label={tMenu("sign_in")}
+                                onClick={() => {
+                                    trackEvent({
+                                        eventName: "Login",
+                                    })
+                                }}
                             />
-                    </AuthSignInButton>
-                            </div>
+                        </AuthSignInButton>
+                    </div>
 
                     <AuthSignUpButton mode="modal" oauthFlow="redirect">
                         <Button
@@ -164,7 +164,7 @@ const Header = (props: Props) => {
                             }}
                         />
                     </AuthSignUpButton>
-                    <LanguageSwitcher showIcon hideArrow hideValue/>
+                    <LanguageSwitcher showIcon hideArrow hideValue />
                 </Show>
                 <Show when="signed-in">
                     <div className={styles.feedback_button_container}>

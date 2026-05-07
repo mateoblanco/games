@@ -21,7 +21,7 @@ type LogoutEvent = {
 
 type AccessEvent = {
     eventName: "AccessEvent",
-    page: "Home" | "CrosswordHome" | "TriviaHome" | "MiniCrosswordHome" | "PublicTriviaHome" | "PublicCrosswordHome",
+    page: "Home" | "CrosswordHome" | "TriviaHome" | "MiniCrosswordHome" | "PublicTriviaHome" | "PublicCrosswordHome" | "Landing" | "TriviaTopicLanding" | "CrosswordTopicLanding",
     isGuest: boolean,
     device?: "Mobile" | "Tablet" | "Desktop",
 }
@@ -127,14 +127,6 @@ type ChangeGameConfigEvent = {
     value: number | boolean | string,
 }
 
-
-type ClickQuitGameEvent = {
-    eventName: "ClickQuitGame",
-    gameType: GameType,
-    isGuest: boolean,
-    mode: GameMode,
-}
-
 type ClickTryAnotherTopicEvent = {
     eventName: "ClickTryAnotherTopic",
     gameType: GameType,
@@ -218,6 +210,13 @@ type ClickGiveUpEvent = {
     resultMedal: "star" | "gold" | "silver" | "bronze" | null,
 }
 
+type ClickQuitGameEvent = {
+    eventName: "ClickQuitGame",
+    gameType: GameType,
+    isGuest: boolean,
+    mode: GameMode,
+}
+
 type FinishGameEvent = {
     eventName: "FinishGame",
     gameType: GameType,
@@ -264,14 +263,64 @@ type ClickPlayPublicGameEvent = {
 }
 
 
+type ClickCreateGameTopicEvent = {
+    eventName: "ClickCreateGameTopic",
+    gameType: GameType,
+    isGuest: boolean,
+    mode: "themed",
+    topic: string,
+    difficulty: Difficulty,
+    language: string,
+}
+
+/*
+header login y signup
+hero start
+crossword play
+trivia play
+mini play
+cta play
+*/
+
+type ClickLandingLoginEvent = {
+    eventName: "ClickLandingLogin",
+}
+
+type ClickLandingSignupEvent = {
+    eventName: "ClickLandingSignup",
+}
+
+type ClickLandingHeroStartPlayingEvent = {
+    eventName: "ClickLandingHeroStartPlaying",
+}
+
+type ClickLandingCrosswordPlayEvent = {
+    eventName: "ClickLandingCrosswordPlay",
+}
+
+type ClickLandingTriviaPlayEvent = {
+    eventName: "ClickLandingTriviaPlay",
+}
+
+type ClickLandingMiniPlayEvent = {
+    eventName: "ClickLandingMiniPlay",
+}
+type ClickLandingCtaPlayEvent = {
+    eventName: "ClickLandingCtaPlay",
+}
+
+
+
 
 export type CommonEventData = LoginEvent | SignupEvent | TryFirstEvent | LogoutEvent | AccessEvent | ClickNavEvent | ClickAvatarEvent | ClickProfile | ClickGiveFeedback | ClickLanguage;
 export type HomeEventData = ClickHomeCardEvent
 export type CommonGamesEventData = ClickSwitchGameModeEvent | FocusPromptEvent | ChangePromptEvent | ChangeDifficultyEvent
     | ChangeGameLanguageEvent | ClickCreateGameEvent | ClickDailyGameEvent | ChangeGameConfigEvent | ClickQuitGameEvent | ClickTryAnotherTopicEvent
-    | ClickPlayAnotherGameEvent | FinishGameEvent | ClickPlayYourOwnThemeEvent | ClickOnBoardingGameEvent | ClickLoginFromOnBoardingGamesEvent | CopyGameLinkEvent | ClickPlayPublicGameEvent | RandomTopicButtonEvent
+    | ClickPlayAnotherGameEvent | FinishGameEvent | ClickPlayYourOwnThemeEvent | ClickOnBoardingGameEvent | ClickLoginFromOnBoardingGamesEvent | CopyGameLinkEvent | ClickPlayPublicGameEvent | RandomTopicButtonEvent | ClickCreateGameTopicEvent
 export type CrosswordEventData = ClickWordOnGridEvent | ClickClueEvent | ClickOnPowerUpEvent | KeyDownOnGridEvent | ClickCheckAnswersEvent | ClickClearGridEvent | ClickGiveFeedbackEvent | ClickGiveUpEvent;
 export type TriviaEventData = ClickAnswerOptionEvent;
 
+export type LandingEventData = ClickLandingLoginEvent | ClickLandingSignupEvent | ClickLandingHeroStartPlayingEvent | ClickLandingCrosswordPlayEvent | ClickLandingTriviaPlayEvent | ClickLandingMiniPlayEvent | ClickLandingCtaPlayEvent;
 
-export type EventData = CommonEventData | HomeEventData | CrosswordEventData | TriviaEventData | CommonGamesEventData;
+
+export type EventData = CommonEventData | HomeEventData | CrosswordEventData | TriviaEventData | CommonGamesEventData | LandingEventData;

@@ -3,11 +3,11 @@ import { useAtomValue } from "jotai";
 import EndGameModal from "../common/EndGameModal/EndGameModal";
 import { CrosswordFinishedGame } from "@/store/atoms/commonCrossword";
 import { useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
 import { useSetEmptyData } from "@/store/atoms/setters";
 import { GameType } from "@/store/atoms/common";
 import { useScopedCrosswordAtom, useScopedCrosswordMode } from "./CrosswordModeProvider";
 import { useCrosswordGameContext } from "./CrosswordGameProvider";
+import { useRouter } from "@/i18n/navigation";
 
 type Props = {
     openFinishedGameModal: boolean;
@@ -39,7 +39,6 @@ const CrosswordEndGameModal = (props: Props) => {
     const t = useTranslations('Games.Crossword.FinishedGameModal');
     const setEmptyData = useSetEmptyData();
     const router = useRouter();
-
     const [randomIndex] = useState(() => Math.floor(Math.random() * 3));
 
     const scoreSnapshot = crosswordData.game.scoreSnapshot;
@@ -78,7 +77,7 @@ const CrosswordEndGameModal = (props: Props) => {
     }
 
     const handlePlayAnotherGame = () => {
-        router.push("/");
+        router.push(`/play`);
     }
 
     return (

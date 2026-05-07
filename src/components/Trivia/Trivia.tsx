@@ -48,7 +48,6 @@ const Trivia = () => {
     sessionId: string;
     slug: string;
   } | null>(null);
-
   const { triviaActions } = useTriviaQueries();
 
   const currentQuestion = triviaData.questions[triviaData.currentQuestionIndex] ?? null;

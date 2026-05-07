@@ -1,0 +1,91 @@
+@use '../../../styles/utils.scss' as *;
+
+.wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+    width: 100vw;
+    // width: 100dvw;
+    background-color: var(--color-background);
+    padding: 8px;
+    transition: background-color 0.2s ease-in-out;
+    position: relative;
+
+    @include tablet {
+        padding: 16px;
+    }
+
+    @include desktop_md {
+        padding: 24px;
+    }
+
+    &.crossword_active {
+        background-color: var(--color-background-crossword_active);
+        // height: 100dvh;
+    }
+
+    &.trivia_active {
+        background-color: var(--color-background-trivia_active);
+        // height: 100dvh;
+    }
+
+    &.mini_crossword_active {
+        background-color: var(--color-background-mini_crossword_active);
+        // height: 100dvh;
+    }
+}
+
+.container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    height: 100%;
+    min-height: calc(100vh - (8px * 2));
+
+    width: 100%;
+    margin: 0 auto;
+    background-color: var(--color-background-content);
+    border: 1px solid var(--color-border-content);
+    border-radius: 16px;
+    transition: border-color 0.2s ease-in-out;
+    position: relative;
+    padding: 88px 16px 16px 16px;
+
+    &.crossword_active {
+        border: 1px solid var(--color-border-crossword_active);
+    }
+
+    &.trivia_active {
+        border: 1px solid var(--color-border-trivia_active);
+    }
+    &.mini_crossword_active {
+        border: 1px solid var(--color-border-mini_crossword_active);
+    }
+
+
+    @include tablet {
+        border: 3px solid var(--color-border-content);
+        min-height: calc(100vh - (16px * 2));
+        padding: 88px 24px 24px 24px;
+
+        &.crossword_active {
+            border-width: 3px;
+        }
+
+        &.trivia_active {
+            border-width: 3px;
+        }
+        &.mini_crossword_active {
+            border-width: 3px;
+        }
+    }
+
+    @include desktop_md {
+        min-height: calc(100vh - (24px * 2));
+
+    }
+
+}
