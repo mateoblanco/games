@@ -18,8 +18,8 @@ import { useEffect, useRef } from "react";
 import styles from "./TopicLanding.module.scss";
 import TopicLandingCard from "./TopicLandingCard/TopicLandingCard";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
-import { useDeviceType } from "@/hooks/useDeviceType";
 import { trackEvent } from "@/utils/mixpanel/mixpanel";
+import { useTrackAccessEvent } from "@/hooks/useTrackAccessEvent";
 
 type Props = {
   topic: string;
@@ -33,17 +33,7 @@ export default function CrosswordTopicLanding(props: Props) {
   const user = useUser();
   const setEmptyData = useSetEmptyData();
   const setEmptyDataRef = useRef(setEmptyData);
-
-  const { isMobile, isTablet } = useDeviceType();
-  
-    useEffect(() => {
-        trackEvent({
-            eventName: "AccessEvent",
-            page: "CrosswordTopicLanding",
-            isGuest: !user.isAuthenticated,
-            device: isMobile ? "Mobile" : isTablet ? "Tablet" : "Desktop",
-        });
-    }, []);
+  useTrackAccessEvent({ page: "CrosswordTopicLanding" });
 
   useEffect(() => {
     setEmptyDataRef.current = setEmptyData;

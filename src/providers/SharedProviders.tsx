@@ -7,6 +7,7 @@ import type { Messages } from 'use-intl'
 
 import type { UserProfileSnapshot } from '@/lib/user-profile'
 
+import { MixpanelBootstrap } from './MixpanelBootstrap'
 import { UserProvider } from './UserProvider'
 
 type SharedProvidersProps = {
@@ -34,6 +35,7 @@ export const SharedProviders = ({
           initialProfile={initialUserProfile}
           initialProfileClerkUserId={initialUserProfileClerkId}
         >
+          <MixpanelBootstrap locale={locale} />
           {children}
         </UserProvider>
       </JotaiProvider>

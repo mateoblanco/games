@@ -18,8 +18,7 @@ import { useSetEmptyData } from "@/store/atoms/setters";
 import { triviaPublicAtom } from "@/store/atoms/triviaAtom";
 import { uiAtom } from "@/store/atoms/uiAtom";
 import styles from "./PublicPage.module.scss";
-import { useDeviceType } from "@/hooks/useDeviceType";
-import { trackEvent } from "@/utils/mixpanel/mixpanel";
+import { useTrackAccessEvent } from "@/hooks/useTrackAccessEvent";
 
 type Props = {
   locale: string;
@@ -38,17 +37,7 @@ const PublicTriviaPage = ({ locale, publicGameId }: Props) => {
   const { triviaActions } = useTriviaQueries();
   const setEmptyData = useSetEmptyData();
 
-  const { isMobile, isTablet } = useDeviceType();
-
-
-  useEffect(() => {
-    trackEvent({
-      eventName: "AccessEvent",
-      page: "PublicTriviaHome",
-      isGuest: !user.isAuthenticated,
-      device: isMobile ? "Mobile" : isTablet ? "Tablet" : "Desktop",
-    })
-  }, [])
+  useTrackAccessEvent({ page: "PublicTriviaHome" });
 
   useEffect(() => {
     setEmptyData("public");

@@ -16,12 +16,11 @@ import { miniCrosswordDailyAtom } from "@/store/atoms/miniCrosswordAtom";
 import DailyGames from "@/components/common/DailyGames/DailyGames";
 import { useTranslations } from "next-intl";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
-import { useDeviceType } from "@/hooks/useDeviceType";
-import { trackEvent } from "@/utils/mixpanel/mixpanel";
+import { useTrackAccessEvent } from "@/hooks/useTrackAccessEvent";
 
 const MiniCrosswordHome = () => {
   const [uiData, setUiData] = useAtom(uiAtom);
-  const { dailyStatusLoaded,isAuthenticated } = useUser();
+  const { dailyStatusLoaded } = useUser();
   const t = useTranslations('Prompt');
 
   const [dailyCrosswordData, setDailyCrosswordData] = useAtom(miniCrosswordDailyAtom);
@@ -37,16 +36,7 @@ const MiniCrosswordHome = () => {
   const gameShouldBeShown = daily.isLoading || daily.isStarting || hasPreparedDailyCrossword;
   const dailyGamesShouldBeShown = !gameShouldBeShown;
 
-  const { isMobile, isTablet } = useDeviceType();
-
-  useEffect(() => {
-    trackEvent({
-      eventName: "AccessEvent",
-      page: "MiniCrosswordHome",
-      isGuest: !isAuthenticated,
-      device: isMobile ? "Mobile" : isTablet ? "Tablet" : "Desktop",
-    })
-  }, [])
+  useTrackAccessEvent({ page: "MiniCrosswordHome" });
 
   useEffect(() => {
     setUiData(prev => ({ ...prev, gameActive: GameType.MINI_CROSSWORD, isPublicGame: false, isPlaying: false }));

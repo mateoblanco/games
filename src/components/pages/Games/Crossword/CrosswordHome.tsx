@@ -18,16 +18,16 @@ import {
 import { useSetEmptyData } from "@/store/atoms/setters";
 import { useAtom } from "jotai";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import styles from './CrosswordHome.module.scss';
 import { uiAtom } from "@/store/atoms/uiAtom";
 import DailyGames from "@/components/common/DailyGames/DailyGames";
 import GuestThemedMessage from "@/components/common/ThemedMessage/ThemedMessage";
-import { useDeviceType } from "@/hooks/useDeviceType";
 import { trackEvent } from "@/utils/mixpanel/mixpanel";
 import OnBoardingGames from "@/components/common/OnBoardingGames/OnBoardingGames";
 import Spinner from "@/components/base/Spinner/Spinner";
+import { useTrackAccessEvent } from "@/hooks/useTrackAccessEvent";
 
 type SelectedStarterGame = {
   slug: string;
@@ -56,24 +56,7 @@ const CrosswordHome = () => {
   const setCrosswordData = mode === "daily" ? setDailyCrosswordData : setThemedCrosswordData;
   const activeQuery = mode === "daily" ? daily : themed;
   const [isPromptFocused, setIsPromptFocused] = useState(false);
-  const hasTrackedAccessEvent = useRef(false);
-
-  const { isMobile, isTablet } = useDeviceType();
-
-
-  useEffect(() => {
-    if (hasTrackedAccessEvent.current || !user.authLoaded) {
-      return;
-    }
-
-    hasTrackedAccessEvent.current = true;
-    trackEvent({
-      eventName: "AccessEvent",
-      page: "CrosswordHome",
-      isGuest: !isAuthenticated,
-      device: isMobile ? "Mobile" : isTablet ? "Tablet" : "Desktop",
-    })
-  }, [isAuthenticated, isMobile, isTablet, user.authLoaded])
+  useTrackAccessEvent({ page: "CrosswordHome" });
 
 
   useEffect(() => {

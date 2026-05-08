@@ -11,7 +11,7 @@ import { crosswordDailyAtom } from '@/store/atoms/crosswordAtom';
 import { miniCrosswordDailyAtom } from '@/store/atoms/miniCrosswordAtom';
 import { triviaDailyAtom } from '@/store/atoms/triviaAtom';
 import { createDailyPlayKey, toUtcDateKey } from '@/store/atoms/commonCrosswordTypes';
-import { addUserInfo, resetUserInfo } from '@/utils/mixpanel/mixpanel';
+import { identifyUser, resetUser } from '@/utils/mixpanel/mixpanel';
 
 export type UserContextType = UserStats & {
     id: string;
@@ -327,11 +327,11 @@ export const UserProvider = ({
         Sentry.setUser(sentryUser);
 
         if (identity) {
-            void addUserInfo(identity);
+            void identifyUser(identity);
             return;
         }
 
-        void resetUserInfo();
+        void resetUser();
     }, [isLoaded, user]);
 
     const value = useMemo<UserContextType>(() => {
