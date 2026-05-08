@@ -44,6 +44,7 @@
         "authRequired": "You need to log in to do that.",
         "forbidden": "You do not have permission to do that.",
         "gamePreparing": "Your game is still being prepared. Please try again shortly.",
+        "preparedGameExpired": "Your game expired. Create it again to play.",
         "sessionNotFound": "This game expired or no longer exists.",
         "sessionNotActive": "This game has already ended.",
         "sessionNotOwned": "You do not have access to this game.",

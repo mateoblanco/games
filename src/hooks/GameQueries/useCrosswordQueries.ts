@@ -526,7 +526,45 @@ export const useCrosswordQueries = () => {
             }));
         },
         onError: (error) => {
-            handleError(error, "Start themed crossword");
+            const presentation = handleError(error, "Start themed crossword");
+
+            if (presentation.code === "PREPARED_GAME_EXPIRED") {
+                setThemedCrosswordData(prev => ({
+                    ...prev,
+                    preparedToken: null,
+                    localEvents: [],
+                    finishedGame: null,
+                    gameTime: { minutes: 0, seconds: 0 },
+                    game: {
+                        ...prev.game,
+                        sessionId: null,
+                        grid: null,
+                        solutionGrid: null,
+                        annotations: [],
+                        puzzleDensity: null,
+                        solvedWordKeys: [],
+                        lockedCellKeys: [],
+                        pendingCellKeys: [],
+                        pendingWordKeys: [],
+                        scoreSnapshot: {
+                            correctWords: 0,
+                            totalWords: 0,
+                            points: 0,
+                            result: "0/0",
+                            medal: null,
+                            powerUpsUsed: 0,
+                        },
+                        userInput: [],
+                        activeCell: null,
+                        activeWord: null,
+                        usedPowerUps: [],
+                        powerUpLetterCells: [],
+                        powerUpWordIndexes: [],
+                        manualCheckActive: false,
+                        clickFromClues: false,
+                    },
+                }));
+            }
         },
     });
 

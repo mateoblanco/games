@@ -569,18 +569,18 @@ const startPreparedThemedCrossword = async (params: {
 }) => {
   const preparedGame = await readPreparedThemedCrosswordGame(params.preparedToken);
   if (!preparedGame || preparedGame.clerkUserId !== params.userId) {
-    throw new ConflictDomainError("Prepared themed crossword is no longer available");
+    throw new ConflictDomainError("Prepared themed crossword is no longer available", "PREPARED_GAME_EXPIRED");
   }
 
   const startLockToken = await acquirePreparedThemedCrosswordGameStartLock(params.preparedToken);
   if (!startLockToken) {
-    throw new ConflictDomainError("Prepared themed crossword is no longer available");
+    throw new ConflictDomainError("Prepared themed crossword is no longer available", "PREPARED_GAME_EXPIRED");
   }
 
   try {
     const lockedPreparedGame = await readPreparedThemedCrosswordGame(params.preparedToken);
     if (!lockedPreparedGame || lockedPreparedGame.clerkUserId !== params.userId) {
-      throw new ConflictDomainError("Prepared themed crossword is no longer available");
+      throw new ConflictDomainError("Prepared themed crossword is no longer available", "PREPARED_GAME_EXPIRED");
     }
 
     const persistentUser = await SharedGameRepository.upsertUser({
