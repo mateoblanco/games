@@ -1,8 +1,9 @@
 import "server-only";
 
-import { auth, currentUser } from "@clerk/nextjs/server";
+import { currentUser } from "@clerk/nextjs/server";
 import { getUserPlanTier } from "@/config/plans";
 import type { UserProfileSnapshot } from "@/lib/user-profile";
+import { getOptionalClerkUserId } from "@/server/auth/clerk";
 import { getThemedGenerationQuotaByGame } from "@/server/logic/common/planQuota";
 import { getOrCreateUserStats, upsertUserFromClerk } from "@/server/persistence";
 
@@ -24,7 +25,7 @@ export const getCurrentUserProfileSnapshot = async (): Promise<{
   clerkUserId: string;
   profile: UserProfileSnapshot;
 } | null> => {
-  const { userId } = await auth();
+  const userId = await getOptionalClerkUserId();
   if (!userId) {
     return null;
   }
