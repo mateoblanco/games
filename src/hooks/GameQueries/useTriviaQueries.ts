@@ -467,7 +467,20 @@ export const useTriviaQueries = () => {
       }));
     },
     onError: (error) => {
-      handleError(error, "Start themed trivia");
+      const presentation = handleError(error, "Start themed trivia");
+
+      if (presentation.code === "PREPARED_GAME_EXPIRED") {
+        setThemedTriviaData((prev) => ({
+          ...prev,
+          preparedToken: null,
+          sessionId: null,
+          localEvents: [],
+          questions: [],
+          currentQuestionIndex: 0,
+          isSubmitting: false,
+          finishedGame: null,
+        }));
+      }
     },
   });
 

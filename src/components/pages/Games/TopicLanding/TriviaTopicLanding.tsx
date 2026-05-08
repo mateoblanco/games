@@ -18,8 +18,8 @@ import { useEffect, useRef } from "react";
 import TopicLandingCard from "./TopicLandingCard/TopicLandingCard";
 import styles from "../Trivia/TriviaHome.module.scss";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
-import { useDeviceType } from "@/hooks/useDeviceType";
 import { trackEvent } from "@/utils/mixpanel/mixpanel";
+import { useTrackAccessEvent } from "@/hooks/useTrackAccessEvent";
 
 type Props = {
   topic: string;
@@ -33,16 +33,7 @@ export default function TriviaTopicLanding(props: Props) {
   const user = useUser();
   const setEmptyData = useSetEmptyData();
   const setEmptyDataRef = useRef(setEmptyData);
-  const { isMobile, isTablet } = useDeviceType();
-  
-    useEffect(() => {
-        trackEvent({
-            eventName: "AccessEvent",
-            page: "TriviaTopicLanding",
-            isGuest: !user.isAuthenticated,
-            device: isMobile ? "Mobile" : isTablet ? "Tablet" : "Desktop",
-        });
-    }, []);
+  useTrackAccessEvent({ page: "TriviaTopicLanding" });
 
   useEffect(() => {
     setEmptyDataRef.current = setEmptyData;

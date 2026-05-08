@@ -1,7 +1,7 @@
-import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 
 import LandingPage from "@/components/pages/LandingPage/LandingPage";
+import { getOptionalClerkUserId } from "@/server/auth/clerk";
 
 type MarketingHomePageProps = {
   params: Promise<{ locale: string }>;
@@ -10,7 +10,7 @@ type MarketingHomePageProps = {
 export default async function MarketingHomePage({
   params,
 }: MarketingHomePageProps) {
-  const [{ locale }, { userId }] = await Promise.all([params, auth()]);
+  const [{ locale }, userId] = await Promise.all([params, getOptionalClerkUserId()]);
 
   if (userId) {
     redirect(`/${locale}/play`);

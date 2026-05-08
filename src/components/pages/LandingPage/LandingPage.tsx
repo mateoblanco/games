@@ -1,25 +1,19 @@
 'use client';
 
-import { trackEvent } from "@/utils/mixpanel/mixpanel";
 import CTA from "./CTA/CTA";
 import Features from "./Features/Features";
 import Games from "./Games/Games";
 import Header from "./Header/Header";
 import Hero from "./Hero/Hero";
 import LayoutPage from "./Layout/Layout";
-import { useEffect } from "react";
-import { useDeviceType } from "@/hooks/useDeviceType";
+import { useTrackAccessEvent } from "@/hooks/useTrackAccessEvent";
 
 const LandingPage = () => {
-    const { isMobile, isTablet } = useDeviceType();
-    useEffect(() => {
-        trackEvent({
-            eventName: "AccessEvent",
-            page: "Landing",
-            isGuest: true,
-            device: isMobile ? "Mobile" : isTablet ? "Tablet" : "Desktop",
-        });
-    }, []);
+    useTrackAccessEvent({
+        page: "Landing",
+        isGuest: true,
+        waitForAuth: false,
+    });
     
     return (
         <LayoutPage>

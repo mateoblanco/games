@@ -18,8 +18,7 @@ import { CrosswordFinishedGame } from "@/store/atoms/commonCrossword";
 import { useSetEmptyData } from "@/store/atoms/setters";
 import { uiAtom } from "@/store/atoms/uiAtom";
 import styles from "./PublicPage.module.scss";
-import { useDeviceType } from "@/hooks/useDeviceType";
-import { trackEvent } from "@/utils/mixpanel/mixpanel";
+import { useTrackAccessEvent } from "@/hooks/useTrackAccessEvent";
 
 type Props = {
   locale: string;
@@ -65,17 +64,7 @@ const PublicCrosswordPage = ({ locale, publicGameId }: Props) => {
   const [guestName, setGuestName] = useState("");
   const [isPlaying, setIsPlaying] = useState(false);
 
-  const { isMobile, isTablet } = useDeviceType();
-
-
-  useEffect(() => {
-    trackEvent({
-      eventName: "AccessEvent",
-      page: "PublicCrosswordHome",
-      isGuest: !user.isAuthenticated,
-      device: isMobile ? "Mobile" : isTablet ? "Tablet" : "Desktop",
-    })
-  }, [])
+  useTrackAccessEvent({ page: "PublicCrosswordHome" });
 
   useEffect(() => {
     setEmptyData("crossword-public");

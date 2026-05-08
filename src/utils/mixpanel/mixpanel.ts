@@ -1,50 +1,97 @@
-/* eslint-disable no-console */
 import * as Sentry from "@sentry/react"
-import { EventData } from "./events"
-import { EnvHelper } from "../EnvHelper"
 
-export const initMixpanelIfNeeded = (() => {
-    let mp: Promise<(import("mixpanel-browser").OverridedMixpanel)> | undefined = undefined
-    return async () => {
-        if (!mp) {
-            mp = (async () => {
-                try {
-                    const mixpanel = (await import("mixpanel-browser")).default
-                    if (EnvHelper.public.mixpanelToken) {
-                        mixpanel.init(EnvHelper.public.mixpanelToken, {
-                            autocapture: true,
-                            record_sessions_percent: 100,
-                        })
-                        mixpanel.identify()
-                        mixpanel.people.increment("pageload")
-                    } else {
-                        console.warn("MixPanel token not provided. MixPanel tracking is disabled.")
-                    }
-                    return mixpanel
-                } catch (e) {
-                    console.error("MixPanel failed to initialize", e)
-                    throw new Error("MixPanel failed to initialize")
-                }
-            })()
-        }
-        return await mp
+import { EnvHelper } from "../EnvHelper"
+import type { EventData, MixpanelDevice, PageViewEventData } from "./events"
+
+type MixpanelClient = import("mixpanel-browser").OverridedMixpanel
+
+let mixpanelPromise: Promise<MixpanelClient | null> | undefined
+let hasWarnedTrackingDisabled = false
+
+const warnTrackingDisabled = (message: string, payload?: unknown) => {
+    if (EnvHelper.runtime.isProduction || hasWarnedTrackingDisabled) {
+        return
     }
-})()
+
+    hasWarnedTrackingDisabled = true
+    if (payload === undefined) {
+        console.warn(message)
+        return
+    }
+
+    console.warn(message, payload)
+}
+
+export const getDeviceType = (): MixpanelDevice => {
+    if (typeof window === "undefined") {
+        return "Desktop"
+    }
+
+    const width = window.innerWidth
+    if (width < 768) {
+        return "Mobile"
+    }
+    if (width < 1024) {
+        return "Tablet"
+    }
+
+    return "Desktop"
+}
+
+export const ensureMixpanel = async (): Promise<MixpanelClient | null> => {
+    if (!EnvHelper.public.mixpanelToken) {
+        warnTrackingDisabled("MixPanel token not provided. MixPanel tracking is disabled.")
+        return null
+    }
+
+    if (!mixpanelPromise) {
+        mixpanelPromise = (async () => {
+            try {
+                const mixpanel = (await import("mixpanel-browser")).default
+
+                mixpanel.init(EnvHelper.public.mixpanelToken, {
+                    autocapture: false,
+                    record_sessions_percent: 100,
+                })
+
+                return mixpanel
+            } catch (error) {
+                console.error("MixPanel failed to initialize", error)
+                Sentry.captureException(error)
+                return null
+            }
+        })()
+    }
+
+    return mixpanelPromise
+}
+
+const trackMixpanelEvent = async (eventName: string, payload: EventData | PageViewEventData) => {
+    const mixpanel = await ensureMixpanel()
+
+    if (!mixpanel) {
+        warnTrackingDisabled(`Mixpanel event: ${eventName}`, payload)
+        return
+    }
+
+    mixpanel.track(eventName, payload)
+}
 
 export const trackEvent = async (eventData: EventData) => {
     try {
-        const mp = await initMixpanelIfNeeded()
-
-       
-        if (EnvHelper.public.mixpanelToken) {
-            mp.track(eventData.eventName, eventData)
-        } else {
-            console.warn(`Mixpanel event: ${eventData.eventName}`, eventData)
-        }
-
-    } catch (e) {
+        await trackMixpanelEvent(eventData.eventName, eventData)
+    } catch (error) {
         console.error("MixPanel failed to track the event", eventData)
-        Sentry.captureException(e)
+        Sentry.captureException(error)
+    }
+}
+
+export const trackPageView = async (eventData: PageViewEventData) => {
+    try {
+        await trackMixpanelEvent(eventData.eventName, eventData)
+    } catch (error) {
+        console.error("MixPanel failed to track page view", eventData)
+        Sentry.captureException(error)
     }
 }
 
@@ -54,40 +101,40 @@ type UserInfo = {
     email?: string,
 }
 
-export const addUserInfo = async (info: UserInfo) => {
-    if (EnvHelper.public.mixpanelToken) {
-        try {
-            const mp = await initMixpanelIfNeeded()
-            mp.identify(info.id)
-            mp.people.set({
-                $id: info.id,
-                $name: info.name,
-                $email: info.email,
-            })
-            mp.register({
-                $id: info.id,
-                $name: info.name,
-                $email: info.email,
-            })
-
-        } catch (e) {
-            console.error("MixPanel failed to add user info", e)
-            Sentry.captureException(e)
+export const identifyUser = async (info: UserInfo) => {
+    try {
+        const mixpanel = await ensureMixpanel()
+        if (!mixpanel) {
+            return
         }
+
+        mixpanel.identify(info.id)
+        mixpanel.people.set({
+            $id: info.id,
+            $name: info.name,
+            $email: info.email,
+        })
+        mixpanel.register({
+            $id: info.id,
+            $name: info.name,
+            $email: info.email,
+        })
+    } catch (error) {
+        console.error("MixPanel failed to add user info", error)
+        Sentry.captureException(error)
     }
 }
 
-
-export const resetUserInfo = async () => {
-    if (EnvHelper.public.mixpanelToken) {
-        try {
-            const mp = await initMixpanelIfNeeded()
-
-            mp.reset()
-
-        } catch (e) {
-            console.error("MixPanel failed to reset user info", e)
-            Sentry.captureException(e)
+export const resetUser = async () => {
+    try {
+        const mixpanel = await ensureMixpanel()
+        if (!mixpanel) {
+            return
         }
+
+        mixpanel.reset()
+    } catch (error) {
+        console.error("MixPanel failed to reset user info", error)
+        Sentry.captureException(error)
     }
 }

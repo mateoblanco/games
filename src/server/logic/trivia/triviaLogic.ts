@@ -484,18 +484,18 @@ const startPreparedThemedTrivia = async (params: {
 }) => {
     const preparedGame = await readPreparedThemedTriviaGame(params.preparedToken);
     if (!preparedGame || preparedGame.clerkUserId !== params.userId) {
-      throw new ConflictDomainError("Prepared themed trivia is no longer available");
+      throw new ConflictDomainError("Prepared themed trivia is no longer available", "PREPARED_GAME_EXPIRED");
     }
 
     const startLockToken = await acquirePreparedThemedTriviaGameStartLock(params.preparedToken);
     if (!startLockToken) {
-      throw new ConflictDomainError("Prepared themed trivia is no longer available");
+      throw new ConflictDomainError("Prepared themed trivia is no longer available", "PREPARED_GAME_EXPIRED");
     }
 
     try {
       const lockedPreparedGame = await readPreparedThemedTriviaGame(params.preparedToken);
       if (!lockedPreparedGame || lockedPreparedGame.clerkUserId !== params.userId) {
-        throw new ConflictDomainError("Prepared themed trivia is no longer available");
+        throw new ConflictDomainError("Prepared themed trivia is no longer available", "PREPARED_GAME_EXPIRED");
       }
 
       const persistentUser = await SharedGameRepository.upsertUser({

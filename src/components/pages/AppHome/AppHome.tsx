@@ -10,9 +10,7 @@ import MiniCrosswordCard from "./Card/MiniCrosswordCard/MiniCrosswordCard";
 import { useSetAtom } from "jotai";
 import { uiAtom } from "@/store/atoms/uiAtom";
 import Heading from "../common/Heading/Heading";
-import { trackEvent } from "@/utils/mixpanel/mixpanel";
-import { useUser } from "@/providers/UserProvider";
-import { useDeviceType } from "@/hooks/useDeviceType";
+import { useTrackAccessEvent } from "@/hooks/useTrackAccessEvent";
 import { useTranslations } from "next-intl";
 
 
@@ -21,17 +19,7 @@ const AppHome = () => {
 
   const setEmptyData = useSetEmptyData();
   const setUiData = useSetAtom(uiAtom);
-  const { isAuthenticated } = useUser();
-  const { isMobile, isTablet } = useDeviceType();
-
-  useEffect(() => {
-    trackEvent({
-      eventName: "AccessEvent",
-      page: "Home",
-      isGuest: !isAuthenticated,
-      device: isMobile ? "Mobile" : isTablet ? "Tablet" : "Desktop",
-    })
-  }, [])
+  useTrackAccessEvent({ page: "Home" });
 
   useEffect(() => {
     setEmptyData("all");

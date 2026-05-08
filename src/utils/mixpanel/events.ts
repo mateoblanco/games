@@ -2,6 +2,18 @@ import { GameType } from "@prisma/client"
 import { GameMode, PowerUpType } from "@/store/atoms/common"
 import { Difficulty } from "@/server/logic/types"
 
+export type MixpanelDevice = "Mobile" | "Tablet" | "Desktop"
+
+export type AccessEventPage =
+    | "Home"
+    | "CrosswordHome"
+    | "TriviaHome"
+    | "MiniCrosswordHome"
+    | "PublicTriviaHome"
+    | "PublicCrosswordHome"
+    | "Landing"
+    | "TriviaTopicLanding"
+    | "CrosswordTopicLanding"
 
 type LoginEvent = {
     eventName: "Login",
@@ -21,9 +33,17 @@ type LogoutEvent = {
 
 type AccessEvent = {
     eventName: "AccessEvent",
-    page: "Home" | "CrosswordHome" | "TriviaHome" | "MiniCrosswordHome" | "PublicTriviaHome" | "PublicCrosswordHome" | "Landing" | "TriviaTopicLanding" | "CrosswordTopicLanding",
+    page: AccessEventPage,
     isGuest: boolean,
-    device?: "Mobile" | "Tablet" | "Desktop",
+    device?: MixpanelDevice,
+}
+
+export type PageViewEventData = {
+    eventName: "PageView",
+    pathname: string,
+    locale: string,
+    isGuest: boolean,
+    device: MixpanelDevice,
 }
 
 type ClickNavEvent = {
@@ -324,3 +344,4 @@ export type LandingEventData = ClickLandingLoginEvent | ClickLandingSignupEvent 
 
 
 export type EventData = CommonEventData | HomeEventData | CrosswordEventData | TriviaEventData | CommonGamesEventData | LandingEventData;
+export type MixpanelEventData = EventData | PageViewEventData;

@@ -44,6 +44,7 @@
         "authRequired": "Tenés que iniciar sesión para hacer eso.",
         "forbidden": "No tenés permiso para hacer eso.",
         "gamePreparing": "Tu juego todavía se está preparando. Probá de nuevo en un momento.",
+        "preparedGameExpired": "Tu juego expiró. Volvé a crearlo para jugar.",
         "sessionNotFound": "La partida expiró o ya no existe.",
         "sessionNotActive": "Esta partida ya terminó.",
         "sessionNotOwned": "No tenés acceso a esta partida.",

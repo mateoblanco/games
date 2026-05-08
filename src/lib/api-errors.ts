@@ -6,6 +6,7 @@ export type ErrorDescriptionKey =
   | "authRequired"
   | "forbidden"
   | "gamePreparing"
+  | "preparedGameExpired"
   | "sessionNotFound"
   | "sessionNotActive"
   | "sessionNotOwned"
@@ -143,6 +144,12 @@ export const resolveErrorPresentation = (params: {
         action: "toast",
         code: params.code,
         descriptionKey: "gamePreparing",
+      };
+    case "PREPARED_GAME_EXPIRED":
+      return {
+        action: "toast",
+        code: params.code,
+        descriptionKey: "preparedGameExpired",
       };
     case "REQUEST_SUPERSEDED":
       return {
