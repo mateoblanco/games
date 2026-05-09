@@ -194,6 +194,9 @@ export const pageSeo = {
   },
 } satisfies Record<string, PageSeoDefinition>;
 
+const getPageSeoEntries = (): PageSeoDefinition[] =>
+  Object.values(pageSeo) as PageSeoDefinition[];
+
 const isAppLocale = (locale: string): locale is AppLocale =>
   routing.locales.includes(locale as AppLocale);
 
@@ -294,7 +297,7 @@ export const getTopicPagePath = (
 export const getCanonicalPagePaths = () =>
   Array.from(
     new Set(
-      Object.values(pageSeo)
+      getPageSeoEntries()
         .filter(({ includeInSitemap = true }) => includeInSitemap)
         .flatMap(({ path }) =>
           routing.locales.map((locale) => getLocalizedPath(locale, path))
@@ -309,7 +312,7 @@ export const getCanonicalPageUrls = () => {
 };
 
 export const getCanonicalPageSitemapEntries = (): MetadataRoute.Sitemap =>
-  Object.values(pageSeo)
+  getPageSeoEntries()
     .filter(({ includeInSitemap = true }) => includeInSitemap)
     .flatMap(({ path }) => {
       const alternateLanguages = getAlternateLanguageUrls((locale) =>
@@ -354,7 +357,7 @@ export const buildPageMetadata = (
   locale: string
 ): Metadata => {
   const resolvedLocale = isAppLocale(locale) ? locale : routing.defaultLocale;
-  const pageConfig = pageSeo[pageKey];
+  const pageConfig = pageSeo[pageKey] as PageSeoDefinition;
   const pageCopy = pageConfig.copy[resolvedLocale];
   const localizedPath = getLocalizedPath(resolvedLocale, pageConfig.path);
   const hasOgImage = pageConfig.ogImage.url.trim().length > 0;
