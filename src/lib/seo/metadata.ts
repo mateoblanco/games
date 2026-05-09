@@ -20,6 +20,7 @@ type PageSeoCopy = {
 type PageSeoDefinition = {
   path: `/${string}` | "";
   keywords: string[];
+  includeInSitemap?: boolean;
   ogImage: {
     url: string;
     alt: string;
@@ -27,6 +28,7 @@ type PageSeoDefinition = {
     height: number;
   };
   copy: Record<AppLocale, PageSeoCopy>;
+  robots?: Metadata["robots"];
 };
 
 const DEFAULT_SITE_URL = "http://localhost:3000";
@@ -165,6 +167,31 @@ export const pageSeo = {
       },
     },
   },
+  play: {
+    path: "/play",
+    keywords: [],
+    includeInSitemap: false,
+    ogImage: {
+      url: "/og/home_og.jpg",
+      alt: "Pausa - Home",
+      width: 1200,
+      height: 630,
+    },
+    copy: {
+      en: {
+        title: "Pausa Games - Play",
+        description: "Choose a game and start playing.",
+      },
+      es: {
+        title: "Pausa Games - Jugar",
+        description: "Elige un juego y empieza a jugar.",
+      },
+    },
+    robots: {
+      index: false,
+      follow: true,
+    },
+  },
 } satisfies Record<string, PageSeoDefinition>;
 
 const isAppLocale = (locale: string): locale is AppLocale =>
@@ -267,9 +294,11 @@ export const getTopicPagePath = (
 export const getCanonicalPagePaths = () =>
   Array.from(
     new Set(
-      Object.values(pageSeo).flatMap(({ path }) =>
-        routing.locales.map((locale) => getLocalizedPath(locale, path))
-      )
+      Object.values(pageSeo)
+        .filter(({ includeInSitemap = true }) => includeInSitemap)
+        .flatMap(({ path }) =>
+          routing.locales.map((locale) => getLocalizedPath(locale, path))
+        )
     )
   );
 
@@ -280,16 +309,20 @@ export const getCanonicalPageUrls = () => {
 };
 
 export const getCanonicalPageSitemapEntries = (): MetadataRoute.Sitemap =>
-  Object.values(pageSeo).flatMap(({ path }) => {
-    const alternateLanguages = getAlternateLanguageUrls((locale) => getLocalizedPath(locale, path));
+  Object.values(pageSeo)
+    .filter(({ includeInSitemap = true }) => includeInSitemap)
+    .flatMap(({ path }) => {
+      const alternateLanguages = getAlternateLanguageUrls((locale) =>
+        getLocalizedPath(locale, path)
+      );
 
-    return routing.locales.map((locale) => ({
-      url: alternateLanguages[locale],
-      alternates: {
-        languages: alternateLanguages,
-      },
-    }));
-  });
+      return routing.locales.map((locale) => ({
+        url: alternateLanguages[locale],
+        alternates: {
+          languages: alternateLanguages,
+        },
+      }));
+    });
 
 export const getTopicLandingSitemapEntries = (): MetadataRoute.Sitemap => {
   const entriesByUrl = new Map<string, MetadataRoute.Sitemap[number]>();
@@ -369,6 +402,7 @@ export const buildPageMetadata = (
       description: pageCopy.description,
       ...(hasOgImage ? { images: [pageConfig.ogImage.url] } : {}),
     },
+    robots: pageConfig.robots,
   };
 };
 
