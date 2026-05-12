@@ -1637,17 +1637,13 @@ export const hasUserPlayedDailyGameReadOnly = async (params: {
 };
 
 export const getOrCreateUserStats = async (userId: string): Promise<UserStats> => {
-  const existing = await db.userStats.findUnique({
-    where: { userId },
-  });
-
-  if (existing) {
-    return existing;
-  }
-
-  return db.userStats.create({
-    data: {
+  return db.userStats.upsert({
+    where: {
       userId,
     },
+    create: {
+      userId,
+    },
+    update: {},
   });
 };
