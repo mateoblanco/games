@@ -4,7 +4,7 @@ import { canGuestAccessGameMode } from '@/config/games';
 import { GameType } from '@/store/atoms/common';
 import { Field, } from '@base-ui/react/field';
 import { Form } from '@base-ui/react/form';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import ArrowRightIcon from '@/assets/icons/arrow_right.svg';
 import { FormEvent, useEffect, useRef, } from 'react';
 import ToggleGroup from '@/components/base/ToggleGroup/ToggleGroup';
@@ -18,6 +18,7 @@ import { motion } from 'motion/react';
 import { useUser } from '@/providers/UserProvider';
 import { trackEvent } from '@/utils/mixpanel/mixpanel';
 import RandomTopicButton from './RandomTopicButton';
+import { getLanguageOptions } from '@/lib/languageOptions';
 
 const FormComponent = motion.create(Form);
 const FieldComponent = motion.create(Field.Root);
@@ -43,6 +44,7 @@ const MIN_HEIGHT_TEXTAREA = 57;
 const TextArea = (props: Props) => {
     const t = useTranslations('Prompt');
     const tGames = useTranslations('Games.Common');
+    const locale = useLocale();
     const textareaRef = useRef<HTMLTextAreaElement | null>(null);
     const placeholder = useAnimatedPlaceholder({ topics: props.exploreTopics, showPlaceholder: true });
     const { isMobile } = useDeviceType();
@@ -129,6 +131,7 @@ const TextArea = (props: Props) => {
 
     const containerLayoutId = shouldUseThemedMessageLayout ? 'guest-themed-message' : 'prompt-to-start-game';
     const containerInnerLayoutId = shouldUseThemedMessageLayout ? 'guest-themed-message-inner' : 'prompt-to-start-game-inner';
+    const languageOptions = getLanguageOptions(locale);
 
 
 
@@ -230,16 +233,7 @@ const TextArea = (props: Props) => {
                                     { label: tGames('difficulty_hard'), value: Difficulty.HARD },
                                 ]} />
                             <Select
-                                options={[
-                                    {
-                                        label: "English",
-                                        value: "en",
-                                    },
-                                    {
-                                        label: "Español",
-                                        value: "es",
-                                    }
-                                ]}
+                                options={languageOptions}
                                 value={props.language}
                                 onValueChange={(value) => {
                                     props.onSetLanguage(value);

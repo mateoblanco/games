@@ -123,11 +123,6 @@ const PublicGameLanding = (props: Props) => {
             )}
           </div>
           <div className={styles.actions_section}>
-            {/* <p className={styles.helper}>
-              {props.alreadyPlayed
-                ? t("already_played_description")
-                : t("play_description")}
-            </p> */}
             <Button
               type="button"
               variant={props.gameType}
