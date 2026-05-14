@@ -1,6 +1,7 @@
 'use client';
 
 import Button from "@/components/base/Button/Button";
+import Pill from "@/components/base/Pill/Pill";
 import Select from "@/components/base/Select/Select";
 import ToggleGroup from "@/components/base/ToggleGroup/ToggleGroup";
 import { AuthSignInButton } from "@/components/common/AuthRedirectButtons/AuthRedirectButtons";
@@ -8,13 +9,19 @@ import { Difficulty } from "@/server/logic/types";
 import { GameType } from "@/store/atoms/common";
 import WorldIcon from "@/assets/icons/world.svg";
 import classNames from "classnames";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import styles from "./TopicLandingCard.module.scss";
 import { motion } from "motion/react";
 import { useUser } from "@/providers/UserProvider";
 import { canGuestAccessGameMode } from "@/config/games";
 import { trackEvent } from "@/utils/mixpanel/mixpanel";
 import { useDeviceType } from "@/hooks/useDeviceType";
+import { getLanguageLabel, getLanguageOptions } from "@/lib/languageOptions";
+import {
+  getRelatedTopicLinks,
+  getTopicLandingCategory,
+  getTopicLandingCopyVariant,
+} from "./topicLandingCopy";
 
 type Props = {
   gameType: GameType.CROSSWORD | GameType.TRIVIA;
@@ -29,21 +36,38 @@ type Props = {
 
 
 export default function TopicLandingCard(props: Props) {
+  const locale = useLocale();
   const tPrompt = useTranslations("Prompt");
   const tGames = useTranslations("Games.Common");
   const user = useUser();
   const { isMobile } = useDeviceType();
 
   const isCrossword = props.gameType === GameType.CROSSWORD;
-  const heading = isCrossword
-    ? tPrompt("topic_landing_heading_crossword", { topic: props.topic })
-    : tPrompt("topic_landing_heading_trivia", { topic: props.topic });
-  const subtitle = isCrossword
-    ? tPrompt("topic_landing_subtitle_crossword", { topic: props.topic })
-    : tPrompt("topic_landing_subtitle_trivia", { topic: props.topic });
+  const topicCategory = getTopicLandingCategory(props.topic);
+  const copyVariant = getTopicLandingCopyVariant(topicCategory);
+  const relatedTopics = getRelatedTopicLinks({
+    topic: props.topic,
+    locale,
+    gameType: props.gameType,
+  });
+  const languageLabel = getLanguageLabel(locale, props.language);
+  const copyKeyPrefix = isCrossword ? "crossword" : "trivia";
+  const heading = tPrompt(`topic_landing_heading_${copyKeyPrefix}_${copyVariant}`, {
+    topic: props.topic,
+    language: languageLabel,
+  });
+  const subtitle = tPrompt(`topic_landing_subtitle_${copyKeyPrefix}_${copyVariant}`, {
+    topic: props.topic,
+    language: languageLabel,
+  });
+  const subtitleLines = subtitle.split(/(?<=\.)\s+/).filter(Boolean);
   const playLabel = isCrossword
     ? tPrompt("topic_landing_play_crossword")
     : tPrompt("topic_landing_play_trivia");
+  const relatedTopicsHeading = relatedTopics.hasCategory
+    ? tPrompt("topic_landing_related_topics")
+    : tPrompt("topic_landing_other_topics");
+  const languageOptions = getLanguageOptions(locale);
 
   const themedQuota = props.gameType === GameType.CROSSWORD
     ? user.themedGenerationLimits.crossword
@@ -101,7 +125,14 @@ export default function TopicLandingCard(props: Props) {
         }}
       >
         <h1 className={styles.heading}>{heading}</h1>
-        <p className={styles.subtitle}>{subtitle}</p>
+        <p className={styles.subtitle}>
+          {subtitleLines.map((line, index) => (
+            <span key={`${copyVariant}-${index}`}>
+              {line}
+              {index < subtitleLines.length - 1 ? <br /> : null}
+            </span>
+          ))}
+        </p>
       </motion.div>
 
       <motion.div
@@ -159,16 +190,7 @@ export default function TopicLandingCard(props: Props) {
                 <label className={styles.label} htmlFor="language">{tPrompt("topic_landing_language_label")}</label>
 
                 <Select
-                  options={[
-                    {
-                      label: "English",
-                      value: "en",
-                    },
-                    {
-                      label: "Español",
-                      value: "es",
-                    }
-                  ]}
+                  options={languageOptions}
                   value={props.language}
                   onValueChange={(value) => {
                     props.onLanguageChange(value);
@@ -209,6 +231,24 @@ export default function TopicLandingCard(props: Props) {
               </AuthSignInButton>
             )}
           </div>
+
+          {relatedTopics.topics.length > 0 ? (
+            <div className={styles.related_topics}>
+              <p className={styles.related_topics_heading}>{relatedTopicsHeading}</p>
+
+              <div className={styles.related_topics_list}>
+                {relatedTopics.topics.map((relatedTopic) => (
+                  <Pill
+                    key={relatedTopic.href}
+                    href={relatedTopic.href}
+                    label={relatedTopic.label}
+                    variant={props.gameType}
+                    small={true}
+                  />
+                ))}
+              </div>
+            </div>
+          ) : null}
 
         </motion.div>
 

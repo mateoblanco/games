@@ -4,19 +4,9 @@ import { useTransition } from "react";
 import Select from "@/components/base/Select/Select";
 import { useRouter } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
+import { getLanguageOptions } from "@/lib/languageOptions";
 import { trackEvent } from "@/utils/mixpanel/mixpanel";
 import WorldIcon from "@/assets/icons/world.svg";
-
-const languageLabelsByLocale: Record<string, Record<string, string>> = {
-    en: {
-        en: "English",
-        es: "Spanish",
-    },
-    es: {
-        en: "Inglés",
-        es: "Español",
-    },
-};
 
 const localePrefixPattern = new RegExp(`^/(?:${routing.locales.join("|")})(?=/|$)`);
 
@@ -32,11 +22,7 @@ const LanguageSwitcher = (props: Props) => {
     const searchParams = useSearchParams();
     const router = useRouter();
     const [, startTransition] = useTransition();
-    const languageLabels = languageLabelsByLocale[locale] ?? languageLabelsByLocale.en;
-    const languageOptions = routing.locales.map((optionLocale) => ({
-        label: languageLabels[optionLocale] ?? optionLocale.toUpperCase(),
-        value: optionLocale,
-    }));
+    const languageOptions = getLanguageOptions(locale);
 
     const handleSetSelectedLanguage = (nextLocale: string) => {
         trackEvent({
