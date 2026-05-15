@@ -133,6 +133,12 @@ const TextArea = (props: Props) => {
     const containerInnerLayoutId = shouldUseThemedMessageLayout ? 'guest-themed-message-inner' : 'prompt-to-start-game-inner';
     const languageOptions = getLanguageOptions(locale);
 
+    const difficultyOptions = [
+        { label: tGames('difficulty_easy'), value: Difficulty.EASY },
+        { label: tGames('difficulty_medium'), value: Difficulty.MEDIUM },
+        { label: tGames('difficulty_hard'), value: Difficulty.HARD },
+    ];
+
 
 
     return (
@@ -224,14 +230,27 @@ const TextArea = (props: Props) => {
 
                     >
                         <div className={styles.options}>
+                            <div className={styles.hidden_on_desktop}>
+                            <Select
+                                options={difficultyOptions}
+                                value={props.difficulty}
+                                onValueChange={(value) => handleDifficultyChange(value as Difficulty)}
+                                config={{
+                                    align: 'start',
+                                }}
+                            />
+                            </div>
+
+                            <div className={styles.hidden_on_mobile}>
+
                             <ToggleGroup
                                 value={props.difficulty}
                                 onChange={(value) => handleDifficultyChange(value as Difficulty)}
-                                options={[
-                                    { label: tGames('difficulty_easy'), value: Difficulty.EASY },
-                                    { label: tGames('difficulty_medium'), value: Difficulty.MEDIUM },
-                                    { label: tGames('difficulty_hard'), value: Difficulty.HARD },
-                                ]} />
+                                options={difficultyOptions}
+                                />
+                                </div>
+
+                           
                             <Select
                                 options={languageOptions}
                                 value={props.language}
@@ -254,20 +273,20 @@ const TextArea = (props: Props) => {
                         <div className={styles.submit_actions}>
                             <div className={styles.random_topic_button}>
 
-                            <RandomTopicButton
-                                language={props.language}
-                                currentTopic={props.topic}
-                                onSetTopic={(topic) => {
-                                    props.onSetTopic(topic);
-                                    trackEvent({
-                                        eventName: "RandomTopicButton",
-                                        gameType: props.gameType,
-                                        isGuest: !user.isAuthenticated,
-                                        mode: "themed",
-                                    })
-                                }}
-                                ariaLabel={t('random_topic_label')}
-                            />
+                                <RandomTopicButton
+                                    language={props.language}
+                                    currentTopic={props.topic}
+                                    onSetTopic={(topic) => {
+                                        props.onSetTopic(topic);
+                                        trackEvent({
+                                            eventName: "RandomTopicButton",
+                                            gameType: props.gameType,
+                                            isGuest: !user.isAuthenticated,
+                                            mode: "themed",
+                                        })
+                                    }}
+                                    ariaLabel={t('random_topic_label')}
+                                />
                             </div>
                             <div className={styles.mobile_button}>
                                 <Button
@@ -276,7 +295,7 @@ const TextArea = (props: Props) => {
                                     icon={<ArrowRightIcon width={14} height={14} />}
                                     ariaLabel={t('trigger_label')}
                                     variant={props.gameType}
-                                     />
+                                />
                             </div>
                             <div className={styles.desktop_button}>
                                 <Button

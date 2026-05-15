@@ -190,6 +190,7 @@
             },
             "Loading": {
                 "thinking": "Pensando",
+                "aprox_generation_time": "Esto puede tomar hasta 1 minuto",
                 "picking_clues": "Eligiendo pistas",
                 "building_grid": "Armando la grilla",
                 "almost_ready": "Casi listo",

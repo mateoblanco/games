@@ -17,7 +17,8 @@ type LoadingMessage = {
 
 const crosswordMessageKeys = [
     { key: "thinking", durationMs: 3000 },
-    { key: "picking_clues", durationMs: 10000 },
+    { key: "aprox_generation_time", durationMs: 5000 },
+    { key: "picking_clues", durationMs: 20000 },
     { key: "building_grid", durationMs: 60000 },
     { key: "almost_ready", durationMs: 60000 },
 ] as const satisfies readonly LoadingMessage[];

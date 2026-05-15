@@ -7,6 +7,7 @@ type CommonContentMetadata = {
   difficulty: Difficulty;
   contentFingerprint: string;
   category: TopicCategory | null;
+  generationDurationMs?: number;
 };
 
 export type TriviaContentMetadata = CommonContentMetadata & {
@@ -49,6 +50,9 @@ const readCategory = (value: unknown): TopicCategory | null => {
   return parsedCategory.success ? parsedCategory.data as TopicCategory : null;
 };
 
+const readNumber = (value: unknown): number | undefined =>
+  typeof value === "number" && Number.isFinite(value) ? value : undefined;
+
 const stableDisplayStrings = (values: string[]): string[] => {
   const byNormalized = new Map<string, string>();
 
@@ -66,6 +70,7 @@ export const buildTriviaContentMetadata = (params: {
   difficulty: Difficulty;
   category?: TopicCategory | null;
   questions: TriviaQuestionsType["questions"];
+  generationDurationMs?: number;
 }): TriviaContentMetadata => {
   const categories = Array.from(new Set(params.questions.map((question) => question.category))).sort();
   const correctAnswers = stableDisplayStrings(
@@ -91,6 +96,9 @@ export const buildTriviaContentMetadata = (params: {
     difficulty: params.difficulty,
     contentFingerprint: createContentFingerprint(questionFingerprints),
     category: params.category ?? null,
+    ...(typeof params.generationDurationMs === "number"
+      ? { generationDurationMs: params.generationDurationMs }
+      : {}),
     categories,
     questionFingerprints,
     correctAnswers,
@@ -104,6 +112,7 @@ export const buildCrosswordContentMetadata = (params: {
   grid: string[];
   annotations: Array<{ word: string }>;
   puzzleDensity?: number | null;
+  generationDurationMs?: number;
 }): CrosswordContentMetadata => {
   const entryWords = Array.from(
     new Set(
@@ -124,6 +133,9 @@ export const buildCrosswordContentMetadata = (params: {
     difficulty: params.difficulty,
     contentFingerprint: createContentFingerprint(entryWords),
     category: params.category ?? null,
+    ...(typeof params.generationDurationMs === "number"
+      ? { generationDurationMs: params.generationDurationMs }
+      : {}),
     entryWords,
     gridSize: params.grid.length,
     puzzleDensity: params.puzzleDensity ?? null,
@@ -137,6 +149,7 @@ export const readTriviaContentMetadata = (value: unknown): Partial<TriviaContent
 
   return {
     category: readCategory(record.category),
+    generationDurationMs: readNumber(record.generationDurationMs),
     categories: readStringArray(record.categories),
     questionFingerprints: readStringArray(record.questionFingerprints),
     correctAnswers: readStringArray(record.correctAnswers),
@@ -159,6 +172,7 @@ export const readCrosswordContentMetadata = (value: unknown): Partial<CrosswordC
 
   return {
     category: readCategory(record.category),
+    generationDurationMs: readNumber(record.generationDurationMs),
     entryWords,
     gridSize,
     puzzleDensity,
