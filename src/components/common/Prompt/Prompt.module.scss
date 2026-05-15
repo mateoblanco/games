@@ -157,15 +157,11 @@
 
 .options {
   display: flex;
-  
-  gap: 8px;
-  flex-direction: column;
-  align-items: flex-start;
 
-  @include tablet {
-    flex-direction: row;
+  gap: 8px;
+  flex-direction: row;
   align-items: center;
-  }
+
 }
 
 
@@ -197,10 +193,18 @@
   line-height: 1.4;
 }
 
-.random_topic_button {
+.hidden_on_mobile {
   display: none;
 
   @include tablet {
     display: block;
+  }
+}
+
+.hidden_on_desktop {
+  display: block;
+
+  @include tablet {
+    display: none;
   }
 }

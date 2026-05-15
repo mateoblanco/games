@@ -413,6 +413,7 @@ const prepareThemedTrivia = async (params: {
           await cancellationWatcher.failIfSuperseded();
 
           const usageTracker = createAiUsageTracker();
+          const generationStartedAt = Date.now();
           const brief = await getTopicBrief(normalizedTopic, usageTracker, cancellationWatcher.abortSignal);
 
           if (!brief.isValid) {
@@ -448,6 +449,7 @@ const prepareThemedTrivia = async (params: {
             difficulty: params.difficulty,
             category: brief.category as TopicCategory,
             questions: trivia.questions,
+            generationDurationMs: Date.now() - generationStartedAt,
           });
 
           await cancellationWatcher.failIfSuperseded();
@@ -638,13 +640,15 @@ const publishStarterTriviaFromSession = async (params: {
     }
 
     const persistedSession = await SharedGameRepository.findPersistedSessionMetadata(params.sessionId);
-    const starterCategory = readTriviaContentMetadata(persistedSession?.contentMetadataJson).category ?? null;
+    const persistedMetadata = readTriviaContentMetadata(persistedSession?.contentMetadataJson);
+    const starterCategory = persistedMetadata.category ?? null;
 
     const metadata = buildTriviaContentMetadata({
       model: "starter_session_publish",
       difficulty: params.difficulty,
       category: starterCategory,
       questions: parsedPayload.data.questions,
+      generationDurationMs: persistedMetadata.generationDurationMs,
     });
 
     const starterGame = await SharedGameRepository.createOrUpdateStarterGame({
@@ -759,6 +763,7 @@ const ensureDailyTriviaGame = async (params: {
               recentCategorySets: historyContext.recentCategorySets,
             });
             const usageTracker = createAiUsageTracker();
+            const generationStartedAt = Date.now();
             const trivia = await getDailyTriviaQuestions({
                 difficulty: dailyDifficulty,
                 language: language,
@@ -772,6 +777,7 @@ const ensureDailyTriviaGame = async (params: {
               model: String(Config.aiConfig.model),
               difficulty: dailyDifficulty,
               questions: trivia.questions,
+              generationDurationMs: Date.now() - generationStartedAt,
             });
             aiUsageSnapshot = usageTracker.summary();
             return SharedGameRepository.createDailyGame({

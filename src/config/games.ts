@@ -140,7 +140,7 @@ export const gamesConfig = {
     generation: {
       gridSize: {
         desktop: 15,
-        mobile: 11,
+        mobile: 14,
       },
       wordLength: {
         minGrid: 3,

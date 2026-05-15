@@ -154,6 +154,9 @@ const Crossword = () => {
     toastManager.add({
       title: t("MobileToast.title"),
       description: t("MobileToast.description"),
+      data: {
+        placement: "bottom",
+      },
     });
   }, [gameType, isMobile, t, toastManager]);
 

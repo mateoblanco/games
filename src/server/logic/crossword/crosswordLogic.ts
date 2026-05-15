@@ -359,6 +359,7 @@ const ensureDailyCrosswordGame = async (params: {
           grid: generatedCrossword.grid ?? [],
           annotations: generatedCrossword.annotations ?? [],
           puzzleDensity: generatedCrossword.puzzleDensity,
+          generationDurationMs: generatedCrossword.placementStats?.elapsedMs,
         });
 
         return SharedGameRepository.createDailyGame({
@@ -531,6 +532,7 @@ const prepareThemedCrossword = async (params: {
           grid: crossword.grid ?? [],
           annotations: crossword.annotations ?? [],
           puzzleDensity: crossword.puzzleDensity,
+          generationDurationMs: crossword.placementStats?.elapsedMs,
         });
         await cancellationWatcher.failIfSuperseded();
 
@@ -743,7 +745,8 @@ const publishStarterCrosswordFromSession = async (params: {
   }
 
   const persistedSession = await SharedGameRepository.findPersistedSessionMetadata(params.sessionId);
-  const starterCategory = readCrosswordContentMetadata(persistedSession?.contentMetadataJson).category ?? null;
+  const persistedMetadata = readCrosswordContentMetadata(persistedSession?.contentMetadataJson);
+  const starterCategory = persistedMetadata.category ?? null;
 
   const metadata = buildCrosswordContentMetadata({
     model: "starter_session_publish",
@@ -752,6 +755,7 @@ const publishStarterCrosswordFromSession = async (params: {
     grid: parsedPayload.data.grid,
     annotations: parsedPayload.data.annotations,
     puzzleDensity: parsedPayload.data.puzzleDensity,
+    generationDurationMs: persistedMetadata.generationDurationMs,
   });
 
   const starterGame = await SharedGameRepository.createOrUpdateStarterGame({

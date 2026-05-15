@@ -6,29 +6,47 @@ export enum ToastType {
     ERROR = 'error',
 }
 
+type ToastPlacement = 'top' | 'bottom';
+
+type ToastData = {
+    placement?: ToastPlacement;
+};
+
 const Toast = () => {
     const { toasts } = BaseToast.useToastManager();
+    const topToasts = toasts.filter((toast) => toast.data?.placement !== 'bottom');
+    const bottomToasts = toasts.filter((toast) => toast.data?.placement === 'bottom');
+
+    const renderToast = (toast: BaseToast.ToastRoot.ToastObject<ToastData>) => {
+        const toastClassName = classNames(styles.Toast, {
+            [styles.error]: toast.type === ToastType.ERROR,
+        });
+
+        return (
+            <BaseToast.Root key={toast.id} toast={toast} swipeDirection="up" className={toastClassName}>
+                <BaseToast.Content className={styles.Content}>
+                    <BaseToast.Title className={styles.Title} />
+                    <BaseToast.Description className={styles.Description} />
+                    <BaseToast.Close className={styles.Close} aria-label="Close">
+                        <XIcon className={styles.Icon} width={16} height={16} />
+                    </BaseToast.Close>
+                </BaseToast.Content>
+            </BaseToast.Root>
+        )
+    };
+
     return (
         <BaseToast.Portal>
-            <BaseToast.Viewport className={styles.Viewport}>
-                {toasts.map((toast) => {
-                    const toastClassName = classNames(styles.Toast, {
-                        [styles.error]: toast.type === ToastType.ERROR,
-                    });
-
-                    return (
-                        <BaseToast.Root key={toast.id} toast={toast} swipeDirection="up" className={toastClassName}>
-                            <BaseToast.Content className={styles.Content}>
-                                <BaseToast.Title className={styles.Title} />
-                                <BaseToast.Description className={styles.Description} />
-                                <BaseToast.Close className={styles.Close} aria-label="Close">
-                                    <XIcon className={styles.Icon} width={16} height={16} />
-                                </BaseToast.Close>
-                            </BaseToast.Content>
-                        </BaseToast.Root>
-                    )
-                })}
-            </BaseToast.Viewport>
+            {topToasts.length > 0 && (
+                <BaseToast.Viewport className={classNames(styles.Viewport, styles.viewportTop)}>
+                    {topToasts.map((toast) => renderToast(toast))}
+                </BaseToast.Viewport>
+            )}
+            {bottomToasts.length > 0 && (
+                <BaseToast.Viewport className={classNames(styles.Viewport, styles.viewportBottom)}>
+                    {bottomToasts.map((toast) => renderToast(toast))}
+                </BaseToast.Viewport>
+            )}
         </BaseToast.Portal>
     )
 }
