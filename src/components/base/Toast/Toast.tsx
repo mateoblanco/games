@@ -1,4 +1,5 @@
 import { Toast as BaseToast } from '@base-ui/react/toast';
+import type { ToastObject } from '@base-ui/react/toast';
 import styles from './Toast.module.scss';
 import classNames from 'classnames';
 
@@ -17,7 +18,7 @@ const Toast = () => {
     const topToasts = toasts.filter((toast) => toast.data?.placement !== 'bottom');
     const bottomToasts = toasts.filter((toast) => toast.data?.placement === 'bottom');
 
-    const renderToast = (toast: BaseToast.ToastRoot.ToastObject<ToastData>) => {
+    const renderToast = (toast: ToastObject<ToastData>) => {
         const toastClassName = classNames(styles.Toast, {
             [styles.error]: toast.type === ToastType.ERROR,
         });
