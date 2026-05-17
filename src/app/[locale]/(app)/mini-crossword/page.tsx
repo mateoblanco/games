@@ -1,5 +1,18 @@
-import MiniCrosswordHome from '@/components/pages/Games/MiniCrossword/MiniCrosswordHome'
+import MiniCrosswordHome from '@/components/pages/Games/MiniCrossword/MiniCrosswordHome';
+import StructuredDataScript from '@/components/seo/StructuredDataScript';
+import { buildPageStructuredData } from '@/lib/seo/structuredData';
 
-export default function Page() {
-  return <MiniCrosswordHome />;
+type Props = {
+  params: Promise<{ locale: string }>;
+};
+
+export default async function Page({ params }: Props) {
+  const { locale } = await params;
+
+  return (
+    <>
+      <StructuredDataScript data={buildPageStructuredData('miniCrossword', locale)} />
+      <MiniCrosswordHome />
+    </>
+  );
 }

@@ -59,11 +59,11 @@ export const pageSeo = {
     copy: {
       en: {
         title: "Pausa — Play Word Games on Any Topic",
-        description: "Play online crossword puzzles, trivia games and daily word challenges. Create custom games and share them with friends.",
+        description: "Play online crossword puzzles, trivia games and daily word challenges. Create custom games, share them and play with your friends.",
       },
       es: {
         title: "Pausa — Crucigramas, Trivia y Juegos Online",
-        description: "Jugá crucigramas, trivia y desafíos diarios. Creá juegos personalizados y compartilos con tus amigos.",
+        description: "Jugá crucigramas, trivia y desafíos diarios. Creá juegos personalizados, compartilos y jugá con tus amigos.",
       },
     },
   },

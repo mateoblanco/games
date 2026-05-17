@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
 
+import StructuredDataScript from "@/components/seo/StructuredDataScript";
 import "@/styles/reset.scss";
 import "@/styles/global.scss";
 import { getMetadataBase, siteSeo } from "@/lib/seo/metadata";
+import { buildGlobalStructuredData } from "@/lib/seo/structuredData";
 import { appBodyClassName } from "@/app/app-shell";
 
 export const metadata: Metadata = {
@@ -43,6 +45,7 @@ export default async function RootLayout({
   return (
     <html lang="en">
       <body className={appBodyClassName}>
+        <StructuredDataScript data={buildGlobalStructuredData()} />
         <ClerkProvider>
           {children}
         </ClerkProvider>

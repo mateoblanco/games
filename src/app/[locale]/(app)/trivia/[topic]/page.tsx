@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 
 import TriviaTopicLanding from "@/components/pages/Games/TopicLanding/TriviaTopicLanding";
+import StructuredDataScript from "@/components/seo/StructuredDataScript";
 import {
   buildPageMetadata,
   buildTopicPageMetadata,
   resolveTopicDisplayName,
 } from "@/lib/seo/metadata";
+import { buildTopicPageStructuredData } from "@/lib/seo/structuredData";
 import { precheckTopicRouteSlug } from "@/server/logic/common/topicBrief/topicRoutePrecheck";
 import { redirect } from "next/navigation";
 
@@ -35,10 +37,24 @@ export default async function Page(props: Props) {
     redirect(`/${params.locale}/trivia`);
   }
 
+  const resolvedTopicName = resolveTopicDisplayName(
+    params.locale,
+    topic.displayTopic
+  );
+
   return (
-    <TriviaTopicLanding
-      topic={resolveTopicDisplayName(params.locale, topic.displayTopic)}
-      locale={params.locale}
-    />
+    <>
+      <StructuredDataScript
+        data={buildTopicPageStructuredData(
+          "trivia",
+          params.locale,
+          resolvedTopicName
+        )}
+      />
+      <TriviaTopicLanding
+        topic={resolvedTopicName}
+        locale={params.locale}
+      />
+    </>
   );
 }
