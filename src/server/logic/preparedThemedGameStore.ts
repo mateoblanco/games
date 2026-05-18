@@ -21,7 +21,7 @@ type PreparedTriviaQuestion = {
 };
 
 export type PreparedThemedTriviaGame = {
-  clerkUserId: string;
+  actorId: string;
   locale: string;
   topic: string;
   difficulty: Difficulty;
@@ -31,7 +31,7 @@ export type PreparedThemedTriviaGame = {
 };
 
 export type PreparedThemedCrosswordGame = {
-  clerkUserId: string;
+  actorId: string;
   locale: string;
   topic: string;
   difficulty: Difficulty;

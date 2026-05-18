@@ -4,7 +4,7 @@ import Prompt from "@/components/common/Prompt/Prompt";
 import { GameConfig, GameMode, GameType, TriviaGameConfig } from "@/store/atoms/common";
 import { useAtom } from "jotai";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import StartThemedGame from "@/components/common/StartGame/StartThemedGame/StartThemedGame";
 import StartDailyGame from "@/components/common/StartGame/StartDailyGame/StartDailyGame";
 import { useSetEmptyData } from "@/store/atoms/setters";
@@ -52,6 +52,7 @@ const TriviaHome = () => {
   const user = useUser();
   const { dailyStatusLoaded, isAuthenticated } = user;
   const [isPromptFocused, setIsPromptFocused] = useState(false);
+  const hasTrackedGuestTrialShownRef = useRef(false);
   useTrackAccessEvent({ page: "TriviaHome" });
 
   useEffect(() => {
@@ -163,7 +164,7 @@ const TriviaHome = () => {
 
     return (
       <StartThemedGame
-        starterGame={!isAuthenticated && user.authLoaded}
+        starterGame={selectedStarterGame !== null}
         isLoading={themed.isLoading}
         isStarting={themed.isStarting}
         onStart={handleStart}
@@ -210,6 +211,8 @@ const TriviaHome = () => {
   const themedLimitReached = isAuthenticated
     && user.themedGenerationLimits.trivia.remaining !== null
     && user.themedGenerationLimits.trivia.remaining <= 0;
+  const guestTrialReady = !isAuthenticated && user.authLoaded && dailyStatusLoaded;
+  const guestCanPlayThemed = guestTrialReady && user.guestThemedTrial.available;
   const starterGameSelected = mode === "themed" && !isAuthenticated && user.authLoaded && selectedStarterGame !== null;
   const hasPreparedTrivia =
     mode === "daily"
@@ -218,12 +221,40 @@ const TriviaHome = () => {
   const gameShouldBeShown = activeQuery.isLoading || activeQuery.isStarting || hasPreparedTrivia || starterGameSelected;
   const limitReachedMessageShouldBeShown = mode === "themed" && themedLimitReached && !gameShouldBeShown;
   const authLoadingShouldBeShown =
-    mode === "themed" && !gameShouldBeShown && !limitReachedMessageShouldBeShown && !user.authLoaded;
+    mode === "themed"
+    && !gameShouldBeShown
+    && !limitReachedMessageShouldBeShown
+    && (!user.authLoaded || (!isAuthenticated && !dailyStatusLoaded));
   const promptShouldBeShown =
-    mode === "themed" && !gameShouldBeShown && !limitReachedMessageShouldBeShown && isAuthenticated && user.authLoaded;
+    mode === "themed"
+    && !gameShouldBeShown
+    && !limitReachedMessageShouldBeShown
+    && user.authLoaded
+    && (isAuthenticated || guestCanPlayThemed);
   const onBoardingGamesShouldBeShown =
-    mode === "themed" && !gameShouldBeShown && !limitReachedMessageShouldBeShown && !isAuthenticated && user.authLoaded;
+    mode === "themed"
+    && !gameShouldBeShown
+    && !limitReachedMessageShouldBeShown
+    && guestTrialReady
+    && !user.guestThemedTrial.available;
   const dailyGamesShouldBeShown = mode === "daily" && !gameShouldBeShown;
+
+  useEffect(() => {
+    if (!promptShouldBeShown || isAuthenticated) {
+      return;
+    }
+
+    if (hasTrackedGuestTrialShownRef.current) {
+      return;
+    }
+
+    hasTrackedGuestTrialShownRef.current = true;
+    void trackEvent({
+      eventName: "GuestThemedTrialShown",
+      gameType: GameType.TRIVIA,
+      surface: "home",
+    });
+  }, [isAuthenticated, promptShouldBeShown]);
 
   return (
     <LayoutGroup>
@@ -285,6 +316,8 @@ const TriviaHome = () => {
                 onGetStarter={handleGetStarter}
                 title={tOnBoardingGames('heading')}
                 subtitle={tOnBoardingGames('subtitle')}
+                guestThemedTrialFallback={true}
+                trackingSurface="home"
               />
             </motion.div>
             }

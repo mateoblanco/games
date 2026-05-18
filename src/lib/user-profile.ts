@@ -1,5 +1,13 @@
 import type { PlanTier, ThemedGenerationQuotaStatus } from "@/config/plans";
 
+export type GuestThemedTrialStatus = "available" | "reserved" | "used";
+export type GuestThemedTrialGameType = "TRIVIA" | "CROSSWORD";
+export type GuestThemedTrialSnapshot = {
+  available: boolean;
+  status: GuestThemedTrialStatus;
+  usedGameType: GuestThemedTrialGameType | null;
+};
+
 export type UserProfileStats = {
   streakCurrent: number;
   streakBest: number;

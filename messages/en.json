@@ -48,6 +48,7 @@
         "game_mode_daily": "Daily",
         "themed_quota_subtitle": "You have {remaining, plural, =0 {0 themed games available today} one {# themed game available today} other {# themed games available today}} for this game during beta",
         "themed_quota_subtitle_unlimited": "You have unlimited themed games for this game.",
+        "guest_themed_trial_subtitle": "Try 1 themed game for free.",
         "guest_themed_title": "Log in to choose a topic",
         "guest_themed_description": "Create an account to play custom games and pick your favorite topics.",
         "beta_limit_reached_title": "Beta limit reached",
@@ -71,6 +72,7 @@
         "sessionNotActive": "This game has already ended.",
         "sessionNotOwned": "You do not have access to this game.",
         "rateLimitExceeded": "You're making too many attempts. Please try again shortly.",
+        "guestThemedTrialExhausted": "You already used your free themed game. Create an account to keep playing themed games.",
         "planLimitReached": "You already used today's themed game quota for this game.",
         "invalidTopic": "Try a clearer topic, like a person, place, or thing."
     },
@@ -405,6 +407,7 @@
         },
         "Footer": {
             "play_title": "Play",
+            "contact_title": "Contact",
             "crossword_link": "Crossword",
             "trivia_link": "Trivia",
             "mini_crossword_link": "Mini Crossword",

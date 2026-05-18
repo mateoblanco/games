@@ -7,7 +7,7 @@ import {
 } from "@/lib/api-errors";
 import { useOrpc } from "@/providers/OrpcProvider";
 import { useUser } from "@/providers/UserProvider";
-import { GameMode, PowerUp, TimerMode } from "@/store/atoms/common";
+import { GameMode, GameType, PowerUp, TimerMode } from "@/store/atoms/common";
 import {
     crosswordDailyAtom,
     crosswordPublicAtom,
@@ -23,6 +23,7 @@ import {
     CrosswordFinishedGame,
     toUtcDateKey,
 } from "@/store/atoms/commonCrosswordTypes";
+import { trackEvent } from "@/utils/mixpanel/mixpanel";
 
 const MAX_BUFFERED_GAME_EVENTS = 500;
 const DAILY_DATE_KEY_REGEX = /^\d{4}-\d{2}-\d{2}$/;
@@ -98,7 +99,8 @@ export const useCrosswordQueries = () => {
     const [themedCrosswordData, setThemedCrosswordData] = useAtom(crosswordThemedAtom);
     const [dailyCrosswordData, setDailyCrosswordData] = useAtom(crosswordDailyAtom);
     const [publicCrosswordData, setPublicCrosswordData] = useAtom(crosswordPublicAtom);
-    const { refreshStats } = useUser();
+    const user = useUser();
+    const { refreshStats } = user;
     const { client } = useOrpc();
     const queryClient = useQueryClient();
     const { isMobile } = useDeviceType();
@@ -387,7 +389,11 @@ export const useCrosswordQueries = () => {
                 return;
             }
             const presentation = handleError(error, "Generate themed crossword");
-            if (presentation.code === "PLAN_LIMIT_REACHED") {
+            if (
+                presentation.code === "PLAN_LIMIT_REACHED"
+                || presentation.code === "GUEST_THEMED_TRIAL_EXHAUSTED"
+                || presentation.code === "GAME_PREPARING"
+            ) {
                 void refreshStats();
             }
         },
@@ -524,6 +530,16 @@ export const useCrosswordQueries = () => {
                     clickFromClues: false,
                 },
             }));
+            if (!user.isAuthenticated) {
+                void trackEvent({
+                    eventName: "GuestThemedTrialStarted",
+                    gameType: GameType.CROSSWORD,
+                    topic: themedCrosswordData.topic,
+                    difficulty: themedCrosswordData.difficulty,
+                    language: themedCrosswordData.language,
+                });
+            }
+            void refreshStats();
         },
         onError: (error) => {
             const presentation = handleError(error, "Start themed crossword");
@@ -564,6 +580,13 @@ export const useCrosswordQueries = () => {
                         clickFromClues: false,
                     },
                 }));
+            }
+
+            if (
+                presentation.code === "PREPARED_GAME_EXPIRED"
+                || presentation.code === "GUEST_THEMED_TRIAL_EXHAUSTED"
+            ) {
+                void refreshStats();
             }
         },
     });

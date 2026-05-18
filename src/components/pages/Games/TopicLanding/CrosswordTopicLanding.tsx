@@ -14,16 +14,25 @@ import { crosswordThemedAtom } from "@/store/atoms/crosswordAtom";
 import { useSetEmptyData } from "@/store/atoms/setters";
 import { uiAtom } from "@/store/atoms/uiAtom";
 import { useAtom } from "jotai";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import styles from "./TopicLanding.module.scss";
 import TopicLandingCard from "./TopicLandingCard/TopicLandingCard";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import { trackEvent } from "@/utils/mixpanel/mixpanel";
 import { useTrackAccessEvent } from "@/hooks/useTrackAccessEvent";
+import OnBoardingGames from "@/components/common/OnBoardingGames/OnBoardingGames";
+import { useTranslations } from "next-intl";
 
 type Props = {
   topic: string;
   locale: string;
+};
+
+type SelectedStarterGame = {
+  slug: string;
+  locale: string;
+  topic: string;
+  difficulty: Difficulty;
 };
 
 export default function CrosswordTopicLanding(props: Props) {
@@ -31,8 +40,11 @@ export default function CrosswordTopicLanding(props: Props) {
   const [themedCrosswordData, setThemedCrosswordData] = useAtom(crosswordThemedAtom);
   const { themed } = useCrosswordQueries();
   const user = useUser();
+  const tOnBoardingGames = useTranslations("Games.Crossword.OnBoardingGames");
   const setEmptyData = useSetEmptyData();
   const setEmptyDataRef = useRef(setEmptyData);
+  const [selectedStarterGame, setSelectedStarterGame] = useState<SelectedStarterGame | null>(null);
+  const hasTrackedGuestTrialShownRef = useRef(false);
   useTrackAccessEvent({ page: "CrosswordTopicLanding" });
 
   useEffect(() => {
@@ -72,6 +84,13 @@ export default function CrosswordTopicLanding(props: Props) {
   };
 
   const handleStart = async () => {
+    if (selectedStarterGame) {
+      await themed.onGetStarter?.(selectedStarterGame);
+      handleStartGameChange(true);
+      setSelectedStarterGame(null);
+      return;
+    }
+
     if (!themedCrosswordData.preparedToken) {
       return;
     }
@@ -86,6 +105,7 @@ export default function CrosswordTopicLanding(props: Props) {
     const nextConfig = themedCrosswordData.gameConfig;
 
     themed.cancel();
+    setSelectedStarterGame(null);
     setEmptyDataRef.current("crossword-themed");
     setThemedCrosswordData((prev) => ({
       ...prev,
@@ -95,6 +115,16 @@ export default function CrosswordTopicLanding(props: Props) {
       gameConfig: nextConfig,
     }));
     handleStartGameChange(false);
+  };
+
+  const handleGetStarter = async (params: SelectedStarterGame) => {
+    setSelectedStarterGame(params);
+    setThemedCrosswordData((prev) => ({
+      ...prev,
+      topic: params.topic,
+      language: params.locale,
+      difficulty: params.difficulty,
+    }));
   };
 
   const handleConfigChange = (config: GameConfig) => {
@@ -123,17 +153,43 @@ export default function CrosswordTopicLanding(props: Props) {
   const themedLimitReached = user.isAuthenticated
     && user.themedGenerationLimits.crossword.remaining !== null
     && user.themedGenerationLimits.crossword.remaining <= 0;
+  const guestTrialReady = !user.isAuthenticated && user.authLoaded && user.dailyStatusLoaded;
+  const guestCanPlayThemed = guestTrialReady && user.guestThemedTrial.available;
 
   const hasPreparedCrossword = Boolean(themedCrosswordData.preparedToken)
     || (Boolean(themedCrosswordData.game.grid?.length) && themedCrosswordData.game.annotations.length > 0);
 
-  const gameShouldBeShown = themed.isLoading || themed.isStarting || hasPreparedCrossword
+  const starterGameSelected = !user.isAuthenticated && selectedStarterGame !== null;
+  const gameShouldBeShown = themed.isLoading || themed.isStarting || hasPreparedCrossword || starterGameSelected
 
   const limitReachedMessageShouldBeShown = themedLimitReached && !gameShouldBeShown;
-  const authLoadingShouldBeShown = !gameShouldBeShown && !limitReachedMessageShouldBeShown && !user.authLoaded
+  const authLoadingShouldBeShown =
+    !gameShouldBeShown
+    && !limitReachedMessageShouldBeShown
+    && (!user.authLoaded || (!user.isAuthenticated && !user.dailyStatusLoaded));
 
   const topicCardShouldBeShown =
-    !gameShouldBeShown && !limitReachedMessageShouldBeShown && user.authLoaded;
+    !gameShouldBeShown && !limitReachedMessageShouldBeShown && user.authLoaded
+    && (user.isAuthenticated || guestCanPlayThemed);
+  const onBoardingGamesShouldBeShown =
+    !gameShouldBeShown && !limitReachedMessageShouldBeShown && guestTrialReady && !user.guestThemedTrial.available;
+
+  useEffect(() => {
+    if (!topicCardShouldBeShown || user.isAuthenticated) {
+      return;
+    }
+
+    if (hasTrackedGuestTrialShownRef.current) {
+      return;
+    }
+
+    hasTrackedGuestTrialShownRef.current = true;
+    void trackEvent({
+      eventName: "GuestThemedTrialShown",
+      gameType: GameType.CROSSWORD,
+      surface: "topic_landing",
+    });
+  }, [topicCardShouldBeShown, user.isAuthenticated]);
 
   const renderGame = () => {
     const gameAlreadyStarted = themedCrosswordData.gameTime.minutes > 0 || themedCrosswordData.gameTime.seconds > 0;
@@ -153,6 +209,7 @@ export default function CrosswordTopicLanding(props: Props) {
 
     return (
       <StartThemedGame
+        starterGame={selectedStarterGame !== null}
         isLoading={themed.isLoading}
         isStarting={themed.isStarting}
         onStart={handleStart}
@@ -197,6 +254,19 @@ export default function CrosswordTopicLanding(props: Props) {
                   onDifficultyChange={handleDifficultyChange}
                   onLanguageChange={handleLanguageChange}
                   onPlay={handlePlay}
+                />
+              </motion.div>
+            )}
+
+            {onBoardingGamesShouldBeShown && (
+              <motion.div className={styles.prompt_container}>
+                <OnBoardingGames
+                  gameType="CROSSWORD"
+                  onGetStarter={handleGetStarter}
+                  title={tOnBoardingGames("heading")}
+                  subtitle={tOnBoardingGames("subtitle")}
+                  guestThemedTrialFallback={true}
+                  trackingSurface="topic_landing"
                 />
               </motion.div>
             )}

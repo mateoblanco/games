@@ -17,8 +17,6 @@ const localizedSentryTunnelRoute = new RegExp(
 );
 
 const isProtectedGameApiRoute = createRouteMatcher([
-  "/api/themed_trivia(.*)",
-  "/api/themed_crossword(.*)",
   "/api/publish_starter_from_session(.*)",
 ]);
 

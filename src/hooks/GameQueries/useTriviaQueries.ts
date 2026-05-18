@@ -6,7 +6,7 @@ import {
 } from "@/lib/api-errors";
 import { useOrpc } from "@/providers/OrpcProvider";
 import { useUser } from "@/providers/UserProvider";
-import { GameMode, PowerUp, TimerMode } from "@/store/atoms/common";
+import { GameMode, GameType, PowerUp, TimerMode } from "@/store/atoms/common";
 import {
   triviaDailyAtom,
   triviaPublicAtom,
@@ -22,6 +22,7 @@ import { useCallback, useRef } from "react";
 import { useAddErrorToast } from "./useAddErrorToast";
 import { createDailyPlayKey, toUtcDateKey } from "@/store/atoms/commonCrosswordTypes";
 import { TopicCategory } from "@/server/logic/types";
+import { trackEvent } from "@/utils/mixpanel/mixpanel";
 
 type TriviaPowerUpsState = {
   bomb: { enabled: boolean; remaining: number };
@@ -156,7 +157,8 @@ export const useTriviaQueries = () => {
   const [themedTriviaData, setThemedTriviaData] = useAtom(triviaThemedAtom);
   const [dailyTriviaData, setDailyTriviaData] = useAtom(triviaDailyAtom);
   const [publicTriviaData, setPublicTriviaData] = useAtom(triviaPublicAtom);
-  const { refreshStats } = useUser();
+  const user = useUser();
+  const { refreshStats } = user;
   const { client } = useOrpc();
   const queryClient = useQueryClient();
   const addErrorToast = useAddErrorToast();
@@ -421,7 +423,11 @@ export const useTriviaQueries = () => {
         return;
       }
       const presentation = handleError(error, "Generate themed trivia");
-      if (presentation.code === "PLAN_LIMIT_REACHED") {
+      if (
+        presentation.code === "PLAN_LIMIT_REACHED"
+        || presentation.code === "GUEST_THEMED_TRIAL_EXHAUSTED"
+        || presentation.code === "GAME_PREPARING"
+      ) {
         void refreshStats();
       }
     },
@@ -465,6 +471,16 @@ export const useTriviaQueries = () => {
           powerUps: syncTriviaPowerUps(prev.gameConfig.powerUps, data.powerUpsState),
         },
       }));
+      if (!user.isAuthenticated) {
+        void trackEvent({
+          eventName: "GuestThemedTrialStarted",
+          gameType: GameType.TRIVIA,
+          topic: themedTriviaData.topic,
+          difficulty: themedTriviaData.difficulty,
+          language: themedTriviaData.language,
+        });
+      }
+      void refreshStats();
     },
     onError: (error) => {
       const presentation = handleError(error, "Start themed trivia");
@@ -480,6 +496,13 @@ export const useTriviaQueries = () => {
           isSubmitting: false,
           finishedGame: null,
         }));
+      }
+
+      if (
+        presentation.code === "PREPARED_GAME_EXPIRED"
+        || presentation.code === "GUEST_THEMED_TRIAL_EXHAUSTED"
+      ) {
+        void refreshStats();
       }
     },
   });

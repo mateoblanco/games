@@ -6,7 +6,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useSetAtom } from 'jotai';
 import { MOCK_USER_STATS, type UserStats } from '@/lib/auth/mockUser';
 import { parseApiErrorResponse } from '@/lib/api-errors';
-import type { UserProfileSnapshot } from '@/lib/user-profile';
+import type { GuestThemedTrialSnapshot, UserProfileSnapshot } from '@/lib/user-profile';
 import { crosswordDailyAtom } from '@/store/atoms/crosswordAtom';
 import { miniCrosswordDailyAtom } from '@/store/atoms/miniCrosswordAtom';
 import { triviaDailyAtom } from '@/store/atoms/triviaAtom';
@@ -23,6 +23,7 @@ export type UserContextType = UserStats & {
     joinedDateISOString: string;
     refreshStats: () => Promise<void>;
     dailyStatusLoaded: boolean;
+    guestThemedTrial: GuestThemedTrialSnapshot;
 };
 
 const ANONYMOUS_USER: UserContextType = {
@@ -35,6 +36,11 @@ const ANONYMOUS_USER: UserContextType = {
     joinedDateISOString: new Date().toISOString(),
     refreshStats: async () => { },
     dailyStatusLoaded: true,
+    guestThemedTrial: {
+        available: true,
+        status: "available",
+        usedGameType: null,
+    },
     ...MOCK_USER_STATS,
 };
 
@@ -55,6 +61,7 @@ type BackendDailyStatus = {
     locale: string;
     dailyDate: string;
     crosswordPlayedByDate?: Record<string, boolean>;
+    guestThemedTrial?: GuestThemedTrialSnapshot;
 };
 
 type UserProviderProps = {
@@ -91,6 +98,7 @@ export const UserProvider = ({
     const { user, isLoaded } = useClerkUser();
     const [backendProfile, setBackendProfile] = useState<UserProfileSnapshot | null>(initialProfile);
     const [dailyStatusLoaded, setDailyStatusLoaded] = useState<boolean>(false);
+    const [guestThemedTrial, setGuestThemedTrial] = useState<GuestThemedTrialSnapshot>(ANONYMOUS_USER.guestThemedTrial);
     const setTriviaDailyData = useSetAtom(triviaDailyAtom);
     const setCrosswordDailyData = useSetAtom(crosswordDailyAtom);
     const setMiniCrosswordDailyData = useSetAtom(miniCrosswordDailyAtom);
@@ -259,9 +267,17 @@ export const UserProvider = ({
     }, [getRecentDailyDateKeys, locale]);
 
     const refreshStats = useCallback(async () => {
+        if (!userId) {
+            const nextDailyStatus = await fetchDailyStatus();
+            setGuestThemedTrial(nextDailyStatus?.guestThemedTrial ?? ANONYMOUS_USER.guestThemedTrial);
+            hydrateDailyAlreadyPlayed(nextDailyStatus, locale);
+            setDailyStatusLoaded(true);
+            return;
+        }
+
         const nextProfile = await fetchUserProfile();
         setBackendProfile(nextProfile);
-    }, [fetchUserProfile]);
+    }, [fetchDailyStatus, fetchUserProfile, hydrateDailyAlreadyPlayed, locale, userId]);
 
     useEffect(() => {
         if (!isLoaded) {
@@ -277,6 +293,7 @@ export const UserProvider = ({
                 const nextDailyStatus = await fetchDailyStatus();
                 if (!cancelled) {
                     setBackendProfile(null);
+                    setGuestThemedTrial(nextDailyStatus?.guestThemedTrial ?? ANONYMOUS_USER.guestThemedTrial);
                     initialProfileRef.current = null;
                     initialProfileClerkUserIdRef.current = null;
                     hydrateDailyAlreadyPlayed(nextDailyStatus, locale);
@@ -299,6 +316,7 @@ export const UserProvider = ({
 
             if (cancelled) return;
             setBackendProfile(nextProfile);
+            setGuestThemedTrial(ANONYMOUS_USER.guestThemedTrial);
             initialProfileRef.current = null;
             initialProfileClerkUserIdRef.current = null;
             hydrateDailyAlreadyPlayed(nextDailyStatus, locale);
@@ -343,6 +361,7 @@ export const UserProvider = ({
                 authLoaded: isLoaded,
                 refreshStats,
                 dailyStatusLoaded,
+                guestThemedTrial,
             };
         }
 
@@ -379,8 +398,9 @@ export const UserProvider = ({
                 : ANONYMOUS_USER.joinedDateISOString,
             refreshStats,
             dailyStatusLoaded,
+            guestThemedTrial: ANONYMOUS_USER.guestThemedTrial,
         };
-    }, [backendProfile, dailyStatusLoaded, isLoaded, refreshStats, user]);
+    }, [backendProfile, dailyStatusLoaded, guestThemedTrial, isLoaded, refreshStats, user]);
 
     return (
         <UserContext.Provider value={value}>

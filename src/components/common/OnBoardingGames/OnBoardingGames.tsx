@@ -24,6 +24,7 @@ import PopCultureIcon from "@/assets/icons/pop_culture.svg";
 import SportsIcon from "@/assets/icons/sports.svg";
 import TechnologyIcon from "@/assets/icons/technology.svg";
 import SpaceIcon from "@/assets/icons/space.svg";
+import { useEffect } from "react";
 
 type OnBoardingGameListItem = {
   slug: string;
@@ -45,7 +46,8 @@ type Props = {
   }) => Promise<void>,
   title: string,
   subtitle: string,
-
+  guestThemedTrialFallback?: boolean,
+  trackingSurface?: "home" | "topic_landing",
 };
 
 const categoryBadge = (category: TopicCategory) => {
@@ -117,6 +119,18 @@ const OnBoardingGames = (props: Props) => {
     }),
   });
   const starterGames: OnBoardingGameListItem[] = starterGamesResponse?.games ?? [];
+
+  useEffect(() => {
+    if (!props.guestThemedTrialFallback || !props.trackingSurface) {
+      return;
+    }
+
+    void trackEvent({
+      eventName: "GuestThemedTrialExhausted",
+      gameType: props.gameType,
+      surface: props.trackingSurface,
+    });
+  }, [props.gameType, props.guestThemedTrialFallback, props.trackingSurface]);
 
   const handleSelectStarterGame = async (game: OnBoardingGameListItem) => {
     trackEvent({
@@ -220,6 +234,13 @@ const OnBoardingGames = (props: Props) => {
                       gameType: props.gameType,
                       isGuest: true,
                     });
+                    if (props.guestThemedTrialFallback && props.trackingSurface) {
+                      void trackEvent({
+                        eventName: "SignupFromGuestThemedTrial",
+                        gameType: props.gameType,
+                        surface: props.trackingSurface,
+                      });
+                    }
                   }}
                   variant={pillVariant}
                   label={t('play_your_own_theme_label')}

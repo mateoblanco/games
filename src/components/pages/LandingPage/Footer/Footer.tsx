@@ -32,6 +32,21 @@ const Footer = () => {
 
                 </div>
 
+                <div className={styles.nav_column}>
+                    <p className={styles.nav_title}>{t("contact_title")}</p>
+                    <ul className={styles.nav_list}>
+                    <li >
+                            <Link href={`https://www.instagram.com/pausa_games`} target="_blank" className={styles.nav_link}>Instagram</Link>
+                        </li>
+                        <li >
+                            <Link href={`mailto:contact@pausa.games`} className={styles.nav_link}>contact@pausa.games</Link>
+                        </li>
+                        
+
+                    </ul>
+
+                </div>
+
                 <div>
                     <p className={styles.copyright_column}>{t("copyright")}</p>
                 </div>
@@ -44,6 +59,7 @@ const Footer = () => {
                         <Link href={`/${locale}/terms-of-use`} className={styles.nav_link}>{t("terms_of_use_link")}</Link>
                     </li>
                 </ul>
+                <div/>
 
             </div>
         </footer>

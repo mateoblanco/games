@@ -5,7 +5,12 @@ import {
   upsertUserFromClerk,
 } from "@/server/persistence";
 import { RateLimitExceededDomainError } from "@/server/domain/errors";
-import { buildGuestDailyPlayKey, readGuestDailyPlaysFromRequest } from "@/server/auth/guest";
+import {
+  buildGuestDailyPlayKey,
+  readGuestDailyPlaysFromRequest,
+  readGuestIdFromRequest,
+} from "@/server/auth/guest";
+import { getGuestThemedTrialSnapshot } from "@/server/auth/guestThemedTrial";
 import {
   buildApiRequestProtectionContext,
   createRateLimitApiResponse,
@@ -77,7 +82,7 @@ const resolveLocale = (request: Request): string => {
 export async function GET(request: Request) {
   const { userId } = await auth();
   const requestProtection = buildApiRequestProtectionContext(request, { userId });
-  const actorId = userId ?? null;
+  const actorId = userId ?? readGuestIdFromRequest(request);
 
   try {
     await enforceApiRequestRateLimit({
@@ -147,6 +152,7 @@ export async function GET(request: Request) {
 
   if (!userId) {
     const guestDailyPlays = readGuestDailyPlaysFromRequest(request);
+    const guestThemedTrial = await getGuestThemedTrialSnapshot(actorId);
     const triviaPlayedByDate = Object.fromEntries(
       requestedDateKeys.map((dateKey) => [
         dateKey,
@@ -202,6 +208,7 @@ export async function GET(request: Request) {
           miniPlayedByDate,
           miniAvailableByDate,
           crosswordPlayedByDate,
+          guestThemedTrial,
         },
       }),
       endpoint: requestProtection.endpoint,

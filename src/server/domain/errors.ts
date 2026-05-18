@@ -65,6 +65,13 @@ export class PlanLimitReachedDomainError extends DomainError {
   }
 }
 
+export class GuestThemedTrialExhaustedDomainError extends DomainError {
+  constructor(message = "You already used your guest themed game trial") {
+    super({ httpStatus: "CONFLICT", code: "GUEST_THEMED_TRIAL_EXHAUSTED", message });
+    this.name = "GuestThemedTrialExhaustedDomainError";
+  }
+}
+
 export class NotFoundDomainError extends DomainError {
   constructor(message: string) {
     super({ httpStatus: "NOT_FOUND", code: "NOT_FOUND", message });
