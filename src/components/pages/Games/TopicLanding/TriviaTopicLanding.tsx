@@ -24,8 +24,6 @@ import styles from "../Trivia/TriviaHome.module.scss";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import { trackEvent } from "@/utils/mixpanel/mixpanel";
 import { useTrackAccessEvent } from "@/hooks/useTrackAccessEvent";
-import OnBoardingGames from "@/components/common/OnBoardingGames/OnBoardingGames";
-import { useTranslations } from "next-intl";
 
 type Props = {
   topic: string;
@@ -44,7 +42,6 @@ export default function TriviaTopicLanding(props: Props) {
   const [themedTriviaData, setThemedTriviaData] = useAtom(triviaThemedAtom);
   const { themed } = useTriviaQueries();
   const user = useUser();
-  const tOnBoardingGames = useTranslations("Games.Trivia.OnBoardingGames");
   const setEmptyData = useSetEmptyData();
   const setEmptyDataRef = useRef(setEmptyData);
   const [selectedStarterGame, setSelectedStarterGame] = useState<SelectedStarterGame | null>(null);
@@ -196,25 +193,20 @@ export default function TriviaTopicLanding(props: Props) {
   const themedLimitReached = user.isAuthenticated
     && user.themedGenerationLimits.trivia.remaining !== null
     && user.themedGenerationLimits.trivia.remaining <= 0;
-  const guestTrialReady = !user.isAuthenticated && user.authLoaded && user.dailyStatusLoaded;
-  const guestCanPlayThemed = guestTrialReady && user.guestThemedTrial.available;
-
   const hasPreparedTrivia = Boolean(themedTriviaData.preparedToken) || themedTriviaData.questions.length > 0;
 
   const starterGameSelected = !user.isAuthenticated && selectedStarterGame !== null;
   const gameShouldBeShown = themed.isLoading || themed.isStarting || hasPreparedTrivia || starterGameSelected
 
   const limitReachedMessageShouldBeShown = themedLimitReached && !gameShouldBeShown;
+  const guestStatusReady = user.isAuthenticated || user.dailyStatusLoaded;
   const authLoadingShouldBeShown =
     !gameShouldBeShown
     && !limitReachedMessageShouldBeShown
-    && (!user.authLoaded || (!user.isAuthenticated && !user.dailyStatusLoaded));
+    && (!user.authLoaded || !guestStatusReady);
 
   const topicCardShouldBeShown =
-    !gameShouldBeShown && !limitReachedMessageShouldBeShown && user.authLoaded
-    && (user.isAuthenticated || guestCanPlayThemed);
-  const onBoardingGamesShouldBeShown =
-    !gameShouldBeShown && !limitReachedMessageShouldBeShown && guestTrialReady && !user.guestThemedTrial.available;
+    !gameShouldBeShown && !limitReachedMessageShouldBeShown && user.authLoaded && guestStatusReady;
 
   useEffect(() => {
     if (!topicCardShouldBeShown || user.isAuthenticated) {
@@ -291,19 +283,6 @@ export default function TriviaTopicLanding(props: Props) {
                   onDifficultyChange={handleDifficultyChange}
                   onLanguageChange={handleLanguageChange}
                   onPlay={handlePlay}
-                />
-              </motion.div>
-            )}
-
-            {onBoardingGamesShouldBeShown && (
-              <motion.div className={styles.prompt_container}>
-                <OnBoardingGames
-                  gameType="TRIVIA"
-                  onGetStarter={handleGetStarter}
-                  title={tOnBoardingGames("heading")}
-                  subtitle={tOnBoardingGames("subtitle")}
-                  guestThemedTrialFallback={true}
-                  trackingSurface="topic_landing"
                 />
               </motion.div>
             )}

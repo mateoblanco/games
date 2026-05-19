@@ -142,8 +142,8 @@ export const pageSeo = {
         description: "Solve daily crosswords or create your own themed crossword puzzles.",
       },
       es: {
-        title: "Pausa - Crossword",
-        description: "Resuelve crucigramas diarios o crea tus propios crucigramas temáticos.",
+        title: "Pausa - Crucigrama",
+        description: "Resolvé crucigramas diarios o creá tus propios crucigramas temáticos.",
       },
     },
   },
@@ -162,8 +162,48 @@ export const pageSeo = {
         description: "Solve a new 5×5 mini crossword every day. Quick and fun.",
       },
       es: {
-        title: "Pausa - Mini Crossword",
-        description: "Resuelve un nuevo crucigrama de 5×5 diario. Rápido y divertido.",
+        title: "Pausa - Mini crucigrama",
+        description: "Resolvé un nuevo mini crucigrama de 5×5 cada día. Rápido y divertido.",
+      },
+    },
+  },
+  triviaTopics: {
+    path: "/trivia/topics",
+    keywords: [],
+    ogImage: {
+      url: "/og/trivia_og.jpg",
+      alt: "Pausa - Trivia Topics",
+      width: 1200,
+      height: 630,
+    },
+    copy: {
+      en: {
+        title: "All Trivia Topics | Pausa",
+        description: "Browse every trivia topic on Pausa Games. Pick a theme and play a free online trivia quiz.",
+      },
+      es: {
+        title: "Todos los temas de trivia | Pausa",
+        description: "Explorá todos los temas de trivia en Pausa Games. Elegí un tema y jugá una trivia online gratis.",
+      },
+    },
+  },
+  crosswordTopics: {
+    path: "/crossword/topics",
+    keywords: [],
+    ogImage: {
+      url: "/og/crossword_og.jpg",
+      alt: "Pausa - Crossword Topics",
+      width: 1200,
+      height: 630,
+    },
+    copy: {
+      en: {
+        title: "All Crossword Topics | Pausa",
+        description: "Browse every crossword topic on Pausa Games. Pick a theme and play a free themed crossword puzzle.",
+      },
+      es: {
+        title: "Todos los temas de crucigrama | Pausa",
+        description: "Explorá todos los temas de crucigrama en Pausa Games. Elegí un tema y jugá un crucigrama temático gratis.",
       },
     },
   },

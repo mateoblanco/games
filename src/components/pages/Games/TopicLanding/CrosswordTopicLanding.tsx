@@ -24,8 +24,6 @@ import TopicLandingCard from "./TopicLandingCard/TopicLandingCard";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import { trackEvent } from "@/utils/mixpanel/mixpanel";
 import { useTrackAccessEvent } from "@/hooks/useTrackAccessEvent";
-import OnBoardingGames from "@/components/common/OnBoardingGames/OnBoardingGames";
-import { useTranslations } from "next-intl";
 
 type Props = {
   topic: string;
@@ -44,7 +42,6 @@ export default function CrosswordTopicLanding(props: Props) {
   const [themedCrosswordData, setThemedCrosswordData] = useAtom(crosswordThemedAtom);
   const { themed } = useCrosswordQueries();
   const user = useUser();
-  const tOnBoardingGames = useTranslations("Games.Crossword.OnBoardingGames");
   const setEmptyData = useSetEmptyData();
   const setEmptyDataRef = useRef(setEmptyData);
   const [selectedStarterGame, setSelectedStarterGame] = useState<SelectedStarterGame | null>(null);
@@ -200,9 +197,6 @@ export default function CrosswordTopicLanding(props: Props) {
   const themedLimitReached = user.isAuthenticated
     && user.themedGenerationLimits.crossword.remaining !== null
     && user.themedGenerationLimits.crossword.remaining <= 0;
-  const guestTrialReady = !user.isAuthenticated && user.authLoaded && user.dailyStatusLoaded;
-  const guestCanPlayThemed = guestTrialReady && user.guestThemedTrial.available;
-
   const hasPreparedCrossword = Boolean(themedCrosswordData.preparedToken)
     || (Boolean(themedCrosswordData.game.grid?.length) && themedCrosswordData.game.annotations.length > 0);
 
@@ -210,16 +204,14 @@ export default function CrosswordTopicLanding(props: Props) {
   const gameShouldBeShown = themed.isLoading || themed.isStarting || hasPreparedCrossword || starterGameSelected
 
   const limitReachedMessageShouldBeShown = themedLimitReached && !gameShouldBeShown;
+  const guestStatusReady = user.isAuthenticated || user.dailyStatusLoaded;
   const authLoadingShouldBeShown =
     !gameShouldBeShown
     && !limitReachedMessageShouldBeShown
-    && (!user.authLoaded || (!user.isAuthenticated && !user.dailyStatusLoaded));
+    && (!user.authLoaded || !guestStatusReady);
 
   const topicCardShouldBeShown =
-    !gameShouldBeShown && !limitReachedMessageShouldBeShown && user.authLoaded
-    && (user.isAuthenticated || guestCanPlayThemed);
-  const onBoardingGamesShouldBeShown =
-    !gameShouldBeShown && !limitReachedMessageShouldBeShown && guestTrialReady && !user.guestThemedTrial.available;
+    !gameShouldBeShown && !limitReachedMessageShouldBeShown && user.authLoaded && guestStatusReady;
 
   useEffect(() => {
     if (!topicCardShouldBeShown || user.isAuthenticated) {
@@ -301,19 +293,6 @@ export default function CrosswordTopicLanding(props: Props) {
                   onDifficultyChange={handleDifficultyChange}
                   onLanguageChange={handleLanguageChange}
                   onPlay={handlePlay}
-                />
-              </motion.div>
-            )}
-
-            {onBoardingGamesShouldBeShown && (
-              <motion.div className={styles.prompt_container}>
-                <OnBoardingGames
-                  gameType="CROSSWORD"
-                  onGetStarter={handleGetStarter}
-                  title={tOnBoardingGames("heading")}
-                  subtitle={tOnBoardingGames("subtitle")}
-                  guestThemedTrialFallback={true}
-                  trackingSurface="topic_landing"
                 />
               </motion.div>
             )}

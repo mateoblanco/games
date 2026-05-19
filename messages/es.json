@@ -1,4 +1,10 @@
 {
+    "Seo": {
+        "trivia_topics_title": "Todos los temas de trivia",
+        "trivia_topics_intro": "Explorá todos los temas de trivia disponibles en Pausa Games y empezá una trivia temática.",
+        "crossword_topics_title": "Todos los temas de crucigrama",
+        "crossword_topics_intro": "Explorá todos los temas de crucigrama disponibles en Pausa Games y resolvé un crucigrama temático."
+    },
     "Prompt": {
         "heading_crossword": "Elegí el tema de tu crucigrama",
         "heading_trivia": "Elegí el tema de tu trivia",
@@ -411,6 +417,8 @@
 
             "crossword_link": "Crucigrama",
             "trivia_link": "Trivia",
+            "crossword_topics_link": "Temas de crucigrama",
+            "trivia_topics_link": "Temas de trivia",
             "mini_crossword_link": "Mini Crucigrama",
             "copyright": "© 2026 Pausa Games. Todos los derechos reservados.",
             "privacy_policy_link": "Política de privacidad",

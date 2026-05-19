@@ -32,7 +32,7 @@ const homeLabelByLocale: Record<AppLocale, string> = {
 };
 
 const pageLabelByKey: Record<
-  Exclude<SeoPageKey, "privacyPolicy" | "termsOfUse" | "play">,
+  Exclude<SeoPageKey, "privacyPolicy" | "termsOfUse" | "play" | "triviaTopics" | "crosswordTopics">,
   Record<AppLocale, string>
 > = {
   home: {

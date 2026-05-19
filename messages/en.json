@@ -1,4 +1,10 @@
 {
+    "Seo": {
+        "trivia_topics_title": "All trivia topics",
+        "trivia_topics_intro": "Browse every trivia topic available on Pausa Games and jump into a themed quiz.",
+        "crossword_topics_title": "All crossword topics",
+        "crossword_topics_intro": "Browse every crossword topic available on Pausa Games and solve a themed puzzle."
+    },
     "Prompt": {
         "heading_crossword": "Pick a topic for your crossword",
         "heading_daily_crossword": "Today’s crossword",
@@ -410,6 +416,8 @@
             "contact_title": "Contact",
             "crossword_link": "Crossword",
             "trivia_link": "Trivia",
+            "crossword_topics_link": "Crossword topics",
+            "trivia_topics_link": "Trivia topics",
             "mini_crossword_link": "Mini Crossword",
             "copyright": "© 2026 Pausa Games. All rights reserved.",
             "privacy_policy_link": "Privacy Policy",

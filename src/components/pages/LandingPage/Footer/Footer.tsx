@@ -26,6 +26,12 @@ const Footer = () => {
                             <Link href={`/${locale}/trivia`} className={styles.nav_link}>{t("trivia_link")}</Link>
                         </li>
                         <li >
+                            <Link href={`/${locale}/trivia/topics`} className={styles.nav_link}>{t("trivia_topics_link")}</Link>
+                        </li>
+                        <li >
+                            <Link href={`/${locale}/crossword/topics`} className={styles.nav_link}>{t("crossword_topics_link")}</Link>
+                        </li>
+                        <li >
                             <Link href={`/${locale}/mini-crossword`} className={styles.nav_link}>{t("mini_crossword_link")}</Link>
                         </li>
                     </ul>
