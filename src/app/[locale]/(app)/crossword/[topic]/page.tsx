@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 
 import CrosswordTopicLanding from "@/components/pages/Games/TopicLanding/CrosswordTopicLanding";
+import StructuredDataScript from "@/components/seo/StructuredDataScript";
 import {
   buildPageMetadata,
   buildTopicPageMetadata,
   resolveTopicDisplayName,
 } from "@/lib/seo/metadata";
+import { buildTopicPageStructuredData } from "@/lib/seo/structuredData";
 import { precheckTopicRouteSlug } from "@/server/logic/common/topicBrief/topicRoutePrecheck";
 import { redirect } from "next/navigation";
 
@@ -35,10 +37,24 @@ export default async function Page(props: Props) {
     redirect(`/${params.locale}/crossword`);
   }
 
+  const resolvedTopicName = resolveTopicDisplayName(
+    params.locale,
+    topic.displayTopic
+  );
+
   return (
-    <CrosswordTopicLanding
-      topic={resolveTopicDisplayName(params.locale, topic.displayTopic)}
-      locale={params.locale}
-    />
+    <>
+      <StructuredDataScript
+        data={buildTopicPageStructuredData(
+          "crossword",
+          params.locale,
+          resolvedTopicName
+        )}
+      />
+      <CrosswordTopicLanding
+        topic={resolvedTopicName}
+        locale={params.locale}
+      />
+    </>
   );
 }

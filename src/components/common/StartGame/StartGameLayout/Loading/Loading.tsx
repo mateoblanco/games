@@ -2,7 +2,7 @@ import { GameType } from "@/store/atoms/common";
 import { useEffect, useMemo, useState } from "react";
 import styles from "./Loading.module.scss";
 import { useTranslations } from "next-intl";
-import classNames from "classnames";
+// import classNames from "classnames";
 import spinners, { BrailleSpinnerName } from 'unicode-animations';
 
 type Props = {
@@ -17,7 +17,7 @@ type LoadingMessage = {
 
 const crosswordMessageKeys = [
     { key: "thinking", durationMs: 3000 },
-    { key: "aprox_generation_time", durationMs: 5000 },
+    { key: "aprox_generation_time", durationMs: 8000 },
     { key: "picking_clues", durationMs: 20000 },
     { key: "building_grid", durationMs: 60000 },
     { key: "almost_ready", durationMs: 60000 },

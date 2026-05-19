@@ -7,6 +7,10 @@ import Spinner from "@/components/base/Spinner/Spinner";
 import StartThemedGame from "@/components/common/StartGame/StartThemedGame/StartThemedGame";
 import ThemedMessage from "@/components/common/ThemedMessage/ThemedMessage";
 import { useCrosswordQueries } from "@/hooks/GameQueries/useCrosswordQueries";
+import {
+  canRestorePreparedThemedState,
+  readPreparedCrosswordState,
+} from "@/lib/prepared-themed-game";
 import { useUser } from "@/providers/UserProvider";
 import { Difficulty } from "@/server/logic/types";
 import { CrosswordGameConfig, GameConfig, GameType } from "@/store/atoms/common";
@@ -14,7 +18,7 @@ import { crosswordThemedAtom } from "@/store/atoms/crosswordAtom";
 import { useSetEmptyData } from "@/store/atoms/setters";
 import { uiAtom } from "@/store/atoms/uiAtom";
 import { useAtom } from "jotai";
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import styles from "./TopicLanding.module.scss";
 import TopicLandingCard from "./TopicLandingCard/TopicLandingCard";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
@@ -26,6 +30,13 @@ type Props = {
   locale: string;
 };
 
+type SelectedStarterGame = {
+  slug: string;
+  locale: string;
+  topic: string;
+  difficulty: Difficulty;
+};
+
 export default function CrosswordTopicLanding(props: Props) {
   const [uiData, setUiData] = useAtom(uiAtom);
   const [themedCrosswordData, setThemedCrosswordData] = useAtom(crosswordThemedAtom);
@@ -33,18 +44,56 @@ export default function CrosswordTopicLanding(props: Props) {
   const user = useUser();
   const setEmptyData = useSetEmptyData();
   const setEmptyDataRef = useRef(setEmptyData);
+  const [selectedStarterGame, setSelectedStarterGame] = useState<SelectedStarterGame | null>(null);
+  const hasTrackedGuestTrialShownRef = useRef(false);
   useTrackAccessEvent({ page: "CrosswordTopicLanding" });
 
   useEffect(() => {
     setEmptyDataRef.current = setEmptyData;
   }, [setEmptyData]);
 
-  useEffect(() => {
-    setEmptyDataRef.current("crossword-themed");
+  useLayoutEffect(() => {
+    const canRestorePrepared = canRestorePreparedThemedState({
+      isAuthenticated: user.isAuthenticated,
+      dailyStatusLoaded: user.dailyStatusLoaded,
+      guestThemedTrialAvailable: user.guestThemedTrial.available,
+    });
+    const preparedState = canRestorePrepared ? readPreparedCrosswordState() : null;
+    const restoredState = preparedState?.topic === props.topic
+      && preparedState?.language === props.locale
+      ? preparedState
+      : null;
+
+    if (!restoredState) {
+      setEmptyDataRef.current("crossword-themed");
+    }
+
     setThemedCrosswordData((prev) => ({
       ...prev,
-      topic: props.topic,
-      language: props.locale,
+      topic: restoredState
+        ? restoredState.topic
+        : props.topic,
+      language: restoredState
+        ? restoredState.language
+        : props.locale,
+      difficulty: restoredState
+        ? restoredState.difficulty
+        : prev.difficulty,
+      gameConfig: restoredState
+        ? restoredState.gameConfig
+        : prev.gameConfig,
+      preparedToken: restoredState
+        ? restoredState.preparedToken
+        : null,
+      localEvents: restoredState ? [] : prev.localEvents,
+      game: restoredState
+        ? {
+            ...prev.game,
+            sessionId: null,
+            grid: [],
+            annotations: [],
+          }
+        : prev.game,
     }));
     setUiData((prev) => ({
       ...prev,
@@ -52,7 +101,15 @@ export default function CrosswordTopicLanding(props: Props) {
       isPublicGame: false,
       isPlaying: false,
     }));
-  }, [props.locale, props.topic, setThemedCrosswordData, setUiData]);
+  }, [
+    props.locale,
+    props.topic,
+    setThemedCrosswordData,
+    setUiData,
+    user.dailyStatusLoaded,
+    user.guestThemedTrial.available,
+    user.isAuthenticated,
+  ]);
 
   const handleStartGameChange = (start: boolean) => {
     setUiData((prev) => ({ ...prev, isPlaying: start }));
@@ -72,10 +129,16 @@ export default function CrosswordTopicLanding(props: Props) {
   };
 
   const handleStart = async () => {
-    if (!themedCrosswordData.preparedToken) {
+    if (selectedStarterGame) {
+      await themed.onGetStarter?.(selectedStarterGame);
+      handleStartGameChange(true);
+      setSelectedStarterGame(null);
       return;
     }
 
+    if (!themedCrosswordData.preparedToken) {
+      return;
+    }
     await themed.onStart?.();
     handleStartGameChange(true);
   };
@@ -86,6 +149,7 @@ export default function CrosswordTopicLanding(props: Props) {
     const nextConfig = themedCrosswordData.gameConfig;
 
     themed.cancel();
+    setSelectedStarterGame(null);
     setEmptyDataRef.current("crossword-themed");
     setThemedCrosswordData((prev) => ({
       ...prev,
@@ -95,6 +159,16 @@ export default function CrosswordTopicLanding(props: Props) {
       gameConfig: nextConfig,
     }));
     handleStartGameChange(false);
+  };
+
+  const handleGetStarter = async (params: SelectedStarterGame) => {
+    setSelectedStarterGame(params);
+    setThemedCrosswordData((prev) => ({
+      ...prev,
+      topic: params.topic,
+      language: params.locale,
+      difficulty: params.difficulty,
+    }));
   };
 
   const handleConfigChange = (config: GameConfig) => {
@@ -123,17 +197,38 @@ export default function CrosswordTopicLanding(props: Props) {
   const themedLimitReached = user.isAuthenticated
     && user.themedGenerationLimits.crossword.remaining !== null
     && user.themedGenerationLimits.crossword.remaining <= 0;
-
   const hasPreparedCrossword = Boolean(themedCrosswordData.preparedToken)
     || (Boolean(themedCrosswordData.game.grid?.length) && themedCrosswordData.game.annotations.length > 0);
 
-  const gameShouldBeShown = themed.isLoading || themed.isStarting || hasPreparedCrossword
+  const starterGameSelected = !user.isAuthenticated && selectedStarterGame !== null;
+  const gameShouldBeShown = themed.isLoading || themed.isStarting || hasPreparedCrossword || starterGameSelected
 
   const limitReachedMessageShouldBeShown = themedLimitReached && !gameShouldBeShown;
-  const authLoadingShouldBeShown = !gameShouldBeShown && !limitReachedMessageShouldBeShown && !user.authLoaded
+  const guestStatusReady = user.isAuthenticated || user.dailyStatusLoaded;
+  const authLoadingShouldBeShown =
+    !gameShouldBeShown
+    && !limitReachedMessageShouldBeShown
+    && (!user.authLoaded || !guestStatusReady);
 
   const topicCardShouldBeShown =
-    !gameShouldBeShown && !limitReachedMessageShouldBeShown && user.authLoaded;
+    !gameShouldBeShown && !limitReachedMessageShouldBeShown && user.authLoaded && guestStatusReady;
+
+  useEffect(() => {
+    if (!topicCardShouldBeShown || user.isAuthenticated) {
+      return;
+    }
+
+    if (hasTrackedGuestTrialShownRef.current) {
+      return;
+    }
+
+    hasTrackedGuestTrialShownRef.current = true;
+    void trackEvent({
+      eventName: "GuestThemedTrialShown",
+      gameType: GameType.CROSSWORD,
+      surface: "topic_landing",
+    });
+  }, [topicCardShouldBeShown, user.isAuthenticated]);
 
   const renderGame = () => {
     const gameAlreadyStarted = themedCrosswordData.gameTime.minutes > 0 || themedCrosswordData.gameTime.seconds > 0;
@@ -153,6 +248,7 @@ export default function CrosswordTopicLanding(props: Props) {
 
     return (
       <StartThemedGame
+        starterGame={selectedStarterGame !== null}
         isLoading={themed.isLoading}
         isStarting={themed.isStarting}
         onStart={handleStart}

@@ -1,4 +1,10 @@
 {
+    "Seo": {
+        "trivia_topics_title": "Todos los temas de trivia",
+        "trivia_topics_intro": "Explorá todos los temas de trivia disponibles en Pausa Games y empezá una trivia temática.",
+        "crossword_topics_title": "Todos los temas de crucigrama",
+        "crossword_topics_intro": "Explorá todos los temas de crucigrama disponibles en Pausa Games y resolvé un crucigrama temático."
+    },
     "Prompt": {
         "heading_crossword": "Elegí el tema de tu crucigrama",
         "heading_trivia": "Elegí el tema de tu trivia",
@@ -48,6 +54,7 @@
         "game_mode_daily": "Diario",
         "themed_quota_subtitle": "Te quedan {remaining, plural, =0 {0 juegos temáticos disponibles hoy} one {# juego temático disponible hoy} other {# juegos temáticos disponibles hoy}} para este juego durante la beta",
         "themed_quota_subtitle_unlimited": "Tenés juegos temáticos ilimitados para este juego.",
+        "guest_themed_trial_subtitle": "Probá 1 juego temático gratis.",
         "guest_themed_title": "Iniciá sesión para elegir un tema",
         "guest_themed_description": "Creá una cuenta para jugar partidas personalizadas y elegir tus temas favoritos.",
         "beta_limit_reached_title": "Límite beta alcanzado",
@@ -71,6 +78,7 @@
         "sessionNotActive": "Esta partida ya terminó.",
         "sessionNotOwned": "No tenés acceso a esta partida.",
         "rateLimitExceeded": "Estás haciendo demasiados intentos. Probá de nuevo en un momento.",
+        "guestThemedTrialExhausted": "Ya usaste tu juego temático gratis. Creá una cuenta para seguir jugando juegos temáticos.",
         "planLimitReached": "Ya usaste la cuota de juegos temáticos de hoy para este juego.",
         "invalidTopic": "Probá con un tema más claro, como una persona, lugar o cosa"
     },
@@ -405,8 +413,12 @@
         },
         "Footer": {
             "play_title": "Jugar",
+            "contact_title": "Contacto",
+
             "crossword_link": "Crucigrama",
             "trivia_link": "Trivia",
+            "crossword_topics_link": "Temas de crucigrama",
+            "trivia_topics_link": "Temas de trivia",
             "mini_crossword_link": "Mini Crucigrama",
             "copyright": "© 2026 Pausa Games. Todos los derechos reservados.",
             "privacy_policy_link": "Política de privacidad",

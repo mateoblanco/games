@@ -175,11 +175,13 @@ export const apiRouter = {
     );
   }),
   themedTrivia: os.themedTrivia.handler(async ({ input, context }) => {
-    const userId = assertGameModeAccess(context, "TRIVIA", "themed");
+    const actorId = assertGameModeAccess(context, "TRIVIA", "themed");
 
     return withDomainErrorMapping(() =>
       TriviaLogic.prepareThemedTrivia({
-        userId,
+        actorId,
+        clerkUserId: context.userId ?? null,
+        ip: context.ip ?? null,
         topic: input.topic,
         difficulty: input.difficulty,
         locale: input.locale,
@@ -187,14 +189,25 @@ export const apiRouter = {
     );
   }),
   themedTriviaStart: os.themedTriviaStart.handler(async ({ input, context }) => {
-    const userId = assertGameModeAccess(context, "TRIVIA", "themed");
+    const actorId = assertGameModeAccess(context, "TRIVIA", "themed");
 
     return withDomainErrorMapping(() =>
       TriviaLogic.startPreparedThemedTrivia({
-        userId,
+        actorId,
+        clerkUserId: context.userId ?? null,
         preparedToken: input.preparedToken,
         timer: input.timer,
         powerUps: input.powerUps,
+      })
+    );
+  }),
+  themedTriviaCancel: os.themedTriviaCancel.handler(async ({ input, context }) => {
+    const actorId = assertGameModeAccess(context, "TRIVIA", "themed");
+
+    return withDomainErrorMapping(() =>
+      TriviaLogic.cancelPreparedThemedTrivia({
+        actorId,
+        preparedToken: input.preparedToken,
       })
     );
   }),
@@ -324,11 +337,13 @@ export const apiRouter = {
     );
   }),
   themedCrossword: os.themedCrossword.handler(async ({ input, context }) => {
-    const userId = assertGameModeAccess(context, "CROSSWORD", "themed");
+    const actorId = assertGameModeAccess(context, "CROSSWORD", "themed");
 
     return withDomainErrorMapping(() =>
       CrosswordLogic.prepareThemedCrossword({
-        userId,
+        actorId,
+        clerkUserId: context.userId ?? null,
+        ip: context.ip ?? null,
         topic: input.topic,
         difficulty: input.difficulty,
         locale: input.locale,
@@ -337,15 +352,26 @@ export const apiRouter = {
     );
   }),
   themedCrosswordStart: os.themedCrosswordStart.handler(async ({ input, context }) => {
-    const userId = assertGameModeAccess(context, "CROSSWORD", "themed");
+    const actorId = assertGameModeAccess(context, "CROSSWORD", "themed");
 
     return withDomainErrorMapping(() =>
       CrosswordLogic.startPreparedThemedCrossword({
-        userId,
+        actorId,
+        clerkUserId: context.userId ?? null,
         preparedToken: input.preparedToken,
         timer: input.timer,
         checkMode: input.checkMode,
         powerUps: input.powerUps,
+      })
+    );
+  }),
+  themedCrosswordCancel: os.themedCrosswordCancel.handler(async ({ input, context }) => {
+    const actorId = assertGameModeAccess(context, "CROSSWORD", "themed");
+
+    return withDomainErrorMapping(() =>
+      CrosswordLogic.cancelPreparedThemedCrossword({
+        actorId,
+        preparedToken: input.preparedToken,
       })
     );
   }),

@@ -11,6 +11,7 @@ export type ErrorDescriptionKey =
   | "sessionNotActive"
   | "sessionNotOwned"
   | "rateLimitExceeded"
+  | "guestThemedTrialExhausted"
   | "planLimitReached"
   | "invalidTopic";
 
@@ -138,6 +139,12 @@ export const resolveErrorPresentation = (params: {
         action: "toast",
         code: params.code,
         descriptionKey: "forbidden",
+      };
+    case "GUEST_THEMED_TRIAL_EXHAUSTED":
+      return {
+        action: "toast",
+        code: params.code,
+        descriptionKey: "guestThemedTrialExhausted",
       };
     case "GAME_PREPARING":
       return {

@@ -17,6 +17,7 @@ type Props = {
     downClues: React.ReactNode;
     onMoveToAdjacentAvailableWord: (direction: "prev" | "next") => void;
     gameType: GameType.CROSSWORD | GameType.MINI_CROSSWORD;
+    crosswordWidth: number;
 }
 
 const ClueMini = (props: Props) => {
@@ -40,7 +41,8 @@ const ClueMini = (props: Props) => {
             {!props.isFinishedGame
                 && <div className={cluesSmallContainerListClassName}
                     style={{
-                        '--media-query-clues-breakpoint': `${MEDIA_QUERY_CLUES_BREAKPOINT}px`
+                        '--media-query-clues-breakpoint': `${MEDIA_QUERY_CLUES_BREAKPOINT}px`,
+                        ...(props.crosswordWidth ? { '--crossword-width': `${props.crosswordWidth}px` } : {}),
                     } as React.CSSProperties}>
                     <div className={styles.clues_small_container}>
                         <h3 className={styles.clues_small_container_index}>{activeWord?.index} {activeWord?.vertical ? t('down_heading') : t('across_heading')}</h3>

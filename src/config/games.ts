@@ -120,8 +120,8 @@ export const gamesConfig = {
     },
     access: {
       enabledModes: ["daily", "themed", "starter", "public"],
-      guestAllowedModes: ["daily", "starter", "public"],
-      authenticatedRequiredModes: ["themed"],
+      guestAllowedModes: ["daily", "themed", "starter", "public"],
+      authenticatedRequiredModes: [],
       guestDailyUnavailableWhenMissingContent: true,
     },
   },
@@ -170,8 +170,8 @@ export const gamesConfig = {
     },
     access: {
       enabledModes: ["daily", "themed", "starter", "public"],
-      guestAllowedModes: ["daily", "starter", "public"],
-      authenticatedRequiredModes: ["themed"],
+      guestAllowedModes: ["daily", "themed", "starter", "public"],
+      authenticatedRequiredModes: [],
       guestDailyUnavailableWhenMissingContent: true,
     },
   },

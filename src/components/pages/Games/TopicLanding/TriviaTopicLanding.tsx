@@ -7,6 +7,10 @@ import Trivia from "@/components/Trivia/Trivia";
 import { TriviaGameProvider } from "@/components/Trivia/TriviaGameProvider";
 import { TriviaModeProvider } from "@/components/Trivia/TriviaModeProvider";
 import { useTriviaQueries } from "@/hooks/GameQueries/useTriviaQueries";
+import {
+  canRestorePreparedThemedState,
+  readPreparedTriviaState,
+} from "@/lib/prepared-themed-game";
 import { useUser } from "@/providers/UserProvider";
 import { Difficulty } from "@/server/logic/types";
 import { GameConfig, GameType, TriviaGameConfig } from "@/store/atoms/common";
@@ -14,7 +18,7 @@ import { triviaThemedAtom } from "@/store/atoms/triviaAtom";
 import { uiAtom } from "@/store/atoms/uiAtom";
 import { useSetEmptyData } from "@/store/atoms/setters";
 import { useAtom } from "jotai";
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import TopicLandingCard from "./TopicLandingCard/TopicLandingCard";
 import styles from "../Trivia/TriviaHome.module.scss";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
@@ -26,6 +30,13 @@ type Props = {
   locale: string;
 };
 
+type SelectedStarterGame = {
+  slug: string;
+  locale: string;
+  topic: string;
+  difficulty: Difficulty;
+};
+
 export default function TriviaTopicLanding(props: Props) {
   const [uiData, setUiData] = useAtom(uiAtom);
   const [themedTriviaData, setThemedTriviaData] = useAtom(triviaThemedAtom);
@@ -33,18 +44,53 @@ export default function TriviaTopicLanding(props: Props) {
   const user = useUser();
   const setEmptyData = useSetEmptyData();
   const setEmptyDataRef = useRef(setEmptyData);
+  const [selectedStarterGame, setSelectedStarterGame] = useState<SelectedStarterGame | null>(null);
+  const hasTrackedGuestTrialShownRef = useRef(false);
   useTrackAccessEvent({ page: "TriviaTopicLanding" });
 
   useEffect(() => {
     setEmptyDataRef.current = setEmptyData;
   }, [setEmptyData]);
 
-  useEffect(() => {
-    setEmptyDataRef.current("themed");
+  useLayoutEffect(() => {
+    const canRestorePrepared = canRestorePreparedThemedState({
+      isAuthenticated: user.isAuthenticated,
+      dailyStatusLoaded: user.dailyStatusLoaded,
+      guestThemedTrialAvailable: user.guestThemedTrial.available,
+    });
+    const preparedState = canRestorePrepared ? readPreparedTriviaState() : null;
+    const restoredState = preparedState?.topic === props.topic
+      && preparedState?.language === props.locale
+      ? preparedState
+      : null;
+
+    if (!restoredState) {
+      setEmptyDataRef.current("themed");
+    }
+
     setThemedTriviaData((prev) => ({
       ...prev,
-      topic: props.topic,
-      language: props.locale,
+      topic: restoredState
+        ? restoredState.topic
+        : props.topic,
+      language: restoredState
+        ? restoredState.language
+        : props.locale,
+      difficulty: restoredState
+        ? restoredState.difficulty
+        : prev.difficulty,
+      gameConfig: restoredState
+        ? restoredState.gameConfig
+        : prev.gameConfig,
+      preparedToken: restoredState
+        ? restoredState.preparedToken
+        : null,
+      sessionId: restoredState ? null : prev.sessionId,
+      localEvents: restoredState ? [] : prev.localEvents,
+      questions: restoredState ? [] : prev.questions,
+      currentQuestionIndex: restoredState ? 0 : prev.currentQuestionIndex,
+      isSubmitting: restoredState ? false : prev.isSubmitting,
+      finishedGame: restoredState ? null : prev.finishedGame,
     }));
     setUiData((prev) => ({
       ...prev,
@@ -52,7 +98,15 @@ export default function TriviaTopicLanding(props: Props) {
       isPublicGame: false,
       isPlaying: false,
     }));
-  }, [props.locale, props.topic, setThemedTriviaData, setUiData]);
+  }, [
+    props.locale,
+    props.topic,
+    setThemedTriviaData,
+    setUiData,
+    user.dailyStatusLoaded,
+    user.guestThemedTrial.available,
+    user.isAuthenticated,
+  ]);
 
   const handleStartGameChange = (start: boolean) => {
     setUiData((prev) => ({ ...prev, isPlaying: start }));
@@ -72,10 +126,16 @@ export default function TriviaTopicLanding(props: Props) {
   };
 
   const handleStart = async () => {
-    if (!themedTriviaData.preparedToken) {
+    if (selectedStarterGame) {
+      await themed.onGetStarter?.(selectedStarterGame);
+      handleStartGameChange(true);
+      setSelectedStarterGame(null);
       return;
     }
 
+    if (!themedTriviaData.preparedToken) {
+      return;
+    }
     await themed.onStart?.();
     handleStartGameChange(true);
   };
@@ -86,6 +146,7 @@ export default function TriviaTopicLanding(props: Props) {
     const nextConfig = themedTriviaData.gameConfig;
 
     themed.cancel();
+    setSelectedStarterGame(null);
     setEmptyDataRef.current("themed");
     setThemedTriviaData((prev) => ({
       ...prev,
@@ -95,6 +156,16 @@ export default function TriviaTopicLanding(props: Props) {
       gameConfig: nextConfig,
     }));
     handleStartGameChange(false);
+  };
+
+  const handleGetStarter = async (params: SelectedStarterGame) => {
+    setSelectedStarterGame(params);
+    setThemedTriviaData((prev) => ({
+      ...prev,
+      topic: params.topic,
+      language: params.locale,
+      difficulty: params.difficulty,
+    }));
   };
 
   const handleConfigChange = (config: GameConfig) => {
@@ -122,16 +193,37 @@ export default function TriviaTopicLanding(props: Props) {
   const themedLimitReached = user.isAuthenticated
     && user.themedGenerationLimits.trivia.remaining !== null
     && user.themedGenerationLimits.trivia.remaining <= 0;
-
   const hasPreparedTrivia = Boolean(themedTriviaData.preparedToken) || themedTriviaData.questions.length > 0;
 
-  const gameShouldBeShown = themed.isLoading || themed.isStarting || hasPreparedTrivia
+  const starterGameSelected = !user.isAuthenticated && selectedStarterGame !== null;
+  const gameShouldBeShown = themed.isLoading || themed.isStarting || hasPreparedTrivia || starterGameSelected
 
   const limitReachedMessageShouldBeShown = themedLimitReached && !gameShouldBeShown;
-  const authLoadingShouldBeShown = !gameShouldBeShown && !limitReachedMessageShouldBeShown && !user.authLoaded
+  const guestStatusReady = user.isAuthenticated || user.dailyStatusLoaded;
+  const authLoadingShouldBeShown =
+    !gameShouldBeShown
+    && !limitReachedMessageShouldBeShown
+    && (!user.authLoaded || !guestStatusReady);
 
   const topicCardShouldBeShown =
-    !gameShouldBeShown && !limitReachedMessageShouldBeShown && user.authLoaded;
+    !gameShouldBeShown && !limitReachedMessageShouldBeShown && user.authLoaded && guestStatusReady;
+
+  useEffect(() => {
+    if (!topicCardShouldBeShown || user.isAuthenticated) {
+      return;
+    }
+
+    if (hasTrackedGuestTrialShownRef.current) {
+      return;
+    }
+
+    hasTrackedGuestTrialShownRef.current = true;
+    void trackEvent({
+      eventName: "GuestThemedTrialShown",
+      gameType: GameType.TRIVIA,
+      surface: "topic_landing",
+    });
+  }, [topicCardShouldBeShown, user.isAuthenticated]);
 
   const renderGame = () => {
     if (uiData.isPlaying) {
@@ -146,6 +238,7 @@ export default function TriviaTopicLanding(props: Props) {
 
     return (
       <StartThemedGame
+        starterGame={selectedStarterGame !== null}
         isLoading={themed.isLoading}
         isStarting={themed.isStarting}
         onStart={handleStart}

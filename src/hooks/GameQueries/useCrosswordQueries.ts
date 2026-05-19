@@ -5,9 +5,13 @@ import {
     getORPCErrorStatus,
     resolveErrorPresentation,
 } from "@/lib/api-errors";
+import {
+    clearPreparedCrosswordState,
+    writePreparedCrosswordState,
+} from "@/lib/prepared-themed-game";
 import { useOrpc } from "@/providers/OrpcProvider";
 import { useUser } from "@/providers/UserProvider";
-import { GameMode, PowerUp, TimerMode } from "@/store/atoms/common";
+import { GameMode, GameType, PowerUp, TimerMode } from "@/store/atoms/common";
 import {
     crosswordDailyAtom,
     crosswordPublicAtom,
@@ -15,7 +19,7 @@ import {
 } from "@/store/atoms/crosswordAtom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAtom } from "jotai";
-import { useCallback, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { useAddErrorToast } from "./useAddErrorToast";
 import {
     createDailyPlayKey,
@@ -23,6 +27,7 @@ import {
     CrosswordFinishedGame,
     toUtcDateKey,
 } from "@/store/atoms/commonCrosswordTypes";
+import { trackEvent } from "@/utils/mixpanel/mixpanel";
 
 const MAX_BUFFERED_GAME_EVENTS = 500;
 const DAILY_DATE_KEY_REGEX = /^\d{4}-\d{2}-\d{2}$/;
@@ -98,13 +103,59 @@ export const useCrosswordQueries = () => {
     const [themedCrosswordData, setThemedCrosswordData] = useAtom(crosswordThemedAtom);
     const [dailyCrosswordData, setDailyCrosswordData] = useAtom(crosswordDailyAtom);
     const [publicCrosswordData, setPublicCrosswordData] = useAtom(crosswordPublicAtom);
-    const { refreshStats } = useUser();
+    const user = useUser();
+    const { refreshStats } = user;
     const { client } = useOrpc();
     const queryClient = useQueryClient();
     const { isMobile } = useDeviceType();
     const addErrorToast = useAddErrorToast();
     const themedRequestControllerRef = useRef<AbortController | null>(null);
     const dailyRequestControllerRef = useRef<AbortController | null>(null);
+    const previousPreparedTokenRef = useRef<string | null>(null);
+    const cancelPreparedThemedRef = useRef<((preparedToken: string) => void) | null>(null);
+
+    useEffect(() => {
+        if (!themedCrosswordData.preparedToken) {
+            clearPreparedCrosswordState();
+            return;
+        }
+
+        writePreparedCrosswordState({
+            preparedToken: themedCrosswordData.preparedToken,
+            topic: themedCrosswordData.topic,
+            language: themedCrosswordData.language,
+            difficulty: themedCrosswordData.difficulty,
+            gameConfig: themedCrosswordData.gameConfig,
+        });
+    }, [
+        themedCrosswordData.preparedToken,
+        themedCrosswordData.topic,
+        themedCrosswordData.language,
+        themedCrosswordData.difficulty,
+        themedCrosswordData.gameConfig,
+    ]);
+
+    useEffect(() => {
+        if (user.isAuthenticated || !user.dailyStatusLoaded) {
+            return;
+        }
+
+        if (user.guestThemedTrial.available) {
+            return;
+        }
+
+        clearPreparedCrosswordState();
+        setThemedCrosswordData((prev) => (
+            prev.preparedToken
+                ? { ...prev, preparedToken: null }
+                : prev
+        ));
+    }, [
+        setThemedCrosswordData,
+        user.dailyStatusLoaded,
+        user.guestThemedTrial.available,
+        user.isAuthenticated,
+    ]);
 
     const resolveDailyDateKey = useCallback((dailyDate?: string): string => {
         if (dailyDate && DAILY_DATE_KEY_REGEX.test(dailyDate)) {
@@ -387,11 +438,165 @@ export const useCrosswordQueries = () => {
                 return;
             }
             const presentation = handleError(error, "Generate themed crossword");
-            if (presentation.code === "PLAN_LIMIT_REACHED") {
+            if (
+                presentation.code === "PLAN_LIMIT_REACHED"
+                || presentation.code === "GUEST_THEMED_TRIAL_EXHAUSTED"
+                || presentation.code === "GAME_PREPARING"
+            ) {
                 void refreshStats();
             }
         },
     });
+
+    const {
+        mutateAsync: mutateThemedStartAsync,
+        isPending: themedStartIsPending,
+    } = useMutation({
+        mutationFn: async (variables: {
+            preparedToken: string;
+            timer: {
+                active: boolean;
+                mode: "stopwatch";
+            };
+            checkMode: "auto" | "manual";
+            powerUps: {
+                letter: { enabled: boolean; remaining: number };
+                word: { enabled: boolean; remaining: number };
+            };
+        }) => client.themedCrosswordStart(variables),
+        onSuccess: (data) => {
+            clearPreparedCrosswordState();
+            setThemedCrosswordData(prev => ({
+                ...prev,
+                preparedToken: null,
+                localEvents: [],
+                finishedGame: null,
+                gameTime: { minutes: 0, seconds: 0 },
+                gameConfig: {
+                    ...prev.gameConfig,
+                    timer: {
+                        active: data.timer.active,
+                        mode: TimerMode.STOPWATCH,
+                    },
+                    powerUps: syncCrosswordPowerUps(prev.gameConfig.powerUps, data.powerUpsState),
+                },
+                game: {
+                    ...prev.game,
+                    sessionId: data.sessionId,
+                    grid: data.gridMask,
+                    solutionGrid: null,
+                    annotations: data.annotations,
+                    puzzleDensity: data.puzzleDensity ?? null,
+                    solvedWordKeys: [],
+                    lockedCellKeys: [],
+                    pendingCellKeys: [],
+                    pendingWordKeys: [],
+                    scoreSnapshot: {
+                        correctWords: 0,
+                        totalWords: data.annotations.length,
+                        points: 0,
+                        result: `0/${data.annotations.length}`,
+                        medal: null,
+                        powerUpsUsed: 0,
+                    },
+                    userInput: [],
+                    activeCell: null,
+                    activeWord: null,
+                    usedPowerUps: [],
+                    powerUpLetterCells: [],
+                    powerUpWordIndexes: [],
+                    manualCheckActive: false,
+                    clickFromClues: false,
+                },
+            }));
+            if (!user.isAuthenticated) {
+                void trackEvent({
+                    eventName: "GuestThemedTrialStarted",
+                    gameType: GameType.CROSSWORD,
+                    topic: themedCrosswordData.topic,
+                    difficulty: themedCrosswordData.difficulty,
+                    language: themedCrosswordData.language,
+                });
+            }
+            void refreshStats();
+        },
+        onError: (error) => {
+            const presentation = handleError(error, "Start themed crossword");
+
+            if (presentation.code === "PREPARED_GAME_EXPIRED") {
+                clearPreparedCrosswordState();
+                setThemedCrosswordData(prev => ({
+                    ...prev,
+                    preparedToken: null,
+                    localEvents: [],
+                    finishedGame: null,
+                    gameTime: { minutes: 0, seconds: 0 },
+                    game: {
+                        ...prev.game,
+                        sessionId: null,
+                        grid: null,
+                        solutionGrid: null,
+                        annotations: [],
+                        puzzleDensity: null,
+                        solvedWordKeys: [],
+                        lockedCellKeys: [],
+                        pendingCellKeys: [],
+                        pendingWordKeys: [],
+                        scoreSnapshot: {
+                            correctWords: 0,
+                            totalWords: 0,
+                            points: 0,
+                            result: "0/0",
+                            medal: null,
+                            powerUpsUsed: 0,
+                        },
+                        userInput: [],
+                        activeCell: null,
+                        activeWord: null,
+                        usedPowerUps: [],
+                        powerUpLetterCells: [],
+                        powerUpWordIndexes: [],
+                        manualCheckActive: false,
+                        clickFromClues: false,
+                    },
+                }));
+            }
+
+            if (
+                presentation.code === "PREPARED_GAME_EXPIRED"
+                || presentation.code === "GUEST_THEMED_TRIAL_EXHAUSTED"
+            ) {
+                void refreshStats();
+            }
+        },
+    });
+
+    const { mutateAsync: mutateThemedCancelAsync } = useMutation({
+        mutationFn: async (variables: { preparedToken: string }) => client.themedCrosswordCancel(variables),
+        onSuccess: () => {
+            void refreshStats();
+        },
+        onError: (error) => {
+            console.error("Cancel themed crossword failed", error);
+        },
+    });
+
+    cancelPreparedThemedRef.current = (preparedToken: string) => {
+        void mutateThemedCancelAsync({ preparedToken });
+    };
+
+    useEffect(() => {
+        const previousPreparedToken = previousPreparedTokenRef.current;
+        previousPreparedTokenRef.current = themedCrosswordData.preparedToken;
+
+        if (
+            previousPreparedToken
+            && !themedCrosswordData.preparedToken
+            && !themedCrosswordData.game.sessionId
+        ) {
+            cancelPreparedThemedRef.current?.(previousPreparedToken);
+        }
+    }, [themedCrosswordData.game.sessionId, themedCrosswordData.preparedToken]);
 
     const {
         mutateAsync: mutateStarterAsync,
@@ -461,110 +666,6 @@ export const useCrosswordQueries = () => {
         },
         onError: (error) => {
             handleError(error, "Generate starter crossword");
-        },
-    });
-
-    const {
-        mutateAsync: mutateThemedStartAsync,
-        isPending: themedStartIsPending,
-    } = useMutation({
-        mutationFn: async (variables: {
-            preparedToken: string;
-            timer: {
-                active: boolean;
-                mode: "stopwatch";
-            };
-            checkMode: "auto" | "manual";
-            powerUps: {
-                letter: { enabled: boolean; remaining: number };
-                word: { enabled: boolean; remaining: number };
-            };
-        }) => client.themedCrosswordStart(variables),
-        onSuccess: (data) => {
-            setThemedCrosswordData(prev => ({
-                ...prev,
-                preparedToken: null,
-                localEvents: [],
-                finishedGame: null,
-                gameTime: { minutes: 0, seconds: 0 },
-                gameConfig: {
-                    ...prev.gameConfig,
-                    timer: {
-                        active: data.timer.active,
-                        mode: TimerMode.STOPWATCH,
-                    },
-                    powerUps: syncCrosswordPowerUps(prev.gameConfig.powerUps, data.powerUpsState),
-                },
-                game: {
-                    ...prev.game,
-                    sessionId: data.sessionId,
-                    grid: data.gridMask,
-                    solutionGrid: null,
-                    annotations: data.annotations,
-                    puzzleDensity: data.puzzleDensity ?? null,
-                    solvedWordKeys: [],
-                    lockedCellKeys: [],
-                    pendingCellKeys: [],
-                    pendingWordKeys: [],
-                    scoreSnapshot: {
-                        correctWords: 0,
-                        totalWords: data.annotations.length,
-                        points: 0,
-                        result: `0/${data.annotations.length}`,
-                        medal: null,
-                        powerUpsUsed: 0,
-                    },
-                    userInput: [],
-                    activeCell: null,
-                    activeWord: null,
-                    usedPowerUps: [],
-                    powerUpLetterCells: [],
-                    powerUpWordIndexes: [],
-                    manualCheckActive: false,
-                    clickFromClues: false,
-                },
-            }));
-        },
-        onError: (error) => {
-            const presentation = handleError(error, "Start themed crossword");
-
-            if (presentation.code === "PREPARED_GAME_EXPIRED") {
-                setThemedCrosswordData(prev => ({
-                    ...prev,
-                    preparedToken: null,
-                    localEvents: [],
-                    finishedGame: null,
-                    gameTime: { minutes: 0, seconds: 0 },
-                    game: {
-                        ...prev.game,
-                        sessionId: null,
-                        grid: null,
-                        solutionGrid: null,
-                        annotations: [],
-                        puzzleDensity: null,
-                        solvedWordKeys: [],
-                        lockedCellKeys: [],
-                        pendingCellKeys: [],
-                        pendingWordKeys: [],
-                        scoreSnapshot: {
-                            correctWords: 0,
-                            totalWords: 0,
-                            points: 0,
-                            result: "0/0",
-                            medal: null,
-                            powerUpsUsed: 0,
-                        },
-                        userInput: [],
-                        activeCell: null,
-                        activeWord: null,
-                        usedPowerUps: [],
-                        powerUpLetterCells: [],
-                        powerUpWordIndexes: [],
-                        manualCheckActive: false,
-                        clickFromClues: false,
-                    },
-                }));
-            }
         },
     });
 
@@ -1120,7 +1221,13 @@ export const useCrosswordQueries = () => {
     const cancelThemedRequest = useCallback(() => {
         themedRequestControllerRef.current?.abort();
         themedRequestControllerRef.current = null;
-    }, []);
+
+        if (themedCrosswordData.preparedToken) {
+            void mutateThemedCancelAsync({
+                preparedToken: themedCrosswordData.preparedToken,
+            });
+        }
+    }, [mutateThemedCancelAsync, themedCrosswordData.preparedToken]);
 
     const cancelDailyRequest = useCallback(() => {
         dailyRequestControllerRef.current?.abort();

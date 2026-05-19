@@ -76,6 +76,7 @@ export default function TopicLandingCard(props: Props) {
     && themedQuota.remaining !== null
     && themedQuota.remaining <= 0;
   const guestCanGenerate = canGuestAccessGameMode(props.gameType, "themed");
+  const canPlayAsGuest = !props.isAuthenticated && guestCanGenerate && user.guestThemedTrial.available;
 
   const requiresAuthForCurrentPrompt = !guestCanGenerate;
 
@@ -212,7 +213,7 @@ export default function TopicLandingCard(props: Props) {
 
           </motion.div>
           <div className={styles.actions}>
-            {props.isAuthenticated ? (
+            {(props.isAuthenticated || canPlayAsGuest) ? (
               <Button
                 type="button"
                 label={playLabel}

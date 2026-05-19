@@ -57,7 +57,7 @@ export const POP_CULTURE_TOPICS: Topic[] = [
   { es: "Los Vengadores", en: "The Avengers", category: TopicCategory.POP_CULTURE },
   { es: "Guardianes de la Galaxia", en: "Guardians of the Galaxy", category: TopicCategory.POP_CULTURE },
 
-  { es: "Pokémon", en: "Pokémon", category: TopicCategory.POP_CULTURE },
+  { es: "Pokémon", en: "Pokemon", category: TopicCategory.POP_CULTURE },
   { es: "Dragon Ball", en: "Dragon Ball", category: TopicCategory.POP_CULTURE },
   { es: "Naruto", en: "Naruto", category: TopicCategory.POP_CULTURE },
 
@@ -290,7 +290,7 @@ export const SCIENCE_TOPICS: Topic[] = [
   // { es: "Electricidad", en: "Electricity", category: TopicCategory.SCIENCE },
 
   { es: "Evolución", en: "Evolution", category: TopicCategory.SCIENCE },
-  { es: "ADN", en: "DNA", category: TopicCategory.SCIENCE },
+  // { es: "ADN", en: "DNA", category: TopicCategory.SCIENCE },
   // { es: "Células", en: "Cells", category: TopicCategory.SCIENCE },
 
   { es: "Albert Einstein", en: "Albert Einstein", category: TopicCategory.SCIENCE },
@@ -313,8 +313,8 @@ export const SPACE_TOPICS: Topic[] = [
   { es: "Galaxias", en: "Galaxies", category: TopicCategory.SPACE },
   { es: "Estrellas", en: "Stars", category: TopicCategory.SPACE },
 
-  { es: "Agujeros negros", en: "Black Holes", category: TopicCategory.SPACE },
-  { es: "Nebulosas", en: "Nebulae", category: TopicCategory.SPACE },
+  // { es: "Agujeros negros", en: "Black Holes", category: TopicCategory.SPACE },
+  // { es: "Nebulosas", en: "Nebulae", category: TopicCategory.SPACE },
 
   { es: "Exploración espacial", en: "Space Exploration", category: TopicCategory.SPACE },
   { es: "Misiones espaciales", en: "Space Missions", category: TopicCategory.SPACE },
@@ -331,7 +331,7 @@ export const SPACE_TOPICS: Topic[] = [
   // { es: "Astronautas", en: "Astronauts", category: TopicCategory.SPACE },
   { es: "Vida en el espacio", en: "Life in Space", category: TopicCategory.SPACE },
 
-  { es: "Exoplanetas", en: "Exoplanets", category: TopicCategory.SPACE },
+  // { es: "Exoplanetas", en: "Exoplanets", category: TopicCategory.SPACE },
   { es: "Telescopios espaciales", en: "Space Telescopes", category: TopicCategory.SPACE },
 
   { es: "Vía Láctea", en: "Milky Way", category: TopicCategory.SPACE },

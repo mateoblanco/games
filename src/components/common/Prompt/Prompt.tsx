@@ -63,6 +63,9 @@ const TextArea = (props: Props) => {
     const themedQuotaSubtitle = themedQuota.remaining === null
         ? t('themed_quota_subtitle_unlimited')
         : t('themed_quota_subtitle', { remaining: themedQuota.remaining });
+    const promptSubtitle = user.isAuthenticated
+        ? themedQuotaSubtitle
+        : t('guest_themed_trial_subtitle');
 
     const resizeTextarea = (element: HTMLTextAreaElement | null) => {
         if (!element) return;
@@ -161,7 +164,7 @@ const TextArea = (props: Props) => {
                 }}
             >
                 <h1 className={styles.heading}>{props.heading}</h1>
-                {user.isAuthenticated && <p className={styles.subtitle}>{themedQuotaSubtitle}</p>}
+                <p className={styles.subtitle}>{promptSubtitle}</p>
             </motion.div>
 
             <FormComponent

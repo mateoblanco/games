@@ -26,6 +26,16 @@ import { normalizeTopicAlias } from '../common/topicBrief/topicAliases';
 import { buildTriviaContentMetadata, readTriviaContentMetadata } from '../contentMetadata';
 import { createDailySeed, shuffleWithSeed } from '../seed';
 import { isGuestActorId } from '@/server/auth/guest';
+import {
+    assertGuestThemedPrepareIpLimit,
+    clearGuestThemedPreparedGame,
+    consumeGuestThemedTrialReservation,
+    registerGuestThemedPreparedGame,
+    releaseGuestThemedTrialReservation,
+    reserveGuestThemedTrial,
+    revertConsumedGuestThemedTrial,
+    supersedeGuestThemedPreparedGame,
+} from '@/server/auth/guestThemedTrial';
 import { assertThemedGenerationQuota } from '../common/planQuota';
 import { EnvHelper } from '@/utils/EnvHelper';
 import { serializeTriviaPublicConfig } from '@/server/logic/publicGameConfig';
@@ -359,7 +369,9 @@ const getTriviaQuestions = async (params: {
 };
 
 const prepareThemedTrivia = async (params: {
-    userId: string;
+    actorId: string;
+    clerkUserId: string | null;
+    ip: string | null;
     topic: string;
     difficulty: Difficulty;
     locale: string;
@@ -375,19 +387,22 @@ const prepareThemedTrivia = async (params: {
     }
 
     const language = params.locale === 'es' ? Language.Spanish : Language.English;
-    const persistentUser = await SharedGameRepository.upsertUser({
-      clerkUserId: params.userId,
-      preferredLocale: params.locale,
-    });
+    const isGuest = !params.clerkUserId || isGuestActorId(params.actorId);
+    const persistentUser = isGuest
+      ? null
+      : await SharedGameRepository.upsertUser({
+          clerkUserId: params.clerkUserId!,
+          preferredLocale: params.locale,
+        });
     const quotaDate = SharedGameRepository.getTodayUtcDate();
     const latestRequest = await registerLatestThemedGenerationRequest({
-      userId: persistentUser.id,
+      userId: persistentUser?.id ?? params.actorId,
       gameType: "TRIVIA",
     });
 
     return withThemedGenerationGate({
       gateKey: buildThemedGenerationGateKey({
-        userId: persistentUser.id,
+        userId: persistentUser?.id ?? params.actorId,
         gameType: 'TRIVIA',
         dateKey: toDateKey(quotaDate),
         requestFingerprint: JSON.stringify({
@@ -399,16 +414,27 @@ const prepareThemedTrivia = async (params: {
       waitTimeoutMs: THEMED_TRIVIA_GATE_WAIT_TIMEOUT_MS,
       execute: async () => {
         const cancellationWatcher = createThemedGenerationCancellationWatcher(latestRequest);
+        let reservedGuestTrial = false;
 
         try {
           await cancellationWatcher.failIfSuperseded();
 
-          await assertThemedGenerationQuota({
-            userId: persistentUser.id,
-            planTier: persistentUser.planTier,
-            gameType: 'TRIVIA',
-            now: quotaDate,
-          });
+          if (isGuest) {
+            await assertGuestThemedPrepareIpLimit(params.ip);
+            await supersedeGuestThemedPreparedGame(params.actorId);
+            await reserveGuestThemedTrial({
+              actorId: params.actorId,
+              gameType: "TRIVIA",
+            });
+            reservedGuestTrial = true;
+          } else if (persistentUser) {
+            await assertThemedGenerationQuota({
+              userId: persistentUser.id,
+              planTier: persistentUser.planTier,
+              gameType: 'TRIVIA',
+              now: quotaDate,
+            });
+          }
 
           await cancellationWatcher.failIfSuperseded();
 
@@ -422,13 +448,15 @@ const prepareThemedTrivia = async (params: {
 
           await cancellationWatcher.failIfSuperseded();
 
-          const recentSessions = await SharedGameRepository.findRecentThemedSessionMetadata({
-            userId: persistentUser.id,
-            gameType: 'TRIVIA',
-            locale: params.locale,
-            topic: normalizedTopic,
-            limit: 5,
-          });
+          const recentSessions = persistentUser
+            ? await SharedGameRepository.findRecentThemedSessionMetadata({
+                userId: persistentUser.id,
+                gameType: 'TRIVIA',
+                locale: params.locale,
+                topic: normalizedTopic,
+                limit: 5,
+              })
+            : [];
           const recentAnswersToAvoid = buildTriviaHistoryContext({
             history: recentSessions.map((session) => session.contentMetadataJson),
           }).recentAnswersToAvoid;
@@ -455,7 +483,7 @@ const prepareThemedTrivia = async (params: {
           await cancellationWatcher.failIfSuperseded();
 
           const preparedToken = await storePreparedThemedTriviaGame({
-            clerkUserId: params.userId,
+            actorId: params.actorId,
             locale: params.locale,
             topic: normalizedTopic,
             difficulty: params.difficulty,
@@ -463,10 +491,22 @@ const prepareThemedTrivia = async (params: {
             contentMetadataJson: contentMetadata,
             questions: trivia.questions,
           });
+          await registerGuestThemedPreparedGame({
+            actorId: params.actorId,
+            gameType: "TRIVIA",
+            preparedToken,
+          });
+          reservedGuestTrial = false;
 
           return {
             preparedToken,
           };
+        } catch (error) {
+          if (reservedGuestTrial) {
+            await releaseGuestThemedTrialReservation(params.actorId);
+          }
+
+          throw error;
         } finally {
           cancellationWatcher.dispose();
         }
@@ -475,7 +515,8 @@ const prepareThemedTrivia = async (params: {
   };
 
 const startPreparedThemedTrivia = async (params: {
-    userId: string;
+    actorId: string;
+    clerkUserId: string | null;
     preparedToken: string;
     timer: {
       active: boolean;
@@ -484,8 +525,9 @@ const startPreparedThemedTrivia = async (params: {
     };
     powerUps: TriviaSessionRepository.TriviaSessionPowerUpsState;
 }) => {
+    const isGuest = !params.clerkUserId || isGuestActorId(params.actorId);
     const preparedGame = await readPreparedThemedTriviaGame(params.preparedToken);
-    if (!preparedGame || preparedGame.clerkUserId !== params.userId) {
+    if (!preparedGame || preparedGame.actorId !== params.actorId) {
       throw new ConflictDomainError("Prepared themed trivia is no longer available", "PREPARED_GAME_EXPIRED");
     }
 
@@ -496,47 +538,91 @@ const startPreparedThemedTrivia = async (params: {
 
     try {
       const lockedPreparedGame = await readPreparedThemedTriviaGame(params.preparedToken);
-      if (!lockedPreparedGame || lockedPreparedGame.clerkUserId !== params.userId) {
+      if (!lockedPreparedGame || lockedPreparedGame.actorId !== params.actorId) {
         throw new ConflictDomainError("Prepared themed trivia is no longer available", "PREPARED_GAME_EXPIRED");
       }
 
-      const persistentUser = await SharedGameRepository.upsertUser({
-        clerkUserId: params.userId,
-        preferredLocale: lockedPreparedGame.locale,
-      });
+      let guestTrialConsumed = false;
+      const persistentUser = isGuest
+        ? null
+        : await SharedGameRepository.upsertUser({
+            clerkUserId: params.clerkUserId!,
+            preferredLocale: lockedPreparedGame.locale,
+          });
 
-      const { sessionId, session } = await TriviaSessionRepository.createSession({
-        userId: params.userId,
-        locale: lockedPreparedGame.locale,
-        mode: "themed",
-        timer: params.timer,
-        questions: lockedPreparedGame.questions,
-        powerUps: params.powerUps,
-      });
+      if (isGuest) {
+        await consumeGuestThemedTrialReservation({
+          actorId: params.actorId,
+          gameType: "TRIVIA",
+        });
+        guestTrialConsumed = true;
+      }
 
-      await SharedGameRepository.createPersistentSession({
-        sessionId,
-        userId: persistentUser.id,
-        gameType: "TRIVIA",
-        mode: "THEMED",
-        locale: lockedPreparedGame.locale,
-        topic: lockedPreparedGame.topic,
-        contentMetadataJson: {
-          ...lockedPreparedGame.contentMetadataJson,
-          sessionConfig: serializeTriviaPublicConfig({
-            timer: params.timer,
-            powerUps: params.powerUps,
-          }),
-        },
-        aiUsageSnapshot: lockedPreparedGame.aiUsageSnapshot,
-      });
+      try {
+        const { sessionId, session } = await TriviaSessionRepository.createSession({
+          userId: params.actorId,
+          locale: lockedPreparedGame.locale,
+          mode: "themed",
+          timer: params.timer,
+          questions: lockedPreparedGame.questions,
+          powerUps: params.powerUps,
+        });
 
-      await deletePreparedThemedTriviaGame(params.preparedToken);
+        if (persistentUser) {
+          await SharedGameRepository.createPersistentSession({
+            sessionId,
+            userId: persistentUser.id,
+            gameType: "TRIVIA",
+            mode: "THEMED",
+            locale: lockedPreparedGame.locale,
+            topic: lockedPreparedGame.topic,
+            contentMetadataJson: {
+              ...lockedPreparedGame.contentMetadataJson,
+              sessionConfig: serializeTriviaPublicConfig({
+                timer: params.timer,
+                powerUps: params.powerUps,
+              }),
+            },
+            aiUsageSnapshot: lockedPreparedGame.aiUsageSnapshot,
+          });
+        }
 
-      return toTriviaSnapshot(sessionId, session);
+        await deletePreparedThemedTriviaGame(params.preparedToken);
+
+        return toTriviaSnapshot(sessionId, session);
+      } catch (error) {
+        if (guestTrialConsumed) {
+          await revertConsumedGuestThemedTrial(params.actorId);
+        }
+
+        throw error;
+      }
     } finally {
       await releasePreparedThemedTriviaGameStartLock(params.preparedToken, startLockToken);
     }
+};
+
+const cancelPreparedThemedTrivia = async (params: {
+    actorId: string;
+    preparedToken: string;
+}) => {
+    const preparedGame = await readPreparedThemedTriviaGame(params.preparedToken);
+
+    if (!preparedGame || preparedGame.actorId !== params.actorId) {
+      return { success: false };
+    }
+
+    await deletePreparedThemedTriviaGame(params.preparedToken);
+
+    if (isGuestActorId(params.actorId)) {
+      await clearGuestThemedPreparedGame({
+        actorId: params.actorId,
+        preparedToken: params.preparedToken,
+      });
+      await releaseGuestThemedTrialReservation(params.actorId);
+    }
+
+    return { success: true };
 };
 
 const getStarterTrivia = async (params: {
@@ -934,6 +1020,7 @@ export const TriviaLogic = {
     startDailyTrivia,
     prepareThemedTrivia,
     startPreparedThemedTrivia,
+    cancelPreparedThemedTrivia,
     getStarterTrivia,
     publishStarterTriviaFromSession,
     ...TriviaGameLogic,

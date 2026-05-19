@@ -14,11 +14,12 @@ const CORRECT_WORD_WAVE_CLEAR_MS = 550;
 
 type Props ={
     setCrosswordHeight: (height: number) => void;
+    setCrosswordWidth: (width: number) => void;
     gameType: GameType.CROSSWORD | GameType.MINI_CROSSWORD;
 }
 
 const CrosswordGrid = (props:Props) => {
-    const { setCrosswordHeight } = props;
+    const { setCrosswordHeight, setCrosswordWidth } = props;
     const crosswordAtom = useScopedCrosswordAtom();
     const [crosswordData, setCrosswordData] = useAtom(crosswordAtom);
     const grid = crosswordData.game.grid;
@@ -133,18 +134,19 @@ const CrosswordGrid = (props:Props) => {
             return;
         }
 
-        const updateHeight = () => {
+        const updateSize = () => {
             setCrosswordHeight(gridElement.clientHeight);
+            setCrosswordWidth(gridElement.clientWidth);
         };
 
-        updateHeight();
-        const resizeObserver = new ResizeObserver(updateHeight);
+        updateSize();
+        const resizeObserver = new ResizeObserver(updateSize);
         resizeObserver.observe(gridElement);
 
         return () => {
             resizeObserver.disconnect();
         };
-    }, [setCrosswordHeight]);
+    }, [setCrosswordHeight, setCrosswordWidth]);
 
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {

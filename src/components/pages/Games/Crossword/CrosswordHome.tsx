@@ -9,6 +9,10 @@ import StartThemedGame from "@/components/common/StartGame/StartThemedGame/Start
 import { Difficulty } from "@/server/logic/types";
 import ToggleGroup from "@/components/base/ToggleGroup/ToggleGroup";
 import { useCrosswordQueries } from "@/hooks/GameQueries/useCrosswordQueries";
+import {
+  canRestorePreparedThemedState,
+  readPreparedCrosswordState,
+} from "@/lib/prepared-themed-game";
 import { useUser } from "@/providers/UserProvider";
 import { GameConfig, GameMode, GameType, CrosswordGameConfig } from "@/store/atoms/common";
 import {
@@ -18,7 +22,7 @@ import {
 import { useSetEmptyData } from "@/store/atoms/setters";
 import { useAtom } from "jotai";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import styles from './CrosswordHome.module.scss';
 import { uiAtom } from "@/store/atoms/uiAtom";
@@ -56,12 +60,44 @@ const CrosswordHome = () => {
   const setCrosswordData = mode === "daily" ? setDailyCrosswordData : setThemedCrosswordData;
   const activeQuery = mode === "daily" ? daily : themed;
   const [isPromptFocused, setIsPromptFocused] = useState(false);
+  const hasTrackedGuestTrialShownRef = useRef(false);
   useTrackAccessEvent({ page: "CrosswordHome" });
 
 
   useEffect(() => {
     setUiData(prev => ({ ...prev, gameActive: GameType.CROSSWORD, isPublicGame: false, isPlaying: false }));
   }, [setUiData]);
+
+  useLayoutEffect(() => {
+    const canRestorePrepared = canRestorePreparedThemedState({
+      isAuthenticated: user.isAuthenticated,
+      dailyStatusLoaded: user.dailyStatusLoaded,
+      guestThemedTrialAvailable: user.guestThemedTrial.available,
+    });
+
+    if (!canRestorePrepared) {
+      return;
+    }
+
+    const preparedState = readPreparedCrosswordState();
+    if (!preparedState) {
+      return;
+    }
+
+    setThemedCrosswordData((prev) => ({
+      ...prev,
+      preparedToken: preparedState.preparedToken,
+      topic: preparedState.topic,
+      language: preparedState.language,
+      difficulty: preparedState.difficulty,
+      gameConfig: preparedState.gameConfig,
+    }));
+  }, [
+    setThemedCrosswordData,
+    user.dailyStatusLoaded,
+    user.guestThemedTrial.available,
+    user.isAuthenticated,
+  ]);
 
   const handleStartGameChange = (start: boolean) => {
     setUiData(prev => ({ ...prev, isPlaying: start }));
@@ -169,7 +205,7 @@ const CrosswordHome = () => {
 
     return (
       <StartThemedGame
-        starterGame={!isAuthenticated && user.authLoaded}
+        starterGame={selectedStarterGame !== null}
         isLoading={themed.isLoading}
         isStarting={themed.isStarting}
         onStart={handleStart}
@@ -218,6 +254,8 @@ const CrosswordHome = () => {
   const themedLimitReached = isAuthenticated
     && user.themedGenerationLimits.crossword.remaining !== null
     && user.themedGenerationLimits.crossword.remaining <= 0;
+  const guestTrialReady = !isAuthenticated && user.authLoaded && dailyStatusLoaded;
+  const guestCanPlayThemed = guestTrialReady && user.guestThemedTrial.available;
 
   const starterGameSelected = mode === "themed" && !isAuthenticated && user.authLoaded && selectedStarterGame !== null;
   const hasPreparedCrossword =
@@ -228,12 +266,40 @@ const CrosswordHome = () => {
   const gameShouldBeShown = activeQuery.isLoading || activeQuery.isStarting || hasPreparedCrossword || starterGameSelected;
   const limitReachedMessageShouldBeShown = mode === "themed" && themedLimitReached && !gameShouldBeShown;
   const authLoadingShouldBeShown =
-    mode === "themed" && !gameShouldBeShown && !limitReachedMessageShouldBeShown && !user.authLoaded;
+    mode === "themed"
+    && !gameShouldBeShown
+    && !limitReachedMessageShouldBeShown
+    && (!user.authLoaded || (!isAuthenticated && !dailyStatusLoaded));
   const promptShouldBeShown =
-    mode === "themed" && !gameShouldBeShown && !limitReachedMessageShouldBeShown && isAuthenticated && user.authLoaded;
+    mode === "themed"
+    && !gameShouldBeShown
+    && !limitReachedMessageShouldBeShown
+    && user.authLoaded
+    && (isAuthenticated || guestCanPlayThemed);
   const onBoardingGamesShouldBeShown =
-    mode === "themed" && !gameShouldBeShown && !limitReachedMessageShouldBeShown && !isAuthenticated && user.authLoaded;
+    mode === "themed"
+    && !gameShouldBeShown
+    && !limitReachedMessageShouldBeShown
+    && guestTrialReady
+    && !user.guestThemedTrial.available;
   const dailyGamesShouldBeShown = mode === "daily" && !gameShouldBeShown;
+
+  useEffect(() => {
+    if (!promptShouldBeShown || isAuthenticated) {
+      return;
+    }
+
+    if (hasTrackedGuestTrialShownRef.current) {
+      return;
+    }
+
+    hasTrackedGuestTrialShownRef.current = true;
+    void trackEvent({
+      eventName: "GuestThemedTrialShown",
+      gameType: GameType.CROSSWORD,
+      surface: "home",
+    });
+  }, [isAuthenticated, promptShouldBeShown]);
 
   return (
     <div className={styles.container}>
@@ -289,6 +355,8 @@ const CrosswordHome = () => {
                 onGetStarter={handleGetStarter}
                 title={tOnBoardingGames('heading')}
                 subtitle={tOnBoardingGames('subtitle')}
+                guestThemedTrialFallback={true}
+                trackingSurface="home"
               />
             </motion.div>
             }

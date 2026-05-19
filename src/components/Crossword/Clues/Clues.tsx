@@ -43,6 +43,7 @@ const getAvailableAnnotations = (crosswordData: CrosswordData) => {
 
 type Props = {
     crosswordHeight: number;
+    crosswordWidth: number;
     gameType: GameType.CROSSWORD | GameType.MINI_CROSSWORD;
 }
 
@@ -276,6 +277,7 @@ const Clues = (props: Props) => {
                     isFinishedGame={isFinishedGame}
                     onMoveToAdjacentAvailableWord={moveToAdjacentAvailableWord}
                     gameType={props.gameType}
+                    crosswordWidth={props.crosswordWidth}
                 />}
         </>
     );

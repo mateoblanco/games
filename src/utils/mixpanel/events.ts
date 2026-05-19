@@ -293,6 +293,32 @@ type ClickCreateGameTopicEvent = {
     language: string,
 }
 
+type GuestThemedTrialShownEvent = {
+    eventName: "GuestThemedTrialShown",
+    gameType: GameType,
+    surface: "home" | "topic_landing",
+}
+
+type GuestThemedTrialStartedEvent = {
+    eventName: "GuestThemedTrialStarted",
+    gameType: GameType,
+    topic: string,
+    difficulty: Difficulty,
+    language: string,
+}
+
+type GuestThemedTrialExhaustedEvent = {
+    eventName: "GuestThemedTrialExhausted",
+    gameType: GameType,
+    surface: "home" | "topic_landing",
+}
+
+type SignupFromGuestThemedTrialEvent = {
+    eventName: "SignupFromGuestThemedTrial",
+    gameType: GameType,
+    surface: "home" | "topic_landing",
+}
+
 /*
 header login y signup
 hero start
@@ -337,6 +363,7 @@ export type HomeEventData = ClickHomeCardEvent
 export type CommonGamesEventData = ClickSwitchGameModeEvent | FocusPromptEvent | ChangePromptEvent | ChangeDifficultyEvent
     | ChangeGameLanguageEvent | ClickCreateGameEvent | ClickDailyGameEvent | ChangeGameConfigEvent | ClickQuitGameEvent | ClickTryAnotherTopicEvent
     | ClickPlayAnotherGameEvent | FinishGameEvent | ClickPlayYourOwnThemeEvent | ClickOnBoardingGameEvent | ClickLoginFromOnBoardingGamesEvent | CopyGameLinkEvent | ClickPlayPublicGameEvent | RandomTopicButtonEvent | ClickCreateGameTopicEvent
+    | GuestThemedTrialShownEvent | GuestThemedTrialStartedEvent | GuestThemedTrialExhaustedEvent | SignupFromGuestThemedTrialEvent
 export type CrosswordEventData = ClickWordOnGridEvent | ClickClueEvent | ClickOnPowerUpEvent | KeyDownOnGridEvent | ClickCheckAnswersEvent | ClickClearGridEvent | ClickGiveFeedbackEvent | ClickGiveUpEvent;
 export type TriviaEventData = ClickAnswerOptionEvent;
 
