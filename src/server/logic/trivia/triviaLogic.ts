@@ -28,10 +28,13 @@ import { createDailySeed, shuffleWithSeed } from '../seed';
 import { isGuestActorId } from '@/server/auth/guest';
 import {
     assertGuestThemedPrepareIpLimit,
+    clearGuestThemedPreparedGame,
     consumeGuestThemedTrialReservation,
+    registerGuestThemedPreparedGame,
     releaseGuestThemedTrialReservation,
     reserveGuestThemedTrial,
     revertConsumedGuestThemedTrial,
+    supersedeGuestThemedPreparedGame,
 } from '@/server/auth/guestThemedTrial';
 import { assertThemedGenerationQuota } from '../common/planQuota';
 import { EnvHelper } from '@/utils/EnvHelper';
@@ -418,6 +421,7 @@ const prepareThemedTrivia = async (params: {
 
           if (isGuest) {
             await assertGuestThemedPrepareIpLimit(params.ip);
+            await supersedeGuestThemedPreparedGame(params.actorId);
             await reserveGuestThemedTrial({
               actorId: params.actorId,
               gameType: "TRIVIA",
@@ -486,6 +490,11 @@ const prepareThemedTrivia = async (params: {
             aiUsageSnapshot: usageTracker.summary(),
             contentMetadataJson: contentMetadata,
             questions: trivia.questions,
+          });
+          await registerGuestThemedPreparedGame({
+            actorId: params.actorId,
+            gameType: "TRIVIA",
+            preparedToken,
           });
           reservedGuestTrial = false;
 
@@ -591,6 +600,29 @@ const startPreparedThemedTrivia = async (params: {
     } finally {
       await releasePreparedThemedTriviaGameStartLock(params.preparedToken, startLockToken);
     }
+};
+
+const cancelPreparedThemedTrivia = async (params: {
+    actorId: string;
+    preparedToken: string;
+}) => {
+    const preparedGame = await readPreparedThemedTriviaGame(params.preparedToken);
+
+    if (!preparedGame || preparedGame.actorId !== params.actorId) {
+      return { success: false };
+    }
+
+    await deletePreparedThemedTriviaGame(params.preparedToken);
+
+    if (isGuestActorId(params.actorId)) {
+      await clearGuestThemedPreparedGame({
+        actorId: params.actorId,
+        preparedToken: params.preparedToken,
+      });
+      await releaseGuestThemedTrialReservation(params.actorId);
+    }
+
+    return { success: true };
 };
 
 const getStarterTrivia = async (params: {
@@ -988,6 +1020,7 @@ export const TriviaLogic = {
     startDailyTrivia,
     prepareThemedTrivia,
     startPreparedThemedTrivia,
+    cancelPreparedThemedTrivia,
     getStarterTrivia,
     publishStarterTriviaFromSession,
     ...TriviaGameLogic,

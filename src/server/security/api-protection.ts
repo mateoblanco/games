@@ -182,6 +182,20 @@ const endpointSecurityByPath: Record<string, EndpointSecurityDescriptor> = {
       identifierTypes: ["user", "actor", "ip"],
     },
   },
+  "/api/themed_trivia_cancel": {
+    id: "themed_trivia_cancel",
+    auth: "guest_or_user",
+    cost: "low",
+    risk: "low",
+    dataExposure: "session_mutation",
+    rateLimit: {
+      bucket: "themed-session-cancel",
+      limit: 20,
+      windowSeconds: 60,
+      retryAfterSeconds: 60,
+      identifierTypes: ["user", "actor", "ip"],
+    },
+  },
   "/api/themed_crossword": {
     id: "themed_crossword",
     auth: "guest_or_user",
@@ -205,6 +219,20 @@ const endpointSecurityByPath: Record<string, EndpointSecurityDescriptor> = {
     rateLimit: {
       bucket: "themed-session-start",
       limit: 10,
+      windowSeconds: 60,
+      retryAfterSeconds: 60,
+      identifierTypes: ["user", "actor", "ip"],
+    },
+  },
+  "/api/themed_crossword_cancel": {
+    id: "themed_crossword_cancel",
+    auth: "guest_or_user",
+    cost: "low",
+    risk: "low",
+    dataExposure: "session_mutation",
+    rateLimit: {
+      bucket: "themed-session-cancel",
+      limit: 20,
       windowSeconds: 60,
       retryAfterSeconds: 60,
       identifierTypes: ["user", "actor", "ip"],

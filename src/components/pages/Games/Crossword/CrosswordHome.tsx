@@ -9,6 +9,10 @@ import StartThemedGame from "@/components/common/StartGame/StartThemedGame/Start
 import { Difficulty } from "@/server/logic/types";
 import ToggleGroup from "@/components/base/ToggleGroup/ToggleGroup";
 import { useCrosswordQueries } from "@/hooks/GameQueries/useCrosswordQueries";
+import {
+  canRestorePreparedThemedState,
+  readPreparedCrosswordState,
+} from "@/lib/prepared-themed-game";
 import { useUser } from "@/providers/UserProvider";
 import { GameConfig, GameMode, GameType, CrosswordGameConfig } from "@/store/atoms/common";
 import {
@@ -18,7 +22,7 @@ import {
 import { useSetEmptyData } from "@/store/atoms/setters";
 import { useAtom } from "jotai";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import styles from './CrosswordHome.module.scss';
 import { uiAtom } from "@/store/atoms/uiAtom";
@@ -63,6 +67,37 @@ const CrosswordHome = () => {
   useEffect(() => {
     setUiData(prev => ({ ...prev, gameActive: GameType.CROSSWORD, isPublicGame: false, isPlaying: false }));
   }, [setUiData]);
+
+  useLayoutEffect(() => {
+    const canRestorePrepared = canRestorePreparedThemedState({
+      isAuthenticated: user.isAuthenticated,
+      dailyStatusLoaded: user.dailyStatusLoaded,
+      guestThemedTrialAvailable: user.guestThemedTrial.available,
+    });
+
+    if (!canRestorePrepared) {
+      return;
+    }
+
+    const preparedState = readPreparedCrosswordState();
+    if (!preparedState) {
+      return;
+    }
+
+    setThemedCrosswordData((prev) => ({
+      ...prev,
+      preparedToken: preparedState.preparedToken,
+      topic: preparedState.topic,
+      language: preparedState.language,
+      difficulty: preparedState.difficulty,
+      gameConfig: preparedState.gameConfig,
+    }));
+  }, [
+    setThemedCrosswordData,
+    user.dailyStatusLoaded,
+    user.guestThemedTrial.available,
+    user.isAuthenticated,
+  ]);
 
   const handleStartGameChange = (start: boolean) => {
     setUiData(prev => ({ ...prev, isPlaying: start }));

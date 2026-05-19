@@ -4,7 +4,7 @@ import Prompt from "@/components/common/Prompt/Prompt";
 import { GameConfig, GameMode, GameType, TriviaGameConfig } from "@/store/atoms/common";
 import { useAtom } from "jotai";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import StartThemedGame from "@/components/common/StartGame/StartThemedGame/StartThemedGame";
 import StartDailyGame from "@/components/common/StartGame/StartDailyGame/StartDailyGame";
 import { useSetEmptyData } from "@/store/atoms/setters";
@@ -15,6 +15,10 @@ import { Difficulty } from "@/server/logic/types";
 import ToggleGroup from "@/components/base/ToggleGroup/ToggleGroup";
 import styles from './TriviaHome.module.scss';
 import { useTriviaQueries } from "@/hooks/GameQueries/useTriviaQueries";
+import {
+  canRestorePreparedThemedState,
+  readPreparedTriviaState,
+} from "@/lib/prepared-themed-game";
 import { TriviaModeProvider } from "@/components/Trivia/TriviaModeProvider";
 import { uiAtom } from "@/store/atoms/uiAtom";
 import { useUser } from "@/providers/UserProvider";
@@ -58,6 +62,37 @@ const TriviaHome = () => {
   useEffect(() => {
     setUiData(prev => ({ ...prev, gameActive: GameType.TRIVIA, isPublicGame: false, isPlaying: false }));
   }, [setUiData]);
+
+  useLayoutEffect(() => {
+    const canRestorePrepared = canRestorePreparedThemedState({
+      isAuthenticated: user.isAuthenticated,
+      dailyStatusLoaded: user.dailyStatusLoaded,
+      guestThemedTrialAvailable: user.guestThemedTrial.available,
+    });
+
+    if (!canRestorePrepared) {
+      return;
+    }
+
+    const preparedState = readPreparedTriviaState();
+    if (!preparedState) {
+      return;
+    }
+
+    setThemedTriviaData((prev) => ({
+      ...prev,
+      preparedToken: preparedState.preparedToken,
+      topic: preparedState.topic,
+      language: preparedState.language,
+      difficulty: preparedState.difficulty,
+      gameConfig: preparedState.gameConfig,
+    }));
+  }, [
+    setThemedTriviaData,
+    user.dailyStatusLoaded,
+    user.guestThemedTrial.available,
+    user.isAuthenticated,
+  ]);
 
   const handleStartGameChange = (start: boolean) => {
     setUiData(prev => ({ ...prev, isPlaying: start }));

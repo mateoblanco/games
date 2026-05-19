@@ -313,8 +313,8 @@ export const SPACE_TOPICS: Topic[] = [
   { es: "Galaxias", en: "Galaxies", category: TopicCategory.SPACE },
   { es: "Estrellas", en: "Stars", category: TopicCategory.SPACE },
 
-  { es: "Agujeros negros", en: "Black Holes", category: TopicCategory.SPACE },
-  { es: "Nebulosas", en: "Nebulae", category: TopicCategory.SPACE },
+  // { es: "Agujeros negros", en: "Black Holes", category: TopicCategory.SPACE },
+  // { es: "Nebulosas", en: "Nebulae", category: TopicCategory.SPACE },
 
   { es: "Exploración espacial", en: "Space Exploration", category: TopicCategory.SPACE },
   { es: "Misiones espaciales", en: "Space Missions", category: TopicCategory.SPACE },
@@ -331,7 +331,7 @@ export const SPACE_TOPICS: Topic[] = [
   // { es: "Astronautas", en: "Astronauts", category: TopicCategory.SPACE },
   { es: "Vida en el espacio", en: "Life in Space", category: TopicCategory.SPACE },
 
-  { es: "Exoplanetas", en: "Exoplanets", category: TopicCategory.SPACE },
+  // { es: "Exoplanetas", en: "Exoplanets", category: TopicCategory.SPACE },
   { es: "Telescopios espaciales", en: "Space Telescopes", category: TopicCategory.SPACE },
 
   { es: "Vía Láctea", en: "Milky Way", category: TopicCategory.SPACE },

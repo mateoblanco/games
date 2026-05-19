@@ -25,10 +25,13 @@ import { createDailySeed } from "../seed";
 import { isGuestActorId } from "@/server/auth/guest";
 import {
   assertGuestThemedPrepareIpLimit,
+  clearGuestThemedPreparedGame,
   consumeGuestThemedTrialReservation,
+  registerGuestThemedPreparedGame,
   releaseGuestThemedTrialReservation,
   reserveGuestThemedTrial,
   revertConsumedGuestThemedTrial,
+  supersedeGuestThemedPreparedGame,
 } from "@/server/auth/guestThemedTrial";
 import { assertThemedGenerationQuota } from "../common/planQuota";
 import { normalizeTopicAlias } from "../common/topicBrief/topicAliases";
@@ -508,6 +511,7 @@ const prepareThemedCrossword = async (params: {
 
         if (isGuest) {
           await assertGuestThemedPrepareIpLimit(params.ip);
+          await supersedeGuestThemedPreparedGame(params.actorId);
           await reserveGuestThemedTrial({
             actorId: params.actorId,
             gameType: "CROSSWORD",
@@ -571,6 +575,11 @@ const prepareThemedCrossword = async (params: {
           annotations: crossword.annotations ?? [],
           puzzleDensity: crossword.puzzleDensity,
           placementStats: crossword.placementStats,
+        });
+        await registerGuestThemedPreparedGame({
+          actorId: params.actorId,
+          gameType: "CROSSWORD",
+          preparedToken,
         });
         reservedGuestTrial = false;
 
@@ -687,6 +696,29 @@ const startPreparedThemedCrossword = async (params: {
   } finally {
     await releasePreparedThemedCrosswordGameStartLock(params.preparedToken, startLockToken);
   }
+};
+
+const cancelPreparedThemedCrossword = async (params: {
+  actorId: string;
+  preparedToken: string;
+}) => {
+  const preparedGame = await readPreparedThemedCrosswordGame(params.preparedToken);
+
+  if (!preparedGame || preparedGame.actorId !== params.actorId) {
+    return { success: false };
+  }
+
+  await deletePreparedThemedCrosswordGame(params.preparedToken);
+
+  if (isGuestActorId(params.actorId)) {
+    await clearGuestThemedPreparedGame({
+      actorId: params.actorId,
+      preparedToken: params.preparedToken,
+    });
+    await releaseGuestThemedTrialReservation(params.actorId);
+  }
+
+  return { success: true };
 };
 
 const getStarterCrossword = async (params: {
@@ -856,6 +888,7 @@ export const CrosswordLogic = {
   startDailyMiniCrossword,
   prepareThemedCrossword,
   startPreparedThemedCrossword,
+  cancelPreparedThemedCrossword,
   getStarterCrossword,
   publishStarterCrosswordFromSession,
   ...CrosswordGameLogic,

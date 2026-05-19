@@ -201,6 +201,16 @@ export const apiRouter = {
       })
     );
   }),
+  themedTriviaCancel: os.themedTriviaCancel.handler(async ({ input, context }) => {
+    const actorId = assertGameModeAccess(context, "TRIVIA", "themed");
+
+    return withDomainErrorMapping(() =>
+      TriviaLogic.cancelPreparedThemedTrivia({
+        actorId,
+        preparedToken: input.preparedToken,
+      })
+    );
+  }),
   triviaSubmitAnswer: os.triviaSubmitAnswer.handler(async ({ input, context }) => {
     const userId = assertActor(context);
 
@@ -352,6 +362,16 @@ export const apiRouter = {
         timer: input.timer,
         checkMode: input.checkMode,
         powerUps: input.powerUps,
+      })
+    );
+  }),
+  themedCrosswordCancel: os.themedCrosswordCancel.handler(async ({ input, context }) => {
+    const actorId = assertGameModeAccess(context, "CROSSWORD", "themed");
+
+    return withDomainErrorMapping(() =>
+      CrosswordLogic.cancelPreparedThemedCrossword({
+        actorId,
+        preparedToken: input.preparedToken,
       })
     );
   }),

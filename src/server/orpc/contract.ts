@@ -147,6 +147,10 @@ const preparedThemedGameResponseSchema = z.object({
   preparedToken: z.string().min(1),
 });
 
+const preparedThemedGameCancelResponseSchema = z.object({
+  success: z.boolean(),
+});
+
 const dailyTriviaResponseSchema = z.discriminatedUnion("available", [
   z.object({
     available: z.literal(true),
@@ -568,6 +572,26 @@ export const apiContract = {
         data: apiErrorPayloadSchema,
       },
     }),
+  themedTriviaCancel: oc
+    .route({
+      method: "POST",
+      path: "/themed_trivia_cancel",
+      tags: ["trivia"],
+    })
+    .input(
+      z.object({
+        preparedToken: z.string().min(1),
+      })
+    )
+    .output(preparedThemedGameCancelResponseSchema)
+    .errors({
+      UNAUTHORIZED: {
+        data: apiErrorPayloadSchema,
+      },
+      CONFLICT: {
+        data: apiErrorPayloadSchema,
+      },
+    }),
   triviaSubmitAnswer: oc
     .route({
       method: "POST",
@@ -778,6 +802,19 @@ export const apiContract = {
       })
     )
     .output(crosswordGenerationResponseSchema)
+    .errors(protectedErrors),
+  themedCrosswordCancel: oc
+    .route({
+      method: "POST",
+      path: "/themed_crossword_cancel",
+      tags: ["crossword"],
+    })
+    .input(
+      z.object({
+        preparedToken: z.string().min(1),
+      })
+    )
+    .output(preparedThemedGameCancelResponseSchema)
     .errors(protectedErrors),
   crosswordCheckWord: oc
     .route({

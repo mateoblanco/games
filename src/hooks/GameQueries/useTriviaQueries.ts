@@ -4,6 +4,10 @@ import {
   getORPCErrorStatus,
   resolveErrorPresentation,
 } from "@/lib/api-errors";
+import {
+  clearPreparedTriviaState,
+  writePreparedTriviaState,
+} from "@/lib/prepared-themed-game";
 import { useOrpc } from "@/providers/OrpcProvider";
 import { useUser } from "@/providers/UserProvider";
 import { GameMode, GameType, PowerUp, TimerMode } from "@/store/atoms/common";
@@ -18,7 +22,7 @@ import {
 } from "@/store/atoms/triviaAtom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAtom } from "jotai";
-import { useCallback, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { useAddErrorToast } from "./useAddErrorToast";
 import { createDailyPlayKey, toUtcDateKey } from "@/store/atoms/commonCrosswordTypes";
 import { TopicCategory } from "@/server/logic/types";
@@ -164,6 +168,51 @@ export const useTriviaQueries = () => {
   const addErrorToast = useAddErrorToast();
   const themedRequestControllerRef = useRef<AbortController | null>(null);
   const dailyRequestControllerRef = useRef<AbortController | null>(null);
+  const previousPreparedTokenRef = useRef<string | null>(null);
+  const cancelPreparedThemedRef = useRef<((preparedToken: string) => void) | null>(null);
+
+  useEffect(() => {
+    if (!themedTriviaData.preparedToken) {
+      clearPreparedTriviaState();
+      return;
+    }
+
+    writePreparedTriviaState({
+      preparedToken: themedTriviaData.preparedToken,
+      topic: themedTriviaData.topic,
+      language: themedTriviaData.language,
+      difficulty: themedTriviaData.difficulty,
+      gameConfig: themedTriviaData.gameConfig,
+    });
+  }, [
+    themedTriviaData.preparedToken,
+    themedTriviaData.topic,
+    themedTriviaData.language,
+    themedTriviaData.difficulty,
+    themedTriviaData.gameConfig,
+  ]);
+
+  useEffect(() => {
+    if (user.isAuthenticated || !user.dailyStatusLoaded) {
+      return;
+    }
+
+    if (user.guestThemedTrial.available) {
+      return;
+    }
+
+    clearPreparedTriviaState();
+    setThemedTriviaData((prev) => (
+      prev.preparedToken
+        ? { ...prev, preparedToken: null }
+        : prev
+    ));
+  }, [
+    setThemedTriviaData,
+    user.dailyStatusLoaded,
+    user.guestThemedTrial.available,
+    user.isAuthenticated,
+  ]);
 
   const resolveDailyDateKey = useCallback((dailyDate?: string): string => {
     if (dailyDate && DAILY_DATE_KEY_REGEX.test(dailyDate)) {
@@ -451,6 +500,7 @@ export const useTriviaQueries = () => {
       };
     }) => client.themedTriviaStart(variables),
     onSuccess: (data) => {
+      clearPreparedTriviaState();
       setThemedTriviaData((prev) => ({
         ...prev,
         preparedToken: null,
@@ -486,6 +536,7 @@ export const useTriviaQueries = () => {
       const presentation = handleError(error, "Start themed trivia");
 
       if (presentation.code === "PREPARED_GAME_EXPIRED") {
+        clearPreparedTriviaState();
         setThemedTriviaData((prev) => ({
           ...prev,
           preparedToken: null,
@@ -506,6 +557,33 @@ export const useTriviaQueries = () => {
       }
     },
   });
+
+  const { mutateAsync: mutateThemedCancelAsync } = useMutation({
+    mutationFn: async (variables: { preparedToken: string }) => client.themedTriviaCancel(variables),
+    onSuccess: () => {
+      void refreshStats();
+    },
+    onError: (error) => {
+      console.error("Cancel themed trivia failed", error);
+    },
+  });
+
+  cancelPreparedThemedRef.current = (preparedToken: string) => {
+    void mutateThemedCancelAsync({ preparedToken });
+  };
+
+  useEffect(() => {
+    const previousPreparedToken = previousPreparedTokenRef.current;
+    previousPreparedTokenRef.current = themedTriviaData.preparedToken;
+
+    if (
+      previousPreparedToken
+      && !themedTriviaData.preparedToken
+      && !themedTriviaData.sessionId
+    ) {
+      cancelPreparedThemedRef.current?.(previousPreparedToken);
+    }
+  }, [themedTriviaData.preparedToken, themedTriviaData.sessionId]);
 
   const {
     mutateAsync: mutateStarterAsync,
@@ -889,7 +967,13 @@ export const useTriviaQueries = () => {
   const cancelThemedRequest = useCallback(() => {
     themedRequestControllerRef.current?.abort();
     themedRequestControllerRef.current = null;
-  }, []);
+
+    if (themedTriviaData.preparedToken) {
+      void mutateThemedCancelAsync({
+        preparedToken: themedTriviaData.preparedToken,
+      });
+    }
+  }, [mutateThemedCancelAsync, themedTriviaData.preparedToken]);
 
   const cancelDailyRequest = useCallback(() => {
     dailyRequestControllerRef.current?.abort();
