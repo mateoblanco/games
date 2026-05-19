@@ -57,7 +57,7 @@ export const POP_CULTURE_TOPICS: Topic[] = [
   { es: "Los Vengadores", en: "The Avengers", category: TopicCategory.POP_CULTURE },
   { es: "Guardianes de la Galaxia", en: "Guardians of the Galaxy", category: TopicCategory.POP_CULTURE },
 
-  { es: "Pokémon", en: "Pokémon", category: TopicCategory.POP_CULTURE },
+  { es: "Pokémon", en: "Pokemon", category: TopicCategory.POP_CULTURE },
   { es: "Dragon Ball", en: "Dragon Ball", category: TopicCategory.POP_CULTURE },
   { es: "Naruto", en: "Naruto", category: TopicCategory.POP_CULTURE },
 
@@ -290,7 +290,7 @@ export const SCIENCE_TOPICS: Topic[] = [
   // { es: "Electricidad", en: "Electricity", category: TopicCategory.SCIENCE },
 
   { es: "Evolución", en: "Evolution", category: TopicCategory.SCIENCE },
-  { es: "ADN", en: "DNA", category: TopicCategory.SCIENCE },
+  // { es: "ADN", en: "DNA", category: TopicCategory.SCIENCE },
   // { es: "Células", en: "Cells", category: TopicCategory.SCIENCE },
 
   { es: "Albert Einstein", en: "Albert Einstein", category: TopicCategory.SCIENCE },

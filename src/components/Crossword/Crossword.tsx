@@ -36,6 +36,7 @@ import { Toast as BaseToast } from "@base-ui/react";
 
 const Crossword = () => {
   const [crosswordHeight, setCrosswordHeight] = useState(0);
+  const [crosswordWidth, setCrosswordWidth] = useState(0);
   const crosswordAtom = useScopedCrosswordAtom();
   const mode = useScopedCrosswordMode();
   const { gameType, setStartGame } = useCrosswordGameContext();
@@ -509,10 +510,14 @@ const Crossword = () => {
         } as React.CSSProperties}
       >
         <div className={styles.gridItem}>
-          <CrosswordGrid setCrosswordHeight={setCrosswordHeight} gameType={gameType} />
+          <CrosswordGrid
+            setCrosswordHeight={setCrosswordHeight}
+            setCrosswordWidth={setCrosswordWidth}
+            gameType={gameType}
+          />
         </div>
         <div className={styles.cluesItem}>
-          <Clues crosswordHeight={crosswordHeight} gameType={gameType} />
+          <Clues crosswordHeight={crosswordHeight} crosswordWidth={crosswordWidth} gameType={gameType} />
         </div>
 
         <CrosswordEndGameModal
