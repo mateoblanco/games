@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
-import { ClerkProvider } from "@clerk/nextjs";
 import { routing } from "@/i18n/routing";
 import { setRequestLocale } from "next-intl/server";
 
@@ -34,17 +33,15 @@ export default async function LocaleLayout({
     <html lang={locale}>
       <body className={appBodyClassName}>
         <StructuredDataScript data={buildGlobalStructuredData()} />
-        <ClerkProvider>
-          <SharedProviders
-            key={locale}
-            locale={locale}
-            messages={messages}
-            initialUserProfile={currentUserProfileSnapshot?.profile ?? null}
-            initialUserProfileClerkId={currentUserProfileSnapshot?.clerkUserId ?? null}
-          >
-            {children}
-          </SharedProviders>
-        </ClerkProvider>
+        <SharedProviders
+          key={locale}
+          locale={locale}
+          messages={messages}
+          initialUserProfile={currentUserProfileSnapshot?.profile ?? null}
+          initialUserProfileClerkId={currentUserProfileSnapshot?.clerkUserId ?? null}
+        >
+          {children}
+        </SharedProviders>
       </body>
     </html>
   );
