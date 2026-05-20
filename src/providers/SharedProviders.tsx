@@ -1,5 +1,6 @@
 'use client'
 
+import { ClerkProvider } from '@clerk/nextjs'
 import { createStore, Provider as JotaiProvider } from 'jotai'
 import { NextIntlClientProvider } from 'next-intl'
 import { useState } from 'react'
@@ -28,17 +29,19 @@ export const SharedProviders = ({
   const [jotaiStore] = useState(() => createStore())
 
   return (
-    <NextIntlClientProvider key={locale} locale={locale} messages={messages} timeZone="UTC">
-      <JotaiProvider store={jotaiStore}>
-        <UserProvider
-          locale={locale}
-          initialProfile={initialUserProfile}
-          initialProfileClerkUserId={initialUserProfileClerkId}
-        >
-          <MixpanelBootstrap locale={locale} />
-          {children}
-        </UserProvider>
-      </JotaiProvider>
-    </NextIntlClientProvider>
+    <ClerkProvider>
+      <NextIntlClientProvider key={locale} locale={locale} messages={messages} timeZone="UTC">
+        <JotaiProvider store={jotaiStore}>
+          <UserProvider
+            locale={locale}
+            initialProfile={initialUserProfile}
+            initialProfileClerkUserId={initialUserProfileClerkId}
+          >
+            <MixpanelBootstrap locale={locale} />
+            {children}
+          </UserProvider>
+        </JotaiProvider>
+      </NextIntlClientProvider>
+    </ClerkProvider>
   )
 }
