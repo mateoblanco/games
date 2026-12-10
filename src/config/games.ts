@@ -3,15 +3,24 @@ export type GameModeKey = "daily" | "themed" | "starter" | "public";
 export type PlayableGameKey = "crossword" | "miniCrossword" | "trivia";
 export type GameKey = PlayableGameKey | "topics";
 
+// OpenAI reasoning effort. Terra/Luna accept "none"; Sol's minimum is "low".
+export type ReasoningEffort = "none" | "low" | "medium" | "high";
+
 export type GameAiConfig = {
   model: string;
   temperature: number;
+  /** Only applied to reasoning models (OpenAI GPT-5+/GPT-6). Omit for non-reasoning models. */
+  reasoningEffort?: ReasoningEffort;
   auxiliaryModels?: {
     fillAssist?: string;
     topicAnalysis?: string;
   };
   auxiliaryTemperatures?: {
     topicAnalysis?: number;
+  };
+  auxiliaryReasoningEfforts?: {
+    fillAssist?: ReasoningEffort;
+    topicAnalysis?: ReasoningEffort;
   };
 };
 
@@ -103,13 +112,17 @@ export type MiniCrosswordGenerationConfig = {
 export const gamesConfig = {
   trivia: {
     ai: {
-      model: "openai/gpt-5.2",
+      model: "openai/gpt-6.2-sol",
       temperature: 0.5,
+      reasoningEffort: "low",
       auxiliaryModels: {
-        topicAnalysis: "openai/gpt-4o-mini",
+        topicAnalysis: "openai/gpt-6-luna",
       },
       auxiliaryTemperatures: {
         topicAnalysis: 0,
+      },
+      auxiliaryReasoningEfforts: {
+        topicAnalysis: "none",
       },
     },
     generation: {
@@ -127,14 +140,19 @@ export const gamesConfig = {
   },
   crossword: {
     ai: {
-      model: "openai/gpt-5.2",
+      model: "openai/gpt-6.1-terra",
       temperature: 0.5,
+      reasoningEffort: "low",
       auxiliaryModels: {
-        fillAssist: "openai/gpt-4o-mini",
-        topicAnalysis: "openai/gpt-4o-mini",
+        fillAssist: "openai/gpt-6-luna",
+        topicAnalysis: "openai/gpt-6-luna",
       },
       auxiliaryTemperatures: {
         topicAnalysis: 0,
+      },
+      auxiliaryReasoningEfforts: {
+        fillAssist: "low",
+        topicAnalysis: "none",
       },
     },
     generation: {
@@ -156,7 +174,7 @@ export const gamesConfig = {
           medium: { target: 50, min: 24, max: 70 },
           high: { target: 70, min: 30, max: 100 },
         },
-        fillAssistModelOverride: "openai/gpt-4o",
+        fillAssistModelOverride: "openai/gpt-6.1-terra",
       },
       daily: {
         profile: {
@@ -177,10 +195,14 @@ export const gamesConfig = {
   },
   miniCrossword: {
     ai: {
-      model: "openai/gpt-5.2",
+      model: "openai/gpt-6.1-terra",
       temperature: 0.5,
+      reasoningEffort: "low",
       auxiliaryModels: {
-        fillAssist: "openai/gpt-4o-mini",
+        fillAssist: "openai/gpt-6-luna",
+      },
+      auxiliaryReasoningEfforts: {
+        fillAssist: "low",
       },
     },
     generation: {
@@ -224,8 +246,9 @@ export const gamesConfig = {
   },
   topics: {
     ai: {
-      model: "openai/gpt-4o-mini",
+      model: "openai/gpt-6-luna",
       temperature: 0.8,
+      reasoningEffort: "none",
     },
     generation: {
       exploreTopicsPerGame: 10,

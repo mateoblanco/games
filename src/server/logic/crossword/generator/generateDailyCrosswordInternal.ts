@@ -383,6 +383,7 @@ const getDailyWordCandidates = async (params: {
         .join('\n');
   
       const requestCandidates = async (requestMin: number, requestMax: number, usageTag: string) => {
+        const requestStartedAt = Date.now();
         try {
           const response = await generateText(
             createGenerateTextConfig({
@@ -399,7 +400,7 @@ const getDailyWordCandidates = async (params: {
               options: Config.aiConfig,
             })
           );
-          params.usageTracker?.record(usageTag, Config.aiConfig.model, response.usage);
+          params.usageTracker?.record(usageTag, Config.aiConfig.model, response.usage, Date.now() - requestStartedAt);
           return normalizeEntries(
             response.output.entries.map((entry) => ({ ...entry, source: 'theme' as EntrySource }))
           , params.language);
@@ -456,6 +457,7 @@ const getDailyWordCandidates = async (params: {
           .filter(Boolean)
           .join('\n');
   
+        const topUpStartedAt = Date.now();
         try {
           const topUpResponse = await generateText(
             createGenerateTextConfig({
@@ -472,7 +474,7 @@ const getDailyWordCandidates = async (params: {
               options: Config.aiConfig,
             })
           );
-          params.usageTracker?.record('dailyWordCandidatesTopUp', Config.aiConfig.model, topUpResponse.usage);
+          params.usageTracker?.record('dailyWordCandidatesTopUp', Config.aiConfig.model, topUpResponse.usage, Date.now() - topUpStartedAt);
           mergedEntries = normalizeEntries([
             ...mergedEntries,
             ...topUpResponse.output.entries.map((entry) => ({ ...entry, source: 'theme' as EntrySource })),

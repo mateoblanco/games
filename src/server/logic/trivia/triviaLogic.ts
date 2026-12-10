@@ -3,7 +3,7 @@ import { Prisma } from '@prisma/client';
 import z from 'zod';
 import { gamesConfig } from '@/config/games';
 import { Difficulty, Language, TopicCategory, TopicCategorySchema } from "../types";
-import { createGenerateTextConfig } from '../helpers';
+import { createGenerateTextConfig, reasoningProviderOptions } from '../helpers';
 import { createAiUsageTracker, createEmptyAiUsageSnapshot, type AiUsageTracker } from '../costs';
 import { Config } from './config';
 import { DAILY_TRIVIA_SYSTEM_PROMPT } from './prompts/dailyTriviaPrompt';
@@ -151,13 +151,14 @@ const getTopicBrief = async (
             system: BRIEF_PROMPT,
             prompt: `Topic: ${topic}`,
             temperature: topicAnalysisTemperature,
+            providerOptions: reasoningProviderOptions(gamesConfig.trivia.ai.auxiliaryReasoningEfforts?.topicAnalysis),
             abortSignal,
             output: Output.object({
                 schema: TriviaBriefSchema,
             }),
         });
 
-        usageTracker?.record("TriviaTopicBrief", topicAnalysisModel, response.usage);
+        usageTracker?.record("TriviaTopicBrief", topicAnalysisModel, response.usage, Date.now() - startedAt);
 
         logTriviaGenerationEvent("topic_brief_completed", {
             topic,
@@ -334,7 +335,7 @@ const getTriviaQuestions = async (params: {
             abortSignal: params.abortSignal,
         }))
 
-        params.usageTracker?.record("Trivia", Config.aiConfig.model, triviaResponse.usage);
+        params.usageTracker?.record("Trivia", Config.aiConfig.model, triviaResponse.usage, Date.now() - startedAt);
 
         logTriviaGenerationEvent("trivia_questions_completed", {
             topic: params.topic,

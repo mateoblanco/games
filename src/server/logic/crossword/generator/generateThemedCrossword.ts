@@ -27,7 +27,7 @@ import {
   LAYOUT_ATTEMPTS_MICRO,
 } from '@/server/logic/crossword/generator/placementStrategy';
 import { Difficulty, Language } from '@/server/logic/types';
-import { createGenerateTextConfig } from '@/server/logic/helpers';
+import { createGenerateTextConfig, reasoningProviderOptions } from '@/server/logic/helpers';
 import type { AiUsageTracker } from '@/server/logic/costs';
 import { Config } from '../config';
 import { THEME_WORDS_FILL_PROMPT, THEME_WORDS_PROMPT } from '../prompts/themedCrosswordPrompt';
@@ -64,19 +64,22 @@ const getTopicCapacity = async (
 ): Promise<TopicCapacity> => {
   const topicAnalysisModel = gamesConfig.crossword.ai.auxiliaryModels?.topicAnalysis ?? gamesConfig.crossword.ai.model;
   const topicAnalysisTemperature = gamesConfig.crossword.ai.auxiliaryTemperatures?.topicAnalysis ?? 0;
+  const topicAnalysisReasoningEffort = gamesConfig.crossword.ai.auxiliaryReasoningEfforts?.topicAnalysis;
   try {
+    const requestStartedAt = Date.now();
     const response = await generateText({
       model: topicAnalysisModel,
       system: TOPIC_CAPACITY_PROMPT,
       prompt: `Topic: ${topic}`,
       temperature: topicAnalysisTemperature,
+      providerOptions: reasoningProviderOptions(topicAnalysisReasoningEffort),
       abortSignal,
       output: Output.object({
         schema: TopicCapacitySchema,
       }),
     });
 
-    usageTracker?.record('CrosswordTopicCapacity', topicAnalysisModel, response.usage);
+    usageTracker?.record('CrosswordTopicCapacity', topicAnalysisModel, response.usage, Date.now() - requestStartedAt);
 
     return response.output.capacity as TopicCapacity;
   } catch (error) {
@@ -97,19 +100,22 @@ const getTopicBrief = async (
 ): Promise<TopicBrief> => {
   const topicAnalysisModel = gamesConfig.crossword.ai.auxiliaryModels?.topicAnalysis ?? gamesConfig.crossword.ai.model;
   const topicAnalysisTemperature = gamesConfig.crossword.ai.auxiliaryTemperatures?.topicAnalysis ?? 0;
+  const topicAnalysisReasoningEffort = gamesConfig.crossword.ai.auxiliaryReasoningEfforts?.topicAnalysis;
   try {
+    const requestStartedAt = Date.now();
     const response = await generateText({
       model: topicAnalysisModel,
       system: BRIEF_PROMPT,
       prompt: `Topic: ${topic}`,
       temperature: topicAnalysisTemperature,
+      providerOptions: reasoningProviderOptions(topicAnalysisReasoningEffort),
       abortSignal,
       output: Output.object({
         schema: TopicBriefSchema,
       }),
     });
 
-    usageTracker?.record('CrosswordTopicBrief', topicAnalysisModel, response.usage);
+    usageTracker?.record('CrosswordTopicBrief', topicAnalysisModel, response.usage, Date.now() - requestStartedAt);
 
     return response.output;
   } catch (error) {
@@ -191,6 +197,7 @@ const getThemeWordCandidates = async (params: {
 
     const activeModel = params.model ?? Config.aiConfig.model;
     const requestCandidates = async (requestMin: number, requestMax: number, usageTag: string) => {
+      const requestStartedAt = Date.now();
       try {
         const response = await generateText(
           createGenerateTextConfig({
@@ -201,7 +208,7 @@ const getThemeWordCandidates = async (params: {
             abortSignal: params.abortSignal,
           })
         );
-        params.usageTracker?.record(usageTag, activeModel, response.usage);
+        params.usageTracker?.record(usageTag, activeModel, response.usage, Date.now() - requestStartedAt);
         return normalizeEntries(
           response.output.entries.map((entry) => ({ ...entry, source: 'theme' as EntrySource }))
         , params.language);
@@ -265,6 +272,7 @@ const getThemeWordCandidates = async (params: {
         .filter(Boolean)
         .join('\n');
 
+      const topUpStartedAt = Date.now();
       try {
         const topUpResponse = await generateText(
           createGenerateTextConfig({
@@ -275,7 +283,7 @@ const getThemeWordCandidates = async (params: {
             abortSignal: params.abortSignal,
           })
         );
-        params.usageTracker?.record('themeWordCandidatesTopUp', activeModel, topUpResponse.usage);
+        params.usageTracker?.record('themeWordCandidatesTopUp', activeModel, topUpResponse.usage, Date.now() - topUpStartedAt);
         mergedEntries = normalizeEntries([
           ...mergedEntries,
           ...topUpResponse.output.entries.map((entry) => ({ ...entry, source: 'theme' as EntrySource })),

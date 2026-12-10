@@ -24,7 +24,12 @@ export type AiUsageSnapshot = {
 };
 
 export type AiUsageTracker = {
-  record: (label: string, model: LanguageModel | string, usage: LanguageModelUsage) => AiUsageEntry;
+  record: (
+    label: string,
+    model: LanguageModel | string,
+    usage: LanguageModelUsage,
+    elapsedMs?: number,
+  ) => AiUsageEntry;
   summary: () => AiUsageSnapshot;
 };
 
@@ -34,6 +39,9 @@ const MODEL_COSTS: Record<string, ModelCost> = {
   "openai/gpt-4o-mini": { input: 0.15, output: 0.6 },
   "openai/gpt-5.2": { input: 1.75, output: 14 },
   "openai/gpt-5.4": { input: 2.5, output: 15 },
+  "openai/gpt-6.2-sol": { input: 2, output: 10 },
+  "openai/gpt-6.1-terra": { input: 1, output: 5 },
+  "openai/gpt-6-luna": { input: 0.1, output: 0.5 },
 };
 
 const ZERO_COST_USD = "0.00000000";
@@ -64,9 +72,10 @@ export const createEmptyAiUsageSnapshot = (): AiUsageSnapshot => ({
   entries: [],
 });
 
-const logEntry = (entry: AiUsageEntry) => {
+const logEntry = (entry: AiUsageEntry, elapsedMs?: number) => {
+  const elapsed = elapsedMs !== undefined ? ` | ${elapsedMs}ms` : "";
   console.log(
-    `[${entry.label}] Model: ${entry.model} | Tokens: ${entry.inputTokens} in / ${entry.outputTokens} out | Cost: ${entry.costUsd !== null ? `$${entry.costUsd}` : "unknown model"}`
+    `[${entry.label}] Model: ${entry.model} | Tokens: ${entry.inputTokens} in / ${entry.outputTokens} out | Cost: ${entry.costUsd !== null ? `$${entry.costUsd}` : "unknown model"}${elapsed}`
   );
 };
 
@@ -74,7 +83,7 @@ export const createAiUsageTracker = (): AiUsageTracker => {
   const entries: AiUsageEntry[] = [];
 
   return {
-    record: (label, model, usage) => {
+    record: (label, model, usage, elapsedMs) => {
       const modelId = toModelId(model);
       const inputTokens = usage.inputTokens ?? 0;
       const outputTokens = usage.outputTokens ?? 0;
@@ -88,7 +97,7 @@ export const createAiUsageTracker = (): AiUsageTracker => {
       };
 
       entries.push(entry);
-      logEntry(entry);
+      logEntry(entry, elapsedMs);
 
       return entry;
     },

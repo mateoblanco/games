@@ -92,6 +92,7 @@ export const getFillAssistEntries = async (params: {
               options: {
                 model: fillAssistModel,
                 temperature: Config.aiConfig.temperature,
+                reasoningEffort: Config.aiConfig.fillAssistReasoningEffort,
               },
               abortSignal: params.abortSignal,
             })

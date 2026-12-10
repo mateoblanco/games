@@ -1,5 +1,5 @@
 import { LanguageModel } from "ai";
-import { gamesConfig } from "@/config/games";
+import { gamesConfig, type ReasoningEffort } from "@/config/games";
 
 
 type ConfigType = {
@@ -9,6 +9,8 @@ type ConfigType = {
         model: LanguageModel;
         fillAssistModel: LanguageModel;
         temperature: number;
+        reasoningEffort?: ReasoningEffort;
+        fillAssistReasoningEffort?: ReasoningEffort;
     };
 }
 
@@ -19,5 +21,7 @@ export const Config: ConfigType = {
         model: gamesConfig.crossword.ai.model as LanguageModel,
         fillAssistModel: gamesConfig.crossword.ai.auxiliaryModels?.fillAssist as LanguageModel,
         temperature: gamesConfig.crossword.ai.temperature,
+        reasoningEffort: gamesConfig.crossword.ai.reasoningEffort,
+        fillAssistReasoningEffort: gamesConfig.crossword.ai.auxiliaryReasoningEfforts?.fillAssist,
     },
 };
