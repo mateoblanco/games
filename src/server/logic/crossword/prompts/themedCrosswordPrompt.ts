@@ -2,7 +2,7 @@ import { TopicCategory } from "../../types";
 import { TopicBrief,} from "../types"
 
 
-const getCategoryPrompt = (category: TopicCategory) => {
+export const getCategoryPrompt = (category: TopicCategory) => {
     switch (category) {
         case TopicCategory.MOVIES_TV:
             return `

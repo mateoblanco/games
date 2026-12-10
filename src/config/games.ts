@@ -75,7 +75,14 @@ export type CrosswordGenerationConfig = {
       medium: CrosswordCapacityProfile;
       high: CrosswordCapacityProfile;
     };
-    fillAssistModelOverride: string;
+    /** Picks answer words only (no clues). Used by core, short-word and density phases. */
+    wordModel: string;
+    wordReasoningEffort?: ReasoningEffort;
+    /** Writes clues only for the words that were actually placed in the grid. */
+    clueModel: string;
+    clueReasoningEffort?: ReasoningEffort;
+    /** Words per parallel clue-writing request. */
+    clueBatchSize: number;
   };
   daily: {
     profile: CrosswordGenerationProfile;
@@ -112,9 +119,9 @@ export type MiniCrosswordGenerationConfig = {
 export const gamesConfig = {
   trivia: {
     ai: {
-      model: "openai/gpt-6.2-sol",
+      // Benchmarked Dec 2026: gpt-6.2-sol (low) was ~35% slower; gpt-6.1-terra (none) faster but easier questions.
+      model: "openai/gpt-5.2",
       temperature: 0.5,
-      reasoningEffort: "low",
       auxiliaryModels: {
         topicAnalysis: "openai/gpt-6-luna",
       },
@@ -140,9 +147,9 @@ export const gamesConfig = {
   },
   crossword: {
     ai: {
-      model: "openai/gpt-6.1-terra",
+      // Daily crossword and mini crossword generation (one call returns words + clues).
+      model: "openai/gpt-5.2",
       temperature: 0.5,
-      reasoningEffort: "low",
       auxiliaryModels: {
         fillAssist: "openai/gpt-6-luna",
         topicAnalysis: "openai/gpt-6-luna",
@@ -174,7 +181,13 @@ export const gamesConfig = {
           medium: { target: 50, min: 24, max: 70 },
           high: { target: 70, min: 30, max: 100 },
         },
-        fillAssistModelOverride: "openai/gpt-6.1-terra",
+        // Benchmarked Dec 2026 (3 topics): gpt-5.2/none words + gpt-6.2-sol/low clues = 23–28s
+        // (was 61–77s), same or more placed words. Terra for words was slower and placed fewer.
+        wordModel: "openai/gpt-5.2",
+        wordReasoningEffort: "none",
+        clueModel: "openai/gpt-6.2-sol",
+        clueReasoningEffort: "low",
+        clueBatchSize: 10,
       },
       daily: {
         profile: {
@@ -194,10 +207,10 @@ export const gamesConfig = {
     },
   },
   miniCrossword: {
+    // NOTE: not read at runtime today; mini generation uses crossword.ai (see crossword/config.ts).
     ai: {
-      model: "openai/gpt-6.1-terra",
+      model: "openai/gpt-5.2",
       temperature: 0.5,
-      reasoningEffort: "low",
       auxiliaryModels: {
         fillAssist: "openai/gpt-6-luna",
       },

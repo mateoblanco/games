@@ -554,7 +554,8 @@ const prepareThemedCrossword = async (params: {
           cancellationWatcher.abortSignal
         );
         const contentMetadata = buildCrosswordContentMetadata({
-          model: String(Config.aiConfig.model),
+          // Themed flow: words and clues come from separate models.
+          model: `${gamesConfig.crossword.generation.themed.wordModel}+${gamesConfig.crossword.generation.themed.clueModel}`,
           difficulty: params.difficulty,
           category: crossword.category as TopicCategory,
           grid: crossword.grid ?? [],
